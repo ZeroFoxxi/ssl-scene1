@@ -15,6 +15,10 @@ const DK = ["0.5 m", "1 m", "2 m", "3 m", "4 m"];
 const acc = (arr, m, d) => +(C1[NOISY][d][arr].methods[m].acc10 * 100).toFixed(1);
 const accS = (arr, m, d) => acc(arr, m, d).toFixed(1);
 const sys1dB = (d) => +TH[d]["1 dB"].acc10_pct.toFixed(1);
+const EV0 = JSON.parse(fs.readFileSync(path.join(DATA, "scene60_enhance_eval_v2_0.json"), "utf-8"))["另两人一样响"]["信干比提升_dB（中位数 / 最小 / 最大）"];
+const EV6 = JSON.parse(fs.readFileSync(path.join(DATA, "scene60_enhance_eval_v2_-6.json"), "utf-8"))["另两人低 6 dB"]["信干比提升_dB（中位数 / 最小 / 最大）"];
+const ENH = { A: [EV0["A 本地 2 麦（左耳）"]["真值"][0], EV6["A 本地 2 麦（左耳）"]["真值"][0]], B: [EV0["B 两耳 4 麦"]["真值"][0], EV6["B 两耳 4 麦"]["真值"][0]] };
+const ENHs = { A: ENH.A.map((x) => x.toFixed(1)), B: ENH.B.map((x) => x.toFixed(1)) };
 const mf = (k) => CX["2+1（两耳，3 路） | " + k].total_mflops;
 const f1 = (x) => x.toFixed(1);
 
@@ -95,7 +99,7 @@ const SIMNOTE = "仿真：刚性球头部模型（无耳廓），混响 RT60 0.5
     [bold("场景"), cell("多人对话中锁定正在和你说话的人：只有他在说时只需定位；其他人也在说时还要增强目标、压低其他人")],
     [bold("硬件限制"), cell("麦克风最远只隔一个头宽，单只耳机两麦只隔 1.5 cm；新增功耗只能几 mW；声音通路时延入耳式约 10–20 ms")],
     [bold("定位"), cell(`两耳组阵 + 背景白化（GEVD-MUSIC），传统信号处理约 19 MFLOPS：嘈杂环境 3 m 处 ${accS(BIN, "GEVD-MUSIC", "3 m")}%；单只耳机 2 m 处只有 ${accS(MONO, "GEVD-MUSIC", "2 m")}%（仿真）`)],
-    [bold("增强"), cell("单只耳机分不开相隔 25° 的人（约 2 dB）；两耳组阵约 8 dB，但要几毫秒级耳间音频链路；目标说话人提取时延约 20 ms")],
+    [bold("增强"), cell(`单只耳机分不开相邻的人（${ENHs.A[0]}–${ENHs.A[1]} dB）；两耳组阵 ${ENHs.B[0]}–${ENHs.B[1]} dB，且要几毫秒级耳间音频链路（60 s 仿真）；目标说话人提取时延约 20 ms`)],
     [bold("模型与端侧"), cell("耳机上可跑的定位网络 3.5 万–31 万参数；定位、增强、视觉检测全部在耳机和摄像头模组上离线运行")],
     [bold("友商竞品"), cell("耳机、眼镜增强正前方，助听器增强整组说话人；能只放大一个人的只有要先录入目标声音的研究原型")],
   ], 0.6, 1.72, [2.0, 10.13], [0.4, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68], { fontSize: 11.5 });
@@ -171,8 +175,8 @@ const SIMNOTE = "仿真：刚性球头部模型（无耳廓），混响 RT60 0.5
 
 // ================= 7 波束成形 / 增强 =================
 {
-  const s = newSlide("波束成形与增强：情况 2", "信干比为理论计算（已知干扰方位置零，直达混响比 0 dB，0.5–4 kHz 平均）；时延：蓝牙 / 星闪为第三方评测，专用链路与 C 为专利与论文；容忍度：Stone & Moore 2008",
-    notesOf(["stone", "nearlink", "lo2h", "neuralaids", "stereoZoom"], "A：每只耳机只用本耳 2 麦（间距 1.5 cm），即使用定位给出的干扰方位做自适应置零，相隔 25° 的人也只能压约 2 dB；固定超指向 0.2–0.5 dB。B：两耳 4 麦组阵，自适应置零在直达混响比 0 dB 时约 8 dB、消声时约 14 dB（方位误差 2–3°）。C：目标说话人提取，端到端约 17.5–20 ms（无线耳机 + AI 加速器 17.5 ms；Look Once to Hear 目标 < 20 ms）。B 的额外功耗：双向持续传 1–2 路 PCM，每侧约 2.6–5.2 mW。"));
+  const s = newSlide("波束成形与增强：情况 2", "信干比：60 s 情况 2 仿真（深色另两人一样响、浅色低 6 dB，各 20 段）；时延：蓝牙 / 星闪为第三方评测，专用链路与 C 为专利与论文；容忍度：Stone & Moore 2008",
+    notesOf(["stone", "nearlink", "lo2h", "neuralaids", "stereoZoom"], "60 s 情况 2 仿真（正前方 3 人相隔 20–30°，另两人互相说话，旁桌 2 人，RT60 0.5 s，SNR 10 dB；MVDR，干扰协方差在目标与佩戴者都没说话的帧里估计）：本耳 2 麦 " + ENH.A.join(" / ") + " dB，两耳 4 麦 " + ENH.B.join(" / ") + " dB（另两人一样响 / 低 6 dB）；右耳信号晚到 16–32 ms 又不等待时两耳组阵降到与本耳 2 麦相同。以下为 11 月单干扰理论计算：A：每只耳机只用本耳 2 麦（间距 1.5 cm），即使用定位给出的干扰方位做自适应置零，相隔 25° 的人也只能压约 2 dB；固定超指向 0.2–0.5 dB。B：两耳 4 麦组阵，自适应置零在直达混响比 0 dB 时约 8 dB、消声时约 14 dB（方位误差 2–3°）。C：目标说话人提取，端到端约 17.5–20 ms（无线耳机 + AI 加速器 17.5 ms；Look Once to Hear 目标 < 20 ms）。B 的额外功耗：双向持续传 1–2 路 PCM，每侧约 2.6–5.2 mW。"));
   key(s, "单只耳机分不开相邻的人；两耳组阵要几毫秒级的耳间音频链路，目标说话人提取时延约 20 ms 在边缘");
   T(s, "朝目标增强、干扰方向置零（MVDR）：w = R⁻¹a / (aᴴR⁻¹a)，a 为目标方向向量，R 为干扰与噪声协方差；孔径越小，相邻方向的 a 越接近，越难分开。", { x: 0.6, y: 1.66, w: 12.13, h: 0.42, fontSize: 11.5, valign: "middle" });
   // 表只留做法与代价；分开能力与时延画成下方两张对比图
@@ -196,14 +200,15 @@ const SIMNOTE = "仿真：刚性球头部模型（无耳廓），混响 RT60 0.5
   // 左图：分开相隔 25° 的两个人
   {
     const X = 0.6, NW = 1.25, W = 4.1, Y = 4.45, RH = 0.42, VMAX = 16, k = W / VMAX, x0 = X + NW;
-    SUB("分开相隔 25° 的两个人：信干比提升（dB）", X, 4.05, 6.0);
+    SUB("分开相邻的人：信干比提升（dB，60 s 仿真）", X, 4.05, 6.0);
     axis(x0, Y, W, RH * 3, VMAX, [0, 4, 8, 12, 16], "dB");
     const bh = RH * 0.55, yy = (i) => Y + i * RH + (RH - bh) / 2;
-    rowName("A 本地", X, Y, NW, RH); bar(x0, yy(0), 2 * k, bh, { fill: "A6A6A6" });
-    T(s, "约 2 dB：基本分不开", { x: x0 + 2 * k + 0.08, y: Y, w: 2.8, h: RH, fontSize: 10, valign: "middle", color: C.gray });
-    rowName("B 两耳组阵", X, Y + RH, NW, RH); bar(x0, yy(1), 14 * k, bh, { fill: "C9D7E6" }); bar(x0, yy(1), 8 * k, bh, { fill: C.navy });
-    T(s, "约 8 dB", { x: x0 + 0.08, y: Y + RH, w: 1.2, h: RH, fontSize: 10, bold: true, valign: "middle", color: "FFFFFF" });
-    T(s, "消声时约 14 dB", { x: x0 + 8 * k + 0.08, y: Y + RH, w: 1.6, h: RH, fontSize: 10, valign: "middle", color: C.navy });
+    rowName("A 本地", X, Y, NW, RH); bar(x0, yy(0), ENH.A[1] * k, bh, { fill: "D9D9D9" }); bar(x0, yy(0), ENH.A[0] * k, bh, { fill: "A6A6A6" });
+    T(s, `${ENHs.A[0]}–${ENHs.A[1]} dB：基本分不开`, { x: x0 + ENH.A[1] * k + 0.08, y: Y, w: 2.8, h: RH, fontSize: 10, valign: "middle", color: C.gray });
+    rowName("B 两耳组阵", X, Y + RH, NW, RH); bar(x0, yy(1), ENH.B[1] * k, bh, { fill: "C9D7E6" }); bar(x0, yy(1), ENH.B[0] * k, bh, { fill: C.navy });
+    T(s, `${ENHs.B[0]}–${ENHs.B[1]} dB`, { x: x0 + Math.max(ENH.B[1], 8) * k + 0.1, y: Y + RH, w: 1.2, h: RH, fontSize: 10, bold: true, valign: "middle", color: C.navy });
+    s.addShape(p.shapes.LINE, { x: x0 + 8 * k, y: yy(1) - 0.04, w: 0, h: bh + 0.08, line: { color: C.gray, width: 1, dashType: "dash" } });
+    T(s, "1 个干扰时理论约 8 dB", { x: x0 + 8 * k + 0.05, y: Y + RH + RH * 0.55, w: 1.8, h: RH * 0.5, fontSize: 8.5, valign: "middle", color: C.gray });
     rowName("C 提取", X, Y + 2 * RH, NW, RH);
     T(s, "不依赖阵列孔径，信干比未量化", { x: x0 + 0.08, y: Y + 2 * RH, w: 3.5, h: RH, fontSize: 10, valign: "middle", color: C.gray });
   }
