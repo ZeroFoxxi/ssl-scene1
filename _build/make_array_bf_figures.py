@@ -208,11 +208,11 @@ def fig_layout_simple():
     """位置示意（一个选项一张小图）：上排 4 种麦克风装法，下排 2 种扬声器摆法 + 线阵 / 环形的样子。"""
     from matplotlib.patches import Circle, FancyBboxPatch
     fig = plt.figure(figsize=(15, 7.4))
-    fig.text(0.015, 0.965, "麦克风装在哪（4 种，分别仿真）", fontsize=23, fontweight="bold", color="#262626", va="center")
-    opts = [("ring", TEAL, "① 摄像头模组里", "一圈 4 或 6 个，水平放"),
-            ("top", NAVY, "② 上边框正中", "横排一排 2 / 4 / 6 个"),
-            ("bottom", "#5B8DB8", "③ 下边框正中", "横排一排 2 / 4 / 6 个"),
-            ("ends", GRAY, "④ 上边框两个角", "左右各 1–3 个")]
+    fig.text(0.015, 0.965, "麦克风装在屏幕的哪里（4 种，分别仿真；正面看）", fontsize=23, fontweight="bold", color="#262626", va="center")
+    opts = [("ring", TEAL, "① 摄像头模组里", "一圈 4 / 6 个，直径 10 cm"),
+            ("top", NAVY, "② 屏幕上边框正中", "横排 2 / 4 / 6 个，长 17.5 cm"),
+            ("bottom", "#5B8DB8", "③ 屏幕下边框正中", "横排 2 / 4 / 6 个，长 17.5 cm"),
+            ("ends", GRAY, "④ 屏幕上边框两角", "左右各 1–3 个")]
     for i, (m, col, t1, t2) in enumerate(opts):
         ax = fig.add_axes([0.005 + i * 0.25, 0.5, 0.24, 0.43]); _tv(ax, mic=m, col=col)
         ax.text(0, -0.15, t1, ha="center", va="center", fontsize=21, fontweight="bold", color=col)
@@ -223,21 +223,30 @@ def fig_layout_simple():
         ax = fig.add_axes([0.005 + i * 0.25, 0.0, 0.24, 0.41]); _tv(ax, spk=sp)
         ax.text(0, 0.43, t1, ha="center", va="center", fontsize=19, fontweight="bold", color=RED)
         ax.text(0, 0.24, t2, ha="center", va="center", fontsize=15.5, color="#595959")
-    # 线阵 / 环形长什么样
-    fig.text(0.53, 0.435, "两种排法（实际尺寸）", fontsize=23, fontweight="bold", color="#262626", va="center")
-    ax = fig.add_axes([0.52, 0.0, 0.47, 0.41]); ax.set_xlim(0, 2.0); ax.set_ylim(-0.1, 0.82); ax.set_aspect("equal"); ax.axis("off")
-    for x in np.linspace(0.12, 0.92, 6):
-        ax.add_patch(Circle((x, 0.38), 0.035, fc=NAVY))
-    ax.annotate("", (0.12, 0.5), (0.92, 0.5), arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.3))
-    ax.text(0.52, 0.55, "17.5 cm", ha="center", va="bottom", fontsize=17, color=NAVY)
-    ax.text(0.52, 0.2, "一排 = 线阵", ha="center", va="center", fontsize=21, fontweight="bold", color=NAVY)
-    ax.text(0.52, 0.04, "6 个时间距 3.5 cm", ha="center", va="center", fontsize=16, color="#404040")
-    cx, cy, r = 1.5, 0.42, 0.23
-    ax.add_patch(Circle((cx, cy), r, fc="none", ec=TEAL, lw=1.5, ls="--"))
-    for k in range(6):
-        t = np.deg2rad(60 * k); ax.add_patch(Circle((cx + r * np.cos(t), cy + r * np.sin(t)), 0.035, fc=TEAL))
-    ax.text(cx, 0.06, "一圈 = 环形（俯视）\n直径约 10 cm", ha="center", va="center", fontsize=17, color="#404040")
-    ax.text(cx, cy, "环形", ha="center", va="center", fontsize=20, fontweight="bold", color=TEAL)
+    # 侧面看：屏幕挂在前墙，人坐在对面
+    fig.text(0.53, 0.435, "从侧面看：4 处都在屏幕上，人坐在对面", fontsize=23, fontweight="bold", color="#262626", va="center")
+    ax = fig.add_axes([0.52, 0.0, 0.47, 0.41]); ax.set_xlim(-0.35, 4.6); ax.set_ylim(-0.42, 2.25); ax.set_aspect("equal"); ax.axis("off")
+    ax.plot([0, 0], [0, 2.25], color="#7F7F7F", lw=4); ax.plot([0, 4.6], [0, 0], color="#7F7F7F", lw=2)
+    ax.text(-0.08, 2.15, "前墙", ha="right", va="center", fontsize=15, color="#7F7F7F")
+    ax.add_patch(Rectangle((0.0, 0.9), 0.07, 0.82, fc="#3A3A3A"))                        # 屏幕侧面（65 英寸，下沿 0.9 m）
+    ax.add_patch(Rectangle((0.0, 1.72), 0.16, 0.08, fc="#5A5A5A"))                        # 摄像头模组（伸出屏幕前）
+    ax.text(0.13, 1.31, "屏幕", ha="left", va="center", fontsize=14, color="#3A3A3A", rotation=90)
+    for x in (1.75, 2.95, 4.1):                                                           # 坐着的人（面朝屏幕）+ 椅子
+        ax.add_patch(Circle((x - 0.02, 1.27), 0.1, fc=GRAY))
+        ax.plot([x, x], [1.15, 0.52], color=GRAY, lw=7, solid_capstyle="round")
+        ax.plot([x, x - 0.38], [0.52, 0.52], color=GRAY, lw=7, solid_capstyle="round")
+        ax.plot([x - 0.38, x - 0.38], [0.52, 0.06], color=GRAY, lw=6, solid_capstyle="round")
+        ax.plot([x - 0.05, x - 0.3], [1.0, 0.82], color=GRAY, lw=5, solid_capstyle="round")
+        ax.plot([x + 0.12, x + 0.12, x - 0.3], [1.0, 0.44, 0.44], color="#BFBFBF", lw=3); ax.plot([x + 0.12, x + 0.12], [0.44, 0.0], color="#BFBFBF", lw=3)
+    ax.plot([0.16, 1.63], [1.8, 1.24], color=TEAL, lw=1.3, ls="--"); ax.plot([0.08, 1.63], [0.9, 1.22], color="#5B8DB8", lw=1.3, ls="--")
+    pts = [("1", TEAL, 0.12, 1.85), ("2", NAVY, 0.1, 1.72), ("4", GRAY, 0.1, 1.72), ("3", "#5B8DB8", 0.1, 0.9)]
+    ax.scatter([0.12], [1.84], s=260, c=TEAL, zorder=5); ax.text(0.12, 1.84, "1", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
+    ax.scatter([0.28], [1.7], s=260, c=NAVY, zorder=5); ax.text(0.28, 1.7, "2", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
+    ax.scatter([0.44], [1.7], s=260, c=GRAY, zorder=5); ax.text(0.44, 1.7, "4", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
+    ax.scatter([0.2], [0.9], s=260, c="#5B8DB8", zorder=5); ax.text(0.2, 0.9, "3", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
+    ax.text(0.6, 1.98, "①②④ 在屏幕顶部（离地约 1.7–2.0 m），往下看人", ha="left", va="center", fontsize=14, color="#404040")
+    ax.text(0.1, -0.24, "③ 在屏幕底部（离地约 0.9 m），接近人嘴高度（约 1.2 m）", ha="left", va="center", fontsize=14, color="#404040")
+    ax.text(2.95, 1.55, "人坐在屏幕对面，离屏约 1.5–7 m", ha="center", va="center", fontsize=14, color="#5F6B78")
     fig.text(0.985, 0.485, "示意图：麦克风画大了；屏幕按 65 英寸（宽 1.45 m）", ha="right", fontsize=13, color="#8C8C8C")
     fig.savefig(os.path.join(OUT, "fig_layout_simple.png"), dpi=170); plt.close(fig)
 
