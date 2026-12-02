@@ -282,6 +282,25 @@ def test_beam_metrics_theory():
     assert G.di_wng(w, a, Gm)[1] >= -1e-6                              # 稳健超指向满足 WNG ≥ 0 dB
 
 
+def test_beam_steering_building_blocks():
+    """研究 A 的基本模块：robust_mvdr(Γ) 与 ③ 的稳健超指向权重逐点相同；扩散噪声的空间相干与 sinc 一致，波束对它的压制 = DI；
+    失配为 1 时 apply_mis 不改信号。"""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import run_beam_steering as B
+    import run_screen_placement as P
+    pos = P.mic_configs(1.45)["摄像头模组 · 6 麦环形 r5 cm"][2]
+    W1 = B.robust_mvdr(P.diffuse(pos, B.FB), B.steer(pos, 30.0), 0.0)
+    assert np.abs(W1 - P.sd0_weights(pos, 30.0, B.FB)).max() < 1e-10
+    Z = B.diffuse_z(pos, np.ones(6), 4000, np.random.default_rng(0)); k = int(np.argmin(np.abs(B.FB - 1500)))
+    Rm = Z[:, k] @ Z[:, k].conj().T / 4000; Rm = Rm / np.sqrt(np.outer(np.diag(Rm), np.diag(Rm)).real)
+    assert np.abs(Rm.real - P.diffuse(pos, B.FB)[k]).max() < 0.05
+    W = B.Bank(pos).w(0.0); di = -10 * np.log10(np.real(W[k].conj() @ P.diffuse(pos, B.FB)[k] @ W[k]))
+    att = -10 * np.log10(np.mean(np.abs(W[k].conj() @ Z[:, k]) ** 2) / np.mean(np.abs(Z[:, k]) ** 2))
+    assert abs(att - di) < 0.3, (att, di)
+    x = np.random.default_rng(1).normal(size=(4, 1000))
+    assert np.abs(B.apply_mis(x, np.ones(4)) - x).max() < 1e-12
+
+
 if __name__ == "__main__":
     fns = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for fn in fns:
