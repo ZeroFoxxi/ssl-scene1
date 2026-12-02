@@ -218,35 +218,51 @@ def fig_layout_simple():
         ax.text(0, -0.15, t1, ha="center", va="center", fontsize=21, fontweight="bold", color=col)
         ax.text(0, -0.35, t2, ha="center", va="center", fontsize=18, color="#404040")
     fig.add_artist(plt.Line2D([0.015, 0.985], [0.475, 0.475], color="#D9D9D9", lw=1))
-    fig.text(0.015, 0.435, "扬声器放哪（2 种，分别仿真）", fontsize=23, fontweight="bold", color=RED, va="center")
-    for i, (sp, t1, t2) in enumerate([("below", "A：屏幕下方两角", "每次只有 2 个扬声器"), ("sides", "B：屏幕左右两侧", "播放远端会场的声音")]):
-        ax = fig.add_axes([0.005 + i * 0.25, 0.0, 0.24, 0.41]); _tv(ax, spk=sp)
-        ax.text(0, 0.43, t1, ha="center", va="center", fontsize=19, fontweight="bold", color=RED)
-        ax.text(0, 0.24, t2, ha="center", va="center", fontsize=15.5, color="#595959")
-    # 侧面看：屏幕挂在前墙，人坐在对面
-    fig.text(0.53, 0.435, "从侧面看：4 处都在屏幕上，人坐在对面", fontsize=23, fontweight="bold", color="#262626", va="center")
-    ax = fig.add_axes([0.52, 0.0, 0.47, 0.41]); ax.set_xlim(-0.35, 4.6); ax.set_ylim(-0.42, 2.25); ax.set_aspect("equal"); ax.axis("off")
-    ax.plot([0, 0], [0, 2.25], color="#7F7F7F", lw=4); ax.plot([0, 4.6], [0, 0], color="#7F7F7F", lw=2)
-    ax.text(-0.08, 2.15, "前墙", ha="right", va="center", fontsize=15, color="#7F7F7F")
-    ax.add_patch(Rectangle((0.0, 0.9), 0.07, 0.82, fc="#3A3A3A"))                        # 屏幕侧面（65 英寸，下沿 0.9 m）
-    ax.add_patch(Rectangle((0.0, 1.72), 0.16, 0.08, fc="#5A5A5A"))                        # 摄像头模组（伸出屏幕前）
-    ax.text(0.13, 1.31, "屏幕", ha="left", va="center", fontsize=14, color="#3A3A3A", rotation=90)
-    for x in (1.75, 2.95, 4.1):                                                           # 坐着的人（面朝屏幕）+ 椅子
-        ax.add_patch(Circle((x - 0.02, 1.27), 0.1, fc=GRAY))
-        ax.plot([x, x], [1.15, 0.52], color=GRAY, lw=7, solid_capstyle="round")
-        ax.plot([x, x - 0.38], [0.52, 0.52], color=GRAY, lw=7, solid_capstyle="round")
-        ax.plot([x - 0.38, x - 0.38], [0.52, 0.06], color=GRAY, lw=6, solid_capstyle="round")
-        ax.plot([x - 0.05, x - 0.3], [1.0, 0.82], color=GRAY, lw=5, solid_capstyle="round")
-        ax.plot([x + 0.12, x + 0.12, x - 0.3], [1.0, 0.44, 0.44], color="#BFBFBF", lw=3); ax.plot([x + 0.12, x + 0.12], [0.44, 0.0], color="#BFBFBF", lw=3)
-    ax.plot([0.16, 1.63], [1.8, 1.24], color=TEAL, lw=1.3, ls="--"); ax.plot([0.08, 1.63], [0.9, 1.22], color="#5B8DB8", lw=1.3, ls="--")
-    pts = [("1", TEAL, 0.12, 1.85), ("2", NAVY, 0.1, 1.72), ("4", GRAY, 0.1, 1.72), ("3", "#5B8DB8", 0.1, 0.9)]
-    ax.scatter([0.12], [1.84], s=260, c=TEAL, zorder=5); ax.text(0.12, 1.84, "1", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
-    ax.scatter([0.28], [1.7], s=260, c=NAVY, zorder=5); ax.text(0.28, 1.7, "2", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
-    ax.scatter([0.44], [1.7], s=260, c=GRAY, zorder=5); ax.text(0.44, 1.7, "4", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
-    ax.scatter([0.2], [0.9], s=260, c="#5B8DB8", zorder=5); ax.text(0.2, 0.9, "3", ha="center", va="center", fontsize=11, color="white", fontweight="bold", zorder=6)
-    ax.text(0.6, 1.98, "①②④ 在屏幕顶部（离地约 1.7–2.0 m），往下看人", ha="left", va="center", fontsize=14, color="#404040")
-    ax.text(0.1, -0.24, "③ 在屏幕底部（离地约 0.9 m），接近人嘴高度（约 1.2 m）", ha="left", va="center", fontsize=14, color="#404040")
-    ax.text(2.95, 1.55, "人坐在屏幕对面，离屏约 1.5–7 m", ha="center", va="center", fontsize=14, color="#5F6B78")
+    # (a) 扬声器两种摆法（上下叠放）
+    fig.text(0.015, 0.435, "扬声器（2 选 1）", fontsize=21, fontweight="bold", color=RED, va="center")
+    for k, (sp, t1) in enumerate([("below", "A：屏幕下方两角"), ("sides", "B：屏幕左右两侧")]):
+        ax = fig.add_axes([0.0, 0.205 - k * 0.2, 0.14, 0.19]); _tv(ax, spk=sp)
+        ax.text(0, 0.41, t1.split("：")[0], ha="center", va="center", fontsize=22, fontweight="bold", color=RED)
+        fig.text(0.142, 0.3 - k * 0.2, t1.split("：")[1][:4] + "\n" + t1.split("：")[1][4:], ha="left", va="center", fontsize=14, color=RED)
+    # (b) 俯视：长桌会议室
+    from matplotlib.patches import FancyBboxPatch, Circle, Arc
+    fig.text(0.215, 0.435, "俯视：中型会议室（说话人方位 27°）", fontsize=21, fontweight="bold", color="#262626", va="center")
+    ax = fig.add_axes([0.21, 0.0, 0.39, 0.4]); ax.set_xlim(-0.6, 8.1); ax.set_ylim(-0.3, 5.3); ax.set_aspect("equal"); ax.axis("off")
+    ax.add_patch(Rectangle((0, 0), 7.5, 5.0, fc="#F7F7F7", ec="#7F7F7F", lw=2.5))
+    ax.add_patch(Rectangle((0, 1.78), 0.12, 1.45, fc="#2F2F2F")); ax.add_patch(Rectangle((0.12, 2.38), 0.14, 0.24, fc="#5A5A5A"))   # 屏幕 + 摄像头
+    ax.text(-0.15, 2.5, "中屏", ha="right", va="center", fontsize=13, color="#2F2F2F", rotation=90)
+    ax.add_patch(FancyBboxPatch((1.6, 1.95), 4.3, 1.1, boxstyle="round,pad=0.02,rounding_size=0.15", fc="#E3D6C4", ec="#B9A58C", lw=1.5))
+    ax.text(3.75, 2.5, "会议桌", ha="center", va="center", fontsize=13, color="#8A7660")
+    seats = [(2.3, 1.45), (3.5, 1.45), (4.7, 1.45), (2.3, 3.55), (3.5, 3.55), (4.7, 3.55), (6.4, 2.5)]
+    talker = (2.3, 3.55)
+    for (x, y) in seats:
+        ax.add_patch(FancyBboxPatch((x - 0.28, y - 0.28), 0.56, 0.56, boxstyle="round,pad=0.02,rounding_size=0.12", fc="#D9D9D9", ec="none"))
+        ax.add_patch(Circle((x, y), 0.2, fc=TEAL if (x, y) == talker else GRAY, zorder=4))
+    ax.plot([0.26, talker[0]], [2.5, talker[1]], color=TEAL, lw=1.6, ls="--")
+    ax.plot([0.26, 2.8], [2.5, 2.5], color="#BFBFBF", lw=1, ls=":")
+    ax.add_patch(Arc((0.26, 2.5), 2.2, 2.2, theta1=0, theta2=float(np.rad2deg(np.arctan2(talker[1] - 2.5, talker[0] - 0.26))), color=TEAL, lw=1.5))
+    ax.text(0.95, 2.66, "27°", ha="left", va="center", fontsize=12, color=TEAL, fontweight="bold")
+    ax.text(talker[0], talker[1] + 0.55, "说话人", ha="center", va="center", fontsize=13, color=TEAL, fontweight="bold")
+    ax.add_patch(Rectangle((5.0, 4.2), 0.6, 0.45, fc="none", ec="#7F7F7F", lw=1.2, ls="--"))
+    for yy in (4.3, 4.42, 4.54): ax.plot([5.05, 5.55], [yy, yy], color="#7F7F7F", lw=0.8)
+    ax.text(5.75, 4.42, "吊顶空调", ha="left", va="center", fontsize=12, color="#5F6B78")
+    ax.annotate("", (0, -0.18), (7.5, -0.18), arrowprops=dict(arrowstyle="<->", color="#7F7F7F", lw=1)); ax.text(3.75, -0.18, " 5–9 m ", ha="center", va="center", fontsize=11.5, color="#595959", backgroundcolor="white")
+    ax.annotate("", (7.75, 0), (7.75, 5.0), arrowprops=dict(arrowstyle="<->", color="#7F7F7F", lw=1)); ax.text(7.75, 2.5, "4–7 m", ha="center", va="center", fontsize=11.5, color="#595959", rotation=90, backgroundcolor="white")
+    # (c) 侧视：从长桌一侧看
+    fig.text(0.615, 0.435, "侧视：麦克风多高、人多高", fontsize=21, fontweight="bold", color="#262626", va="center")
+    ax = fig.add_axes([0.61, 0.0, 0.385, 0.4]); ax.set_xlim(-0.45, 5.2); ax.set_ylim(-0.42, 2.6); ax.set_aspect("equal"); ax.axis("off")
+    ax.plot([0, 0], [0, 2.6], color="#7F7F7F", lw=4); ax.plot([0, 5.2], [0, 0], color="#7F7F7F", lw=2)
+    ax.add_patch(Rectangle((0.0, 0.9), 0.08, 0.82, fc="#2F2F2F")); ax.add_patch(Rectangle((0.0, 1.72), 0.17, 0.08, fc="#5A5A5A"))
+    ax.text(-0.08, 1.31, "中屏", ha="right", va="center", fontsize=13, color="#2F2F2F", rotation=90)
+    for x in (1.9, 3.1, 4.3):                                                             # 桌子后面坐着的人（侧面看）
+        ax.add_patch(Circle((x, 1.27), 0.11, fc=GRAY, zorder=2)); ax.add_patch(FancyBboxPatch((x - 0.17, 0.77), 0.34, 0.4, boxstyle="round,pad=0.0,rounding_size=0.1", fc=GRAY, ec="none", zorder=2))
+    ax.add_patch(Rectangle((1.4, 0.72), 3.5, 0.06, fc="#B9A58C", zorder=3)); ax.add_patch(Rectangle((1.5, 0.0), 0.06, 0.72, fc="#B9A58C")); ax.add_patch(Rectangle((4.75, 0.0), 0.06, 0.72, fc="#B9A58C"))
+    ax.plot([0.17, 1.8], [1.8, 1.27], color=TEAL, lw=1.3, ls="--"); ax.plot([0.08, 1.8], [0.9, 1.24], color="#5B8DB8", lw=1.3, ls="--")
+    for (k, col, x, y) in (("1", TEAL, 0.14, 1.88), ("2", NAVY, 0.3, 1.72), ("4", GRAY, 0.47, 1.72), ("3", "#5B8DB8", 0.2, 0.9)):
+        ax.scatter([x], [y], s=230, c=col, zorder=5); ax.text(x, y, k, ha="center", va="center", fontsize=10.5, color="white", fontweight="bold", zorder=6)
+    ax.text(0.65, 2.15, "①②④ 屏幕顶部，离地 1.7–2.0 m", ha="left", va="center", fontsize=13, color="#404040")
+    ax.text(2.0, 1.6, "人嘴高约 1.2 m", ha="left", va="center", fontsize=13, color="#5F6B78")
+    ax.text(0.1, -0.24, "③ 屏幕底部，离地约 0.9 m（最接近人嘴高度）", ha="left", va="center", fontsize=13, color="#404040")
     fig.text(0.985, 0.485, "示意图：麦克风画大了；屏幕按 65 英寸（宽 1.45 m）", ha="right", fontsize=13, color="#8C8C8C")
     fig.savefig(os.path.join(OUT, "fig_layout_simple.png"), dpi=170); plt.close(fig)
 
