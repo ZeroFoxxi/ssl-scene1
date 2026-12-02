@@ -15,7 +15,8 @@ const AB = (n) => path.join(REPO, "figures", "array_bf", n);
 const OUTD = path.join(REPO, "code", "ssl_baseline", "out");
 const J = (n) => JSON.parse(fs.readFileSync(path.join(OUTD, n), "utf-8"));
 const PL = J("screen_placement_summary.json"), BF = J("bf_array_geometry.json").results, BS = J("beam_steering_summary.json"),
-  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json");
+  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json"), BC = J("bf_beam_count.json");
+const bc = (grp, name) => BC[grp].find((r) => r.name === name);
 const pngRatio = (f) => { const b = fs.readFileSync(f); return b.readUInt32BE(20) / b.readUInt32BE(16); };    // 高 / 宽
 const img = (s, f, x, y, w) => s.addImage({ path: f, x, y, w, h: w * pngRatio(f) });
 const P = (cfg) => PL["全部|" + cfg];
@@ -63,7 +64,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   T(s, "推荐：摄像头模组里的环形", { x: 0.6, y: 5.2, w: 5.5, h: 0.4, fontSize: 13, bold: true, color: COL.ring, align: "center" });
   const d64 = A(RING6, "离散5 · 测向", "合计下方") - A(RING4, "离散5 · 测向", "合计下方"), dmv = A(RING6, "MVDR · 实际", "合计下方") - A(RING4, "MVDR · 实际", "合计下方");
   const rows = [
-    ["mic_134074", "数量", `6 麦为主，4 麦可做低成本：6 比 4 麦拾音多 ${f1(Math.min(d64, dmv))}–${f1(Math.max(d64, dmv))} dB，环形测向 ${Math.round(Adoa(RING6, "无回声"))}% vs ${Math.round(Adoa(RING4, "无回声"))}%，计算量 ${Math.round(cmp(6, ST1))} vs ${Math.round(cmp(4, ST1))} M 次乘加/s；2 麦波束提升不到 1 dB，不够用`],
+    ["mic_134074", "数量", `6 麦为主，4 麦可做低成本：6 比 4 麦拾音多 ${f1(Math.min(d64, dmv))}–${f1(Math.max(d64, dmv))} dB，环形测向 ${Math.round(Adoa(RING6, "无回声"))}% vs ${Math.round(Adoa(RING4, "无回声"))}%，计算量 ${Math.round(cmp(6, ST1))} vs ${Math.round(cmp(4, ST1))} M 次乘加/s；波束个数看尺寸不看麦数（环形约 5–6 个）；2 麦不够用`],
     ["videocam_134074", "位置与形态", `摄像头模组里的水平环形能压住屏幕下方 / 两侧扬声器的回声，双讲时拾音比下边框线阵高 ${f1(A(RING6, "离散5 · 测向", "合计下方") - A(BOT6, "离散5 · 测向", "合计下方"))} dB；测向最好的是下边框线阵；上边框线阵、两端分开不推荐`],
     ["record_voice_over_134074", "波束方向", `要可转向：人坐偏 40° 以上时不转向少 ${f1(angGain(RING6, "会议室", "40-66"))}–${f1(angGain(BOT6, "会议室", "40-66"))} dB；5 个预设波束按测向切换就够（与连续指向差 ≤0.1 dB）；阶段二稳健 MVDR 再 +${f1(A(RING6, "MVDR · 实际", "合计下方") - A(RING6, "连续 · 测向", "合计下方"))}–${f1(A(RING6, "MVDR · 实际", "合计无回声") - A(RING6, "连续 · 测向", "合计无回声"))} dB`],
     ["speaker_C0392B", "风险", `自适应最怕说话人混进噪声估计：比不转向还差，说话人被压 ${f1(-A(RING6, "MPDR · 含说话人", "早期损失无回声"))} dB；4–8 kHz 波束变窄，5 个预设波束之间有缝，需等宽设计`],
@@ -264,7 +265,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     [bold("6 麦线阵 17.5 cm", { color: COL.bot }), ctr(`${fx("6 麦线阵 17.5 cm")["0.5–4 kHz"][0]} / ${fx("6 麦线阵 17.5 cm")["0.5–4 kHz"][1]}`), ctr(`${fx("6 麦线阵 17.5 cm")["4–8 kHz"][0]} / ${fx("6 麦线阵 17.5 cm")["4–8 kHz"][1]}`, { bold: true, color: COL.red })]],
     8.45, 2.15, [1.7, 1.3, 1.3], [0.36, 0.38, 0.38, 0.38]);
   para(s, ["高频段用等宽波束（限制高频指向性，各频率主瓣一样宽），或高频用 8 个波束",
-    "栅瓣（假方向）：线阵间距宜 ≤3.5 cm；4 麦小环 r5（边长 7.1 cm）4 kHz 以上转向时旁瓣接近主瓣；6 麦环形 r5 基本可用",
+    `栅瓣（假方向，转到 ±60°）：6 麦线阵 17.5 cm 约 ${f1(bc("candidates", "6 麦线阵 17.5 cm").grating_free_hz / 1000)} kHz 起，6 麦环形 r5 约 ${f1(bc("candidates", "6 麦环形 r5 cm").grating_free_hz / 1000)} kHz 起（r4 推到 ${f1(bc("ring6_radius", "6 麦环形 r4 cm").grating_free_hz / 1000)} kHz），4 麦小环 r5 约 ${f1(bc("candidates", "4 麦小环 r5 cm").grating_free_hz / 1000)} kHz 起`,
     `上下：说话人仰角中位 ${HE.elev_dist[RING6].p50}°，环形按水平面设计、仰角到 −20° 损失 ≤0.7 dB；只有离屏很近（−30°）的人在 8 kHz 少 2–4 dB`],
     8.45, 3.85, 4.35, 2.6, { fontSize: 11 });
 }
@@ -297,7 +298,34 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   });
 }
 
-// 13 推荐方案与下一步
+// 13 数量、摆放与波束个数
+{
+  const ring = (n) => bc("ring_r5", `${n} 麦环形 r5 cm`), lin = (n) => bc("fixed_aperture", `${n} 麦线阵 17.5 cm`), sp = (n) => bc("fixed_spacing", `${n} 麦线阵 间距 4.3 cm`);
+  const K = (r, b) => r[`SD0|${b || "0.5–4 kHz"}`]["K≤1dB"], Gn = (r) => r["SD0|0.5–4 kHz"].steer_gain_dB;
+  const room = (arr, k) => A(arr, "连续 · 理想", "合计下方") - A(arr, `离散${k} · 理想`, "合计下方");
+  const s = newSlide("数量、摆放与波束个数", "左：自由场计算，稳健超指向，0.5–4 kHz，预设波束在 ±60° 均匀分布，最差位置比正对说话人的波束损失 ≤1 dB；下：房间仿真 A（扬声器在屏幕下方，按真实方位选波束）",
+    `波束个数（≤1 dB）：17.5 cm 线阵 3–8 麦 ${K(lin(3))}–${K(lin(8))} 个；环形 r5 3–8 麦 ${K(ring(3))}–${K(ring(8))} 个；间距固定 4.3 cm 的线阵 2 / 4 / 6 / 8 麦 ${K(sp(2))} / ${K(sp(4))} / ${K(sp(6))} / ${K(sp(8))} 个（孔径随麦数变大）。`
+    + `4–8 kHz：环形 r5 ${K(ring(6), "4–8 kHz")} 个、6 麦线阵 17.5 cm ${K(lin(6), "4–8 kHz")} 个。偶数个麦克风的环形在个别频率有对称的假方向（6 麦 r5 约 ${f1(ring(6).grating_free_hz / 1000)} kHz 起），5 / 7 麦环形到 8 kHz 都没有。`
+    + `N 个麦克风最多形成 N 个线性独立的波束，自适应（MVDR）最多压 N−1 个干扰方向（阵列信号处理的基本结论）。`);
+  key(s, `波束个数看阵列尺寸，不看麦数：环形 r5 约 ${K(ring(4))}–${K(ring(6))} 个、17.5 cm 线阵约 ${K(lin(4))}–${K(lin(6))} 个；麦数决定波束好不好——增益、假方向、能压几个干扰`);
+  img(s, FIG("fig_beam_count.png"), 0.45, 1.7, 8.55);
+  T(s, "房间里：预设波束个数比连续指向少多少（dB，双讲）", { x: 0.6, y: 4.6, w: 8.2, h: 0.32, fontSize: 11.5, bold: true, color: C.navy });
+  const rr = (arr, n, c) => [bold(n, { color: c }), ...[3, 5, 8].map((k) => ctr(f1(Math.max(0, room(arr, k))), room(arr, k) > 1 ? { color: COL.red, bold: true } : {}))];
+  table(s, [[bold("方案"), ctr("3 个"), ctr("5 个"), ctr("8 个")], rr(RING4, "4 麦小环 r5", COL.ring), rr(RING6, "6 麦环形 r5", COL.ring), rr(BOT4, "4 麦线阵 17.5 cm", COL.bot), rr(BOT6, "6 麦线阵 17.5 cm", COL.bot)],
+    0.6, 4.97, [2.6, 1.0, 1.0, 1.0], [0.32, 0.32, 0.32, 0.32, 0.32]);
+  T(s, "→ 环形 5 个够；线阵要 5–8 个；4 麦与 6 麦需要的个数相同", { x: 6.35, y: 5.05, w: 2.6, h: 1.4, fontSize: 11, bold: true, color: COL.ring });
+  const pts = [["尺寸 → 个数", `波束宽度由孔径决定：同为 17.5 cm 线阵，3 麦到 8 麦都要 ${K(lin(3))}–${K(lin(8))} 个；麦克风间距不变、麦越多阵列越长，才需要更多（2 / 4 / 6 麦：${K(sp(2))} / ${K(sp(4))} / ${K(sp(6))} 个）`],
+    ["麦数 → 质量", `环形 r5 从 4 麦到 6 麦：增益 ${f1(Gn(ring(4)))} → ${f1(Gn(ring(6)))} dB，假方向从 ${f1(ring(4).grating_free_hz / 1000)} 推到 ${f1(ring(6).grating_free_hz / 1000)} kHz，自适应能压的干扰方向 3 → 5 个`],
+    ["高频", `4–8 kHz 波束变窄，个数约翻倍（环形 ${K(ring(6), "4–8 kHz")}、线阵 ${K(lin(6), "4–8 kHz")}）；用等宽设计可保持 5–6 个`],
+    ["2 麦", "波束本身提升 <1 dB（房间），谈不上个数：一个朝前即可"]];
+  pts.forEach(([h, t], i) => {
+    const y = 1.75 + i * 1.22;
+    T(s, h, { x: 9.25, y, w: 3.55, h: 0.32, fontSize: 12, bold: true, color: i === 3 ? COL.red : C.navy });
+    T(s, t, { x: 9.25, y: y + 0.33, w: 3.55, h: 0.85, fontSize: 10.5, color: C.ink });
+  });
+}
+
+// 14 推荐方案与下一步
 {
   const s = newSlide("推荐方案与下一步", SIMA_S + "；两端分开取自 ③；振动、遮挡与衍射未建模，需样机实测",
     "推荐理由：一个阵列同时满足测向与拾音；环形各方位聚焦一致，5 个预设波束即可，不依赖精确测向；回声来自屏幕下方或两侧都能压住。"
@@ -327,7 +355,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   });
 }
 
-// 14 附录 A：13 种摆放方案
+// 15 附录 A：13 种摆放方案
 {
   const s = newSlide("附录 A：13 种摆放方案的完整结果（③）", "房间仿真 ③：80 个长桌会议室，每方案 480 个样本，理想麦克风；拾音为稳健超指向、可转向（端射为固定朝前），扬声器在屏幕下方",
     "完整逐样本结果：code/ssl_baseline/out/screen_placement.json；汇总：screen_placement_summary.json。*MVDR（理想噪声）：噪声协方差用真实值，同时把说话人的早期语音压低约 4–9 dB（研究 A），只作参照。");
@@ -342,7 +370,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   table(s, rows, 0.6, 1.3, [3.4, 1.3, 1.5, 1.6, 1.6, 1.3, 1.43], [0.36, ...all.map(() => 0.36)]);
 }
 
-// 15 附录 B：计算量与回声消除的位置
+// 16 附录 B：计算量与回声消除的位置
 {
   const s = newSlide("附录 B：计算量估算与回声消除的位置", "估算：16 kHz，STFT 512 / 256（62.5 帧/s、257 个频点）；测向 119 个频点 × 180 个方位、每 0.1 s；回声消除子带 NLMS，尾长 200 ms",
     "MVDR 按每 0.1 s 每频点特征分解（约 10·M³ 次复数乘加）的保守估计；6 麦改用固定对角加载 + Cholesky 约 2.5 M 次/s。回声消除位置的三种做法见 Kellermann, Strategies for combining acoustic echo cancellation and adaptive beamforming microphone arrays, ICASSP 1997。");
