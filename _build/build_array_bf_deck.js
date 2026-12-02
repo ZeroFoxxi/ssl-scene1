@@ -15,7 +15,7 @@ const AB = (n) => path.join(REPO, "figures", "array_bf", n);
 const OUTD = path.join(REPO, "code", "ssl_baseline", "out");
 const J = (n) => JSON.parse(fs.readFileSync(path.join(OUTD, n), "utf-8"));
 const PL = J("screen_placement_summary.json"), BF = J("bf_array_geometry.json").results, BS = J("beam_steering_summary.json"),
-  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json"), BC = J("bf_beam_count.json"), FI = J("bf_fi_highband.json");
+  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json"), BC = J("bf_beam_count.json"), FI = J("bf_fi_highband.json"), FS = J("bf_form_summary.json");
 const pe = (arr, band, e) => FI._pointing[`${arr}|${band}|${e}`].mean;
 const bc = (grp, name) => BC[grp].find((r) => r.name === name);
 const pngRatio = (f) => { const b = fs.readFileSync(f); return b.readUInt32BE(20) / b.readUInt32BE(16); };    // 高 / 宽
@@ -89,17 +89,7 @@ const SIMA = "房间仿真 2：120 个会议室（长桌、小会议室各 60，
     + "会议室：中型 5–9 × 4–7 × 2.7–3.2 m（6 人围坐长桌两边和桌尾）与小会议室 3.5–5.5 m（人离屏 1.3–3.5 m、坐得散）各一半，RT60 0.3–0.6 s；吊顶空调出风口 1 个。"
     + "简化：房间为空的长方体（桌椅、人体不挡声），扬声器与人按点声源，回声消除后的残留固定为与人声同样响；这些影响绝对数值，预计不改变各方案的排序。");
   key(s, "按常见会议室布置：中屏挂前墙、摄像头在顶上、人围坐长桌；比较 4 处麦克风位置 × 2 种扬声器摆法");
-  img(s, AB("fig_layout_simple.png"), 0.4, 1.68, 9.7);
-  const gl = [["远端安静 / 双讲", "对方会场没人说话，只有空调等噪声 / 对方也在说话，扬声器的声音（回声消除后的残留）也进了麦克风"],
-    ["拾音提升（dB）", "波束输出比单个麦克风的信噪比高多少；+3 dB ≈ 噪声功率减半，+10 dB ≈ 减到十分之一"],
-    ["测向准确率", "说话人开口 0.5 s 内，测出的方向误差 ≤10° 的比例（SRP-PHAT 基线）"],
-    ["预设波束 / 自适应", "事先算好几个固定朝向，按测出的方向挑一个 / 再根据现场噪声自动压低干扰方向（MVDR）"]];
-  T(s, "后文常用词", { x: 10.3, y: 1.72, w: 2.5, h: 0.35, fontSize: 12.5, bold: true, color: C.navy });
-  gl.forEach(([h, t], i) => {
-    const y = 2.15 + i * 1.12;
-    T(s, h, { x: 10.3, y, w: 2.5, h: 0.32, fontSize: 11, bold: true, color: C.ink });
-    T(s, t, { x: 10.3, y: y + 0.32, w: 2.5, h: 0.78, fontSize: 9.5, color: C.gray });
-  });
+  img(s, AB("fig_layout_simple.png"), 1.45, 1.62, 10.4);
 }
 
 // 4 竞品
@@ -123,28 +113,32 @@ const SIMA = "房间仿真 2：120 个会议室（长桌、小会议室各 60，
   });
 }
 
-// 5 形态：线阵还是环形
+// 5 形态与聚焦：线阵还是环形
 {
   const b = (n, beam, f) => BF[n][beam][String(f)];
-  const s = newSlide("形态：线阵还是环形", "自由场计算（理想平面波、各向同性扩散噪声）；稳健超指向（白噪声增益 ≥ 0 dB），含麦克风误差（增益 1 dB、相位 5°）；波束指向正前方",
-    `指向性（对扩散噪声）500 Hz / 1 kHz / 2 kHz：6 麦环形 ${f1(b("6 麦环形 r5 cm", "SD0", 500).DI_err["1dB5°"])} / ${f1(b("6 麦环形 r5 cm", "SD0", 1000).DI_err["1dB5°"])} / ${f1(b("6 麦环形 r5 cm", "SD0", 2000).DI_err["1dB5°"])} dB；`
+  const s = newSlide("形态与聚焦：线阵还是环形", "自由场计算（理想平面波、各向同性扩散噪声）；稳健超指向（白噪声增益 ≥ 0 dB），指向正前方；500 Hz 指向性含麦克风误差（增益 1 dB、相位 5°）",
+    `对应 2027 规划第 8 页“形态与聚焦”一行（4 麦：线阵或小环，波束较宽；6 麦：线阵或环形，聚焦中等）。`
+    + `指向性（对扩散噪声）500 Hz / 1 kHz / 2 kHz：6 麦环形 ${f1(b("6 麦环形 r5 cm", "SD0", 500).DI_err["1dB5°"])} / ${f1(b("6 麦环形 r5 cm", "SD0", 1000).DI_err["1dB5°"])} / ${f1(b("6 麦环形 r5 cm", "SD0", 2000).DI_err["1dB5°"])} dB；`
     + `4 麦小环 ${f1(b("4 麦小环 r5 cm", "SD0", 500).DI_err["1dB5°"])} / ${f1(b("4 麦小环 r5 cm", "SD0", 1000).DI_err["1dB5°"])} / ${f1(b("4 麦小环 r5 cm", "SD0", 2000).DI_err["1dB5°"])} dB；`
     + `6 麦线阵 17.5 cm ${f1(b("6 麦线阵 17.5 cm", "SD0", 500).DI_err["1dB5°"])} / ${f1(b("6 麦线阵 17.5 cm", "SD0", 1000).DI_err["1dB5°"])} / ${f1(b("6 麦线阵 17.5 cm", "SD0", 2000).DI_err["1dB5°"])} dB；`
     + `4 麦线阵 17.5 cm ${f1(b("4 麦线阵 17.5 cm", "SD0", 500).DI_err["1dB5°"])} / ${f1(b("4 麦线阵 17.5 cm", "SD0", 1000).DI_err["1dB5°"])} / ${f1(b("4 麦线阵 17.5 cm", "SD0", 2000).DI_err["1dB5°"])} dB。`
     + `2 麦端射（前后放，差分）1 kHz ${f1(b("2 麦端射 2.5 cm", "SD0", 1000).DI_err["1dB5°"])} dB，只能固定朝前。激进超指向（白噪声增益 −10 dB）6 麦环形 1 kHz 无误差 ${f1(b("6 麦环形 r5 cm", "SD−10", 1000).DI_dB)} dB，加误差后降到 ${f1(b("6 麦环形 r5 cm", "SD−10", 1000).DI_err["1dB5°"])} dB，所以采用稳健设计。`
-    + "沿屏幕的线阵对正上方、正前方、正下方的时间差都相同，分不出来；水平环形对正上方 −11 ~ −14 dB（1 kHz）、−12 ~ −20 dB（2 kHz），对略低于阵列的说话人只损失 0.2–1.7 dB。");
-  key(s, "沿屏幕的线阵只分得清左右、上下不压；环形上下左右都能压，1 kHz 以下也聚焦得住");
-  img(s, AB("fig_views.png"), 0.45, 1.62, 7.5);
-  table(s, [[bold("压多少（1 / 2 kHz）"), ctr("线阵（沿屏幕）"), ctr("环形（水平）")],
-    [bold("正上方（吊顶空调）"), ctr("0 / 0 dB", { color: COL.red, bold: true }), ctr("−11 ~ −14 / −12 ~ −20 dB", { color: COL.ring, bold: true })],
-    [bold("前方偏下 30°（坐着的人）"), ctr("0 / 0 dB"), ctr("−0.7 ~ −1.1 / −0.2 ~ −1.7 dB")],
-    [bold("侧面 60°（旁边的人）"), ctr("−19 ~ −24 / −10 ~ −13 dB"), ctr("−5 ~ −12 / −8 ~ −9 dB")]],
-    8.15, 1.75, [1.75, 1.25, 1.6], [0.42, 0.58, 0.58, 0.58]);
-  para(s, [`500 Hz 指向性：环形 ${f1(b("6 麦环形 r5 cm", "SD0", 500).DI_err["1dB5°"])} dB（6 麦）/ ${f1(b("4 麦小环 r5 cm", "SD0", 500).DI_err["1dB5°"])} dB（4 麦），线阵只有 ${f1(b("6 麦线阵 17.5 cm", "SD0", 500).DI_err["1dB5°"])} dB`,
-    `聚焦看尺寸不看麦数：同为 17.5 cm 线阵，4 麦 / 6 麦 2 kHz 主瓣 ${Math.round(b("4 麦线阵 17.5 cm", "DS", 2000).BW["0"][0])}° / ${Math.round(b("6 麦线阵 17.5 cm", "DS", 2000).BW["0"][0])}°`,
-    `2 麦横放基本不聚焦（1 kHz ${f1(b("2 麦侧射 6 cm", "SD0", 1000).DI_err["1dB5°"])} dB）`],
-    8.15, 4.05, 4.65, 2.0, { fontSize: 11 });
-  T(s, "→ 屏幕下方的扬声器、吊顶空调，线阵压不住，环形可以（下一页房间仿真）", { x: 8.15, y: 6.12, w: 4.65, h: 0.6, fontSize: 11, color: COL.ring, bold: true });
+    + "沿屏幕的线阵对正上方、正前方、正下方的时间差都相同，分不出来；水平环形对略低于阵列的说话人只损失 0.2–1.7 dB。");
+  key(s, "线阵左右更窄，但上下不压；环形左右稍宽，但上下左右都压、低频也聚焦——中屏有吊顶空调和屏幕下方扬声器，选环形");
+  T(s, "对应规划“形态与聚焦”：2 / 4 / 6 麦，线阵或环形", { x: 0.6, y: 1.68, w: 12, h: 0.32, fontSize: 12, bold: true, color: C.navy });
+  const rows = [[bold("形态"), ctr("尺寸"), ctr("左右波束宽\n1 / 2 kHz"), ctr("低频（500 Hz）\n聚焦（dB）"), ctr("正上方压多少\n1 / 2 kHz")]];
+  [["2 麦侧射 6 cm", "2 麦 · 横排", COL.bot], ["4 麦线阵 17.5 cm", "4 麦 · 线阵", COL.top], ["4 麦小环 r5 cm", "4 麦 · 小环", COL.ring],
+   ["6 麦线阵 17.5 cm", "6 麦 · 线阵", COL.top], ["6 麦环形 r5 cm", "6 麦 · 环形", COL.ring]].forEach(([k, n, c]) => {
+    const r = FS[k], ring = n.includes("环");
+    rows.push([bold(n, { color: c }), ctr(r.size), ctr(`${r.bw_1000 == null ? ">180°" : r.bw_1000 + "°"} / ${r.bw_2000}°`), ctr(f1(r.di500), ring ? { bold: true, color: COL.ring } : {}),
+      ctr(ring ? `${sg(r.up_1000)} / ${sg(r.up_2000)} dB` : "0 / 0 dB（不压）", ring ? { bold: true, color: COL.ring } : { color: COL.red })]);
+  });
+  table(s, rows, 0.6, 2.05, [2.1, 1.9, 2.6, 2.6, 2.93], [0.52, 0.37, 0.37, 0.37, 0.37, 0.37]);
+  img(s, AB("fig_views_side.png"), 0.5, 4.5, 5.35);
+  T(s, "为什么", { x: 6.3, y: 4.62, w: 6.4, h: 0.35, fontSize: 12.5, bold: true, color: C.navy });
+  para(s, ["线阵沿屏幕横排：上方、正前方、下方传来的声音到各麦克风的时间差都一样，分不出来，所以上下都收进来",
+    "环形水平放：上下来的声音能分出来，吊顶空调、屏幕下方扬声器都压得住（房间仿真见下一页）",
+    "聚焦宽窄看尺寸不看麦数：同为 17.5 cm 线阵，4 麦与 6 麦一样宽；2 麦基本不聚焦"], 6.3, 5.0, 6.45, 1.85, { fontSize: 11 });
 }
 
 // 6 摆放位置：拾音与测向
@@ -162,7 +156,7 @@ const SIMA = "房间仿真 2：120 个会议室（长桌、小会议室各 60，
     + "原因：线阵测的是与阵列轴线的夹角，人比上边框低时方位被拉向正前方；4 麦小环能分前后，屏幕后的前墙反射成为单独的“声源”；两端分开间距 1.3–1.8 m，近场 + 栅瓣。无反射时各阵列测向误差为 0（已核实）。"
     + "本页为理想麦克风、长桌会议室；计入麦克风误差（1 dB / 5°）并加入小会议室后，环形拾音低 1.3–2.2 dB、线阵变化 ≤0.8 dB，测向数字也更低，排序不变（第 9 页）。");
   key(s, `拾音看 ① 摄像头模组环形（+${f1(steerG(RING6, "合计下方"))} dB，压住扬声器回声）；测向看 ③ 下边框线阵（${pc(P(BOT6)["doa_acc10_空调"])}）；② 上边框线阵、④ 两角不推荐`);
-  T(s, "拾音：比单个麦克风提高的信噪比（扬声器在屏幕下方）", { x: 0.6, y: 1.7, w: 6.0, h: 0.35, fontSize: 12, bold: true, color: C.navy });
+  T(s, "拾音：比单个麦克风提高的信噪比（+3 dB ≈ 噪声减半）", { x: 0.6, y: 1.7, w: 6.0, h: 0.35, fontSize: 12, bold: true, color: C.navy });
   hbars(s, pick.map(([c, n, col]) => ({ name: tag(n), value: Math.max(0.05, steerG(c, "合计下方")), label: `+${f1(steerG(c, "合计下方"))} dB`, color: col })),
     0.6, 2.1, 6.0, 0.47, { vmax: 11, nameW: 2.4, fs: 10 });
   T(s, "测向：开口 0.5 s 内方向误差 ≤10° 的比例", { x: 6.85, y: 1.7, w: 6.0, h: 0.35, fontSize: 12, bold: true, color: C.navy });
@@ -210,7 +204,7 @@ const SIMA = "房间仿真 2：120 个会议室（长桌、小会议室各 60，
     + `用预设波束中心代替测向方位做 MVDR：${f1(A(RING6, "MVDR · 离散5", "合计下方"))} vs ${f1(A(RING6, "MVDR · 实际", "合计下方"))} dB。`);
   key(s, "5 个预设波束按测向切换就够；再往上的增益在稳健 MVDR，前提是只在没人说话时估计噪声");
   img(s, FIG("fig_steer_methods.png"), 0.45, 1.7, 8.3);
-  const ok = [`预设 5 个 ≈ 连续指向：环形差 ${f1(Math.abs(A(RING6, "连续 · 测向", "合计下方") - A(RING6, "离散5 · 测向", "合计下方")))} dB`,
+  const ok = [`预设波束 = 事先算好的固定朝向，按测出的方向挑一个；5 个 ≈ 连续指向：环形差 ${f1(Math.abs(A(RING6, "连续 · 测向", "合计下方") - A(RING6, "离散5 · 测向", "合计下方")))} dB`,
     `指向偏 10° 只少 ${f1(A(RING6, "连续 · 理想", "合计下方") - A(RING6, "连续 · 偏10°", "合计下方"))} dB（环形）→ 测向 ±10° 够用`,
     `按能量选：远端安静时与按测向相当（${f1(A(RING6, "离散5 · 能量", "合计无回声"))} vs ${f1(A(RING6, "离散5 · 测向", "合计无回声"))} dB），双讲时少 ${f1(A(RING6, "离散5 · 测向", "合计下方") - A(RING6, "离散5 · 能量", "合计下方"))} dB（回声残留让“最响的波束”不一定朝着说话人）`,
     `稳健 MVDR：再 +${f1(A(RING6, "MVDR · 实际", "合计无回声") - A(RING6, "连续 · 测向", "合计无回声"))} dB（远端安静）/ +${f1(A(RING6, "MVDR · 实际", "合计下方") - A(RING6, "连续 · 测向", "合计下方"))} dB（双讲），压住空调出风口、扬声器这类有方向的噪声；指向用预设波束中心即可`];
@@ -237,7 +231,7 @@ const SIMA = "房间仿真 2：120 个会议室（长桌、小会议室各 60，
       ctr(`${Math.round(A2("无回声", a, "连续 · 测向")["2s内未对上%"])}%`), ctr(`${Math.round(cmp(M(n), ST1))} / ${Math.round(cmp(M(n), ST2))}`)]);
   });
   table(s, rows, 0.6, 1.8, [3.1, 1.9, 1.75, 1.75, 1.45, 2.18], [0.62, 0.48, 0.48, 0.48, 0.48, 0.48]);
-  T(s, "拾音数字：远端安静 / 双讲（扬声器在屏幕下方）", { x: 0.6, y: 4.95, w: 6, h: 0.3, fontSize: 10, color: C.gray });
+  T(s, "拾音数字：远端安静 / 双讲。远端安静 = 对方会场没人说话，只有空调与自噪声；双讲 = 对方也在说话，屏幕下方扬声器的回声（回声消除后的残留）也进了麦克风", { x: 0.6, y: 4.88, w: 12.1, h: 0.4, fontSize: 10, color: C.gray });
   const pts = [["mic_134074", "2 麦", "测向 58–72%，波束（固定或自适应）提升 ≤0.9 dB：只能做大致方向 + 单通道降噪"],
     ["mic_2A9D8F", "4 麦", "拾音接近 6 麦；小环测向弱（前墙反射），需摄像头辅助；适合低成本"],
     ["mic_2A9D8F", "6 麦", "测向与拾音都稳，换人对准最快；计算量阶段一约 26 M 次/s"]];
