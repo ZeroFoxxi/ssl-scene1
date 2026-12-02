@@ -15,7 +15,8 @@ const AB = (n) => path.join(REPO, "figures", "array_bf", n);
 const OUTD = path.join(REPO, "code", "ssl_baseline", "out");
 const J = (n) => JSON.parse(fs.readFileSync(path.join(OUTD, n), "utf-8"));
 const PL = J("screen_placement_summary.json"), BF = J("bf_array_geometry.json").results, BS = J("beam_steering_summary.json"),
-  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json"), BC = J("bf_beam_count.json");
+  ANG = J("beam_steering_angle.json"), CMP = J("bf_compute.json").rows, HE = J("bf_highfreq_elevation.json"), BC = J("bf_beam_count.json"), FI = J("bf_fi_highband.json");
+const pe = (arr, band, e) => FI._pointing[`${arr}|${band}|${e}`].mean;
 const bc = (grp, name) => BC[grp].find((r) => r.name === name);
 const pngRatio = (f) => { const b = fs.readFileSync(f); return b.readUInt32BE(20) / b.readUInt32BE(16); };    // 高 / 宽
 const img = (s, f, x, y, w) => s.addImage({ path: f, x, y, w, h: w * pngRatio(f) });
@@ -67,7 +68,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     ["mic_134074", "数量", `6 麦为主，4 麦可做低成本：6 比 4 麦拾音多 ${f1(Math.min(d64, dmv))}–${f1(Math.max(d64, dmv))} dB，环形测向 ${Math.round(Adoa(RING6, "无回声"))}% vs ${Math.round(Adoa(RING4, "无回声"))}%，计算量 ${Math.round(cmp(6, ST1))} vs ${Math.round(cmp(4, ST1))} M 次乘加/s；波束个数看尺寸不看麦数（环形约 5–6 个）；2 麦不够用`],
     ["videocam_134074", "位置与形态", `摄像头模组里的水平环形能压住屏幕下方 / 两侧扬声器的回声，双讲时拾音比下边框线阵高 ${f1(A(RING6, "离散5 · 测向", "合计下方") - A(BOT6, "离散5 · 测向", "合计下方"))} dB；测向最好的是下边框线阵；上边框线阵、两端分开不推荐`],
     ["record_voice_over_134074", "波束方向", `要可转向：人坐偏 40° 以上时不转向少 ${f1(angGain(RING6, "会议室", "40-66"))}–${f1(angGain(BOT6, "会议室", "40-66"))} dB；5 个预设波束按测向切换就够（与连续指向差 ≤0.1 dB）；阶段二稳健 MVDR 再 +${f1(A(RING6, "MVDR · 实际", "合计下方") - A(RING6, "连续 · 测向", "合计下方"))}–${f1(A(RING6, "MVDR · 实际", "合计无回声") - A(RING6, "连续 · 测向", "合计无回声"))} dB`],
-    ["speaker_C0392B", "风险", `自适应最怕说话人混进噪声估计：比不转向还差，说话人被压 ${f1(-A(RING6, "MPDR · 含说话人", "早期损失无回声"))} dB；4–8 kHz 波束变窄，5 个预设波束之间有缝，需等宽设计`],
+    ["speaker_C0392B", "风险", `自适应最怕说话人混进噪声估计：比不转向还差，说话人被压 ${f1(-A(RING6, "MPDR · 含说话人", "早期损失无回声"))} dB；4–8 kHz 波束很窄，指向偏 10° 就少 ${f1(pe("6 麦环形 r5 cm", "4–8 kHz", 10))} dB，高频段需要约 10 个预设波束、测向误差最好 ≤5°`],
   ];
   rows.forEach(([ic, h, t], i) => {
     const y = 1.8 + i * 1.24;
@@ -252,7 +253,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     `换人：测向跟踪每 0.1 s 测一次，连续 3 次一致才切换。B 开口后头 0.5 s：理想 ${f1(ri0["0–0.5s"].mean)} / ${f1(ri["0–0.5s"].mean)} dB，按测向连续指向 ${f1(rc0["0–0.5s"].mean)} / ${f1(rc["0–0.5s"].mean)} dB（远端安静 / 双讲）。`
     + `高频：5 个预设波束在 4–8 kHz 的平均损失 环形 ${fx("6 麦环形 r5 cm")["4–8 kHz"][0]} dB、线阵 ${fx("6 麦线阵 17.5 cm")["4–8 kHz"][0]} dB。栅瓣（转到 45° 时出现与主瓣相当的假波束）：4 麦线阵 17.5 cm（间距 5.8 cm）约 4 kHz 起，6 麦线阵 17.5 cm（3.5 cm）约 6 kHz 起，4 麦小环 r5（边长 7.1 cm）3–4 kHz 起。`
     + `上下：摄像头模组看说话人的仰角 10 / 50 / 90% 分位 ${HE.elev_dist[RING6].p10} / ${HE.elev_dist[RING6].p50} / ${HE.elev_dist[RING6].p90}°。`);
-  key(s, "换人后约 0.3 s 对准；4–8 kHz 波束变窄，5 个预设波束不够，要用等宽设计；上下方向不用转");
+  key(s, "换人后约 0.3 s 对准；4–8 kHz 波束很窄，5 个预设波束不够、对测向误差也更敏感；上下方向不用转");
   img(s, FIG("fig_steer_switch.png"), 0.45, 1.7, 7.7);
   const dl = f1(rc0["延迟中位s"]) === f1(rc["延迟中位s"]) ? f1(rc0["延迟中位s"]) : `${f1(rc0["延迟中位s"])}–${f1(rc["延迟中位s"])}`;
   para(s, [`换人后约 ${dl} s 对准；头 0.5 s 波束还朝着上一个人，比理想低 ${f1(ri["0–0.5s"].mean - rc["0–0.5s"].mean)}–${f1(ri0["0–0.5s"].mean - rc0["0–0.5s"].mean)} dB`,
@@ -264,10 +265,12 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     [bold("4 麦小环 r5", { color: COL.ring }), ctr(`${fx("4 麦小环 r5 cm")["0.5–4 kHz"][0]} / ${fx("4 麦小环 r5 cm")["0.5–4 kHz"][1]}`), ctr(`${fx("4 麦小环 r5 cm")["4–8 kHz"][0]} / ${fx("4 麦小环 r5 cm")["4–8 kHz"][1]}`, { bold: true })],
     [bold("6 麦线阵 17.5 cm", { color: COL.bot }), ctr(`${fx("6 麦线阵 17.5 cm")["0.5–4 kHz"][0]} / ${fx("6 麦线阵 17.5 cm")["0.5–4 kHz"][1]}`), ctr(`${fx("6 麦线阵 17.5 cm")["4–8 kHz"][0]} / ${fx("6 麦线阵 17.5 cm")["4–8 kHz"][1]}`, { bold: true, color: COL.red })]],
     8.45, 2.15, [1.7, 1.3, 1.3], [0.36, 0.38, 0.38, 0.38]);
-  para(s, ["高频段用等宽波束（限制高频指向性，各频率主瓣一样宽），或高频用 8 个波束",
+  const fiR = FI["6 麦环形 r5 cm"]["等宽（保持 2 kHz 宽度）"], fiL = FI["6 麦线阵 17.5 cm"]["等宽（保持 2 kHz 宽度）"];
+  para(s, [`指向偏 10°：0.5–4 kHz 少 ${f1(pe("6 麦环形 r5 cm", "0.5–4 kHz", 10))} dB，4–8 kHz 少 ${f1(pe("6 麦环形 r5 cm", "4–8 kHz", 10))} dB（环形）→ 高频段需要约 10 个预设波束，测向误差最好 ≤5°（偏 5° 少 ${f1(pe("6 麦环形 r5 cm", "4–8 kHz", 5))} dB）`,
+    `等宽设计（最小二乘拟合 2 kHz 的方向图）：线阵可行（${fiL["K≤1dB"]} 个波束、增益 ${f1(fiL.steer_gain_dB)} dB）；6 麦环形不行（增益只剩 ${f1(fiR.steer_gain_dB)} dB、假方向比主瓣高 ${f1(fiR.worst_sidelobe_dB_at60)} dB）`,
     `栅瓣（假方向，转到 ±60°）：6 麦线阵 17.5 cm 约 ${f1(bc("candidates", "6 麦线阵 17.5 cm").grating_free_hz / 1000)} kHz 起，6 麦环形 r5 约 ${f1(bc("candidates", "6 麦环形 r5 cm").grating_free_hz / 1000)} kHz 起（r4 推到 ${f1(bc("ring6_radius", "6 麦环形 r4 cm").grating_free_hz / 1000)} kHz），4 麦小环 r5 约 ${f1(bc("candidates", "4 麦小环 r5 cm").grating_free_hz / 1000)} kHz 起`,
     `上下：说话人仰角中位 ${HE.elev_dist[RING6].p50}°，环形按水平面设计、仰角到 −20° 损失 ≤0.7 dB；只有离屏很近（−30°）的人在 8 kHz 少 2–4 dB`],
-    8.45, 3.85, 4.35, 2.6, { fontSize: 11 });
+    8.45, 3.8, 4.4, 2.95, { fontSize: 10, paraSpaceAfter: 3 });
 }
 
 // 12 数量：2 / 4 / 6 麦
@@ -316,7 +319,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   T(s, "→ 环形 5 个够；线阵要 5–8 个；4 麦与 6 麦需要的个数相同", { x: 6.35, y: 5.05, w: 2.6, h: 1.4, fontSize: 11, bold: true, color: COL.ring });
   const pts = [["尺寸 → 个数", `波束宽度由孔径决定：同为 17.5 cm 线阵，3 麦到 8 麦都要 ${K(lin(3))}–${K(lin(8))} 个；麦克风间距不变、麦越多阵列越长，才需要更多（2 / 4 / 6 麦：${K(sp(2))} / ${K(sp(4))} / ${K(sp(6))} 个）`],
     ["麦数 → 质量", `环形 r5 从 4 麦到 6 麦：增益 ${f1(Gn(ring(4)))} → ${f1(Gn(ring(6)))} dB，假方向从 ${f1(ring(4).grating_free_hz / 1000)} 推到 ${f1(ring(6).grating_free_hz / 1000)} kHz，自适应能压的干扰方向 3 → 5 个`],
-    ["高频", `4–8 kHz 波束变窄，个数约翻倍（环形 ${K(ring(6), "4–8 kHz")}、线阵 ${K(lin(6), "4–8 kHz")}）；用等宽设计可保持 5–6 个`],
+    ["高频", `4–8 kHz 波束变窄，个数约翻倍（环形 ${K(ring(6), "4–8 kHz")}、线阵 ${K(lin(6), "4–8 kHz")}）；预设波束按测向选时只算选中的一个，个数多不增加计算量`],
     ["2 麦", "波束本身提升 <1 dB（房间），谈不上个数：一个朝前即可"]];
   pts.forEach(([h, t], i) => {
     const y = 1.75 + i * 1.22;
@@ -338,7 +341,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     [bold("测向优先"), cell("下边框 4–6 麦线阵 17.5 cm（接近嘴高）"), ctr(`${Math.round(Adoa(BOT4, "无回声"))}% / ${Math.round(Adoa(BOT6, "无回声"))}%`), ctr(r(BOT6)[1]), ctr(`${Math.round(cmp(4, ST1))}–${Math.round(cmp(6, ST1))}`), cell("主要用于转摄像头")],
     [bold("不推荐", { color: COL.red }), cell(`上边框线阵（测向 ${Math.round(Adoa(TOP6, "无回声"))}%、拾音 ${f1(A(TOP6, "离散5 · 测向", "合计下方"))} dB）；两端分开（有回声时测向 ${pc(P(END6)["doa_acc10_回声下方"])}）；2 麦（拾音 <1 dB）`), ctr("—"), ctr("—"), ctr("—"), cell("—")]],
     0.6, 1.75, [1.2, 4.55, 0.95, 1.95, 1.85, 1.63], [0.6, 0.48, 0.48, 0.48, 0.62]);
-  const cols = [["系统配置", C.navy, ["波束：5 个预设（±60°），4–8 kHz 用等宽设计；按测向（SRP-PHAT + 平滑）选波束",
+  const cols = [["系统配置", C.navy, ["波束：0.5–4 kHz 5 个预设（±60°），4–8 kHz 约 10 个；按测向（SRP-PHAT + 平滑）选波束",
       "回声消除：每个麦克风一路（或每个预设波束一路），不放在波束之后",
       "阶段二：稳健 MVDR，只在没人说话时更新噪声（依赖语音 / 双讲检测）"]],
     ["与结构 / 硬件确认【待确认】", COL.endfire, ["摄像头模组能否放下直径约 10 cm 的环形；外壳对后半圈的遮挡",
