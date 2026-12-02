@@ -191,12 +191,13 @@ def make_small(rng, size):
 def run_room(args):
     seed, size, layout = args[:3]
     rt_over = args[3] if len(args) > 3 else None
+    arrays = args[4] if len(args) > 4 and args[4] else ARRAYS
     rng = np.random.default_rng(seed)
     sp, en = R.load("speech_zh.wav"), R.load("tv_en.wav")
     sc = P.make_scene(rng, size) if layout == "长桌" else make_small(rng, size)
     if rt_over is not None:
         sc["rt60"] = rt_over                                       # 对照：0 = 无反射（消声）
-    cfgs = {k: v for k, v in P.mic_configs(sc["sw"]).items() if k in ARRAYS}
+    cfgs = {k: v for k, v in P.mic_configs(sc["sw"]).items() if k in arrays}
     H, idx, _ = P.all_rirs(sc, cfgs)
     conv = lambda h, s, n: np.stack([sps.fftconvolve(s, hm)[:n] for hm in h], 0)
     banks = {nm: Bank(cfgs[nm][2]) for nm in cfgs}
@@ -445,16 +446,18 @@ def main():
     ap.add_argument("--rt60", type=float, default=None, help="对照用：所有房间改用这个 RT60（0 = 消声）")
     ap.add_argument("--layouts", default=",".join(LAYOUTS))
     ap.add_argument("--sizes", default=",".join(P.SIZES))
+    ap.add_argument("--arrays", default="", help="逗号分隔的方案名（默认 ARRAYS）；房间与说话人位置不变，随机的开口时刻等会不同")
     a = ap.parse_args()
     lays = a.layouts.split(","); sizes = a.sizes.split(",")
-    jobs = [(a.seed * 1000 + 100 * LAYOUTS.index(lay) + k, size, lay, a.rt60) for lay in lays for size in sizes for k in range(a.rooms)]
+    arrs = a.arrays.split(",") if a.arrays else ARRAYS
+    jobs = [(a.seed * 1000 + 100 * LAYOUTS.index(lay) + k, size, lay, a.rt60, arrs) for lay in lays for size in sizes for k in range(a.rooms)]
     t0 = time.time(); res = {"A1": [], "A2": []}
     with Pool(a.workers) as pool:
         for i, r in enumerate(pool.imap_unordered(run_room, jobs)):
             for k in res:
                 res[k] += r[k]
             print(f"[{time.time() - t0:5.0f}s] 房间 {i + 1}/{len(jobs)}", flush=True)
-    json.dump({"setup": {"rooms_per_size_layout": a.rooms, "layouts": lays, "sizes": sizes, "rt60_override": a.rt60, "seed": a.seed, "arrays": ARRAYS, "Ks": KS, "span": SPAN, "mismatch": MIS,
+    json.dump({"setup": {"rooms_per_size_layout": a.rooms, "layouts": lays, "sizes": sizes, "rt60_override": a.rt60, "seed": a.seed, "arrays": arrs, "Ks": KS, "span": SPAN, "mismatch": MIS,
                          "band_hz": BAND, "A1": f"开口前 {T_PRE} s，说 {T_SP} s，决策窗 {T_DEC} s，评估开口后 {T_DEC}–{T_SP} s",
                          "A2": f"A 说 {A2_SP} s，停 {A2_GAP} s，B 说 {A2_SP} s；块 {BLK} s；扬声器下方",
                          "levels": "空调带内 SNR 15 dB；回声残留 0 dB；自噪声 30 dB"},
