@@ -107,11 +107,19 @@ def main():
     d = json.load(open(os.path.join(OUT, "beam_steering.json"), encoding="utf-8"))
     an = json.load(open(os.path.join(OUT, "beam_steering_anechoic.json"), encoding="utf-8"))
     fig_angle(d["A1"], an["A1"]); fig_methods(d["A1"]); fig_switch(d["A2"])
-    for lo, hi in BINS:                                                  # 图中数字打印出来，便于核对
+    ang = {}
+    for lo, hi in BINS:                                                  # 图中数字打印出来并存档（PPT 读取）
         for arr in (RING, LINE):
             for nm, rows in (("消声", an["A1"]), ("会议室", d["A1"])):
                 r = [x for x in rows if x["array"] == arr and lo <= abs(x["az"]) < hi]
-                print(f"{arr[:12]} {lo}-{hi}° {nm} n={len(r)}: 不转 {mean(r, 'gdE[不可转向]'):.2f} 转 {mean(r, 'gdE[连续 · 测向]'):.2f} 理想转 {mean(r, 'gdE[连续 · 理想]'):.2f}")
+                v = {"n": len(r), "不转": mean(r, "gdE[不可转向]"), "转": mean(r, "gdE[连续 · 测向]"), "理想转": mean(r, "gdE[连续 · 理想]")}
+                ang[f"{arr}|{nm}|{lo}-{hi}"] = {k: (round(x, 2) if isinstance(x, float) else x) for k, x in v.items()}
+                print(f"{arr[:12]} {lo}-{hi}° {nm} n={len(r)}: 不转 {v['不转']:.2f} 转 {v['转']:.2f} 理想转 {v['理想转']:.2f}")
+    for lay in ("长桌", "小会议室"):
+        for arr in (RING, LINE):
+            r = [x for x in d["A1"] if x["array"] == arr and x["layout"] == lay]
+            ang[f"{arr}|{lay}|平均"] = {"不转": round(mean(r, "gdE[不可转向]"), 2), "转": round(mean(r, "gdE[连续 · 测向]"), 2)}
+    json.dump(ang, open(os.path.join(OUT, "beam_steering_angle.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("ok")
 
 
