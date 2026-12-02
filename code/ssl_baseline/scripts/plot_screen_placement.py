@@ -55,34 +55,34 @@ def fig_layout():
     fig, ax = plt.subplots(figsize=(10, 5.2))
     w, h, zb = 1.45, 0.82, 0.0
     ax.add_patch(FancyBboxPatch((-w / 2, zb), w, h, boxstyle="round,pad=0.01,rounding_size=0.02", fc="#E9EEF4", ec="#404040", lw=2))
-    ax.text(0, zb + h / 2, "会议中屏（65 英寸示意）", ha="center", va="center", fontsize=12, color="#595959")
+    ax.text(0, zb + h / 2, "会议中屏（65 英寸示意）", ha="center", va="center", fontsize=18.6, color="#595959")
     # 上边框线阵（17.5 cm，居中，摄像头模组在它上方）
     for x in np.linspace(-0.0875, 0.0875, 6):
         ax.add_patch(Circle((x, h + 0.012), 0.008, fc="#134074", zorder=4))
-    ax.annotate("上边框线阵（居中，17.5 cm）", (-0.06, h + 0.012), (-0.95, h + 0.13), fontsize=10, color="#134074",
+    ax.annotate("上边框线阵（居中，17.5 cm）", (-0.06, h + 0.012), (-0.95, h + 0.13), fontsize=15.5, color="#134074",
                 arrowprops=dict(arrowstyle="-", color="#134074"))
     # 摄像头模组（伸出屏幕前方，位于上边框中间）
     ax.add_patch(FancyBboxPatch((-0.1, h + 0.03), 0.2, 0.08, boxstyle="round,pad=0.005", fc="#D8EFEC", ec="#2A9D8F", lw=1.5))
     ax.add_patch(Circle((0, h + 0.07), 0.018, fc="#404040"))
     for k in range(6):
         t = np.deg2rad(60 * k); ax.add_patch(Circle((0.065 * np.cos(t), h + 0.07 + 0.026 * np.sin(t)), 0.006, fc="#2A9D8F"))
-    ax.annotate("摄像头模组：小环 / 端射", (0.0, h + 0.11), (-0.25, h + 0.27), fontsize=10, color="#2A9D8F",
+    ax.annotate("摄像头模组：小环 / 端射", (0.0, h + 0.11), (-0.25, h + 0.27), fontsize=15.5, color="#2A9D8F",
                 arrowprops=dict(arrowstyle="-", color="#2A9D8F"))
     # 下边框线阵
     for x in np.linspace(-0.0875, 0.0875, 6):
         ax.add_patch(Circle((x, zb - 0.015), 0.008, fc="#5B8DB8"))
-    ax.annotate("下边框线阵（居中）", (0.09, zb - 0.015), (0.25, zb - 0.2), fontsize=10, color="#5B8DB8", arrowprops=dict(arrowstyle="-", color="#5B8DB8"))
+    ax.annotate("下边框线阵（居中）", (0.09, zb - 0.015), (0.25, zb - 0.2), fontsize=15.5, color="#5B8DB8", arrowprops=dict(arrowstyle="-", color="#5B8DB8"))
     # 两端
     for s_ in (-1, 1):
         for g in (-0.035, 0.0, 0.035):
             ax.add_patch(Circle((s_ * (w / 2 - 0.08) + g, h + 0.012), 0.008, fc="#8C96A3"))
-    ax.annotate("两端（每角 1–3 个）", (w / 2 - 0.08, h + 0.02), (0.5, h + 0.13), fontsize=10, color="#5F6B78", arrowprops=dict(arrowstyle="-", color="#8C96A3"))
+    ax.annotate("两端（每角 1–3 个）", (w / 2 - 0.08, h + 0.02), (0.5, h + 0.13), fontsize=15.5, color="#5F6B78", arrowprops=dict(arrowstyle="-", color="#8C96A3"))
     # 扬声器
     for s_ in (-1, 1):
         ax.add_patch(Rectangle((s_ * (w / 2 - 0.15) - 0.05, zb - 0.09), 0.1, 0.05, fc="#C0392B", alpha=0.75))
         ax.add_patch(Rectangle((s_ * (w / 2 + 0.06) - 0.025, zb + h / 2 - 0.08), 0.05, 0.16, fc="#C0392B", alpha=0.35))
-    ax.text(-(w / 2 - 0.15), zb - 0.16, "扬声器（下方）", ha="center", fontsize=9.5, color="#C0392B")
-    ax.text(-(w / 2 + 0.09), zb + h / 2 - 0.16, "扬声器\n（两侧）", ha="right", va="top", fontsize=9.5, color="#C0392B")
+    ax.text(-(w / 2 - 0.15), zb - 0.16, "扬声器（下方）", ha="center", fontsize=14.7, color="#C0392B")
+    ax.text(-(w / 2 + 0.09), zb + h / 2 - 0.16, "扬声器\n（两侧）", ha="right", va="top", fontsize=14.7, color="#C0392B")
     ax.set_xlim(-1.05, 1.05); ax.set_ylim(-0.3, h + 0.33); ax.set_aspect("equal"); ax.axis("off")
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_place_layout.png"), dpi=170); plt.close(fig)
 
