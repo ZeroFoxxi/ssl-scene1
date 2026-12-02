@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<!-- saved from url=(0154)file:///C:/Users/L84469~1/AppData/Local/Temp/%7B7508DEC4-57CB-4807-B708-7ED9B5EADD08%7D/%7B2FA9AD6D-6F8A-41F4-86E4-EF7C0DE9385F%7D/camera_assist_demo.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="zxh">
+<title>耳机摄像头辅助听清 演示</title>
+<style>
+:root{
+  --bg:#F4F7FA; --card:#FFFFFF; --ink:#1F2A37; --muted:#5B6B79; --line:#DCE4EC;
+  --blue-l:#E1EFFA; --blue-h:#9CCBEE; --blue:#4F9BD9;
+  --green-l:#E3F4E8; --green-h:#A8DDB8;
+  --orange-l:#FFEBD2; --orange-h:#FDBA74; --orange:#F5A04A; --orange-d:#B45309;
+  --teal:#00897B; --gray:#8A97A3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.app{max-width:1640px;margin:0 auto;padding:8px 24px 8px;display:flex;flex-direction:column;gap:8px;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.hbtns .tag{font-size:13px}
+a.lnk{font-size:14px;color:var(--teal);text-decoration:none;border:1px solid var(--green-h);background:var(--green-l);border-radius:999px;padding:4px 12px;white-space:nowrap}
+a.lnk:hover{background:var(--green-h)}
+header{flex-wrap:nowrap}
+.hd{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:15px}
+.tag{font-size:14px;background:var(--orange-l);border:1px solid var(--orange-h);padding:4px 12px;border-radius:999px;color:var(--orange-d);white-space:nowrap}
+
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl>label,.ctl>.lab{font-size:15px;color:var(--muted);white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--orange-h);font-weight:700}
+.seg button:hover:not(.on){background:var(--blue-l)}
+button.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+button.btn:hover{background:var(--blue-l)}
+button.btn.on{background:var(--green-h);font-weight:700}
+.switch{position:relative;width:48px;height:26px;border-radius:999px;background:#c7d1db;border:0;cursor:pointer;padding:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on{background:var(--teal)}
+.switch.on::after{left:25px}
+input[type=range]{width:78px;accent-color:var(--teal)}
+.val{min-width:46px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+
+.camstrip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;display:flex;align-items:stretch;gap:16px}
+.cs-title{flex:0 0 250px;display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:15px;line-height:1.3}
+.cs-title small{font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.cs-cells{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;min-width:0}
+.cs{border:1.5px solid var(--line);border-radius:10px;padding:3px 10px 4px;background:#f6f9fc;position:relative;transition:all .25s;min-width:0}
+.cs:not(:last-child)::after{content:"▶";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:12px}
+.cs .r1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cs .t{font-weight:700;font-size:15px}
+.cs .f{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:2px 10px;border-radius:10px;background:#e9eef3;color:var(--muted);white-space:nowrap;min-width:92px}
+.cs .f b{font-size:15px;font-weight:800}
+.cs .f small{font-size:11.5px;font-weight:600}
+.cs .f.sleep{background:#e9eef3;color:#5B6B79}
+.cs .f.low{background:#CFE6F7;color:#1e4e79}
+.cs .f.high{background:#F5A04A;color:#3b1d00;box-shadow:0 0 0 2px rgba(245,160,74,.35)}
+.cs .a{font-size:13px;color:var(--muted)}
+.cs.active{background:var(--orange-l);border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,160,74,.25)}
+.cs.active .a{color:var(--orange-d)}
+.cs.done{background:var(--green-l);border-color:var(--green-h)}
+.cs.fail{background:#fee2e2;border-color:#fca5a5}
+.cs.fail .f{background:#fecaca !important;color:#7f1d1d !important;box-shadow:none !important}
+.camstrip.off .cs{opacity:.45}
+.main{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:420px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.card h2{font-size:18px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-weight:400;color:var(--muted);font-size:14px}
+.fig{position:relative;min-height:0;min-width:0}
+.card>.fig{flex:1}
+.fig svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.figrow{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;flex:1;min-height:0}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.side .legend{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:2px 18px;font-size:13.5px}
+.side .cover{grid-column:1/-1;display:flex;align-items:center}
+.legend{font-size:14px;color:var(--muted);display:flex;gap:4px 18px;flex-wrap:wrap}
+i.lg{display:inline-block;vertical-align:middle;margin-right:6px;border-radius:50%}
+i.dot{width:9px;height:9px;background:#00897B}
+i.ringg{width:18px;height:18px;border:3px dashed #00897B}
+i.ringo{width:18px;height:18px;border:4px solid #F5A04A}
+.cover{font-size:15.5px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--blue-l)}
+.cover.warn{background:var(--orange-l);color:var(--orange-d)}
+.derived{font-size:13.5px;color:var(--ink);background:#F3F8FD;border:1px dashed var(--blue-h);border-radius:8px;padding:2px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e9eef3;color:var(--muted)}
+.chip.live{background:var(--green-h);color:#14532d}
+.chip.hot{background:var(--orange-h);color:#7c2d12}
+.chip.bad{background:#fecaca;color:#7f1d1d}
+
+.pipe{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px 8px;display:flex;flex-direction:column;gap:5px}
+.narr{font-size:18px;font-weight:700;min-height:26px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.step{border:1.5px solid var(--line);border-radius:10px;padding:3px 8px 4px;background:#f6f9fc;transition:all .25s;position:relative;min-width:0}
+.step .n{font-size:13px;color:var(--muted)}
+.step .t{font-size:16px;font-weight:700}
+.step .a{font-size:13px;color:var(--muted);line-height:1.3}
+.step .k{position:absolute;right:6px;top:5px;font-size:11px;padding:1px 6px;border-radius:999px;background:#e9eef3;color:var(--muted)}
+.step.active{background:var(--orange-l);border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,160,74,.25)}
+.step.active .n,.step.active .a{color:var(--orange-d)}
+.step.done{background:var(--green-l);border-color:var(--green-h)}
+.step.done .n::after{content:" ✓";color:#15803d;font-weight:700}
+.step.skip{background:repeating-linear-gradient(45deg,#f1f4f7,#f1f4f7 6px,#e8edf2 6px,#e8edf2 12px);opacity:.7}
+.step.skip .n::after{content:" 未启用"}
+.step.fail{background:#fee2e2;border-color:#fca5a5}
+.step.fail .n,.step.fail .a{color:#991b1b}
+.step.fail .n::after{content:" 失败";font-weight:700}
+
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.res{border-radius:12px;padding:6px 16px;display:flex;align-items:center;gap:16px;border:1.5px solid var(--line);background:var(--card)}
+.res.a{background:var(--blue-l);border-color:var(--blue-h)}
+.res.b{background:var(--orange-l);border-color:var(--orange-h)}
+.res .big{font-size:40px;font-weight:800;min-width:56px;text-align:center;line-height:1}
+.res .h{font-size:17px;font-weight:700}
+.res .d{font-size:15px;color:var(--ink)}
+.res .ok{color:#15803d;font-weight:700}
+.res .bad{color:#b91c1c;font-weight:700}
+footer{font-size:13px;color:var(--muted)}
+.byline{font-size:14px;font-weight:800;background:var(--blue-l);border:1.5px solid var(--blue-h);color:#1e4e79;padding:3px 14px;border-radius:999px;white-space:nowrap;letter-spacing:.5px}
+.sign{position:fixed;right:16px;bottom:8px;font-size:14px;font-weight:700;color:#1e4e79;background:var(--blue-l);border:1px solid var(--blue-h);padding:2px 12px;border-radius:999px;pointer-events:none;letter-spacing:.5px}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px}
+@media (max-width:1100px){.main,.results{grid-template-columns:1fr}.main{grid-template-rows:none}.steps{grid-template-columns:repeat(4,1fr)}.figrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd">
+      <h1>耳机摄像头辅助听清：演示</h1><span class="byline">作者：zxh</span>
+      <span class="sub">场景：A 正对你，B 在左、C 在右，挨得很近，只靠声音分不清谁在说</span>
+    </div>
+    <div class="hbtns">
+      <a class="lnk" href="file:///C:/Users/L84469~1/AppData/Local/Temp/%7B7508DEC4-57CB-4807-B708-7ED9B5EADD08%7D/%7B2FA9AD6D-6F8A-41F4-86E4-EF7C0DE9385F%7D/camera_assist_cocktail.html" title="很多人同时说话的大房间">鸡尾酒会场景 →</a>
+      <button class="btn" id="btnAuto">▶ 自动演示</button>
+      <button class="btn" id="btnPause">⏸ 暂停</button>
+      <button class="btn" id="btnStep">单步 ▶</button>
+      <div class="tag">演示动画 · 数据为模拟，不是实测结果</div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="ctl"><span class="lab">场景</span>
+      <div class="seg" id="segMode">
+        <button data-m="single" class="on" title="只有一个人在说话">单人说话</button><button data-m="multi" title="一个人在跟你说话，另外两人在互相聊天">多人互聊</button>
+      </div>
+    </div>
+    <div class="ctl"><span class="lab" id="labSpeaker">谁在说话</span>
+      <div class="seg" id="segSpeaker">
+        <button data-s="" class="on">无</button><button data-s="A">A</button><button data-s="B">B</button><button data-s="C">C</button>
+      </div>
+    </div>
+    <div class="ctl"><span class="lab">摄像头辅助</span><button class="switch on" id="swCam" aria-label="摄像头辅助开关"></button></div>
+    <div class="ctl"><label for="rngDist">距离</label><input type="range" id="rngDist" min="0.5" max="5" step="0.1" value="2"><span class="val" id="valDist">2.0 m</span></div>
+    <div class="ctl"><label for="rngErr" title="声源定位误差（2米处）">声源误差</label><input type="range" id="rngErr" min="4" max="30" value="14"><span class="val" id="valErr">±14°</span></div>
+    <div class="ctl"><label for="rngSp" title="相邻两人的实际间隔">人间隔</label><input type="range" id="rngSp" min="0.2" max="1.2" step="0.05" value="0.45"><span class="val" id="valSp">0.45 m</span></div>
+  </div>
+
+  <section class="camstrip" id="camstrip">
+    <div class="cs-title">摄像头：算法与帧率怎么变<small>仅唇动 20–25 帧/秒有公开依据，其余为设想</small></div>
+    <div class="cs-cells" id="csCells"><div class="cs active"><div class="r1"><span class="t">待机：休眠</span><span class="f sleep" data-w="&lt;b&gt;休眠&lt;/b&gt;&lt;small&gt;0 帧/秒&lt;/small&gt;"><b>休眠</b><small>0 帧/秒</small></span></div><div class="a">不运行视觉算法，只开麦克风</div></div><div class="cs"><div class="r1"><span class="t">③ 找人</span><span class="f low" data-w="&lt;b&gt;低帧率&lt;/b&gt;&lt;small&gt;数值待测&lt;/small&gt;"><b>低帧率</b><small>数值待测</small></span></div><div class="a">人脸检测、跟踪、确认</div></div><div class="cs"><div class="r1"><span class="t">④⑤ 确认谁在说</span><span class="f high" data-w="&lt;b&gt;高帧率&lt;/b&gt;&lt;small&gt;约 20–25 帧/秒&lt;/small&gt;"><b>高帧率</b><small>约 20–25 帧/秒</small></span></div><div class="a">说话人检测（唇动）+ 单目取方向</div></div><div class="cs"><div class="r1"><span class="t">锁定后：跟踪</span><span class="f low" data-w="&lt;b&gt;低帧率&lt;/b&gt;&lt;small&gt;数值待测&lt;/small&gt;"><b>低帧率</b><small>数值待测</small></span></div><div class="a">人脸跟踪，定期再确认唇动</div></div></div>
+  </section>
+
+  <div class="main">
+    <section class="card">
+      <h2>俯视图 <small id="derived">距离 2.0 m · 声源误差 ±14° · 相邻两人夹角 12.7° · 人脸大小 ×1.0（相对2米）</small></h2>
+      <div class="figrow">
+        <div class="fig"><svg id="top" viewBox="70 36 500 424" role="img" aria-label="俯视图"><rect x="0" y="0" width="640" height="460" rx="10" fill="#F3F8FD"></rect><path fill="none" stroke="#DCE4EC" stroke-width="1.2" d="M217.80900235343626 341 A118 118 0 0 1 422.19099764656374 341"></path><text font-size="12" fill="#8A97A3" text-anchor="end" x="218.17356643850508" y="334.0152373904519">1 m</text><path fill="none" stroke="#DCE4EC" stroke-width="1.2" d="M184.90003700962757 322 A156 156 0 0 1 455.09996299037243 322"></path><text font-size="12" fill="#8A97A3" text-anchor="end" x="186.67013868141348" y="312.76590705856347">2 m</text><path fill="none" stroke="#DCE4EC" stroke-width="1.2" d="M151.9910716658189 303 A194 194 0 0 1 488.00892833418106 303"></path><text font-size="12" fill="#8A97A3" text-anchor="end" x="155.1667109243219" y="291.5165767266751">3 m</text><path fill="none" stroke="#DCE4EC" stroke-width="1.2" d="M119.08210632201025 284 A232 232 0 0 1 520.9178936779897 284"></path><text font-size="12" fill="#8A97A3" text-anchor="end" x="123.6632831672303" y="270.26724639478675">4 m</text><path fill="none" stroke="#DCE4EC" stroke-width="1.2" d="M86.17314097820159 265 A270 270 0 0 1 553.8268590217984 265"></path><text font-size="12" fill="#8A97A3" text-anchor="end" x="92.15985541013873" y="249.01791606289837">5 m</text><line stroke="#9CCBEE" stroke-width="2" stroke-dasharray="3 5" x1="320" y1="400" x2="168.30212411397673" y2="219.21351142392118" opacity="0"></line><line stroke="#9CCBEE" stroke-width="2" stroke-dasharray="3 5" x1="320" y1="400" x2="471.69787588602327" y2="219.21351142392118" opacity="0"></line><text font-size="13" fill="#4F9BD9" text-anchor="end" x="232.10150011596318" y="304.780675720311" opacity="0">摄像头视野</text><path fill="rgba(0,137,123,.16)" stroke="#00897B" stroke-width="1.6" stroke-dasharray="7 5" opacity="0"></path><text font-size="14" font-weight="700" fill="#00897B" text-anchor="end" opacity="0"></text><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><circle r="3.2" fill="#00897B" opacity="0"></circle><path fill="rgba(245,160,74,.55)" stroke="#F5A04A" stroke-width="2" opacity="0"></path><text font-size="15" font-weight="800" fill="#B45309" text-anchor="middle" opacity="0"></text><line stroke="#F5A04A" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round" opacity="0"></line><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5B6B79"></path></marker></defs><g transform="translate(320,244)"><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="#8A97A3"></circle><text text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="#fff">A</text><line stroke="#5B6B79" stroke-width="3" marker-end="url(#ah)" opacity="0"></line></g><g transform="translate(285.7560975609756,247.8048780487805)"><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="#8A97A3"></circle><text text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="#fff">B</text><line stroke="#5B6B79" stroke-width="3" marker-end="url(#ah)" opacity="0"></line></g><g transform="translate(354.2439024390244,247.8048780487805)"><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="none" stroke="#F5A04A" stroke-width="2.5" opacity="0"></circle><circle r="22" fill="#8A97A3"></circle><text text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="#fff">C</text><line stroke="#5B6B79" stroke-width="3" marker-end="url(#ah)" opacity="0"></line></g><circle r="32" fill="none" stroke="#00897B" stroke-width="4" stroke-dasharray="6 4" opacity="0"></circle><circle r="34" fill="none" stroke="#F5A04A" stroke-width="6" opacity="0"></circle><g opacity="0"><rect x="-48" y="-12" width="96" height="24" rx="12" fill="#00897B"></rect><text text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#fff"></text></g><g opacity="0"><rect x="-64" y="-12" width="128" height="24" rx="12" fill="#F5A04A"></rect><text text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#3b1d00"></text></g><g opacity="0"><rect x="-35" y="-12" width="70" height="24" rx="12" fill="#c7d1db"></rect><text text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#1f2a37"></text></g><g opacity="0"><rect x="-35" y="-12" width="70" height="24" rx="12" fill="#c7d1db"></rect><text text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#1f2a37"></text></g><circle cx="320" cy="400" r="24" fill="#4F9BD9"></circle><text x="320" y="400" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="800" fill="#fff">你</text><text x="320" y="442" text-anchor="middle" font-size="14" fill="#5B6B79">佩戴者（耳机）</text></svg></div>
+        <div class="side">
+          <div class="cover" id="cover">点击上方 A / B / C，让一个人开始说话</div>
+          <div class="legend">
+            <span id="legRole" style="display:none"><i class="lg dot" style="background:#F5A04A"></i>橙：对你说话　<i class="lg dot" style="background:#4F9BD9"></i>蓝：互聊（干扰）　箭头：面朝方向</span>
+            <span><i class="lg dot"></i>每次声音方向估计</span>
+            <span><i class="lg ringg"></i>只靠声音的猜测（每0.5秒更新，会跳）</span>
+            <span><i class="lg ringo"></i>加摄像头后选定的目标（约6秒后出现）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>摄像头画面（模拟） <span class="chips"><span class="chip live" id="faceChip">人脸大小正常</span><span class="chip" id="camChip">休眠</span></span></h2>
+      <div class="fig"><svg id="cam" viewBox="0 0 640 360" role="img" aria-label="摄像头画面"><defs><lineargradient id="bgcam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#46535f"></stop><stop offset="100%" stop-color="#242c34"></stop></lineargradient></defs><rect x="0" y="0" width="640" height="360" rx="10" fill="url(#bgcam)"></rect><g transform="translate(320,176) scale(0.78)" opacity="1"><ellipse cx="0" cy="128" rx="72" ry="46" fill="#5d6c7b"></ellipse><rect x="-14" y="36" width="28" height="26" fill="#E8C3A0"></rect><g transform="scale(1,1)"><circle cx="0" cy="0" r="52" fill="#F3D3B5" stroke="#C9A27E" stroke-width="2"></circle><path d="M-52 -6 A52 52 0 0 1 52 -6 Q30 -34 0 -30 Q-30 -34 -52 -6 Z" fill="#3b2f2a"></path><circle cx="-18" cy="-6" r="4.5" fill="#2b2b2b"></circle><circle cx="18" cy="-6" r="4.5" fill="#2b2b2b"></circle><path d="M0 0 L-5 14 L5 14 Z" fill="#E3B896" transform="translate(0,0)"></path><ellipse cx="0" cy="26" rx="14" ry="2" fill="#7A2E2E"></ellipse></g><rect x="-66" y="-68" width="132" height="150" rx="6" fill="none" stroke-width="3" opacity="0" stroke="#9CCBEE" stroke-dasharray="0"></rect><text x="-62" y="-76" font-size="16" font-weight="800" fill="#e6eef5" opacity="0">人脸 A</text><rect x="-66" y="90" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="90" width="10.263032344310767" height="12" rx="6" fill="#F5A04A" opacity="0"></rect><text x="0" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" opacity="0">嘴动 0.08</text><rect x="-66" y="132" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="132" width="125.95140286693847" height="12" rx="6" fill="#4F9BD9" opacity="0"></rect><text x="0" y="164" text-anchor="middle" font-size="15" font-weight="700" fill="#9CCBEE" opacity="0">面向我 0.95</text></g><g transform="translate(218.55693206544146,176) scale(0.78)" opacity="1"><ellipse cx="0" cy="128" rx="72" ry="46" fill="#5d6c7b"></ellipse><rect x="-14" y="36" width="28" height="26" fill="#E8C3A0"></rect><g transform="scale(1,1)"><circle cx="0" cy="0" r="52" fill="#F3D3B5" stroke="#C9A27E" stroke-width="2"></circle><path d="M-52 -6 A52 52 0 0 1 52 -6 Q30 -34 0 -30 Q-30 -34 -52 -6 Z" fill="#7a4b2a"></path><circle cx="-18" cy="-6" r="4.5" fill="#2b2b2b"></circle><circle cx="18" cy="-6" r="4.5" fill="#2b2b2b"></circle><path d="M0 0 L-5 14 L5 14 Z" fill="#E3B896" transform="translate(0,0)"></path><ellipse cx="0" cy="26" rx="14" ry="2" fill="#7A2E2E"></ellipse></g><rect x="-66" y="-68" width="132" height="150" rx="6" fill="none" stroke-width="3" opacity="0" stroke="#9CCBEE" stroke-dasharray="0"></rect><text x="-62" y="-76" font-size="16" font-weight="800" fill="#e6eef5" opacity="0">人脸 B</text><rect x="-66" y="90" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="90" width="8.14979948716123" height="12" rx="6" fill="#F5A04A" opacity="0"></rect><text x="0" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" opacity="0">嘴动 0.06</text><rect x="-66" y="132" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="132" width="123.52543667378652" height="12" rx="6" fill="#4F9BD9" opacity="0"></rect><text x="0" y="164" text-anchor="middle" font-size="15" font-weight="700" fill="#9CCBEE" opacity="0">面向我 0.94</text></g><g transform="translate(421.44306793455854,176) scale(0.78)" opacity="1"><ellipse cx="0" cy="128" rx="72" ry="46" fill="#5d6c7b"></ellipse><rect x="-14" y="36" width="28" height="26" fill="#E8C3A0"></rect><g transform="scale(1,1)"><circle cx="0" cy="0" r="52" fill="#F3D3B5" stroke="#C9A27E" stroke-width="2"></circle><path d="M-52 -6 A52 52 0 0 1 52 -6 Q30 -34 0 -30 Q-30 -34 -52 -6 Z" fill="#1f2a37"></path><circle cx="-18" cy="-6" r="4.5" fill="#2b2b2b"></circle><circle cx="18" cy="-6" r="4.5" fill="#2b2b2b"></circle><path d="M0 0 L-5 14 L5 14 Z" fill="#E3B896" transform="translate(0,0)"></path><ellipse cx="0" cy="26" rx="14" ry="2" fill="#7A2E2E"></ellipse></g><rect x="-66" y="-68" width="132" height="150" rx="6" fill="none" stroke-width="3" opacity="0" stroke="#9CCBEE" stroke-dasharray="0"></rect><text x="-62" y="-76" font-size="16" font-weight="800" fill="#e6eef5" opacity="0">人脸 C</text><rect x="-66" y="90" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="90" width="7.4393591822982925" height="12" rx="6" fill="#F5A04A" opacity="0"></rect><text x="0" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" opacity="0">嘴动 0.06</text><rect x="-66" y="132" width="132" height="12" rx="6" fill="rgba(255,255,255,.22)" opacity="0"></rect><rect x="-66" y="132" width="122.82293535776354" height="12" rx="6" fill="#4F9BD9" opacity="0"></rect><text x="0" y="164" text-anchor="middle" font-size="15" font-weight="700" fill="#9CCBEE" opacity="0">面向我 0.93</text></g><rect x="0" y="0" width="640" height="360" rx="10" fill="#10151a" opacity="0.82"></rect><text x="320" y="180" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="700" fill="#cfd8e0">摄像头休眠（省电）</text><text x="320" y="340" text-anchor="middle" font-size="17" font-weight="800" fill="#fca5a5"></text><circle cx="26" cy="26" r="7" fill="#ef4444" opacity="0"></circle></svg></div>
+      <div class="legend"><span>人脸为示意图。距离远→人脸变小、检测变差；太近→旁边的人超出视野（趋势为假设，非实测）</span></div>
+    </section>
+  </div>
+
+  <section class="results">
+    <div class="res a"><div class="big" id="gA">—</div><div><div class="h">只用声音（耳机自己）</div><div class="d" id="dA">等待有人说话</div></div></div>
+    <div class="res b"><div class="big" id="gB">—</div><div><div class="h">声音 + 摄像头</div><div class="d" id="dB">待机：摄像头休眠，只开麦克风</div></div></div>
+  </section>
+
+  <section class="pipe">
+    <div class="narr" id="narr">待机：只开麦克风，摄像头休眠，等有人说话</div>
+    <div class="steps" id="steps"><div class="step"><span class="k">算法</span><div class="n">①</div><div class="t">触发</div><div class="a">语音活动检测</div></div><div class="step"><span class="k">算法</span><div class="n">②</div><div class="t">听方向</div><div class="a">声源定位（DOA）</div></div><div class="step"><span class="k">算法</span><div class="n">③</div><div class="t">找人</div><div class="a">人脸检测、跟踪</div></div><div class="step"><span class="k">算法</span><div class="n">④</div><div class="t">谁在说</div><div class="a">说话人检测（唇动）</div></div><div class="step"><span class="k">几何</span><div class="n">⑤</div><div class="t">定方向</div><div class="a">单目取方向</div></div><div class="step"><span class="k">规则</span><div class="n">⑥</div><div class="t">融合</div><div class="a">声音给范围，画面选人</div></div><div class="step"><span class="k">算法</span><div class="n">⑦</div><div class="t">增强</div><div class="a">波束成形</div></div><div class="step"><span class="k">算法</span><div class="n">⑧</div><div class="t">收尾</div><div class="a">后处理网络</div></div></div>
+  </section>
+
+  <footer>
+    快捷键：<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> A/B/C 说话，<kbd>0</kbd> 静音，<kbd>空格</kbd> 暂停，<kbd>→</kbd> 单步，<kbd>C</kbd> 开关摄像头，<kbd>M</kbd> 切换场景，<kbd>A</kbd> 自动演示，<kbd>F11</kbd> 全屏。
+    声源误差、唇动得分、距离的影响等均为说明趋势的模拟/设想值，非实测。
+  </footer>
+</div>
+<div class="sign">作者：zxh</div>
+
+<script>
+(function(){
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in (attrs||{})) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const rad = d => d*Math.PI/180;
+function gauss(){ let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+
+/* ---------- 状态 ---------- */
+// dist：耳机到说话人的距离（米）；base：2米处的声源误差（度）；spacing：相邻两人的实际间隔（米）
+// err / sep 由它们换算：err=有效声源误差（度），sep=相邻两人相对耳机的夹角（度）
+const S = { mode:'single', speaker:null, t:0, paused:false, cam:true, dist:2, base:14, spacing:0.45, err:14, sep:12.7,
+            auto:false, autoI:0, autoT:0, target:null, latched:false };
+const NAMES = ['A','B','C'];
+const FOV = 40;                                   // 摄像头水平视野：左右各 40°（假设）
+const bear = n => n==='A' ? 0 : (n==='B' ? -S.sep : S.sep);
+let est = [];                                     // 声源方向估计
+let lip = {A:.08,B:.08,C:.08};                    // 唇动得分（模拟）
+let lipAcc = {A:0,B:0,C:0}, lipN = 0;
+let clock = 0, estTimer = 0, gTimer = 0, gVal = null;
+function recalc(){
+  S.err = clamp(S.base*Math.sqrt(S.dist/2), 3, 45);          // 假设：误差随距离的平方根增大
+  S.sep = Math.atan(S.spacing/S.dist)*180/Math.PI;           // 距离越远，相邻两人夹角越小
+}
+function camConf(){ return S.dist<=2.5 ? 1 : Math.max(0.1, 1-(S.dist-2.5)/2.2); }   // 假设：2.5米以内正常，约4.3米以上检测失效
+const faceScale = () => clamp(0.78*2/S.dist, 0.26, 1.0);      // 人脸在画面中的相对大小
+// ---- 场景：single=只有一人说话；multi=speaker 在对你说话，另外两人互相聊天 ----
+const others = () => NAMES.filter(n=>n!==S.speaker);
+function talking(n){                                           // 此刻谁在张嘴说话（模拟）
+  if(!S.speaker) return false;
+  if(S.mode!=='multi') return n===S.speaker;
+  if(n===S.speaker) return Math.sin(clock*2.3) > -0.55;        // 跟你说话的人：偶尔停顿
+  const ph = Math.sin(clock*1.7 + (n===others()[0] ? 0 : Math.PI));
+  return ph > -0.2;                                            // 另两人：轮流说，偶有重叠
+}
+function yawOf(n){                                             // 头的朝向（度，正=朝右）
+  if(S.mode!=='multi' || !S.speaker || n===S.speaker) return 0;
+  const o = others().find(x=>x!==n);
+  return bear(o) > bear(n) ? 38 : -38;                         // 另两人彼此相对
+}
+function orientOf(n){                                          // “面向我”的得分 0~1（模拟）
+  const conf = camConf();
+  const facing = (S.mode!=='multi' || n===S.speaker);
+  const v = facing ? 0.95-0.25*(1-conf) : 0.16+0.3*(1-conf);
+  return clamp(v + 0.02*Math.sin(clock*5+n.charCodeAt(0)), 0, 1);
+}
+const coneHalf = () => S.mode==='multi' ? S.err + S.sep : S.err;   // 多人时声音范围要把三个人都罩住
+const inFov = n => Math.abs(bear(n)) <= FOV;
+const vis = n => camConf()>0.2 && inFov(n);                   // 能被检测到
+
+/* ---------- 流程（与 PPT 第20页一致） ---------- */
+const STEPS = [
+  {n:'①',t:'触发',a:'语音活动检测',k:'算法'},
+  {n:'②',t:'听方向',a:'声源定位（DOA）',k:'算法'},
+  {n:'③',t:'找人',a:'人脸检测、跟踪',k:'算法'},
+  {n:'④',t:'谁在说',a:'说话人检测（唇动）',k:'算法'},
+  {n:'⑤',t:'定方向',a:'单目取方向',k:'几何'},
+  {n:'⑥',t:'融合',a:'声音给范围，画面选人',k:'规则'},
+  {n:'⑦',t:'增强',a:'波束成形',k:'算法'},
+  {n:'⑧',t:'收尾',a:'后处理网络',k:'算法'}
+];
+const TL_CAM = [0,0.8,2.0,3.2,5.0,5.8,6.6,7.6];
+const TL_MULTI = [0,0.8,2.0,3.2,5.4,6.2,7.0,8.0];     // 多人场景：第④步更长（先看嘴动，再看朝向）
+const TL_NOCAM = [0,0.8,null,null,null,null,2.0,3.0];
+const tlCam = () => S.mode==='multi' ? TL_MULTI : TL_CAM;
+function bounds(){ return (S.cam ? tlCam() : TL_NOCAM).filter(x=>x!==null); }
+function curStep(){
+  if(!S.speaker) return 0;
+  const tl = S.cam ? tlCam() : TL_NOCAM;
+  let s = 1;
+  for(let i=0;i<8;i++){ if(tl[i]!==null && S.t>=tl[i]) s = i+1; }
+  return s;
+}
+function camFailed(){
+  if(!S.cam || !S.speaker) return false;
+  if(curStep()>=3 && camConf()<=0.2) return true;        // 人脸太小，检测失败
+  return S.latched && S.target===null;                   // 范围内没有能看见的人
+}
+
+/* ---------- 俯视图 ---------- */
+const W = {x:320, y:400};
+let R = 170;                                    // 说话人在图上的半径，由距离决定
+const top = $('#top');
+el('rect',{x:0,y:0,width:640,height:460,rx:10,fill:'#F3F8FD'},top);
+const arcs = [], arcT = [];
+for(let k=1;k<=5;k++){
+  arcs.push(el('path',{fill:'none',stroke:'#DCE4EC','stroke-width':1.2},top));
+  arcT.push(el('text',{'font-size':12,fill:'#8A97A3','text-anchor':'end'},top));
+}
+const fovL = el('line',{stroke:'#9CCBEE','stroke-width':2,'stroke-dasharray':'3 5'},top);
+const fovR = el('line',{stroke:'#9CCBEE','stroke-width':2,'stroke-dasharray':'3 5'},top);
+const fovT = el('text',{'font-size':13,fill:'#4F9BD9','text-anchor':'middle'},top); fovT.textContent='摄像头视野';
+const cone = el('path',{fill:'rgba(0,137,123,.16)',stroke:'#00897B','stroke-width':1.6,'stroke-dasharray':'7 5'},top);
+const coneT = el('text',{'font-size':14,'font-weight':700,fill:'#00897B','text-anchor':'end'},top);
+const dots = []; for(let i=0;i<36;i++) dots.push(el('circle',{r:3.2,fill:'#00897B',opacity:0},top));
+const beam = el('path',{fill:'rgba(245,160,74,.55)',stroke:'#F5A04A','stroke-width':2},top);
+const beamT = el('text',{'font-size':15,'font-weight':800,fill:'#B45309','text-anchor':'middle'},top);
+const precise = el('line',{stroke:'#F5A04A','stroke-width':2.5,'stroke-dasharray':'2 6','stroke-linecap':'round'},top);
+const tdefs = el('defs',{},top);
+const mk = el('marker',{id:'ah',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},tdefs);
+el('path',{d:'M0 0 L10 5 L0 10 z',fill:'#5B6B79'},mk);
+const P = {};
+NAMES.forEach(n=>{
+  const g = el('g',{},top);
+  const w1 = el('circle',{r:22,fill:'none',stroke:'#F5A04A','stroke-width':2.5},g);
+  const w2 = el('circle',{r:22,fill:'none',stroke:'#F5A04A','stroke-width':2.5},g);
+  const c  = el('circle',{r:22,fill:'#8A97A3'},g);
+  const t  = el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':20,'font-weight':800,fill:'#fff'},g);
+  t.textContent = n;
+  const ar = el('line',{stroke:'#5B6B79','stroke-width':3,'marker-end':'url(#ah)',opacity:0},g);   // 面朝方向（多人场景）
+  P[n] = {g,w1,w2,c,ar};
+});
+const ringG = el('circle',{r:32,fill:'none',stroke:'#00897B','stroke-width':4,'stroke-dasharray':'6 4',opacity:0},top);
+const ringT = el('circle',{r:34,fill:'none',stroke:'#F5A04A','stroke-width':6,opacity:0},top);
+function pill(fill, color, w){
+  const g = el('g',{opacity:0},top);
+  el('rect',{x:-w/2,y:-12,width:w,height:24,rx:12,fill},g);
+  const t = el('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':14,'font-weight':800,fill:color},g);
+  return {g,t};
+}
+const pillG = pill('#00897B','#fff',96);
+const pillT = pill('#F5A04A','#3b1d00',128);
+const mutes = [pill('#c7d1db','#1f2a37',70), pill('#c7d1db','#1f2a37',70)];
+el('circle',{cx:W.x,cy:W.y,r:24,fill:'#4F9BD9'},top);
+const wt = el('text',{x:W.x,y:W.y,'text-anchor':'middle','dominant-baseline':'central','font-size':18,'font-weight':800,fill:'#fff'},top); wt.textContent='你';
+const wl = el('text',{x:W.x,y:W.y+42,'text-anchor':'middle','font-size':14,fill:'#5B6B79'},top); wl.textContent='佩戴者（耳机）';
+
+function pos(deg,r){ return {x:W.x + r*Math.sin(rad(deg)), y:W.y - r*Math.cos(rad(deg))}; }
+function wedge(c,h,r){
+  const a=pos(c-h,r), b=pos(c+h,r);
+  return `M${W.x} ${W.y} L${a.x} ${a.y} A${r} ${r} 0 0 1 ${b.x} ${b.y} Z`;
+}
+
+/* ---------- 摄像头画面 ---------- */
+const cam = $('#cam');
+const defs = el('defs',{},cam);
+const gr = el('linearGradient',{id:'bgcam',x1:0,y1:0,x2:0,y2:1},defs);
+el('stop',{offset:'0%','stop-color':'#46535f'},gr); el('stop',{offset:'100%','stop-color':'#242c34'},gr);
+el('rect',{x:0,y:0,width:640,height:360,rx:10,fill:'url(#bgcam)'},cam);
+const FX = d => 320 + d*(320/FOV);
+const F = {};
+const hair = {A:'#3b2f2a',B:'#7a4b2a',C:'#1f2a37'};
+NAMES.forEach(n=>{
+  const g = el('g',{},cam);
+  el('ellipse',{cx:0,cy:128,rx:72,ry:46,fill:'#5d6c7b'},g);
+  el('rect',{x:-14,y:36,width:28,height:26,fill:'#E8C3A0'},g);
+  const hg = el('g',{},g);                                   // 头部：可按朝向压缩、偏移
+  el('circle',{cx:0,cy:0,r:52,fill:'#F3D3B5',stroke:'#C9A27E','stroke-width':2},hg);
+  el('path',{d:'M-52 -6 A52 52 0 0 1 52 -6 Q30 -34 0 -30 Q-30 -34 -52 -6 Z',fill:hair[n]},hg);
+  const eyeL = el('circle',{cx:-18,cy:-6,r:4.5,fill:'#2b2b2b'},hg);
+  const eyeR = el('circle',{cx:18,cy:-6,r:4.5,fill:'#2b2b2b'},hg);
+  const nose = el('path',{d:'M0 0 L-5 14 L5 14 Z',fill:'#E3B896'},hg);
+  const mouth = el('ellipse',{cx:0,cy:26,rx:14,ry:2,fill:'#7A2E2E'},hg);
+  const box = el('rect',{x:-66,y:-68,width:132,height:150,rx:6,fill:'none','stroke-width':3,opacity:0},g);
+  const tag = el('text',{x:-62,y:-76,'font-size':16,'font-weight':800,fill:'#fff',opacity:0},g);
+  const barBg = el('rect',{x:-66,y:90,width:132,height:12,rx:6,fill:'rgba(255,255,255,.22)',opacity:0},g);
+  const barFg = el('rect',{x:-66,y:90,width:0,height:12,rx:6,fill:'#F5A04A',opacity:0},g);
+  const lab = el('text',{x:0,y:122,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#fff',opacity:0},g);
+  const oBg = el('rect',{x:-66,y:132,width:132,height:12,rx:6,fill:'rgba(255,255,255,.22)',opacity:0},g);
+  const oFg = el('rect',{x:-66,y:132,width:0,height:12,rx:6,fill:'#4F9BD9',opacity:0},g);
+  const oLab = el('text',{x:0,y:164,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#9CCBEE',opacity:0},g);
+  F[n] = {g,hg,eyeL,eyeR,nose,mouth,box,tag,barBg,barFg,lab,oBg,oFg,oLab};
+});
+const camMask = el('rect',{x:0,y:0,width:640,height:360,rx:10,fill:'#10151a',opacity:.82},cam);
+const camMaskT = el('text',{x:320,y:180,'text-anchor':'middle','dominant-baseline':'central','font-size':22,'font-weight':700,fill:'#cfd8e0'},cam);
+const camNote = el('text',{x:320,y:340,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#fca5a5'},cam);
+const camRec = el('circle',{cx:26,cy:26,r:7,fill:'#ef4444',opacity:0},cam);
+
+/* ---------- 流程条 ---------- */
+const stepsEl = $('#steps');
+const stepEls = STEPS.map(s=>{
+  const d = document.createElement('div'); d.className='step';
+  d.innerHTML = `<span class="k">${s.k}</span><div class="n">${s.n}</div><div class="t">${s.t}</div><div class="a">${s.a}</div>`;
+  stepsEl.appendChild(d); return d;
+});
+
+/* ---------- 摄像头算法与帧率条 ---------- */
+const CS = [
+  {t:'待机：休眠',       lv:'休眠',   num:'0 帧/秒',        k:'sleep', a:'不运行视觉算法，只开麦克风'},
+  {t:'③ 找人',           lv:'低帧率', num:'数值待测',        k:'low',   a:'人脸检测、跟踪、确认'},
+  {t:'④⑤ 确认谁在说',    lv:'高帧率', num:'约 20–25 帧/秒',  k:'high',  a:'说话人检测（唇动）+ 单目取方向'},
+  {t:'锁定后：跟踪',     lv:'低帧率', num:'数值待测',        k:'low',   a:'人脸跟踪，定期再确认唇动'}
+];
+const fHtml = c => `<b>${c.lv}</b><small>${c.num}</small>`;
+const csEls = CS.map(c=>{
+  const d = document.createElement('div'); d.className='cs';
+  d.innerHTML = `<div class="r1"><span class="t">${c.t}</span><span class="f ${c.k}">${fHtml(c)}</span></div><div class="a">${c.a}</div>`;
+  $('#csCells').appendChild(d); return d;
+});
+
+/* ---------- 场景切换：改文字（流程条第④步、摄像头栏第3格、副标题） ---------- */
+const SUB = {
+  single:'场景：A 正对你，B 在左、C 在右，挨得很近，只靠声音分不清谁在说',
+  multi :'场景：一人在跟你说话，另两人在互相聊天——你想听清跟你说话的人'
+};
+function applyModeText(){
+  const m = S.mode==='multi';
+  $('.sub').textContent = SUB[S.mode];
+  $('#labSpeaker').textContent = m ? '跟你说话的人' : '谁在说话';
+  $('#legRole').style.display = m ? '' : 'none';
+  const s4 = stepEls[3];
+  s4.querySelector('.t').textContent = m ? '谁在说·对谁说' : '谁在说';
+  s4.querySelector('.a').textContent = m ? '唇动 + 头朝向' : '说话人检测（唇动）';
+  s4.querySelector('.k').textContent = m ? '算法×2' : '算法';
+  const c3 = csEls[2];
+  c3.querySelector('.t').textContent = m ? '④⑤ 确认跟谁说话' : '④⑤ 确认谁在说';
+  c3.querySelector('.a').textContent = m ? '唇动 + 头朝向 + 单目取方向' : '说话人检测（唇动）+ 单目取方向';
+}
+function setMode(m){
+  S.mode = m;
+  document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+  applyModeText();
+  setSpeaker(S.speaker);              // 重新开始当前这一轮
+}
+
+/* ---------- 逻辑 ---------- */
+function resetLatch(){ lipAcc={A:0,B:0,C:0}; lipN=0; S.latched=false; S.target=null; }
+function setSpeaker(n){
+  S.speaker = n || null; S.t = 0; est = []; estTimer = 0; gTimer = 0; gVal = null; resetLatch();
+  document.querySelectorAll('#segSpeaker button').forEach(b=>b.classList.toggle('on', (b.dataset.s||null)===S.speaker));
+}
+function coveredCount(){
+  if(!S.speaker) return 0;
+  const b0 = S.mode==='multi' ? 0 : bear(S.speaker);
+  return NAMES.filter(n=>Math.abs(bear(n)-b0)<=coneHalf()).length;
+}
+function pushEst(){
+  let src = S.speaker;
+  if(S.mode==='multi'){                                      // 多人：估计会落在“正在说话的人”身上
+    const tk = NAMES.filter(n=>talking(n)); const pool = tk.length ? tk : [S.speaker];
+    src = pool[Math.floor(Math.random()*pool.length)];
+  }
+  const b = bear(src) + clamp(gauss()*S.err/2, -S.err, S.err);
+  est.push({b, off:(Math.random()-.5)*50});
+  if(est.length>40) est.shift();
+}
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+function center(){ return est.length ? mean(est.slice(-12).map(e=>e.b)) : bear(S.speaker||'A'); }
+function nearest(b){
+  let best=null, bd=1e9;
+  NAMES.forEach(n=>{ const d=Math.abs(bear(n)-b); if(d<bd){bd=d;best=n;} });
+  return best;
+}
+function guess(){ return est.length ? gVal : null; }
+function latch(){
+  S.latched = true;
+  const c = center(); let best=null, bv=-1;
+  NAMES.forEach(n=>{
+    if(vis(n) && Math.abs(bear(n)-c)<=coneHalf()+2){
+      const v = (lipN ? lipAcc[n]/lipN : lip[n]) * orientOf(n);      // 既在说话、又面向我
+      if(v>bv){ bv=v; best=n; }
+    }
+  });
+  S.target = camConf()>0.2 ? best : null;
+}
+function update(dt){
+  clock += dt;
+  if(S.auto && !S.paused){
+    S.autoT += dt;
+    const seq = [[null,1.6],['A',13],[null,1.6],['B',13],[null,1.6],['C',13]];
+    if(S.autoT >= seq[S.autoI][1]){ S.autoT = 0; S.autoI = (S.autoI+1)%seq.length; setSpeaker(seq[S.autoI][0]); }
+  }
+  if(S.speaker && !S.paused) S.t += dt;
+  if(S.speaker && S.t>=0.8 && !S.paused){
+    estTimer += dt;
+    while(estTimer>0.12){ estTimer-=0.12; pushEst(); }
+    gTimer += dt;
+    if(est.length && (gVal===null || gTimer>0.45)){ gTimer = 0; gVal = nearest(est[est.length-1].b); }
+  }
+  const step = curStep(), conf = camConf();
+  NAMES.forEach(n=>{
+    let tgt = 0.08;
+    if(S.cam && step>=4){
+      if(S.mode==='multi') tgt = talking(n) ? 0.08 + 0.72*conf : 0.08 + 0.1*(1-conf);     // 三个人都会张嘴
+      else tgt = (n===S.speaker) ? 0.08 + 0.72*conf + 0.1*conf*Math.sin(clock*7) : 0.08 + 0.3*(1-conf);
+    }
+    lip[n] += (tgt-lip[n])*Math.min(1,dt*5) + (Math.random()-.5)*(0.012+0.1*(1-conf));
+    lip[n] = clamp(lip[n],0,1);
+  });
+  if(S.cam && S.speaker && !S.paused){
+    if(step===4){ NAMES.forEach(n=>{ if(vis(n)) lipAcc[n]+=lip[n]; }); lipN++; }
+    if(step>=5 && !S.latched) latch();
+  }
+}
+
+/* ---------- 绘制 ---------- */
+function setCls(e, cls){ if(e.className!==cls) e.className = cls; }
+function render(){
+  const step = curStep();
+  const sp = S.speaker;
+  const conf = camConf();
+  R = 80 + 38*S.dist;
+  const Rc = Math.min(R+70, 340), Rb = Math.min(R+60, 336);
+  const failed = camFailed();
+
+  // 距离弧线
+  for(let k=1;k<=5;k++){
+    const r = 80+38*k;
+    const a=pos(-60,r), b=pos(60,r);
+    arcs[k-1].setAttribute('d',`M${a.x} ${a.y} A${r} ${r} 0 0 1 ${b.x} ${b.y}`);
+    const lp = pos(-56, r); arcT[k-1].setAttribute('x',lp.x-4); arcT[k-1].setAttribute('y',lp.y); arcT[k-1].textContent = k+' m';
+  }
+
+  const hasEst = sp && step>=2 && est.length>0;
+  const c = hasEst ? center() : 0;
+
+  // 人物位置、声波
+  NAMES.forEach(n=>{
+    const p = pos(bear(n), R);
+    P[n].g.setAttribute('transform',`translate(${p.x},${p.y})`);
+    const act = talking(n);
+    const col = (n===sp) ? '#F5A04A' : '#4F9BD9';           // 橙=对你说话，蓝=互相聊天
+    P[n].c.setAttribute('fill', act ? col : '#8A97A3');
+    [P[n].w1,P[n].w2].forEach((w,i)=>{
+      if(act){ const ph=((clock*0.9)+i*0.5)%1; w.setAttribute('r',22+ph*30); w.setAttribute('opacity',(1-ph)*0.8); w.setAttribute('stroke',col); }
+      else w.setAttribute('opacity',0);
+    });
+    // 面朝方向箭头（多人场景）：对你说话的人面向你；另两人彼此相对
+    const ar = P[n].ar;
+    if(S.mode==='multi' && sp){
+      if(n===sp){ ar.setAttribute('x1',0); ar.setAttribute('y1',28); ar.setAttribute('x2',0); ar.setAttribute('y2',50); }
+      else { const dir = Math.sign(yawOf(n)); ar.setAttribute('x1',dir*28); ar.setAttribute('y1',0); ar.setAttribute('x2',dir*50); ar.setAttribute('y2',0); }
+      ar.setAttribute('opacity',1);
+    } else ar.setAttribute('opacity',0);
+  });
+
+  // 摄像头视野线
+  const showFov = S.cam && sp && step>=3;
+  [[fovL,-FOV],[fovR,FOV]].forEach(([l,d])=>{ const q=pos(d,Rc+10); l.setAttribute('x1',W.x); l.setAttribute('y1',W.y); l.setAttribute('x2',q.x); l.setAttribute('y2',q.y); l.setAttribute('opacity',showFov?1:0); });
+  const ft = pos(-FOV,Rc*0.55); fovT.setAttribute('x',ft.x-8); fovT.setAttribute('y',ft.y); fovT.setAttribute('text-anchor','end'); fovT.setAttribute('opacity',showFov?1:0);
+
+  // 声音范围扇形与散点
+  if(hasEst){
+    const ch = coneHalf();
+    cone.setAttribute('d', wedge(c, ch, Rc)); cone.setAttribute('opacity',1);
+    const lp = pos(c-ch, Rc*0.78); coneT.setAttribute('x',lp.x-10); coneT.setAttribute('y',lp.y); coneT.textContent = `声音范围 ±${ch.toFixed(0)}°`; coneT.setAttribute('opacity',1);
+  } else { cone.setAttribute('opacity',0); coneT.setAttribute('opacity',0); }
+  const shown = hasEst ? est.slice(-dots.length) : [];
+  dots.forEach((d,i)=>{
+    const e = shown[shown.length-1-i];
+    if(e){ const q=pos(e.b,R+e.off); d.setAttribute('cx',q.x); d.setAttribute('cy',q.y); d.setAttribute('opacity', Math.max(.12,1-i/dots.length)); }
+    else d.setAttribute('opacity',0);
+  });
+
+  // 只靠声音的猜测
+  const g = hasEst ? guess() : null;
+  if(g){
+    const q=pos(bear(g),R); ringG.setAttribute('cx',q.x); ringG.setAttribute('cy',q.y); ringG.setAttribute('opacity',1);
+    pillG.g.setAttribute('transform',`translate(${q.x},${q.y+50})`); pillG.t.textContent=`声音猜：${g}`; pillG.g.setAttribute('opacity',1);
+  } else { ringG.setAttribute('opacity',0); pillG.g.setAttribute('opacity',0); }
+
+  // 摄像头选定的目标
+  const tg = (S.cam && !failed) ? S.target : null;
+  if(tg && step>=5){ const q=pos(bear(tg),R); precise.setAttribute('x1',W.x); precise.setAttribute('y1',W.y-24); precise.setAttribute('x2',q.x); precise.setAttribute('y2',q.y+24); precise.setAttribute('opacity',1); } else precise.setAttribute('opacity',0);
+  if(tg && step>=6){
+    const q=pos(bear(tg),R); ringT.setAttribute('cx',q.x); ringT.setAttribute('cy',q.y); ringT.setAttribute('opacity',1);
+    const py = q.y-52 < 56 ? q.y+50 : q.y-52;
+    pillT.g.setAttribute('transform',`translate(${q.x},${py})`); pillT.t.textContent=`摄像头选定：${tg}`; pillT.g.setAttribute('opacity',1);
+  } else { ringT.setAttribute('opacity',0); pillT.g.setAttribute('opacity',0); }
+
+  // 波束
+  const bt = (S.cam && !failed) ? (step>=7 ? tg : null) : (step>=7 ? g : null);
+  if(bt){
+    beam.setAttribute('d', wedge(bear(bt), 4.5, Rb)); beam.setAttribute('opacity',1);
+    const q=pos(bear(bt),Math.min(R+78,348)); beamT.setAttribute('x',q.x); beamT.setAttribute('y',q.y); beamT.textContent = `聚焦 ${bt}`; beamT.setAttribute('opacity',1);
+  } else { beam.setAttribute('opacity',0); beamT.setAttribute('opacity',0); }
+  // 多人场景：被压低的另外两人
+  mutes.forEach(m=>m.g.setAttribute('opacity',0));
+  if(S.mode==='multi' && bt && step>=7){
+    let mi=0;
+    NAMES.filter(nm=>nm!==bt).forEach(nm=>{ const q=pos(bear(nm),R); mutes[mi].g.setAttribute('transform',`translate(${q.x},${q.y-46})`); mutes[mi].t.textContent='已压低'; mutes[mi].g.setAttribute('opacity',1); mi++; });
+  }
+
+  // 推导信息与覆盖提示
+  const rel = 2/S.dist;
+  $('#derived').textContent = `距离 ${S.dist.toFixed(1)} m · 声源误差 ±${S.err.toFixed(0)}° · 相邻两人夹角 ${S.sep.toFixed(1)}° · 人脸大小 ×${rel.toFixed(1)}（相对2米）`;
+  const cov = $('#cover'); const n = coveredCount();
+  if(!sp){ cov.textContent = S.mode==='multi' ? '点上方 A / B / C，选一人跟你说话（另两人互聊）' : '点击上方 A / B / C，让一个人开始说话'; cov.className='cover'; }
+  else if(S.mode==='multi'){ cov.textContent=`三人同时说话，声音范围 ±${coneHalf().toFixed(0)}° 覆盖 ${n} 人 → 只靠声音，分不清哪个在对你说`; cov.className='cover warn'; }
+  else if(n>1){ cov.textContent=`声音范围 ±${S.err.toFixed(0)}° 同时覆盖 ${n} 个人 → 只靠声音，分不清是谁在说话`; cov.className='cover warn'; }
+  else { cov.textContent=`声音范围 ±${S.err.toFixed(0)}° 里只有 1 个人 → 声音单独就够用（拉远距离或加大误差试试）`; cov.className='cover'; }
+
+  // 摄像头画面
+  const camActive = S.cam && sp && step>=3;
+  const sc = faceScale();
+  NAMES.forEach(nm=>{
+    const f = F[nm]; const x = FX(bear(nm));
+    f.g.setAttribute('transform',`translate(${x},176) scale(${sc})`);
+    f.g.setAttribute('opacity', inFov(nm) ? 1 : 0);
+    const speaking = talking(nm);
+    f.mouth.setAttribute('ry', speaking ? 3+10*Math.abs(Math.sin(clock*9+nm.charCodeAt(0))) : 2);
+    // 头的朝向：多人场景里另两人彼此相对
+    const yw = yawOf(nm), s_ = Math.sin(rad(yw)), c_ = Math.cos(rad(yw));
+    f.hg.setAttribute('transform',`scale(${0.84+0.16*c_},1)`);
+    f.eyeL.setAttribute('cx', -18*c_ + 17*s_); f.eyeR.setAttribute('cx', 18*c_ + 17*s_);
+    f.nose.setAttribute('transform',`translate(${26*s_},0)`);
+    f.mouth.setAttribute('cx', 22*s_); f.mouth.setAttribute('rx', 14*(0.65+0.35*c_));
+    const showBox = camActive && vis(nm);
+    const isT = tg===nm && step>=6;
+    f.box.setAttribute('opacity', showBox?1:0);
+    f.box.setAttribute('stroke', isT ? '#F5A04A' : (step>=6 ? '#9aa7b3' : '#9CCBEE'));
+    f.box.setAttribute('stroke-dasharray', (step>=6 && !isT) ? '6 5' : '0');
+    f.tag.setAttribute('opacity', showBox?1:0);
+    f.tag.textContent = isT ? `目标 ${nm}` : `人脸 ${nm}`;
+    f.tag.setAttribute('fill', isT ? '#FDBA74' : '#e6eef5');
+    const showLip = showBox && step>=4;
+    f.barBg.setAttribute('opacity',showLip?1:0); f.barFg.setAttribute('opacity',showLip?1:0);
+    f.barFg.setAttribute('width', 132*lip[nm]);
+    f.lab.setAttribute('opacity',showLip?1:0);
+    f.lab.textContent = `嘴动 ${lip[nm].toFixed(2)}`;
+    const showOri = S.mode==='multi' && showBox && step>=4 && (step>=5 || S.t>=4.3);
+    const ov = orientOf(nm);
+    f.oBg.setAttribute('opacity',showOri?1:0); f.oFg.setAttribute('opacity',showOri?1:0);
+    f.oFg.setAttribute('width', 132*ov); f.oLab.setAttribute('opacity',showOri?1:0);
+    f.oLab.textContent = `面向我 ${ov.toFixed(2)}`;
+  });
+  camMask.setAttribute('opacity', camActive ? 0 : .82);
+  camMaskT.textContent = camActive ? '' : (S.cam ? '摄像头休眠（省电）' : '摄像头已关闭');
+  camRec.setAttribute('opacity', camActive ? (0.4+0.6*Math.abs(Math.sin(clock*3))) : 0);
+  const outCount = NAMES.filter(nm=>!inFov(nm)).length;
+  camNote.textContent = !camActive ? '' : (conf<=0.2 ? '人脸太小，检测不到' : (outCount? '距离太近：旁边的人超出摄像头视野':''));
+
+  const chip = $('#camChip'), fchip = $('#faceChip');
+  let cs = '休眠', cc = 'chip';
+  if(!S.cam){ cs='已关闭'; }
+  else if(sp && failed && step>=4){ cs='检测失败 · 退回只用声音'; cc='chip bad'; }
+  else if(sp && step>=7){ cs='低帧率跟踪（锁定后降帧率，设想）'; cc='chip live'; }
+  else if(sp && step>=4){ cs = S.mode==='multi' ? '较高帧率 · 确认谁在对你说话' : '较高帧率 · 确认说话人'; cc='chip hot'; }
+  else if(sp && step>=3){ cs='低帧率 · 找人脸'; cc='chip live'; }
+  else if(sp){ cs='休眠，等待触发'; }
+  chip.textContent = cs; chip.className = cc;
+  let fs='人脸大小正常', fcls='chip live';
+  if(conf<=0.2){ fs='人脸太小 · 检测失败'; fcls='chip bad'; }
+  else if(conf<1){ fs='人脸偏小 · 检测变差'; fcls='chip hot'; }
+  else if(outCount){ fs='距离太近 · 旁边的人超出视野'; fcls='chip hot'; }
+  fchip.textContent = fs; fchip.className = fcls;
+
+  // 流程条与解说
+  const failSet = new Set();
+  if(S.cam && sp && step>=3){
+    if(conf<=0.2){ [3,4,5,6].forEach(k=>failSet.add(k)); }
+    else if(S.latched && S.target===null){ [4,5,6].forEach(k=>failSet.add(k)); }
+  }
+  stepEls.forEach((d,i)=>{
+    const k=i+1; let cls='step';
+    if(!S.cam && k>=3 && k<=6) cls+=' skip';
+    else if(step===0) cls+='';
+    else if(failSet.has(k) && k<=step) cls+=' fail';
+    else if(k===step) cls+=' active';
+    else if(k<step) cls+=' done';
+    if(k===8 && step===8) cls='step active';
+    setCls(d, cls);
+  });
+  $('#narr').textContent = narration(step, n, g, tg, failed, conf);
+
+  // 摄像头算法与帧率条
+  const idx = (!sp || step<3) ? 0 : (step===3 ? 1 : (step<=6 ? 2 : 3));
+  $('#camstrip').classList.toggle('off', !S.cam);
+  csEls.forEach((e,i)=>{
+    let cc2 = 'cs';
+    if(S.cam){
+      if(i===idx) cc2 += (failed && step>=3) ? ' fail' : ' active';
+      else if(sp && i<idx) cc2 += ' done';
+    }
+    setCls(e, cc2);
+    const fe = e.querySelector('.f');
+    const isFail = S.cam && failed && step>=3 && i===idx;
+    const want = isFail ? '<b>检测失败</b><small>退回只用声音</small>' : fHtml(CS[i]);
+    if(fe.dataset.w!==want){ fe.innerHTML = want; fe.dataset.w = want; }
+  });
+
+  // 结果卡
+  const gA=$('#gA'), dA=$('#dA'), gB=$('#gB'), dB=$('#dB');
+  if(!sp){ gA.textContent='—'; dA.textContent='等待有人说话'; gB.textContent='—'; dB.textContent=S.cam?'待机：摄像头休眠，只开麦克风':'摄像头已关闭'; }
+  else {
+    if(!g){ gA.textContent='…'; dA.textContent='正在听…'; }
+    else {
+      gA.textContent = g;
+      const ok = g===sp;
+      if(S.mode==='multi'){
+        dA.innerHTML = `三个人都在说话，声音方向会落在三个人身上，不知道哪个是在对你说。 当前猜 <b>${g}</b> <span class="${ok?'ok':'bad'}">${ok?'✓ 碰巧对':'✗ 猜错'}</span>（对你说话的是 ${sp}）`;
+      } else {
+        dA.innerHTML = (n>1 ? `范围里有 ${n} 个人，猜测会在这 ${n} 个人之间摇摆。` : '范围里只有 1 个人，判断稳定。') +
+          ` 当前猜 <b>${g}</b> <span class="${ok?'ok':'bad'}">${ok?'✓ 猜对':'✗ 猜错'}</span>（实际是 ${sp}）`;
+      }
+    }
+    if(!S.cam){ gB.textContent='—'; dB.textContent='摄像头已关闭：波束成形只能朝声音估计的方向，目标会在范围内漂移，不稳定。'; }
+    else if(failed && (step>=4 || conf<=0.2)){ gB.textContent='—'; dB.textContent = conf<=0.2 ? '距离太远，人脸太小，摄像头没能帮上忙：退回只靠声音。' : '范围内没有能看到的人脸：退回只靠声音。'; }
+    else if(step>=6 && tg){
+      gB.textContent=tg;
+      dB.innerHTML = S.mode==='multi'
+        ? `三个人都在动嘴，只看嘴动分不清；再看头朝向，只有 <b>${tg}</b> 面向你 → 选 ${tg} <span class="${tg===sp?'ok':'bad'}">${tg===sp?'✓ 选对':'✗ 选错'}</span>，另两人被压低。`
+        : `在声音范围内，选嘴在动的人 → <b>${tg}</b> <span class="${tg===sp?'ok':'bad'}">${tg===sp?'✓ 选对':'✗ 选错'}</span>，已锁定并聚焦。`;
+    }
+    else if(step>=3){ gB.textContent='…'; dB.textContent = S.mode==='multi' ? '摄像头已唤醒：三个人都在动嘴，正在判断谁面向你…' : '摄像头已唤醒，正在判断谁的嘴在动…'; }
+    else { gB.textContent='…'; dB.textContent='声音触发后才唤醒摄像头'; }
+  }
+}
+function narration(step, n, g, tg, failed, conf){
+  if(step===0) return '待机：只开麦克风，摄像头休眠，等有人说话';
+  if(S.mode==='multi'){
+    switch(step){
+      case 1: return '① 有人说话：三个人同时在说，语音活动检测唤醒系统';
+      case 2: return '② 声源定位：三个人同时说话，声音方向估计散落在三个人身上，分不清哪个是在对你说';
+      case 4:
+        if(failed) return '④ 画面里没有可用的人脸 → 无法判断，退回只靠声音方向';
+        return S.t<4.3 ? '④ 说话人检测：三个人都在动嘴，只看嘴动，分不清谁在跟你说话'
+                       : `④ 再看头朝向：只有 ${S.speaker} 面向你，另外两人彼此相对 → 他才是在对你说话的人`;
+      case 6: if(!failed) return `⑥ 融合：声音给范围，画面选出“在说话 + 面向你”的人 → 目标 ${tg||''}`; break;
+      case 7: if(S.cam && !failed) return `⑦ 波束成形：朝 ${tg||''} 聚焦，压低另外两人的声音`; break;
+    }
+  }
+  switch(step){
+    case 1: return '① 有人开口：语音活动检测发现有声音，唤醒系统';
+    case 2: return n>1 ? `② 声源定位：只能估计出一个大概范围（青色扇形），${n} 个人都在里面，分不清` : '② 声源定位：给出一个大概范围，范围里只有 1 个人';
+    case 3: return (S.cam && conf<=0.2) ? '③ 摄像头唤醒了，但距离太远、人脸太小，检测不到人脸 → 退回只靠声音' : '③ 声音触发摄像头：朝这个方向取景，找到画面里的人脸';
+    case 4: return failed ? '④ 画面里没有可用的人脸 → 无法判断谁在说话，退回只靠声音方向' : '④ 说话人检测：看谁的嘴在动，和声音对得上';
+    case 5: return failed ? '⑤ 没有画面信息可用，方向仍只来自声音估计' : '⑤ 单目取方向：根据目标人脸在画面中的位置，算出精确方位';
+    case 6: return failed ? '⑥ 融合不出结果：只能用声音方向' : `⑥ 融合：声音给范围，画面在范围里选人 → 目标 ${tg||''}`;
+    case 7: return (S.cam && !failed) ? `⑦ 波束成形：朝 ${tg||''} 聚焦，压低其他方向的声音` : `⑦ 波束成形：朝声音估计的方向聚焦（可能是 ${g||''}），摄像头没有帮上忙`;
+    default: return '⑧ 后处理网络：波束成形之后，再去掉残余噪声，送入耳机';
+  }
+}
+
+/* ---------- 控件 ---------- */
+document.querySelectorAll('#segSpeaker button').forEach(b=>b.addEventListener('click',()=>{ S.auto=false; $('#btnAuto').classList.remove('on'); $('#btnAuto').textContent='▶ 自动演示'; setSpeaker(b.dataset.s||null); }));
+document.querySelectorAll('#segMode button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('#swCam').addEventListener('click',toggleCam);
+function toggleCam(){ S.cam=!S.cam; $('#swCam').classList.toggle('on',S.cam); resetLatch(); }
+function onParam(){ recalc(); est=[]; gVal=null; resetLatch(); }
+$('#rngDist').addEventListener('input',e=>{ S.dist=+e.target.value; $('#valDist').textContent=S.dist.toFixed(1)+' m'; onParam(); });
+$('#rngErr').addEventListener('input',e=>{ S.base=+e.target.value; $('#valErr').textContent='±'+S.base+'°'; onParam(); });
+$('#rngSp').addEventListener('input',e=>{ S.spacing=+e.target.value; $('#valSp').textContent=S.spacing.toFixed(2)+' m'; onParam(); });
+$('#btnAuto').addEventListener('click',toggleAuto);
+function toggleAuto(){ S.auto=!S.auto; $('#btnAuto').classList.toggle('on',S.auto); $('#btnAuto').textContent = S.auto?'■ 停止自动':'▶ 自动演示'; if(S.auto){ S.autoI=0; S.autoT=0; setSpeaker(null); } }
+$('#btnPause').addEventListener('click',togglePause);
+function togglePause(){ S.paused=!S.paused; $('#btnPause').textContent = S.paused?'▶ 继续':'⏸ 暂停'; $('#btnPause').classList.toggle('on',S.paused); }
+$('#btnStep').addEventListener('click',stepNext);
+function stepNext(){
+  const pauseIt = ()=>{ if(!S.paused){ S.paused=true; $('#btnPause').textContent='▶ 继续'; $('#btnPause').classList.add('on'); } };
+  if(!S.speaker){ S.auto=false; $('#btnAuto').classList.remove('on'); $('#btnAuto').textContent='▶ 自动演示'; setSpeaker('A'); pauseIt(); return; }
+  const b = bounds().filter(x=>x>S.t+0.01);
+  if(b.length){
+    S.t=b[0]+0.01;
+    if(S.t>0.8){ while(est.length<14) pushEst(); if(gVal===null) gVal = nearest(est[est.length-1].b); }
+    if(S.cam && curStep()===4 && lipN===0){ lipN=1; NAMES.forEach(n=>{ lipAcc[n]= vis(n) ? (S.mode==='multi' ? (n===S.speaker ? 0.5 : 0.45) : (n===S.speaker ? 0.08+0.72*camConf() : 0.08+0.3*(1-camConf()))) : 0; }); }
+  }
+  pauseIt();
+}
+window.addEventListener('keydown',e=>{
+  if(e.target && e.target.tagName==='INPUT' && e.key===' ') return;
+  const k=e.key.toLowerCase();
+  if(k==='1') setSpeaker('A'); else if(k==='2') setSpeaker('B'); else if(k==='3') setSpeaker('C'); else if(k==='0') setSpeaker(null);
+  else if(k===' '){ e.preventDefault(); togglePause(); }
+  else if(k==='arrowright') stepNext();
+  else if(k==='c') toggleCam();
+  else if(k==='m') setMode(S.mode==='multi' ? 'single' : 'multi');
+  else if(k==='a') toggleAuto();
+});
+
+/* ---------- 主循环 ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(frame);
+}
+recalc();
+setSpeaker(null);
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+</body></html>
