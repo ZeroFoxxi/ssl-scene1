@@ -108,7 +108,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
 // 4 竞品
 {
   const s = newSlide("竞品：麦克风数量与波束做法", "厂商官网与数据表（来源见备注）；麦克风在机身上的位置、孔径各家均未公开",
-    "IdeaHub S2：6 麦，拾音 12 m（华为实验室理论值），声源定位、DNN 去混响。MAXHUB U4：8 个阵列麦克风，180°、12 m。Yealink MeetingBoard：16 麦 MEMS 阵列，Pro 版 12 m。Neat Board 50：5 麦端射阵列（差分，朝摄像头视野）+ 5 个传感麦克风。Logitech Rally Bar：6 个全向 MEMS，5 个自适应侧射波束，7 m。Poly Studio X70：2 个 MEMS + 2 个二阶麦克风，7.62 m。Neat Bar 2：5 麦端射 + 4 个声源跟踪麦克风。Jabra PanaCast 50：8 麦。Yealink MeetingBar A20：8 个 MEMS，6 m。XMOS XVF3800：1 个扫描波束 + 2 个跟踪波束。Sennheiser TCC2：动态波束自动跟随说话人。\n来源：e.huawei.com/eu/products/enterprise-collaboration/ideahub/ideahub-s2 ；maxhub.com/en/u4_series ；Yealink MeetingBoard 数据表 ；zoom.com/en/hardware/neat-board-50 ；neat.no/bar-2 ；logitech.com Rally Bar 数据表 ；Poly Studio X70 数据表 ；Jabra PanaCast 50 技术规格 ；avispl.com（Yealink A20）。");
+    "IdeaHub S2：6 麦，拾音 12 m（华为实验室理论值），声源定位、DNN 去混响。MAXHUB U4：8 个阵列麦克风，180°、12 m。Yealink MeetingBoard：16 麦 MEMS 阵列，Pro 版 12 m。Neat Board 50：5 麦端射阵列（差分，朝摄像头视野）+ 5 个传感麦克风。Logitech Rally Bar：6 个全向 MEMS，5 个自适应侧射波束，7 m。Poly Studio X70：2 个 MEMS + 2 个二阶麦克风，7.62 m。Neat Bar 2：5 麦端射 + 4 个声源跟踪麦克风。Jabra PanaCast 50：8 麦。Yealink MeetingBar A20：8 个 MEMS，6 m。XMOS XVF3800：4 个 PDM 麦克风，1 个扫描波束 + 2 个跟踪波束（xmos.com XVF3800 文档）。Sennheiser TCC2：动态波束自动跟随说话人。\n来源：e.huawei.com/eu/products/enterprise-collaboration/ideahub/ideahub-s2 ；maxhub.com/en/u4_series ；Yealink MeetingBoard 数据表 ；zoom.com/en/hardware/neat-board-50 ；neat.no/bar-2 ；logitech.com Rally Bar 数据表 ；Poly Studio X70 数据表 ；Jabra PanaCast 50 技术规格 ；avispl.com（Yealink A20）。");
   key(s, "中屏多为 6–8 麦（IdeaHub S2 为 6 麦）；波束有三种做法：固定一组波束、端射朝向摄像头、跟随说话人");
   const items = [["Yealink MeetingBoard", 16, "中屏"], ["MAXHUB U4 / V6", 8, "中屏"], ["华为 IdeaHub S2", 6, "中屏"], ["Neat Board 50", 5, "中屏"],
     ["Jabra PanaCast 50", 8, "视频条"], ["Yealink MeetingBar A20", 8, "视频条"], ["Logitech Rally Bar", 6, "视频条"], ["Neat Bar（第 2 代）", 5, "视频条"], ["Poly Studio X70", 4, "视频条"]];
@@ -117,7 +117,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   T(s, "■ 视频条", { x: 4.0, y: 6.2, w: 1.2, h: 0.3, fontSize: 10.5, color: COL.bar, bold: true });
   const ways = [["固定一组波束", "Rally Bar：6 麦形成 5 个侧射波束，自适应选择", COL.top],
     ["端射，朝摄像头视野", "Neat：5 麦沿垂直屏幕方向排列，差分波束，不左右转向", COL.endfire],
-    ["跟随说话人", "XMOS XVF3800：扫描波束 + 2 个跟踪波束；Sennheiser 吊顶阵列动态跟随", COL.ring]];
+    ["跟随说话人", "XMOS XVF3800：4 麦，1 个扫描波束 + 2 个跟踪波束；Sennheiser 吊顶阵列动态跟随", COL.ring]];
   ways.forEach(([h, t, c], i) => {
     const y = 2.0 + i * 1.4;
     s.addShape(p.shapes.RECTANGLE, { x: 7.75, y, w: 0.09, h: 1.1, fill: { color: c }, line: { type: "none" } });
@@ -282,7 +282,7 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
     `端射（只能朝前、不能测向）：2 麦 2.5 cm 拾音 ${f1(A(EF2, "不可转向", "合计无回声"))} / ${f1(A(EF2, "不可转向", "合计下方"))} dB，4 麦 4.5 cm ${f1(A(EF4, "不可转向", "合计无回声"))} / ${f1(A(EF4, "不可转向", "合计下方"))} dB（远端安静 / 双讲）。`
     + "计算量：阶段一 = 5 个预设波束 + SRP-PHAT 测向 + 每个麦克风一路回声消除；阶段二再加 MVDR（按每 0.1 s 特征分解的保守估计）。6 麦比 4 麦多出的主要是回声消除（每麦一路）、测向（麦克风对 15 vs 6）和 MVDR。");
   key(s, `6 比 4 麦：拾音只多 ≤0.8 dB，环形测向 ${Math.round(Adoa(RING6, "无回声"))}% vs ${Math.round(Adoa(RING4, "无回声"))}%，计算量约 ${f1(cmp(6, ST1) / cmp(4, ST1))}–${f1(cmp(6, ST2) / cmp(4, ST2))} 倍；2 麦波束不到 1 dB，不够用`);
-  const rows = [[bold("方案"), ctr("测向 ≤10°\n远端安静 / 双讲"), ctr("拾音（dB）\n5 波束按测向"), ctr("拾音（dB）\n稳健 MVDR"), ctr("换人 2 s 内\n未对准"), ctr("计算量（M 次/s）\n阶段一 / 二")]];
+  const rows = [[bold("方案"), ctr("测向 ≤10°\n远端安静 / 双讲"), ctr("拾音（dB）\n5 波束按测向"), ctr("拾音（dB）\n稳健 MVDR"), ctr("换人 2 s 内未对准\n（远端安静）"), ctr("计算量（M 次/s）\n阶段一 / 二")]];
   arrs.forEach(([a, n, c]) => {
     rows.push([bold(n, { color: c }), ctr(`${Math.round(Adoa(a, "无回声"))}% / ${Math.round(Adoa(a, "下方"))}%`),
       ctr(`${f1(A(a, "离散5 · 测向", "合计无回声"))} / ${f1(A(a, "离散5 · 测向", "合计下方"))}`), ctr(`${f1(A(a, "MVDR · 实际", "合计无回声"))} / ${f1(A(a, "MVDR · 实际", "合计下方"))}`),
@@ -320,11 +320,12 @@ const SIMA = "房间仿真 A：120 个会议室（长桌、小会议室各 60，
   const pts = [["尺寸 → 个数", `波束宽度由孔径决定：同为 17.5 cm 线阵，3 麦到 8 麦都要 ${K(lin(3))}–${K(lin(8))} 个；麦克风间距不变、麦越多阵列越长，才需要更多（2 / 4 / 6 麦：${K(sp(2))} / ${K(sp(4))} / ${K(sp(6))} 个）`],
     ["麦数 → 质量", `环形 r5 从 4 麦到 6 麦：增益 ${f1(Gn(ring(4)))} → ${f1(Gn(ring(6)))} dB，假方向从 ${f1(ring(4).grating_free_hz / 1000)} 推到 ${f1(ring(6).grating_free_hz / 1000)} kHz，自适应能压的干扰方向 3 → 5 个`],
     ["高频", `4–8 kHz 波束变窄，个数约翻倍（环形 ${K(ring(6), "4–8 kHz")}、线阵 ${K(lin(6), "4–8 kHz")}）；预设波束按测向选时只算选中的一个，个数多不增加计算量`],
-    ["2 麦", "波束本身提升 <1 dB（房间），谈不上个数：一个朝前即可"]];
+    ["2 麦", "波束本身提升 <1 dB（房间），谈不上个数：一个朝前即可"],
+    ["竞品参照", "Rally Bar：6 麦、5 个固定侧射波束；XMOS XVF3800：4 麦、1 个扫描 + 2 个跟踪波束——个数都不随麦数成比例"]];
   pts.forEach(([h, t], i) => {
-    const y = 1.75 + i * 1.22;
-    T(s, h, { x: 9.25, y, w: 3.55, h: 0.32, fontSize: 12, bold: true, color: i === 3 ? COL.red : C.navy });
-    T(s, t, { x: 9.25, y: y + 0.33, w: 3.55, h: 0.85, fontSize: 10.5, color: C.ink });
+    const y = 1.72 + i * 1.0;
+    T(s, h, { x: 9.25, y, w: 3.55, h: 0.3, fontSize: 11.5, bold: true, color: i === 3 ? COL.red : i === 4 ? C.gray : C.navy });
+    T(s, t, { x: 9.25, y: y + 0.3, w: 3.55, h: 0.68, fontSize: 10, color: C.ink });
   });
 }
 
