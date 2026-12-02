@@ -1,0 +1,27 @@
+== 2 麦侧射 6 cm  栅瓣起始（延迟求和，正前方）4875 Hz
+   DI（dB）  1k:0.4  2k:1.6  3k:3.2  4k:4.1  5k:3.6  6k:2.8  7k:2.5  8k:2.7
+   转 45° 时主瓣外最高（dB，相对主瓣） 1k:1.2  2k:0.6  3k:-0.6  4k:0.0  5k:0.0  6k:0.0  7k:0.0  8k:0.0
+   仰角损失（dB，1/2/4/8 kHz） az0 el-10: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-20: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-30: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az45 el-10: [np.float64(-0.1), np.float64(-0.0), np.float64(-0.0), np.float64(-0.0)]；az45 el-20: [np.float64(-0.2), np.float64(-0.2), np.float64(-0.0), np.float64(-0.1)]；az45 el-30: [np.float64(-0.5), np.float64(-0.4), np.float64(-0.2), np.float64(-0.8)]
+== 4 麦小环 r5 cm  栅瓣起始（延迟求和，正前方）4375 Hz
+   DI（dB）  1k:5.9  2k:5.4  3k:6.1  4k:7.0  5k:5.7  6k:5.5  7k:6.1  8k:6.3
+   转 45° 时主瓣外最高（dB，相对主瓣） 1k:-4.2  2k:-4.3  3k:-0.4  4k:-0.2  5k:-3.0  6k:-1.4  7k:-0.0  8k:-1.9
+   5 个固定波束 平均 / 最大损失：0.5–4 kHz (0.27, 0.98)，4–8 kHz (1.43, 4.69)
+   仰角损失（dB，1/2/4/8 kHz） az0 el-10: [np.float64(-0.1), np.float64(-0.0), np.float64(-0.0), np.float64(-0.0)]；az0 el-20: [np.float64(-0.3), np.float64(-0.0), np.float64(-0.2), np.float64(-0.5)]；az0 el-30: [np.float64(-0.7), np.float64(-0.2), np.float64(-0.7), np.float64(-2.4)]；az45 el-10: [np.float64(-0.1), np.float64(-0.1), np.float64(-0.1), np.float64(0.0)]；az45 el-20: [np.float64(-0.5), np.float64(-0.3), np.float64(-0.4), np.float64(-0.3)]；az45 el-30: [np.float64(-1.1), np.float64(-0.8), np.float64(-1.2), np.float64(-1.9)]
+== 4 麦线阵 17.5 cm  栅瓣起始（延迟求和，正前方）5500 Hz
+   DI（dB）  1k:3.7  2k:4.7  3k:6.1  4k:7.2  5k:7.8  6k:5.8  7k:5.2  8k:5.7
+   转 45° 时主瓣外最高（dB，相对主瓣） 1k:2.2  2k:0.6  3k:-3.6  4k:0.0  5k:-0.0  6k:-0.0  7k:0.0  8k:-0.0
+   5 个固定波束 平均 / 最大损失：0.5–4 kHz (0.71, 2.32)，4–8 kHz (2.71, 5.67)
+   仰角损失（dB，1/2/4/8 kHz） az0 el-10: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-20: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-30: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az45 el-10: [np.float64(-0.1), np.float64(-0.1), np.float64(-0.0), np.float64(-0.0)]；az45 el-20: [np.float64(-0.5), np.float64(-0.4), np.float64(-0.2), np.float64(-0.8)]；az45 el-30: [np.float64(-1.1), np.float64(-1.0), np.float64(-0.9), np.float64(-4.1)]
+== 6 麦环形 r5 cm  栅瓣起始（延迟求和，正前方）None Hz
+   DI（dB）  1k:8.2  2k:9.9  3k:8.8  4k:7.5  5k:6.6  6k:7.8  7k:7.5  8k:8.3
+   转 45° 时主瓣外最高（dB，相对主瓣） 1k:-4.1  2k:-2.6  3k:-3.3  4k:-5.0  5k:-1.1  6k:-0.2  7k:-2.6  8k:-6.1
+   5 个固定波束 平均 / 最大损失：0.5–4 kHz (0.39, 1.09)，4–8 kHz (1.62, 4.82)
+   仰角损失（dB，1/2/4/8 kHz） az0 el-10: [np.float64(-0.1), np.float64(-0.2), np.float64(0.0), np.float64(-0.1)]；az0 el-20: [np.float64(-0.5), np.float64(-0.7), np.float64(-0.1), np.float64(-0.7)]；az0 el-30: [np.float64(-1.1), np.float64(-1.7), np.float64(-0.4), np.float64(-3.1)]；az45 el-10: [np.float64(-0.1), np.float64(-0.1), np.float64(-0.0), np.float64(-0.0)]；az45 el-20: [np.float64(-0.5), np.float64(-0.6), np.float64(-0.1), np.float64(-0.5)]；az45 el-30: [np.float64(-1.1), np.float64(-1.4), np.float64(-0.5), np.float64(-2.5)]
+== 6 麦线阵 17.5 cm  栅瓣起始（延迟求和，正前方）None Hz
+   DI（dB）  1k:3.7  2k:5.2  3k:6.3  4k:7.0  5k:7.9  6k:8.6  7k:9.2  8k:9.7
+   转 45° 时主瓣外最高（dB，相对主瓣） 1k:2.2  2k:-2.0  3k:-4.4  4k:-5.4  5k:-5.3  6k:0.1  7k:-0.0  8k:-0.0
+   5 个固定波束 平均 / 最大损失：0.5–4 kHz (0.9, 2.88)，4–8 kHz (3.28, 12.3)
+   仰角损失（dB，1/2/4/8 kHz） az0 el-10: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-20: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az0 el-30: [np.float64(0.0), np.float64(0.0), np.float64(0.0), np.float64(0.0)]；az45 el-10: [np.float64(-0.1), np.float64(-0.1), np.float64(0.0), np.float64(-0.0)]；az45 el-20: [np.float64(-0.5), np.float64(-0.3), np.float64(-0.1), np.float64(-0.7)]；az45 el-30: [np.float64(-1.1), np.float64(-0.8), np.float64(-0.7), np.float64(-3.4)]
+仰角分布 摄像头模组 · 6 麦环形 r5 cm: 10/50/90% 分位 {'p10': -16.9, 'p50': -10.0, 'p90': -5.7}
+仰角分布 上边框 · 6 麦线阵 17.5 cm: 10/50/90% 分位 {'p10': -16.2, 'p50': -9.5, 'p90': -5.4}
+仰角分布 下边框 · 6 麦线阵 17.5 cm: 10/50/90% 分位 {'p10': 3.1, 'p50': 5.2, 'p90': 9.1}
