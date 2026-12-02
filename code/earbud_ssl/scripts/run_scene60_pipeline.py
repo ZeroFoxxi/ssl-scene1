@@ -33,13 +33,14 @@ FS, FPS = SC.FS, SC.FPS
 DT = 0.25
 T_START = 1.0
 MODES = ["纯声学", "低帧率档", "高帧率档常开"]
-LOCKS = ["跟随", "防抖", "对话组", "对话组+朝向"]
+LOCKS = ["跟随", "防抖", "对话组", "对话组+朝向", "对话组+注视"]
 FACING_ERR = 0.15     # 视觉判断"脸朝向佩戴者"的判错率（每 0.25 s 一块）【设计，待视觉同事确认能否提供】
 LOCK = {"same_deg": 12.0, "switch_s": 2.0, "reply_window_s": 1.5, "reply_min_s": 0.5, "track_gain": 0.3, "confirm_n": 1}
 IMU_SIGMA = 0.5
 MON_FPS = 1.5
 KINDS = {"turns（轮流说话，旁桌低 6 dB）": {"kind": "turns"},
-         "case2（另两人互相说，一样响）": {"kind": "case2", "case2_sir_db": 0.0}}
+         "case2（另两人互相说，一样响）": {"kind": "case2", "case2_sir_db": 0.0},
+         "case2_look（另两人互相说，佩戴者看着目标）": {"kind": "case2", "case2_sir_db": 0.0, "wearer_gaze": "target", "tag": "case2_look"}}
 
 
 def wrap(a):
@@ -144,7 +145,7 @@ class Lock:
       每段自语音结束后结算：期间一半以上时间唇动显示还在说的组员扣 1 分（在和别人说话），得分 ≤ 0 不再算组员。场景开头先跟第一个说话的人（临时组员）。"""
     def __init__(self, rule):
         self.rule = rule; self.az = None; self.cands = []; self.last_lock_obs = -9.0
-        self.group = rule.startswith("对话组"); self.use_facing = rule == "对话组+朝向"
+        self.group = rule.startswith("对话组"); self.use_facing = rule == "对话组+朝向"; self.use_gaze = rule == "对话组+注视"
         self.members = []; self.switches = []
         self.first_after = {}; self.talked_over = {}; self.self_steps = {}; self.settled = set(); self.last_member_talk = -9.0
 
@@ -266,6 +267,9 @@ class Lock:
                 self._join(t, c["az"], 1.0)      # 面向佩戴者说话满 0.5 s：在跟佩戴者说话
                 return
             look = abs(wrap(yaw - yaw_prev)) > 10 and abs(wrap(c["az"] - yaw)) <= 10 and c["dur"] >= 1.0
+            if self.use_gaze and abs(wrap(yaw - yaw_prev)) <= 5 and abs(wrap(c["az"] - yaw)) <= 10 and c["dur"] >= 1.0:
+                self._join(t, c["az"], 1.0)      # 佩戴者稳定看着（2 s 内转头 ≤ 5°）、正前方 ±10° 内的人说满 1 s：在跟佩戴者说话
+                return
             lapse = c["dur"] >= LOCK["switch_s"] and self.last_member_talk < c["start"]   # 候选连续说满 2 s、这期间组员都没说话
             if look or lapse:
                 self._join(t, c["az"], 1.0 if look else 0.5)
@@ -440,7 +444,7 @@ def main():
     ap.add_argument("--seed", type=int, default=101)
     ap.add_argument("--thresh", type=float, default=3.5)
     ap.add_argument("--tag", default="dev")
-    ap.add_argument("--only", choices=["turns", "case2"], help="只跑一类场景（便于两类并行）")
+    ap.add_argument("--only", choices=["turns", "case2", "case2_look"], help="只跑一类场景（便于两类并行）")
     ap.add_argument("--facing-err", type=float, default=0.15, help="视觉判断脸朝向佩戴者的判错率（假设值）")
     ap.add_argument("--confirm", type=int, default=2, help="换到新方向前要求连续几次观测一致（跟随、对话组）")
     a = ap.parse_args()
@@ -457,9 +461,10 @@ def main():
                      "head_model": "刚性球，2+1 阵列，5° 网格", "truth": "对话对象（scene.partner）"}}
     t0 = time.time()
     for kname, kcfg in KINDS.items():
-        if a.only and kcfg["kind"] != a.only:
+        ktag = kcfg.get("tag", kcfg["kind"])
+        if (a.only and ktag != a.only) or (not a.only and ktag == "case2_look"):
             continue
-        rng = np.random.default_rng(a.seed + (0 if kcfg["kind"] == "turns" else 1000))
+        rng = np.random.default_rng(a.seed + {"turns": 0, "case2": 1000, "case2_look": 3000}[ktag])
         all_rows_by_scene = []; all_sw = []; n_ev = 0; rows_all = []
         for i in range(a.n):
             sc = SC.make_scene(rng, kcfg)
