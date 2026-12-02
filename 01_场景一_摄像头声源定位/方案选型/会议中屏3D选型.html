@@ -93,11 +93,20 @@ button{font:inherit}
 .bar i{display:block;height:12px;border-radius:3px}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.flowh{margin:18px 0 0;font-size:18px}
+.rooms2{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+.rooms2 b{color:var(--ink);margin-right:6px}
+.rooms2 a{color:var(--teal);text-decoration:none}
+details summary{cursor:pointer;color:var(--teal);font-size:14px;list-style-position:inside}
+.more summary{font-size:13px}
+.more>div{display:grid;gap:10px;margin-top:10px}
+details.src{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+.ans p.m{color:var(--mute)}
+.ans p b{font-size:15.5px}
+.flow{margin-top:14px}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;counter-reset:f}
 @media(max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.flow{grid-template-columns:minmax(0,1fr)}}
-.flow>div{position:relative;background:var(--panel);border-radius:12px;padding:12px 12px 12px 58px;font-size:13px;color:var(--mute);line-height:1.45;border:1px solid var(--rule)}
+.flow>div{position:relative;background:var(--panel);border-radius:12px;padding:12px 12px 12px 58px;min-height:62px;font-size:13px;color:var(--mute);line-height:1.45;border:1px solid var(--rule)}
 .flow>div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid var(--teal);border-right:2px solid var(--teal);transform:translateY(-50%) rotate(45deg);z-index:1}
 @media(max-width:860px){.flow>div::after{display:none}}
 .flow svg{position:absolute;left:12px;top:13px;width:34px;height:34px;fill:none;stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -122,23 +131,85 @@ button{font:inherit}
 
 <div class="band"><div class="wrap">
   <h1>会议中屏 3D 选型</h1>
-  <p class="lede">真实尺寸的会议室里，比较麦克风装在哪、装几个、扬声器放哪，以及波束和摄像头怎么转向说话人。</p>
+  <p class="lede">麦克风装在哪、装几个，波束和摄像头怎么转向发言人。</p>
 
   <div class="best">
-    <div><h2>最优方案：摄像头模组底座上 6 个麦克风围一圈，用 5 个预设波束</h2>
-      <div class="sub">一圈直径约 10 cm、水平放在不随云台转的底座上；5 个波束朝 −60°、−30°、0°、30°、60°，谁说话就切到离他最近的那个；阶段二再加稳健自适应。</div></div>
-    <div class="nums"><div><b>+9.5 dB</b><span>拾音提升，13 种摆法第 1</span></div><div><b>10.6 dB</b><span>屏幕下方扬声器回声被压</span></div><div><b>88%</b><span>测向误差 ≤10°（下边框横排 95%）</span></div><div><b>≈0.6 s</b><span>开口到摄像头对准（示意）</span></div></div>
-    <ul class="why"><li><b>一圈能压上下</b>：横排在屏幕上上下分不清，屏幕下方扬声器的回声压不住（只 0.5 dB）</li><li><b>5 个波束够用</b>：比连续对准说话人只少 0.1 dB；3 个少 0.5 dB，8 个只再多 0.1 dB</li><li><b>6 个比 4 个</b>：拾音差不多，测向 88% vs 64%；2 个波束提升不到 1 dB</li></ul>
+    <div><h2>推荐：摄像头底座上 6 个麦克风围一圈 + 5 个预设波束</h2>
+      <div class="sub">直径约 10 cm，底座不随云台转；波束朝 −60° / −30° / 0° / 30° / 60°，按测向切换，阶段二加稳健自适应。</div></div>
+    <div class="nums"><div><b>+9.5 dB</b><span>拾音提升，13 种摆法第 1</span></div><div><b>10.6 dB</b><span>屏幕下方扬声器回声被压</span></div><div><b>88%</b><span>测向误差 ≤10°</span></div><div><b>≈0.6 s</b><span>开口到摄像头对准（示意）</span></div></div>
+    <ul class="why"><li><b>一圈压得住上下</b>：扬声器回声压 10.6 dB，横排只压 0.5 dB</li><li><b>5 个波束就够</b>：比连续对准只少 0.1 dB</li><li><b>6 麦比 4 麦</b>：测向 88% vs 64%</li></ul>
   </div>
 
-  <h2 class="flowh">从开口到对准发言人：听声音找人，摄像头和波束同时转过去</h2>
   <div class="flow">
-    <div><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="9"/><circle cx="17" cy="17" r="2.5"/><path d="M17 2v6M17 26v6M2 17h6M26 17h6"/></svg><b>① 声源定位<em>声学</em></b>0.5 s 内测出说话人方位，并给出置信度；误差 ≤10° 的占 88%</div>
-    <div><svg class="v" viewBox="0 0 34 34"><rect x="3" y="9" width="20" height="16" rx="3"/><path d="M23 15l8-4v12l-8-4"/><path d="M8 14h4M8 14v4"/></svg><b>② 摄像头转向、锁定放大<em class="v">摄像头 / 视觉</em></b>云台按方位转过去，再用人脸检测细调，放大到发言人半身</div>
-    <div><svg viewBox="0 0 34 34"><circle cx="5" cy="17" r="2.5"/><path d="M7 16L31 6M7 18l24 10"/><path d="M24 9a14 14 0 0 1 0 16"/></svg><b>③ 波束转向、降噪<em>声学</em></b>5 个预设波束切到对着发言人的那一束：拾音 +9.5 dB，回声压 10.6 dB</div>
-    <div><svg viewBox="0 0 34 34"><path d="M5 7h24v16H14l-6 5v-5H5z"/><path d="M11 15l4 3 7-7"/></svg><b>④ 远端看清、听清</b>画面跟着发言人，声音主要留下发言人；换人时重复 ①–③</div>
+    <div><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="9"/><circle cx="17" cy="17" r="2.5"/><path d="M17 2v6M17 26v6M2 17h6M26 17h6"/></svg><b>① 声源定位</b>0.5 s 测出方位和置信度</div>
+    <div><svg class="v" viewBox="0 0 34 34"><rect x="3" y="9" width="20" height="16" rx="3"/><path d="M23 15l8-4v12l-8-4"/><path d="M8 14h4M8 14v4"/></svg><b>② 摄像头转向、放大<em class="v">视觉</em></b>人脸检测细调后放大到半身</div>
+    <div><svg viewBox="0 0 34 34"><circle cx="5" cy="17" r="2.5"/><path d="M7 16L31 6M7 18l24 10"/><path d="M24 9a14 14 0 0 1 0 16"/></svg><b>③ 波束转向、降噪</b>切到对着发言人的那一束</div>
+    <div><svg viewBox="0 0 34 34"><path d="M5 7h24v16H14l-6 5v-5H5z"/><path d="M11 15l4 3 7-7"/></svg><b>④ 远端看清、听清</b>换人时重复 ①–③</div>
   </div>
 
+  <p class="rooms2"><span><b>仿真的会议室</b></span><span><b>中型（长桌）</b>平均 7.2 × 5.6 × 3 m · 6 人 · 离屏 2–6 m</span><span><b>小会议室</b>平均 4.6 × 4.6 × 2.8 m · 6 人 · 离屏 1.3–3.5 m</span><a href="#setup">详细设置 ↓</a></p>
+
+  <div class="main">
+    <div>
+      <div class="stage" id="stage">
+        <div id="loading">正在加载 3D 场景…</div>
+        <div class="views"><button data-v="overview">全景</button><button data-v="front">正面</button><button data-v="top">俯视</button><button data-v="side">侧视</button><button data-v="talker">发言人身后</button></div>
+        <div class="pip" id="pip"><span>摄像头画面</span><i class="lock" id="lock"></i><em id="zoomT">—</em></div>
+        <div class="seq" id="seq"><div><b>① 开口</b>0 s</div><div><b>② 测出方向</b>0.5 s</div><div><b>③ 波束切换</b>0.5 s</div><div><b>④ 摄像头对准</b>—</div><div><b>⑤ 锁定放大</b>—</div></div>
+      </div>
+      <div class="aud"><div><span><b>单个麦克风</b></span><canvas id="wv0"></canvas></div><div><span id="wvL">波束输出</span><canvas id="wv1"></canvas></div></div>
+      <div class="keys"><span style="--c:var(--teal)">底座一圈 / 发言人</span><span style="--c:var(--navy)">上边框</span><span style="--c:var(--steel)">下边框</span><span style="--c:var(--gray)">两角</span><span style="--c:var(--amber)">前后一排</span><span style="--c:var(--red)">扬声器 / 回声</span><span style="--c:var(--orange)">旁边在讨论</span><span style="color:var(--mute)">波形为示意：青色人声、灰色噪声</span></div>
+    </div>
+
+    <div class="side">
+      <div class="tour"><div class="h"><h3 id="tT">—</h3><span class="n" id="tN">—</span></div><p id="tP">—</p>
+        <div class="btns"><button id="tPrev">上一步</button><button id="tNext" class="pri">下一步</button></div></div>
+      <div class="verdict" id="verdict"><h3>—</h3><p>—</p></div>
+      <div class="brk">
+        <div class="top"><div><div class="k">拾音提升</div><div class="v" id="fPick">—</div><div class="k" id="fPickR">—</div></div>
+          <div><div class="k">测向准确率（≤10°）</div><div class="v" id="fDoa">—</div><div class="k" id="fDoaR">—</div></div></div>
+        <div id="parts"></div>
+        <div class="warn" id="warn" hidden>固定波束对旁边说话的人只压 1–2 dB，要靠阶段二自适应和后级处理。</div>
+      </div>
+      <div class="ctl">
+        <div><span class="lab">麦克风装在哪</span><div class="seg" id="sPos"><button data-k="1">① 摄像头底座</button><button data-k="2">② 上边框</button><button data-k="3">③ 下边框</button><button data-k="4">④ 两个角</button></div></div>
+        <div class="row2">
+          <div><span class="lab">几个麦</span><div class="seg" id="sN"><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button></div></div>
+          <div><span class="lab">① 的排法</span><div class="seg" id="sForm"><button data-k="ring">一圈</button><button data-k="endfire">前后一排</button></div></div>
+        </div>
+        <div><span class="lab">扬声器</span><div class="seg" id="sSpk"><button data-k="0">A 屏幕下方</button><button data-k="1">B 屏幕两侧</button></div></div>
+        <div><span class="lab">干扰</span><div class="seg"><button id="bEcho" aria-pressed="false">扬声器在放声音</button><button id="bAc" aria-pressed="true">空调</button><button id="bInt" aria-pressed="false">旁边有人说话</button><button id="bAuto" aria-pressed="false">轮流发言</button></div></div>
+        <details class="more"><summary>更多设置</summary><div>
+          <div class="row2">
+            <div><span class="lab">会议室</span><div class="seg" id="sRoom"><button data-k="long">中型</button><button data-k="small">小型</button></div></div>
+            <div><span class="lab">屏幕</span><div class="seg" id="sSize"><button data-k="65">65″</button><button data-k="86">86″</button></div></div>
+          </div>
+          <div class="row2">
+            <div><span class="lab">波束怎么转</span><div class="seg" id="sBeam"><button data-k="preset">5 个预设</button><button data-k="cont">连续对准</button></div></div>
+            <div><span class="lab">显示频率</span><div class="seg" id="sF"><button data-k="500">0.5k</button><button data-k="1000">1k</button><button data-k="2000">2k</button><button data-k="4000">4k</button></div></div>
+          </div></div></details>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:8px"><div class="wrap">
+  <h2>选型结论</h2>
+  <div class="pick">
+    <div class="ans"><h3>装几个</h3><p><b>6 麦为主，4 麦可做低成本。</b></p><p class="m">6 比 4 麦测向 88% vs 64%、拾音多约 0.9 dB；2 麦提升不到 1 dB。波束个数看尺寸不看麦数：一圈 5 个（高频约 10 个）。</p></div>
+    <div class="ans"><h3>装在哪</h3><p><b>摄像头底座上，水平一圈。</b></p><p class="m">上下左右都压，扬声器放下方或两侧都行。下边框横排测向更准（95%），但回声压不住；上边框、两角不推荐。</p></div>
+    <div class="ans"><h3>波束怎么转</h3><p><b>要转：5 个预设，按测向切换。</b></p><p class="m">人坐偏 40° 以上不转少 2.4–3.5 dB。阶段二加稳健自适应再 +1.8–3.7 dB；旁边有人说话，固定波束只压 1–2 dB。</p></div>
+  </div>
+  <p class="todo"><b>待确认：</b>底座能否放下直径 10 cm 的一圈；扬声器实际位置；测向误差与摄像头构图的关系；多人同时说话。需样机实测。</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="cmp">
+    <div><h3 id="hPick">拾音提升：13 种摆法</h3><div id="lPick"></div></div>
+    <div><h3>测向准确率：开口 0.5 s 内误差 ≤10°</h3><div id="lDoa"></div></div>
+  </div>
+  <p class="note">点任一行切换到该方案。</p>
+  <details class="src" id="setup"><summary>仿真设置与数据来源</summary>
   <div class="rooms">
     <div class="rm"><h3>中型会议室（长桌） <span>主场景 · 即规划中的中型（6–12 人，2–6 m）· 房间仿真 1 共 80 间、仿真 2 共 60 间</span></h3>
       <div class="kv"><div><b>5–9 × 4–7 m</b>长 × 宽，平均 7.2 × 5.6 m（约 40 m²）</div><div><b>2.7–3.2 m</b>层高</div><div><b>0.3–0.6 s</b>混响时间 RT60</div>
@@ -150,69 +221,9 @@ button{font:inherit}
       <div class="kv"><div><b>65 / 86 英寸</b>屏宽 1.45 / 1.91 m，各占一半</div><div><b>0.85–0.95 m</b>屏幕下沿离地</div><div><b>1.15–1.3 m</b>人嘴离地（坐姿）</div>
         <div><b>15 dB</b>吊顶空调（带内信噪比）</div><div><b>0 dB</b>回声消除后残留，与人声同样响</div><div><b>−30 dB</b>麦克风自噪声（比人声低）</div></div></div>
   </div>
-  <p class="note" style="margin:6px 0 0">3D 画的是平均大小的一间：中型 7.5 × 5.5 × 3 m，小会议室 4.6 × 4.6 × 2.8 m。每间房尺寸、混响、座位随机抽取。大型会议室（12–20 人、3–8 m）未单独仿真。两种房间里排序相同：一圈拾音远好于横排（中型 +7.8 vs +1.2 dB，小型 +6.2 vs +0.9 dB），下边框横排测向更准（90% vs 82%，82% vs 78%；房间仿真 2，含麦克风误差）。</p>
-
-  <div class="main">
-    <div>
-      <div class="stage" id="stage">
-        <div id="loading">正在加载 3D 场景…</div>
-        <div class="views"><button data-v="overview">全景</button><button data-v="front">正面</button><button data-v="top">俯视</button><button data-v="side">侧视</button><button data-v="talker">说话人身后</button></div>
-        <div class="pip" id="pip"><span>摄像头画面</span><i class="lock" id="lock"></i><em id="zoomT">—</em></div>
-        <div class="seq" id="seq"><div><b>① 开口说话</b>0 s</div><div><b>② 测出方向</b>0.5 s</div><div><b>③ 切到最近的波束</b>0.5 s</div><div><b>④ 摄像头对准</b>—</div><div><b>⑤ 锁定放大</b>—</div></div>
-      </div>
-      <div class="aud"><div><span><b>单个麦克风</b>听到的（示意）</span><canvas id="wv0"></canvas></div><div><span id="wvL">波束输出</span><canvas id="wv1"></canvas></div></div>
-      <div class="keys"><span style="--c:var(--teal)">① 摄像头模组底座上</span><span style="--c:var(--navy)">② 上边框正中</span><span style="--c:var(--steel)">③ 下边框正中</span><span style="--c:var(--gray)">④ 上边框两角</span><span style="--c:var(--amber)">前后一排（端射）</span><span style="--c:var(--red)">扬声器 / 回声</span><span style="--c:var(--orange)">旁边在讨论</span></div>
-    </div>
-
-    <div class="side">
-      <div class="tour"><div class="h"><h3 id="tT">—</h3><span class="n" id="tN">—</span></div><p id="tP">—</p>
-        <div class="btns"><button id="tPrev">上一步</button><button id="tNext" class="pri">下一步</button></div></div>
-      <div class="verdict" id="verdict"><h3>—</h3><p>—</p></div>
-      <div class="brk">
-        <div class="top"><div><div class="k">拾音提升（比单个麦克风）</div><div class="v" id="fPick">—</div><div class="k" id="fPickR">—</div></div>
-          <div><div class="k">测向准确率（误差 ≤10°）</div><div class="v" id="fDoa">—</div><div class="k" id="fDoaR">—</div></div></div>
-        <div class="k" style="margin-bottom:4px">各种干扰分别被压低多少</div>
-        <div id="parts"></div>
-        <div class="warn" id="warn" hidden>旁边说话的人只压 1–2 dB：混响房间里，固定波束分不开两个人，要靠阶段二的自适应和后级处理（下一阶段研究）。</div>
-      </div>
-      <div class="ctl">
-        <div><span class="lab">麦克风装在哪</span><div class="seg" id="sPos"><button data-k="1">① 摄像头模组</button><button data-k="2">② 上边框</button><button data-k="3">③ 下边框</button><button data-k="4">④ 两个角</button></div></div>
-        <div class="row2">
-          <div><span class="lab">几个麦</span><div class="seg" id="sN"><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button></div></div>
-          <div><span class="lab">① 的排法</span><div class="seg" id="sForm"><button data-k="ring">一圈</button><button data-k="endfire">前后一排</button></div></div>
-        </div>
-        <div><span class="lab">扬声器（二选一）</span><div class="seg" id="sSpk"><button data-k="0">A 屏幕下方两角</button><button data-k="1">B 屏幕左右两侧</button></div></div>
-        <div class="row2">
-          <div><span class="lab">会议室</span><div class="seg" id="sRoom"><button data-k="long">中型（长桌）</button><button data-k="small">小会议室</button></div></div>
-          <div><span class="lab">屏幕</span><div class="seg" id="sSize"><button data-k="65">65 英寸</button><button data-k="86">86 英寸</button></div></div>
-        </div>
-        <div class="row2">
-          <div><span class="lab">波束怎么转</span><div class="seg" id="sBeam"><button data-k="preset">5 个预设</button><button data-k="cont">连续对准</button></div></div>
-          <div><span class="lab">显示频率</span><div class="seg" id="sF"><button data-k="500">0.5k</button><button data-k="1000">1k</button><button data-k="2000">2k</button><button data-k="4000">4k</button></div></div>
-        </div>
-        <div><span class="lab">干扰</span><div class="seg"><button id="bEcho" aria-pressed="false">双讲（扬声器在放远端声音）</button><button id="bAc" aria-pressed="true">空调噪声</button><button id="bInt" aria-pressed="false">旁边有人在说话</button></div></div>
-        <div class="seg"><button id="bAuto" aria-pressed="false">轮流发言</button></div>
-      </div>
-    </div>
-  </div>
-</div></div>
-
-<div class="band" style="padding-top:8px"><div class="wrap">
-  <h2>选型结论</h2>
-  <div class="pick">
-    <div class="ans"><h3>装几个麦</h3><p>6 麦为主，4 麦可做低成本：6 比 4 麦拾音多约 0.9 dB（+9.5 vs +8.6 dB），测向 88% vs 64%；2 麦波束提升不到 1 dB，不够用。</p><p>波束个数看阵列尺寸、不看麦数：一圈 5 个（高频约 10 个），17.5 cm 横排 8–9 个；4 麦与 6 麦一样多。</p></div>
-    <div class="ans"><h3>装在哪、什么形态</h3><p>摄像头模组底座上水平一圈：上下左右都压，扬声器放屏幕下方或两侧，回声都压 10 dB 以上。</p><p>测向最准的是下边框横排（95%）：更长（17.5 cm）、和人嘴同高、分不清前后反而不受墙反射干扰。一圈 88% 加摄像头人脸辅助已够转摄像头；上边框横排、两角分开不推荐。</p></div>
-    <div class="ans"><h3>波束怎么转</h3><p>要能转：人坐偏 40° 以上，不转少 2.4–3.5 dB。5 个预设波束按测向切换，与连续对准只差 ≤0.1 dB；测向误差 10° 以内够用。</p><p>阶段二加稳健自适应，再 +1.8–3.7 dB；前提是只在没人说话时估噪声。旁边有人讨论时固定波束只压 1–2 dB，要靠自适应和后级处理。</p></div>
-  </div>
-  <p class="todo"><b>还要确认：</b>摄像头模组能否放下直径 10 cm 的一圈、底座不随云台转；扬声器实际位置与振动；测向误差多大时摄像头仍能把人拍进画面；多人同时说话的处理；以上都需要样机实测。</p>
-</div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap">
-  <div class="cmp">
-    <div><h3 id="hPick">拾音提升：13 种摆法</h3><div id="lPick"></div></div>
-    <div><h3>测向准确率：开口 0.5 s 内误差 ≤10°</h3><div id="lDoa"></div></div>
-  </div>
-  <p class="note">房间仿真 1：80 个中型（长桌）会议室（65 / 86 英寸），理想麦克风；空调带内信噪比 15 dB，回声消除后的残留与人声同样响，自噪声比人声低 30 dB；拾音提升为这些干扰合在一起，“各种干扰分别被压低多少”为单项。点任一行切换到该方案。计入麦克风误差（1 dB / 5°）并加入小会议室后，环形拾音低约 1–2 dB、测向也更低，排序不变；波束个数、自适应、转向收益的数字来自这组仿真。3D 中的波束按稳健超指向（白噪声增益 ≥ 0 dB）在所选频率实时计算，只按水平方向转向；摄像头转速 120°/s、画面水平视角约 60°、测向不加误差，均为示意。</p>
+    <p class="note">3D 画的是平均大小的一间：中型 7.5 × 5.5 × 3 m，小会议室 4.6 × 4.6 × 2.8 m；每间房尺寸、混响、座位随机抽取。大型会议室（12–20 人、3–8 m）未单独仿真。两种房间里排序相同：一圈拾音远好于横排（中型 +7.8 vs +1.2 dB，小型 +6.2 vs +0.9 dB），下边框横排测向更准（90% vs 82%，82% vs 78%；房间仿真 2，含麦克风误差）。</p>
+    <p class="note">柱状图来自房间仿真 1：80 个中型（长桌）会议室（65 / 86 英寸），理想麦克风；拾音提升为空调、回声残留、自噪声合在一起，“各种干扰分别被压低多少”为单项。计入麦克风误差（1 dB / 5°）并加入小会议室后（房间仿真 2），环形拾音低约 1–2 dB、测向也更低，排序不变；波束个数、自适应、转向收益的数字来自房间仿真 2。3D 中的波束按稳健超指向（白噪声增益 ≥ 0 dB）在所选频率实时计算，只按水平方向转向；摄像头转速 120°/s、画面水平视角约 60°、放大过程与降噪波形均为示意。</p>
+  </details>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -234,7 +245,7 @@ function cfgName(){const n=S.n;
 const tag=c=>/摄像头/.test(c)?"①":/上边框/.test(c)?"②":/下边框/.test(c)?"③":"④";
 const colOf=c=>/端射/.test(c)?COL.ef:COL[{"①":1,"②":2,"③":3,"④":4}[tag(c)]];
 const short=c=>tag(c)+" "+c.replace("摄像头模组","模组").replace(" r5 cm","").replace("线阵","横排").replace("环形","一圈").replace("小环","一圈").replace("两端","两角");
-const VERD=c=>/6 麦环形/.test(c)?["推荐：主方案","拾音最好、测向也稳；扬声器放下方还是两侧都能压住回声。",COL[1]]
+const VERD=c=>/6 麦环形/.test(c)?["推荐方案","拾音最好、测向也稳；扬声器放下方还是两侧都能压住回声。",COL[1]]
  :/4 麦小环/.test(c)?["低成本可选","拾音接近 6 麦；测向偏弱（前墙反射），需要摄像头人脸辅助定方向。",COL[1]]
  :/端射/.test(c)?["只能朝前","前后排成一排的差分阵列：不能测向、不能左右转，侧面的人拾音差。",COL.ef]
  :/下边框 · [46]/.test(c)?["测向最好","更长、和人嘴同高，测向 95%；但上下分不清，扬声器回声压不住，拾音一般。",COL[3]]
@@ -387,17 +398,17 @@ function view(v){const L=G.L,tgt={overview:[0,1.2,L*.22],front:[0,1.3,L*.5],top:
 const D=DATA,R6=D[RING6],T6=D["上边框 · 6 麦线阵 17.5 cm"],B6=D["下边框 · 6 麦线阵 17.5 cm"],R4=D["摄像头模组 · 4 麦小环 r5 cm"];
 const base={room:"long",size:65,beam:"preset",f:1000,echo:false,ac:true,int:false,auto:false,spk:0};
 const TOUR=[
- ["会议室长这样","中型会议室：长 7.5 m、宽 5.5 m、高 3 m（仿真里 5–9 × 4–7 m 随机，这是平均大小）。中屏挂在前墙，下沿离地约 0.9 m，云台摄像头在屏幕顶上，6 个人围坐长桌，离屏幕 1.6–8 m。麦克风可以装在 4 处，扬声器有 2 种摆法；页面顶部是选出的最优方案。",{pos:1,n:6,form:"ring"},"overview"],
- ["什么是波束","几个麦克风听到同一句话有先后之差，按这个先后对齐再相加：正对方向的声音变强，别的方向变弱，像一束看不见的“声音手电筒”。一束照不到所有座位，所以事先备好 5 束（地上 5 个扇区），谁说话就切到离他最近的那束。",{pos:1,n:6,form:"ring",auto:true},"top"],
- ["麦克风横排在上边框",`横排一排的波束贴着墙成半圆，上下都收进来：屏幕下方扬声器的回声只压 ${T6.echo[0]} dB，拾音只提升 +${T6.pick[0]} dB。`,{pos:2,n:6,echo:true},"side"],
- ["换成底座上的一圈",`一圈把上下压住：回声压 ${R6.echo[0]} dB，拾音提升 +${R6.pick[0]} dB；扬声器换到两侧也一样（+${R6.pick[1]} dB）。`,{pos:1,n:6,form:"ring",echo:true},"side"],
- ["测向：为什么下边框横排更准",`下边框横排测向 ${B6.doa[0]}%，一圈 ${R6.doa[0]}%：横排更长（17.5 cm 对 10 cm），和人嘴同高，而且分不清前后，墙的反射和直达声叠在一起反而无害；一圈在高处、能分前后，墙反射被当成另一个声源。拾音上一圈远好（+${R6.pick[0]} 对 +${B6.pick[0]} dB），所以选一圈，测向用摄像头人脸补。`,{pos:3,n:6},"front"],
- ["装 4 个还是 6 个",`4 个一圈拾音接近（+${R4.pick[0]} dB），但测向只有 ${R4.doa[0]}%。需要几个波束看尺寸：一圈 5 个，4 麦和 6 麦一样多。`,{pos:1,n:4,form:"ring",f:2000},"front"],
- ["旁边有人在讨论",`旁边说话的人只压 ${R6.int} dB：会议室混响大，别人的声音从四面反射过来，固定波束分不开两个人。这要靠阶段二的自适应和后级处理，放在下一阶段研究。`,{pos:1,n:6,form:"ring",int:true,auto:false},"overview"],
- ["有人开口：测向 → 波束 → 摄像头","约 0.5 s 测出方向：波束切到对着发言人的那一束，同时云台摄像头以 120°/s 转过去，再用人脸检测细调、放大锁定发言人。右上角是摄像头画面，下方是单个麦克风与波束输出的声音对比。",{pos:1,n:6,form:"ring",auto:true},"overview"],
- ["推荐方案",`摄像头模组底座上 6 个一圈（直径约 10 cm），底座不随云台转；5 个预设波束按测向切换，阶段二加稳健自适应。拾音 +${R6.pick[0]} dB，测向 ${R6.doa[0]}%。`,{pos:1,n:6,form:"ring",auto:true},"talker"]];
+ ["会议室长这样","中型会议室 7.5 × 5.5 × 3 m，6 人围坐长桌，离屏 1.6–8 m。中屏挂前墙，云台摄像头在屏幕顶上。",{pos:1,n:6,form:"ring"},"overview"],
+ ["什么是波束","几个麦克风把同一句话对齐再相加：正对的方向变强、别的方向变弱，像“声音手电筒”。事先备好 5 束（地上 5 个扇区），谁说话切到谁那一束。",{pos:1,n:6,form:"ring",auto:true},"top"],
+ ["麦克风横排在上边框",`横排分不清上下：屏幕下方扬声器的回声只压 ${T6.echo[0]} dB，拾音只 +${T6.pick[0]} dB。`,{pos:2,n:6,echo:true},"side"],
+ ["换成底座上的一圈",`一圈把上下分开：回声压 ${R6.echo[0]} dB，拾音 +${R6.pick[0]} dB；扬声器放两侧也一样。`,{pos:1,n:6,form:"ring",echo:true},"side"],
+ ["为什么下边框测向更准",`下边框横排 ${B6.doa[0]}%、一圈 ${R6.doa[0]}%：横排更长、和人嘴同高，墙反射对它无害。但拾音一圈远好（+${R6.pick[0]} vs +${B6.pick[0]} dB），测向用人脸检测补。`,{pos:3,n:6},"front"],
+ ["装 4 个还是 6 个",`4 个一圈拾音接近（+${R4.pick[0]} dB），但测向只有 ${R4.doa[0]}%。波束个数看尺寸：4 麦、6 麦都是 5 个。`,{pos:1,n:4,form:"ring",f:2000},"front"],
+ ["旁边有人在讨论",`旁边说话的人只压 ${R6.int} dB：混响里固定波束分不开两个人，要靠阶段二自适应和后级处理。`,{pos:1,n:6,form:"ring",int:true},"overview"],
+ ["有人开口之后","0.5 s 测出方向 → 波束切过去、摄像头同时转过去 → 人脸细调后放大。看右上角画面和下方波形。",{pos:1,n:6,form:"ring",auto:true},"overview"],
+ ["推荐方案",`底座上 6 个一圈 + 5 个预设波束，阶段二加稳健自适应。拾音 +${R6.pick[0]} dB，测向 ${R6.doa[0]}%。`,{pos:1,n:6,form:"ring",auto:true},"talker"]];
 let step=0;
-function showStep(k){step=Math.max(0,Math.min(TOUR.length-1,k));const [h,p]=TOUR[step];$("tT").textContent=h;$("tP").textContent=p;$("tN").textContent=`讲解 ${step+1} / ${TOUR.length}`;
+function showStep(k){step=Math.max(0,Math.min(TOUR.length-1,k));const [h,p]=TOUR[step];$("tT").textContent=h;$("tP").textContent=p;$("tN").textContent=`导览 ${step+1} / ${TOUR.length}`;
   $("tPrev").disabled=step===0;$("tNext").textContent=step===TOUR.length-1?"从头再看":"下一步"}
 function runStep(k){showStep(k);const [,,st,v]=TOUR[step];Object.assign(S,base,st);build();view(v)}
 $("tPrev").onclick=()=>runStep(step-1);$("tNext").onclick=()=>runStep(step===TOUR.length-1?0:step+1);
@@ -410,12 +421,12 @@ function ui(){const cfg=G.cfg,d=DATA[cfg],sp=S.spk;
   for(const[id,k]of[["bEcho","echo"],["bAc","ac"],["bInt","int"],["bAuto","auto"]])$(id).setAttribute("aria-pressed",String(S[k]));
   const [h,p,c]=VERD(cfg);$("verdict").style.borderColor=c;$("verdict").querySelector("h3").textContent=short(cfg)+"："+h;$("verdict").querySelector("p").textContent=p;
   const all=Object.keys(DATA),rk=all.map(k=>DATA[k].pick[sp]).sort((a,b)=>b-a).indexOf(d.pick[sp])+1;
-  $("fPick").textContent=`+${d.pick[sp].toFixed(1)} dB`;$("fPickR").textContent=`扬声器${sp?"在两侧":"在下方"}；13 种中第 ${rk}`;
+  $("fPick").textContent=`+${d.pick[sp].toFixed(1)} dB`;$("fPickR").textContent=`13 种中第 ${rk}`;
   if(d.doa[0]==null){$("fDoa").textContent="不能测向";$("fDoaR").textContent="前后一排分不出左右"}else{$("fDoa").textContent=d.doa[0]+"%";$("fDoaR").textContent=`有回声时 ${d.doa[1+sp]}%`}
   const part=(n,v,col,on)=>`<div class="row" style="opacity:${on?1:.45}"><span>${n}</span><i style="width:${Math.max(1,Math.max(0,v)/11*100)}%;background:${col}"></i><span>${v.toFixed(1)} dB</span></div>`;
-  $("parts").innerHTML=part(`扬声器回声（${sp?"两侧":"下方"}）`,d.echo[sp],COL.red,S.echo)+part("吊顶空调",d.ac,"#8c96a3",S.ac)+part("旁边说话的人",d.int,COL.orange,S.int);
+  $("parts").innerHTML=part("扬声器回声",d.echo[sp],COL.red,S.echo)+part("吊顶空调",d.ac,"#8c96a3",S.ac)+part("旁边有人说话",d.int,COL.orange,S.int);
   $("warn").hidden=!S.int;
-  $("hPick").textContent=`拾音提升：13 种摆法（扬声器${sp?"在两侧":"在下方"}）`;
+  $("hPick").textContent=`拾音提升：13 种摆法`;
   const row=(k,v,max,txt)=>`<div class="bar${k===cfg?" on":""}" data-c="${k}"><span>${short(k)}</span><i style="width:${Math.max(1,v/max*100)}%;background:${colOf(k)}"></i><span>${txt}</span></div>`;
   $("lPick").innerHTML=all.slice().sort((a,b)=>DATA[b].pick[sp]-DATA[a].pick[sp]).map(k=>row(k,DATA[k].pick[sp],10,`+${DATA[k].pick[sp].toFixed(1)} dB`)).join("");
   $("lDoa").innerHTML=all.filter(k=>DATA[k].doa[0]!=null).sort((a,b)=>DATA[b].doa[0]-DATA[a].doa[0]).map(k=>row(k,DATA[k].doa[0],100,DATA[k].doa[0]+"%")).join("");
@@ -446,7 +457,7 @@ function drawWaves(now){if(now-lastW<45)return;lastW=now;const g=DATA[G.cfg].pic
     const c=cv.getContext("2d");c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);const bw=w/COLS;
     buf[i].forEach(([sp,n],j)=>{const x=j*bw,hN=Math.min(1,n)*h*.48,hS=Math.min(1,sp)*h*.48;c.fillStyle="#9aa3ad";c.fillRect(x,h/2-hN,Math.max(1,bw-.8),2*hN);
       if(hS>hN){c.fillStyle="#2a9d8f";c.fillRect(x,h/2-hS,Math.max(1,bw-.8),2*hS)}})});
-  $("wvL").innerHTML=`<b>波束输出</b>：噪声低 ${g.toFixed(1)} dB（青色为人声、灰色为噪声）`}
+  $("wvL").innerHTML=`<b>波束输出</b>　噪声低 ${g.toFixed(1)} dB`}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 build();showStep(0);view("overview");cam.position.copy(tween.p1);ctrl.target.copy(tween.t1);tween=null;
 let tPrev=performance.now();
