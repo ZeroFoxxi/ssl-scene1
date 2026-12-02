@@ -146,7 +146,7 @@ def _legend_and_speakers(fig):
     al = fig.add_axes([0.43, 0.08, 0.24, 0.9]); al.set_xlim(0, 1); al.set_ylim(0, 1); al.axis("off")
     al.text(0.0, 0.95, "麦克风可以装的 4 处（分别仿真）", fontsize=17, fontweight="bold", color="#262626", va="center")
     items = [("1", TEAL, "摄像头模组里", "屏幕顶上，一圈 4 或 6 个麦水平放\n（环形）；也试了前后排一排（端射）"),
-             ("2", NAVY, "上边框正中", "沿屏幕横排一排 4 或 6 个麦\n（线阵），总长 17.5 cm"),
+             ("2", NAVY, "上边框正中", "沿屏幕横排一排（线阵）：4 或 6 个麦\n总长 17.5 cm；2 个麦时相距 6 cm"),
              ("3", BLUE, "下边框正中", "同样横排一排；\n更接近人坐着时嘴的高度"),
              ("4", GRAY, "上边框两个角", "左右各 1–3 个，两组相距\n1.3–1.8 m")]
     for i, (k, col, t1, t2) in enumerate(items):
