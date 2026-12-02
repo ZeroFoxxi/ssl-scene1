@@ -44,6 +44,7 @@ DEFAULT = {
     "walk_dur_s": (2.0, 4.0),
     "fov_half_deg": 70.0,       # 摄像头视野（头部坐标 ±70°，与 11 月各仿真的 VIS["fov"] 一致）【设计，待硬件确认】
     "case2_sir_db": 0.0,        # 情况 2：互相说话的两人相对目标的电平（0 = 一样响，-6 = 低 6 dB）
+    "wearer_gaze": None,        # "target"：佩戴者大致看着目标（情况 2），每隔 6–12 s 瞟一眼旁人 1–2 s【设计】
     "rt60": 0.5, "drr_db": 0.0, "snr_db": 10.0,
 }
 
@@ -192,6 +193,17 @@ def make_scene(rng, cfg=None):
             t += L + rng.uniform(*cfg["gap_s"]); k += 1
         for p in others:   # 在耳机处与目标的直达声电平差 = case2_sir_db（"一样响"指到耳机处一样响）
             p.gain_db = cfg["case2_sir_db"] + 20 * np.log10(p.dist / tgt.dist)
+        if cfg["wearer_gaze"] == "target":
+            # 佩戴者看着目标（头朝目标的 80–100%），隔一阵瞟一眼旁边的人再转回来
+            base = float(tgt.az_world[0]) * rng.uniform(0.8, 1.0)
+            turn_head(rng.uniform(0.3, 1.0), base)
+            tg = rng.uniform(6, 12)
+            while tg < dur - 3:
+                o = others[rng.integers(len(others))]
+                g = rng.uniform(0.8, 2.0)
+                turn_head(tg, float(o.az_world[0]) * rng.uniform(0.8, 1.0))
+                turn_head(tg + g, base)
+                tg += g + rng.uniform(6, 12)
     else:
         raise ValueError(cfg["kind"])
 
