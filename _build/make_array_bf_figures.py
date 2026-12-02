@@ -3,6 +3,7 @@
 输出到 figures/array_bf/：
   icon_*.png                      彩色图标（Material Symbols，Apache 2.0，见 _build/icons）
   fig_views.png                   线阵 vs 环形：俯视（左右）与侧视（上下）的波束形状，标出空调、扬声器、说话人的方向
+  fig_forms.png                   形态与聚焦：5 种形态的阵列形状、俯视（左右）与侧视（上下）波束形状
   fig_layout_clear.png            中屏正面示意：麦克风可以装的 4 处（编号 + 说明 + 放大图），扬声器两种摆法分开画
 运行：python _build/make_array_bf_figures.py
 """
@@ -302,5 +303,79 @@ def fig_views_side():
     fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(os.path.join(OUT, "fig_views_side.png"), dpi=170); plt.close(fig)
 
 
+def fig_forms():
+    """形态与聚焦：5 种形态 × （阵列形状 / 俯视左右 / 侧视上下），同一比例尺；数字读自 out/bf_form_summary.json。"""
+    import json
+    from matplotlib.patches import FancyBboxPatch, Circle
+    FSUM = json.load(open(os.path.join(REPO, "code", "ssl_baseline", "out", "bf_form_summary.json"), encoding="utf-8"))
+    STEEL = "#5B8DB8"
+    forms = [("2 麦侧射 6 cm", "2 麦 · 横排", STEEL), ("4 麦线阵 17.5 cm", "4 麦 · 线阵", NAVY), ("6 麦线阵 17.5 cm", "6 麦 · 线阵", NAVY),
+             ("4 麦小环 r5 cm", "4 麦 · 小环", TEAL), ("6 麦环形 r5 cm", "6 麦 · 环形", TEAL)]
+    ang = np.arange(-90.0, 90.01, 0.5)
+    fig = plt.figure(figsize=(13.2, 7.2))
+    gs = fig.add_gridspec(3, 5, height_ratios=[0.62, 1.0, 1.0], left=0.1, right=0.99, top=0.88, bottom=0.085, hspace=0.42, wspace=0.12)
+    rows_ax = [[], [], []]
+    for c, (k, name, col) in enumerate(forms):
+        pos = G.ARRAYS[k][1]; d = FSUM[k]; ring = "环" in name
+        # ① 阵列形状
+        ax = fig.add_subplot(gs[0, c]); rows_ax[0].append(ax)
+        ax.set_title(name, fontsize=15, color=col, fontweight="bold", pad=10)
+        if ring:
+            ax.add_patch(Circle((0, 0), 0.05, fill=False, ec=col, lw=1, ls="--"))
+        ax.scatter(pos[:, 0], pos[:, 1], s=70, color=col, zorder=3)
+        if ring:
+            ax.annotate("", xy=(-0.05, -0.075), xytext=(0.05, -0.075), arrowprops=dict(arrowstyle="<->", color="#7F7F7F", lw=1))
+        else:
+            x0, x1 = pos[:, 0].min(), pos[:, 0].max()
+            ax.annotate("", xy=(x0, -0.035), xytext=(x1, -0.035), arrowprops=dict(arrowstyle="<->", color="#7F7F7F", lw=1))
+        ax.text(0, -0.11 if ring else -0.07, d["size"], ha="center", va="top", fontsize=12, color="#404040")
+        ax.set_xlim(-0.11, 0.11); ax.set_ylim(-0.14, 0.065); ax.set_aspect("equal"); ax.axis("off")
+        # ② 俯视：屏幕在下，房间在上
+        ax = fig.add_subplot(gs[1, c]); rows_ax[1].append(ax)
+        for f, lw, al, fill in ((1000, 2.4, 1.0, 0.16), (2000, 1.2, 0.6, 0.0)):
+            w = G.weights(pos, 0.0, f, "SD0")
+            x, y = lobe_xy([gain_dir(pos, w, f, a, 0.0) for a in ang], ang)
+            ax.fill(np.r_[0, y, 0], np.r_[0, x, 0], color=col, alpha=fill, lw=0)
+            ax.plot(y, x, color=col, lw=lw, alpha=al)
+        for rad in (0.5, 1.0):
+            t = np.deg2rad(ang); ax.plot(rad * np.sin(t), rad * np.cos(t), color="#D9D9D9", lw=0.7, zorder=0)
+        ax.add_patch(Rectangle((-1.05, -0.09), 2.1, 0.07, color="#404040"))
+        bw = (">180°" if d["bw_1000"] is None else f"{d['bw_1000']}°") + f" / {d['bw_2000']}°"
+        ax.text(0, -0.2, f"波束宽 {bw}", ha="center", va="top", fontsize=12.5, color="#262626")
+        ax.set_xlim(-1.1, 1.1); ax.set_ylim(-0.42, 1.08); ax.set_aspect("equal"); ax.axis("off")
+        # ③ 侧视：屏幕在左，上为上
+        ax = fig.add_subplot(gs[2, c]); rows_ax[2].append(ax)
+        for f, lw, al, fill in ((1000, 2.4, 1.0, 0.16), (2000, 1.2, 0.6, 0.0)):
+            w = G.weights(pos, 0.0, f, "SD0")
+            x, y = lobe_xy([gain_dir(pos, w, f, 0.0, e) for e in ang], ang)
+            ax.fill(np.r_[0, x, 0], np.r_[0, y, 0], color=col, alpha=fill, lw=0)
+            ax.plot(x, y, color=col, lw=lw, alpha=al)
+        for rad in (0.5, 1.0):
+            t = np.deg2rad(ang); ax.plot(rad * np.cos(t), rad * np.sin(t), color="#D9D9D9", lw=0.7, zorder=0)
+        ax.add_patch(Rectangle((-0.09, -1.05), 0.07, 2.1, color="#404040"))
+        ax.add_patch(Rectangle((0.55, 1.0), 0.32, 0.06, color=GRAY))
+        icon(ax, "speaker-fill", 0.2, -0.92, 0.2, RED)
+        if c == 0:
+            ax.text(0.92, 1.03, "空调", fontsize=11, color="#5F6B78", va="center")
+            ax.text(0.36, -0.93, "扬声器", fontsize=11, color=RED, va="center")
+        txt, tc = ((f"上下压 {d['up_1000']:.0f} / {d['up_2000']:.0f} dB".replace("-", "−"), TEAL) if ring else ("上下不压（0 dB）", RED))
+        ax.text(0.55, -1.2, txt, ha="center", va="top", fontsize=12.5, color=tc, fontweight="bold")
+        ax.set_xlim(-0.25, 1.35); ax.set_ylim(-1.55, 1.15); ax.set_aspect("equal"); ax.axis("off")
+    fig.canvas.draw()
+    # 推荐列底色（按实际画出的位置）与行标签
+    bb = [a.get_position() for a in (rows_ax[0][4], rows_ax[1][4], rows_ax[2][4])]
+    x0, x1 = min(b.x0 for b in bb) - 0.008, max(b.x1 for b in bb) + 0.004
+    fig.patches.append(FancyBboxPatch((x0, 0.06), x1 - x0, 0.905, boxstyle="round,pad=0,rounding_size=0.012", transform=fig.transFigure,
+                                      facecolor="#E3F2EF", edgecolor=TEAL, lw=1.2, zorder=-10))
+    fig.text((x0 + x1) / 2, 0.985, "推荐", ha="center", va="top", fontsize=12, color="white", fontweight="bold",
+             bbox=dict(boxstyle="round,pad=0.3", fc=TEAL, ec="none"))
+    for r, lab in enumerate(["阵列形状\n（同比例）", "左右\n（俯视）", "上下\n（侧视）"]):
+        b = rows_ax[r][0].get_position()
+        fig.text(0.05, (b.y0 + b.y1) / 2, lab, ha="center", va="center", fontsize=12.5, color="#404040", fontweight="bold")
+    fig.text(0.54, 0.008, "稳健超指向（白噪声增益 ≥ 0 dB），指向正前方；粗线填色 1 kHz，细线 2 kHz；外圈 0 dB、内圈 −10 dB；数字为 1 / 2 kHz",
+             ha="center", va="bottom", fontsize=10.5, color="#595959")
+    fig.savefig(os.path.join(OUT, "fig_forms.png"), dpi=170); plt.close(fig)
+
+
 if __name__ == "__main__":
-    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); fig_layout_simple(); fig_reco(); fig_views_side(); print("ok →", OUT)
+    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); fig_layout_simple(); fig_reco(); fig_views_side(); fig_forms(); print("ok →", OUT)
