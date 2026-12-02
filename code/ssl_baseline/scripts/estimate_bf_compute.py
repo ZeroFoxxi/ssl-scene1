@@ -34,10 +34,10 @@ def main():
     rows = []
     for M in (2, 4, 6):
         r = {"M": M, "STFT（M 路分析 + 1 路合成）": stft(M) + istft(), "固定波束（1 个输出）": beams(M, 1), "固定波束（5 个同时算）": beams(M, 5),
-             "测向 SRP-PHAT": srp(M), "自适应 MVDR": mvdr(M), "回声消除：每个麦克风一路": aec(M), "回声消除：波束后一路": aec(1)}
+             "测向 SRP-PHAT": srp(M), "自适应 MVDR": mvdr(M), "回声消除：每个麦克风一路": aec(M), "回声消除：每个预设波束一路（5 路）": aec(5), "回声消除：波束后一路": aec(1)}
         r["合计 · 阶段一（5 个固定波束 + 测向 + 每麦回声消除）"] = r["STFT（M 路分析 + 1 路合成）"] + r["固定波束（5 个同时算）"] + r["测向 SRP-PHAT"] + r["回声消除：每个麦克风一路"]
         r["合计 · 阶段二（再加 MVDR）"] = r["合计 · 阶段一（5 个固定波束 + 测向 + 每麦回声消除）"] + r["自适应 MVDR"]
-        rows.append({k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()})
+        rows.append({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
     json.dump({"assumptions": __doc__, "rows": rows}, open(os.path.join(ROOT, "out", "bf_compute.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     keys = [k for k in rows[0] if k != "M"]
     L = ["| 模块（M MAC/s，估算） | 2 麦 | 4 麦 | 6 麦 |", "|---|---|---|---|"]
