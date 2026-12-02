@@ -1,12 +1,12 @@
 <title>会议中屏 3D 选型</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* VOICE work: an engineering review of a product layout, shown to a mentor
-   IDEA a 3D mock-up of the meeting room, like an industrial-design viewer with a spec sheet beside it
-   PICTURE the live 3D room: screen, camera, mic array, speakers, table and people, with the computed beam drawn from the array
-   COLOUR white ground, ink #14161a, teal #2a9d8f for the ring / recommendation, navy and steel blue for the bezel arrays, red for speakers and echo
-   TYPE system CJK sans (YaHei / PingFang / Noto), weights for hierarchy
-   LAYOUT laptop: title row, then 3D view (2/3) beside controls and figures (1/3), comparison bars below; phone: title, 3D view, controls, figures */
+/* VOICE work: an engineering review of a product layout for a mentor
+   IDEA an industrial-design viewer of the real meeting room, with a spec sheet and a guided walkthrough beside it
+   PICTURE the live 3D room: screen, pan-tilt camera turning to the talker, mic array on its fixed base, speakers, people, the computed beam, and the camera's own picture
+   COLOUR white ground, ink #14161a, teal for the ring / recommendation, navy and steel blue for bezel arrays, red for speakers and echo
+   TYPE system CJK sans (YaHei / PingFang / Noto), weight for hierarchy
+   LAYOUT laptop: title, 3D view 2/3 beside walkthrough + figures + controls 1/3, then selection result and comparison bars; phone: stacked */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#14161a,#e8ecee);--mute:light-dark(#5c636b,#a3adb5);--rule:light-dark(#e3e6ea,#26323a);--panel:light-dark(#f4f6f8,#161f24);--teal:light-dark(#1f8a7e,#45c2b1);--navy:light-dark(#134074,#7fa6d6);--steel:#5b8db8;--gray:#8c96a3;--amber:#e09a2b;--red:light-dark(#c0392b,#ef6a5a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -14,71 +14,98 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(16px,2.4vw,28px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1320px;margin:0 auto}
-h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
-.lede{margin:0;color:var(--mute);max-width:70ch}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+.lede{margin:0;color:var(--mute);max-width:75ch}
 .lede b{color:var(--ink)}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
-@media(min-width:960px){.main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}}
-.stage{position:relative;height:clamp(380px,62vh,640px);border-radius:10px;overflow:hidden;background:light-dark(#eef1f3,#1a2328);border:1px solid var(--rule)}
+@media(min-width:980px){.main{grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}}
+.stage{position:relative;height:clamp(420px,66vh,680px);border-radius:10px;overflow:hidden;background:light-dark(#eef1f3,#1a2328);border:1px solid var(--rule)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
-.views button,.seg button,.chip{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;max-width:55%}
+button{font:inherit}
+.views button,.seg button{font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
 .views button:hover,.seg button:hover{border-color:var(--teal)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
-.hint{position:absolute;left:10px;bottom:10px;right:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 10px;border-radius:8px;z-index:2}
+.pip{position:absolute;right:10px;top:10px;border:2px solid #fff;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.25);pointer-events:none;z-index:2}
+.pip span{position:absolute;left:6px;top:4px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:4px}
+.seq{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:2}
+.seq div{background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);border-radius:8px;padding:5px 8px;font-size:12px;color:var(--mute);line-height:1.3}
+.seq div b{display:block;font-size:13px;color:var(--mute)}
+.seq div.on{border-color:var(--teal);color:var(--ink)}
+.seq div.on b{color:var(--teal)}
+.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .side{display:grid;gap:14px;align-content:start}
-.ctl{display:grid;gap:10px;background:var(--panel);border-radius:10px;padding:14px}
-.ctl label,.lab{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.verdict{border-left:4px solid var(--teal);padding:4px 0 4px 12px}
-.verdict h2{margin:0;font-size:20px;line-height:1.25}
+.tour{border:1px solid var(--teal);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--teal) 7%,var(--bg))}
+.tour .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tour h3{margin:0;font-size:18px}
+.tour p{margin:6px 0 10px;font-size:14px}
+.tour .n{font-size:13px;color:var(--mute);white-space:nowrap}
+.tour .btns{display:flex;gap:8px}
+.tour .btns button{border:1px solid var(--teal);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 14px;min-height:36px;cursor:pointer}
+.tour .btns button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+.verdict{border-left:4px solid var(--teal);padding:2px 0 2px 12px}
+.verdict h3{margin:0;font-size:18px;line-height:1.3}
 .verdict p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fig1{background:var(--panel);border-radius:10px;padding:12px}
-.fig1 .v{font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig1{background:var(--panel);border-radius:10px;padding:10px 12px}
+.fig1 .v{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .fig1 .k{font-size:13px;color:var(--mute)}
-.live{font-size:13px;color:var(--mute)}
-.live b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:10px;background:var(--panel);border-radius:10px;padding:14px}
+.lab{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.pick{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr))}}
+.reco{background:var(--teal);color:#fff;border-radius:12px;padding:16px 18px}
+.reco h3{margin:0 0 6px;font-size:20px;line-height:1.3}
+.reco .big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.reco .sub{font-size:13px;opacity:.9}
+.reco ul{margin:10px 0 0;padding-left:18px;font-size:14px}
+.ans{border-top:3px solid var(--ink);padding-top:10px}
+.ans h3{margin:0 0 6px;font-size:17px}
+.ans p{margin:0 0 6px;font-size:14px}
+.ans p.m{color:var(--mute);font-size:13px}
+.todo{margin-top:16px;font-size:14px;color:var(--mute)}
+.todo b{color:var(--ink)}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 @media(min-width:900px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cmp h3{font-size:17px;margin:0 0 8px}
-.bar{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px;cursor:pointer}
+.bar{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 4.4em;align-items:center;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px;cursor:pointer}
 .bar:hover{background:var(--panel)}
 .bar.on{background:color-mix(in srgb,var(--teal) 14%,transparent);font-weight:700}
 .bar i{display:block;height:12px;border-radius:3px}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
-.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
-@media(prefers-reduced-motion:reduce){.views button{transition:none}}
+@media(max-width:600px){.seq{grid-template-columns:repeat(2,minmax(0,1fr))}.views{max-width:100%}}
 </style>
 
 <div class="band"><div class="wrap">
   <h1>会议中屏 3D 选型</h1>
-  <p class="lede">在一间真实尺寸的会议室里比较麦克风装在哪、装几个、扬声器放哪。<b>点一个人让他说话</b>，看波束怎么转过去；切换方案，看右侧的仿真结果和波束形状怎么变。</p>
+  <p class="lede">真实尺寸的会议室：麦克风装在哪、装几个、扬声器放哪，波束和摄像头怎么转向说话人。<b>点“下一步”看讲解，或直接点一个人让他说话。</b></p>
 
   <div class="main">
     <div>
       <div class="stage" id="stage">
         <div id="loading">正在加载 3D 场景…</div>
-        <div class="views">
-          <button data-v="overview">全景</button><button data-v="front">正面</button><button data-v="top">俯视</button><button data-v="side">侧视</button><button data-v="talker">说话人视角</button>
-        </div>
-        <div class="hint" id="hint">拖动旋转，滚轮缩放；点会议桌旁的人让他说话。麦克风画大了，屏幕和房间按真实尺寸。</div>
+        <div class="views"><button data-v="overview">全景</button><button data-v="front">正面</button><button data-v="top">俯视</button><button data-v="side">侧视</button><button data-v="talker">说话人视角</button></div>
+        <div class="pip" id="pip"><span>摄像头画面</span></div>
+        <div class="seq" id="seq"><div><b>① 开口说话</b>0 s</div><div><b>② 测出方向</b>0.5 s</div><div><b>③ 波束切过去</b>0.5 s</div><div><b>④ 摄像头对准</b>—</div></div>
       </div>
-      <div class="keys"><span style="--c:var(--teal)">① 摄像头模组里</span><span style="--c:var(--navy)">② 上边框正中</span><span style="--c:var(--steel)">③ 下边框正中</span><span style="--c:var(--gray)">④ 上边框两角</span><span style="--c:var(--amber)">端射（前后一排）</span><span style="--c:var(--red)">扬声器 / 回声</span></div>
+      <div class="keys"><span style="--c:var(--teal)">① 摄像头模组底座上</span><span style="--c:var(--navy)">② 上边框正中</span><span style="--c:var(--steel)">③ 下边框正中</span><span style="--c:var(--gray)">④ 上边框两角</span><span style="--c:var(--amber)">前后一排（端射）</span><span style="--c:var(--red)">扬声器 / 回声</span></div>
     </div>
 
     <div class="side">
-      <div class="verdict" id="verdict"><h2>—</h2><p>—</p></div>
+      <div class="tour" id="tour"><div class="h"><h3 id="tT">—</h3><span class="n" id="tN">—</span></div><p id="tP">—</p>
+        <div class="btns"><button id="tPrev">上一步</button><button id="tNext" class="pri">下一步</button></div></div>
+      <div class="verdict" id="verdict"><h3>—</h3><p>—</p></div>
       <div class="figs">
         <div class="fig1"><div class="k">拾音提升（比单个麦克风）</div><div class="v" id="fPick">—</div><div class="k" id="fPickR">—</div></div>
         <div class="fig1"><div class="k">测向准确率（误差 ≤10°）</div><div class="v" id="fDoa">—</div><div class="k" id="fDoaR">—</div></div>
       </div>
-      <div class="live" id="live">—</div>
       <div class="ctl">
         <div><span class="lab">麦克风装在哪</span><div class="seg" id="sPos"><button data-k="1">① 摄像头模组</button><button data-k="2">② 上边框</button><button data-k="3">③ 下边框</button><button data-k="4">④ 两个角</button></div></div>
         <div class="row2">
@@ -94,37 +121,51 @@ h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;letter-spacing:-.01em;margin
           <div><span class="lab">波束怎么转</span><div class="seg" id="sBeam"><button data-k="preset">5 个预设</button><button data-k="cont">连续指向</button></div></div>
           <div><span class="lab">显示频率</span><div class="seg" id="sF"><button data-k="500">0.5k</button><button data-k="1000">1k</button><button data-k="2000">2k</button><button data-k="4000">4k</button></div></div>
         </div>
-        <div class="seg"><button id="bEcho" aria-pressed="false">双讲：扬声器在放远端声音</button><button id="bAuto" aria-pressed="false">轮流发言</button><button id="bReco">推荐方案</button></div>
+        <div class="seg"><button id="bEcho" aria-pressed="false">双讲：扬声器在放远端声音</button><button id="bAuto" aria-pressed="false">轮流发言</button></div>
       </div>
     </div>
   </div>
 </div></div>
 
+<div class="band" style="padding-top:8px"><div class="wrap">
+  <h2>最优选型</h2>
+  <div class="pick">
+    <div class="reco"><h3>摄像头模组底座上，6 个麦克风围一圈</h3>
+      <div><span class="big">+9.5 dB</span> <span class="sub">拾音提升</span>　<span class="big">88%</span> <span class="sub">测向 ≤10°</span></div>
+      <ul><li>直径约 10 cm，水平放在不随云台转动的底座上</li><li>5 个预设波束，按测出的方向切换</li><li>阶段二加稳健自适应（MVDR）</li><li>低成本版：4 个一圈 + 摄像头人脸辅助定方向</li></ul></div>
+    <div class="ans"><h3>装几个麦</h3><p>6 麦为主，4 麦可做低成本：6 比 4 麦拾音只多 0.4–0.8 dB，但测向 88% vs 64%；2 麦波束提升不到 1 dB，不够用。</p><p>需要几个波束看阵列尺寸，不看麦数：一圈约 5–6 个，17.5 cm 横排约 8–9 个，4 麦与 6 麦一样多。</p></div>
+    <div class="ans"><h3>装在哪、什么形态</h3><p>一圈水平放：上下左右都压，屏幕下方或两侧扬声器的回声压 10 dB 以上，扬声器放哪都行。</p><p>屏幕上边框横排一排：上下分不清，回声几乎不压（+0.5 dB）；下边框横排测向最准（95%），可作补充；两角分开不推荐。</p></div>
+    <div class="ans"><h3>波束怎么转</h3><p>要能转：人坐偏 40° 以上，不转少 2.4–3.5 dB。5 个预设波束按测向切换，与连续对准只差 ≤0.1 dB；测向误差 10° 以内够用。</p><p>阶段二加稳健自适应，再 +1.8–3.7 dB；前提是只在没人说话时估噪声，否则会把说话人压掉。</p></div>
+  </div>
+  <p class="todo"><b>还要确认：</b>摄像头模组能否放下直径 10 cm 的一圈、底座不随云台转；扬声器实际位置与振动；测向误差多大时摄像头仍能把人拍进画面；以上都需要样机实测。</p>
+</div></div>
+
 <div class="band" style="padding-top:0"><div class="wrap">
   <div class="cmp">
-    <div><h3 id="hPick">拾音提升：13 种摆法（扬声器在屏幕下方）</h3><div id="lPick"></div></div>
-    <div><h3 id="hDoa">测向准确率：开口 0.5 s 内误差 ≤10°</h3><div id="lDoa"></div></div>
+    <div><h3 id="hPick">拾音提升：13 种摆法</h3><div id="lPick"></div></div>
+    <div><h3>测向准确率：开口 0.5 s 内误差 ≤10°</h3><div id="lDoa"></div></div>
   </div>
-  <p class="note">数字来自房间仿真：80 个长桌会议室（65 / 86 英寸），理想麦克风，空调带内信噪比 15 dB，回声消除后的残留与人声同样响，麦克风自噪声 30 dB；点任一行切换到该方案。计入麦克风误差（1 dB / 5°）并加入小会议室后，环形拾音低约 1–2 dB、测向也更低，排序不变。3D 里的波束按稳健超指向（白噪声增益 ≥ 0 dB）在所选频率实时计算，只按水平方向转向。</p>
+  <p class="note">房间仿真：80 个长桌会议室（65 / 86 英寸），理想麦克风；空调带内信噪比 15 dB，回声消除后的残留与人声同样响，自噪声 30 dB。点任一行切换到该方案。计入麦克风误差（1 dB / 5°）并加入小会议室后，环形拾音低约 1–2 dB、测向也更低，排序不变；“装几个麦”“波束怎么转”里的数字来自这组仿真。3D 中的波束按稳健超指向（白噪声增益 ≥ 0 dB）在所选频率实时计算，只按水平方向转向；摄像头转速 120°/s、画面水平视角约 60°、测向不加误差，均为示意。</p>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const DATA={"上边框 · 2 麦 6 cm":{"doa":[66,62,66],"pick":[0.3,0.3]},"上边框 · 4 麦线阵 17.5 cm":{"doa":[82,71,68],"pick":[0.3,2.2]},"上边框 · 6 麦线阵 17.5 cm":{"doa":[82,70,72],"pick":[0.5,2.5]},"下边框 · 2 麦 6 cm":{"doa":[78,68,70],"pick":[0.4,0.4]},"下边框 · 4 麦线阵 17.5 cm":{"doa":[95,84,80],"pick":[2.6,2.3]},"下边框 · 6 麦线阵 17.5 cm":{"doa":[95,82,79],"pick":[2.8,2.5]},"两端 · 2 麦":{"doa":[52,34,34],"pick":[0.5,0.5]},"两端 · 4 麦":{"doa":[74,37,37],"pick":[0.9,0.8]},"两端 · 6 麦":{"doa":[76,38,38],"pick":[0.9,0.8]},"摄像头模组 · 4 麦小环 r5 cm":{"doa":[64,60,61],"pick":[8.6,8.7]},"摄像头模组 · 6 麦环形 r5 cm":{"doa":[88,84,85],"pick":[9.5,9.6]},"摄像头模组 · 2 麦端射 2.5 cm":{"doa":[null,null,null],"pick":[0.8,0.8]},"摄像头模组 · 4 麦端射 4.5 cm":{"doa":[null,null,null],"pick":[3.6,3.7]}};
+const DATA={"上边框 · 2 麦 6 cm":{"doa":[66,62,66],"pick":[0.3,0.3],"echo":[0.3,0.3]},"上边框 · 4 麦线阵 17.5 cm":{"doa":[82,71,68],"pick":[0.3,2.2],"echo":[0.3,2.3]},"上边框 · 6 麦线阵 17.5 cm":{"doa":[82,70,72],"pick":[0.5,2.5],"echo":[0.5,2.6]},"下边框 · 2 麦 6 cm":{"doa":[78,68,70],"pick":[0.4,0.4],"echo":[0.4,0.4]},"下边框 · 4 麦线阵 17.5 cm":{"doa":[95,84,80],"pick":[2.6,2.3],"echo":[2.7,2.4]},"下边框 · 6 麦线阵 17.5 cm":{"doa":[95,82,79],"pick":[2.8,2.5],"echo":[3.0,2.6]},"两端 · 2 麦":{"doa":[52,34,34],"pick":[0.5,0.5],"echo":[0.6,0.5]},"两端 · 4 麦":{"doa":[74,37,37],"pick":[0.9,0.8],"echo":[0.9,0.8]},"两端 · 6 麦":{"doa":[76,38,38],"pick":[0.9,0.8],"echo":[0.9,0.8]},"摄像头模组 · 4 麦小环 r5 cm":{"doa":[64,60,61],"pick":[8.6,8.7],"echo":[9.3,9.4]},"摄像头模组 · 6 麦环形 r5 cm":{"doa":[88,84,85],"pick":[9.5,9.6],"echo":[10.6,10.7]},"摄像头模组 · 2 麦端射 2.5 cm":{"doa":[null,null,null],"pick":[0.8,0.8],"echo":[0.8,0.8]},"摄像头模组 · 4 麦端射 4.5 cm":{"doa":[null,null,null],"pick":[3.6,3.7],"echo":[3.8,3.9]}};
 const COL={1:"#2a9d8f",2:"#134074",3:"#5b8db8",4:"#8c96a3",ef:"#e09a2b",red:"#c0392b"};
 const S={pos:1,n:6,form:"ring",spk:0,room:"long",size:65,beam:"preset",f:1000,echo:false,auto:false,talker:2};
-const C=343, $=id=>document.getElementById(id);
+const C=343,PAN=120*Math.PI/180,T_DOA=.5,$=id=>document.getElementById(id);
+const RING6="摄像头模组 · 6 麦环形 r5 cm";
 
 function cfgName(){const n=S.n;
-  if(S.pos===1)return (S.form==="endfire"||n===2)?(n===2?"摄像头模组 · 2 麦端射 2.5 cm":"摄像头模组 · 4 麦端射 4.5 cm"):(n===4?"摄像头模组 · 4 麦小环 r5 cm":"摄像头模组 · 6 麦环形 r5 cm");
+  if(S.pos===1)return (S.form==="endfire"||n===2)?(n===2?"摄像头模组 · 2 麦端射 2.5 cm":"摄像头模组 · 4 麦端射 4.5 cm"):(n===4?"摄像头模组 · 4 麦小环 r5 cm":RING6);
   if(S.pos===2)return n===2?"上边框 · 2 麦 6 cm":`上边框 · ${n} 麦线阵 17.5 cm`;
   if(S.pos===3)return n===2?"下边框 · 2 麦 6 cm":`下边框 · ${n} 麦线阵 17.5 cm`;
   return `两端 · ${n} 麦`;}
-function tag(c){return /摄像头/.test(c)?"①":/上边框/.test(c)?"②":/下边框/.test(c)?"③":"④"}
-function colOf(c){return /端射/.test(c)?COL.ef:COL[tag(c)==="①"?1:tag(c)==="②"?2:tag(c)==="③"?3:4]}
-function short(c){return tag(c)+" "+c.replace("摄像头模组","模组").replace(" r5 cm","").replace(/ · /," · ")}
+const tag=c=>/摄像头/.test(c)?"①":/上边框/.test(c)?"②":/下边框/.test(c)?"③":"④";
+const colOf=c=>/端射/.test(c)?COL.ef:COL[{"①":1,"②":2,"③":3,"④":4}[tag(c)]];
+const short=c=>tag(c)+" "+c.replace("摄像头模组","模组").replace(" r5 cm","").replace("线阵","横排").replace("环形","一圈").replace("小环","一圈");
 const VERD=c=>/6 麦环形/.test(c)?["推荐：主方案","拾音最好、测向也稳；扬声器放下方还是两侧都能压住回声。",COL[1]]
  :/4 麦小环/.test(c)?["低成本可选","拾音接近 6 麦；测向偏弱（前墙反射），需要摄像头人脸辅助定方向。",COL[1]]
  :/端射/.test(c)?["只能朝前","前后排成一排的差分阵列：不能测向、不能左右转，侧面的人拾音差。",COL.ef]
@@ -133,20 +174,16 @@ const VERD=c=>/6 麦环形/.test(c)?["推荐：主方案","拾音最好、测向
  :/两端/.test(c)?["不推荐","两组相距 1.3–1.8 m：对人来说是近场，还有很多假方向；有回声时测向只剩约 37%。",COL.red]
  :["不够用","2 个麦克风的波束提升不到 1 dB，只能做大致方向判断。",COL.red];
 
-/* ---------- 阵列几何（米；局部坐标 x 沿屏幕、y 朝房间、z 向上，与仿真代码一致）---------- */
+/* ---------- 阵列几何（米；局部 x 沿屏幕、y 朝房间、z 向上，与仿真代码一致）---------- */
 function micsLocal(w){const n=S.n,P=[];
-  const lin=(m,ap)=>{for(let k=0;k<m;k++)P.push([m===1?0:(k-(m-1)/2)*ap/(m-1),0,0])};
   if(S.pos===1){ if(S.form==="endfire"||n===2){const ap=n===2?.025:.045;for(let k=0;k<n;k++)P.push([0,(k-(n-1)/2)*ap/(n-1),0])}
     else{const rot=n===4?45:0;for(let k=0;k<n;k++){const t=(rot+360*k/n)*Math.PI/180;P.push([.05*Math.sin(t),.05*Math.cos(t),0])}} }
   else if(S.pos===4){const e=n/2,half=(w-.16)/2;for(const s of[-1,1])for(let k=0;k<e;k++)P.push([s*half+(k-(e-1)/2)*.035,0,0])}
-  else lin(n,n===2?.06:.175);
+  else{const ap=n===2?.06:.175;for(let k=0;k<n;k++)P.push([(k-(n-1)/2)*ap/(n-1),0,0])}
   return P}
-function arrayCenter(G){ // three.js 坐标：x 沿屏幕，y 向上，z 朝房间
-  if(S.pos===1)return new THREE.Vector3(0,G.top+.04,.13);
-  if(S.pos===3)return new THREE.Vector3(0,G.bot-.015,.085);
-  return new THREE.Vector3(0,G.top+.015,.085)}
+const arrayCenter=G=>S.pos===1?new THREE.Vector3(0,G.top+.047,.085):S.pos===3?new THREE.Vector3(0,G.bot-.015,.085):new THREE.Vector3(0,G.top+.015,.085);
 
-/* ---------- 稳健超指向（白噪声增益 ≥ 0 dB），实数方程组求解复数右端 ---------- */
+/* ---------- 稳健超指向（白噪声增益 ≥ 0 dB）---------- */
 function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
   for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
     for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
@@ -156,8 +193,8 @@ function steerVec(P,f,az,el){const u=[Math.sin(az)*Math.cos(el),Math.cos(az)*Mat
 function sdWeights(P,f,az){const M=P.length,a=steerVec(P,f,az,0);
   const Gm=P.map(p=>P.map(q=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),x=2*f*d/C;return x===0?1:Math.sin(Math.PI*x)/(Math.PI*x)}));
   const wOf=mu=>{const A=Gm.map((r,i)=>r.map((v,j)=>v+(i===j?mu:0)));const xr=solve(A,a.map(v=>v[0])),xi=solve(A,a.map(v=>v[1]));
-    let nr=0,ni=0;for(let i=0;i<M;i++){nr+=a[i][0]*xr[i]+a[i][1]*xi[i];ni+=a[i][0]*xi[i]-a[i][1]*xr[i]}   // aᴴx
-    const d=nr*nr+ni*ni;return xr.map((_,i)=>[(xr[i]*nr+xi[i]*ni)/d,(xi[i]*nr-xr[i]*ni)/d])};          // x/(aᴴx)
+    let nr=0,ni=0;for(let i=0;i<M;i++){nr+=a[i][0]*xr[i]+a[i][1]*xi[i];ni+=a[i][0]*xi[i]-a[i][1]*xr[i]}
+    const d=nr*nr+ni*ni;return xr.map((_,i)=>[(xr[i]*nr+xi[i]*ni)/d,(xi[i]*nr-xr[i]*ni)/d])};
   const wng=w=>1/w.reduce((s,v)=>s+v[0]*v[0]+v[1]*v[1],0);
   let w=wOf(1e-9);if(wng(w)>=1-1e-9)return w;let lo=-9,hi=3;
   for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(wng(wOf(10**mid))>=1)hi=mid;else lo=mid}return wOf(10**hi)}
@@ -166,87 +203,103 @@ function gainAt(P,w,f,az,el){const a=steerVec(P,f,az,el);let r=0,i=0;for(let k=0
 /* ---------- 场景 ---------- */
 const stage=$("stage"),renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(renderer.domElement);$("loading").remove();
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.05,80);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.05,80);cam.layers.enable(1);
 const ctrl=new THREE.OrbitControls(cam,renderer.domElement);ctrl.enableDamping=true;ctrl.maxPolarAngle=Math.PI*.495;
-scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a4,.85));const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(3,6,8);scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xffffff,0xb8b0a4,.85);hemi.layers.enableAll();scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(3,6,8);sun.layers.enableAll();scene.add(sun);
 const world=new THREE.Group();scene.add(world);
 const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
-function box(w,h,d,c,x,y,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.position.set(x,y,z);world.add(m);return m}
-function label(text,color,x,y,z,s=.32){const cv=document.createElement("canvas"),g=cv.getContext("2d");cv.width=512;cv.height=128;
-  g.font="bold 64px 'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif";g.textAlign="center";g.textBaseline="middle";
-  g.lineWidth=12;g.strokeStyle="rgba(255,255,255,.92)";g.strokeText(text,256,64);g.fillStyle=color;g.fillText(text,256,64);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(s*4,s,1);sp.position.set(x,y,z);sp.renderOrder=9;world.add(sp);return sp}
-let G={},people=[],lobe=null,rays=[],waves=[],steerNow=0,steerTo=0,lastWave=0,lastAuto=0;
+const helper=o=>{o.layers.set(1);return o};                                   // 只在主视角显示，不进摄像头画面
+function box(w,h,d,c,x,y,z,o,par=world){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.position.set(x,y,z);par.add(m);return m}
+function label(text,color,x,y,z,s=.3){const cv=document.createElement("canvas"),g=cv.getContext("2d");cv.width=640;cv.height=128;
+  g.font="bold 60px 'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.lineWidth=12;g.strokeStyle="rgba(255,255,255,.92)";g.strokeText(text,320,64);g.fillStyle=color;g.fillText(text,320,64);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));sp.scale.set(s*5,s,1);sp.position.set(x,y,z);sp.renderOrder=9;world.add(helper(sp));return sp}
+function dashed(a,b,color,op=.8){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color,dashSize:.08,gapSize:.06,transparent:true,opacity:op}));l.computeLineDistances();world.add(helper(l));return l}
+let G={},people=[],lobe=null,rays=[],waves=[],echoObjs=[],steerNow=0,steerTo=0,lastWave=0,lastAuto=0,t0=0,turnAt=0;
+const ptz={yaw:null,pitch:null,yaw0:0,yawTo:0,pitchTo:0},ptzCam=new THREE.PerspectiveCamera(34,16/9,.05,40);
 
 function build(){
-  while(world.children.length)world.remove(world.children[0]);people=[];rays=[];lobe=null;
+  while(world.children.length)world.remove(world.children[0]);people=[];rays=[];lobe=null;echoObjs=[];waves=[];
   const long=S.room==="long",L=long?7.5:4.6,W=long?5.5:4.6,H=long?3:2.8;
   const sw=S.size===65?1.45:1.91,sh=S.size===65?.82:1.07,bot=.9,top=bot+sh;G={L,W,H,sw,sh,bot,top};
-  box(W,.02,L,0xd9d4cc,0,-.01,L/2);                                        // 地面
-  box(W,H,.04,0xeef0f2,0,H/2,-.02);                                         // 前墙
-  box(.04,H,L,0xe6e8ea,-W/2-.02,H/2,L/2,{transparent:true,opacity:.55});    // 左墙
+  box(W,.02,L,0xd9d4cc,0,-.01,L/2);box(W,H,.04,0xeef0f2,0,H/2,-.02);box(.04,H,L,0xe6e8ea,-W/2-.02,H/2,L/2,{transparent:true,opacity:.55});
+  box(.04,H,L,0xe6e8ea,W/2+.02,H/2,L/2,{transparent:true,opacity:.18});
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H,L)),new THREE.LineBasicMaterial({color:0x9aa3ab}));edges.position.set(0,H/2,L/2);world.add(edges);
-  box(sw+.04,sh+.04,.05,0x1e1f22,0,bot+sh/2,.035);box(sw,sh,.01,0x2d4a63,0,bot+sh/2,.062,{emissive:0x0f2233});   // 屏幕
-  box(.2,.07,.12,0x3a3a3a,0,top+.04,.09);                                   // 摄像头模组
-  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.01,24),mat(0x111111));lens.rotation.x=Math.PI/2;lens.position.set(0,top+.04,.155);world.add(lens);
+  box(sw+.04,sh+.04,.05,0x1e1f22,0,bot+sh/2,.035);box(sw,sh,.01,0x2d4a63,0,bot+sh/2,.062,{emissive:0x0f2233});
   label("中屏","#2d4a63",-(sw/2)-.42,bot+sh*.8,.1,.26);
-  const vent=box(.6,.03,.6,0xffffff,long?1.1:.9,H-.02,long?3.6:2.6);label("吊顶空调","#5c636b",vent.position.x,H-.25,vent.position.z,.24);
-  // 扬声器
+  // 云台摄像头：底座固定（麦克风一圈装在底座上），头部左右转、上下俯仰
+  box(.26,.035,.17,0x2b2b2b,0,top+.0275,.085);box(.05,.05,.05,0x2b2b2b,0,top+.07,.085);
+  const yawG=new THREE.Group();yawG.position.set(0,top+.115,.085);world.add(yawG);const pitchG=new THREE.Group();yawG.add(pitchG);
+  box(.15,.08,.12,0x3d3d3d,0,0,0,{},pitchG);const lens=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.02,24),mat(0x0d0d0d));lens.rotation.x=Math.PI/2;lens.position.set(0,0,.07);pitchG.add(lens);
+  pitchG.add(ptzCam);ptzCam.position.set(0,0,.09);ptzCam.rotation.set(0,Math.PI,0);
+  const fov=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(30*Math.PI/180)*2.2,2.2,4,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+  fov.rotation.x=-Math.PI/2;fov.rotation.y=Math.PI/4;fov.position.set(0,0,1.18);pitchG.add(helper(fov));
+  ptz.yaw=yawG;ptz.pitch=pitchG;
+  label("云台摄像头","#3d3d3d",.62,top+.2,.1,.24);
+  const vent=box(.6,.03,.6,0xffffff,long?1.1:.9,H-.02,long?3.6:2.6);label("吊顶空调","#5c636b",vent.position.x,H-.25,vent.position.z,.22);
   const spk=S.spk===0?[[-(sw/2-.15),bot-.08],[sw/2-.15,bot-.08]]:[[-(sw/2+.09),bot+sh/2],[sw/2+.09,bot+sh/2]];
   G.spk=spk.map(([x,y])=>{box(.12,.12,.08,0xc0392b,x,y,.06);return new THREE.Vector3(x,y,.1)});
-  label(S.spk===0?"扬声器 A（下方两角）":"扬声器 B（左右两侧）","#c0392b",0,S.spk===0?bot-.5:bot+sh+.45,.12,.24);
-  // 桌椅与人
+  label(S.spk===0?"扬声器 A（下方两角）":"扬声器 B（左右两侧）","#c0392b",0,S.spk===0?bot-.45:bot+sh/2,.12,.22);
   let seats;
   if(long){box(1.2,.05,4.0,0xb9a58c,0,.74,3.8);for(const[x,z]of[[-.5,1.95],[.5,1.95],[-.5,5.65],[.5,5.65]])box(.05,.72,.05,0x9c8a72,x,.36,z);
     seats=[[-1.0,2.2],[1.0,2.2],[-1.0,3.4],[1.0,3.4],[1.0,4.6],[0,6.05]];}
   else{const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.05,40),mat(0xb9a58c));t.position.set(0,.74,2.1);world.add(t);box(.08,.72,.08,0x9c8a72,0,.36,2.1);
     seats=[[-55,1.7],[-30,2.6],[-8,3.1],[15,2.9],[38,2.4],[58,1.8]].map(([a,d])=>[d*Math.sin(a*Math.PI/180),d*Math.cos(a*Math.PI/180)+.1]);}
   const face=long?(([x,z])=>x===0?[0,3.8]:[0,z]):(()=>[0,2.1]);
-  seats.forEach(([x,z],i)=>{const [fx,fz]=face([x,z]),yaw=Math.atan2(fx-x,fz-z);
-    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;world.add(g);
-    const chair=new THREE.Mesh(new THREE.BoxGeometry(.46,.06,.46),mat(0x6b7178));chair.position.set(0,.45,-.05);g.add(chair);
-    const back=new THREE.Mesh(new THREE.BoxGeometry(.46,.5,.05),mat(0x6b7178));back.position.set(0,.72,-.27);g.add(back);
+  seats.forEach(([x,z],i)=>{const [fx,fz]=face([x,z]),yaw=Math.atan2(fx-x,fz-z);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;world.add(g);
+    box(.46,.06,.46,0x6b7178,0,.45,-.05,{},g);box(.46,.5,.05,0x6b7178,0,.72,-.27,{},g);
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.15,.18,.56,16),mat(0x8c96a3));body.position.set(0,.76,-.08);g.add(body);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.11,20,16),mat(0x8c96a3));head.position.set(0,1.21,-.06);g.add(head);
-    body.userData.i=head.userData.i=i;people.push({g,body,head,mouth:new THREE.Vector3(x+Math.sin(yaw)*.08,1.19,z+Math.cos(yaw)*.08)});});
+    body.userData.i=head.userData.i=i;people.push({body,head,mouth:new THREE.Vector3(x+Math.sin(yaw)*.08,1.19,z+Math.cos(yaw)*.08)})});
   S.talker=Math.min(S.talker,people.length-1);
-  // 麦克风
-  const P=micsLocal(sw),c0=arrayCenter(G),cfg=cfgName(),col=new THREE.Color(colOf(cfg));G.P=P;G.c0=c0;G.cfg=cfg;
-  P.forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.018,16,12),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.35}));
-    m.position.set(c0.x+p[0],c0.y+p[2],c0.z+p[1]);world.add(m)});
-  label(tag(cfg)+" 麦克风",colOf(cfg),S.pos===4?0:c0.x,S.pos===3?c0.y-.2:c0.y+.28,c0.z+.05,.24);
-  // 预设波束方向（水平面，±60°）
-  if(!/端射/.test(cfg))[-60,-30,0,30,60].forEach(a=>{const r=a*Math.PI/180,gL=new THREE.BufferGeometry().setFromPoints([c0.clone(),c0.clone().add(new THREE.Vector3(Math.sin(r)*3.2,0,Math.cos(r)*3.2))]);
-    const ln=new THREE.Line(gL,new THREE.LineDashedMaterial({color:col,dashSize:.08,gapSize:.06,transparent:true,opacity:.5}));ln.computeLineDistances();ln.userData.a=a;world.add(ln);rays.push(ln)});
-  // 波束形状
+  const P=micsLocal(sw),c0=arrayCenter(G),cfg=cfgName(),col=new THREE.Color(colOf(cfg));Object.assign(G,{P,c0,cfg});
+  P.forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.016,16,12),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.4}));m.position.set(c0.x+p[0],c0.y+p[2],c0.z+p[1]);world.add(m)});
+  label(short(cfg),colOf(cfg),S.pos===4?0:-.55,S.pos===3?c0.y-.22:c0.y+.3,c0.z+.05,.22);
+  if(!/端射/.test(cfg))[-60,-30,0,30,60].forEach(a=>{const r=a*Math.PI/180,l=dashed(c0.clone(),c0.clone().add(new THREE.Vector3(Math.sin(r)*3.2,0,Math.cos(r)*3.2)),col,.35);l.userData.a=a;rays.push(l)});
   const geo=new THREE.SphereGeometry(1,72,36);geo.userData.base=geo.attributes.position.array.slice();
-  lobe=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:col,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,shininess:20}));
-  lobe.position.copy(c0);world.add(lobe);
-  steerTo=targetAz();steerNow=steerTo;drawLobe();paint();ui();
-}
-function talkerAz(){const m=people[S.talker].mouth;return Math.atan2(m.x-G.c0.x,m.z-G.c0.z)}
+  lobe=helper(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:col,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,shininess:20})));lobe.position.copy(c0);world.add(lobe);
+  if(S.echo){const e=DATA[cfg].echo[S.spk];G.spk.forEach(p=>echoObjs.push(dashed(p,c0,COL.red,.9)));
+    echoObjs.push(label(`回声被压 ${e.toFixed(1)} dB`,"#c0392b",G.spk[1].x*.55+.25,(G.spk[1].y+c0.y)/2,.3,.22))}
+  steerTo=targetAz();steerNow=steerTo;ptz.yawTo=ptz.yaw0=talkerAz(ptzPos());ptz.yaw.rotation.y=ptz.yawTo;ptz.pitchTo=talkerEl();ptz.pitch.rotation.x=-ptz.pitchTo;
+  drawLobe();paint();ui();t0=performance.now()/1000-3;turnAt=t0+T_DOA}
+const ptzPos=()=>new THREE.Vector3(0,G.top+.115,.085);
+function talkerAz(from){const m=people[S.talker].mouth,c=from||G.c0;return Math.atan2(m.x-c.x,m.z-c.z)}
+function talkerEl(){const m=people[S.talker].mouth,c=ptzPos();return Math.atan2(m.y-c.y,Math.hypot(m.x-c.x,m.z-c.z))}
 function targetAz(){if(/端射/.test(G.cfg))return 0;const a=talkerAz();if(S.beam==="cont")return a;
   const pre=[-60,-30,0,30,60].map(v=>v*Math.PI/180);return pre.reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,pre[0])}
-function drawLobe(){const P=G.P,f=S.f,w=sdWeights(P,f,steerNow),pos=lobe.geometry.attributes.position,base=lobe.geometry.userData.base,R=1.5;
-  const g=[];let mx=0;
+function drawLobe(){const P=G.P,f=S.f,w=sdWeights(P,f,steerNow),pos=lobe.geometry.attributes.position,base=lobe.geometry.userData.base,R=1.5,g=[];let mx=0;
   for(let i=0;i<pos.count;i++){const X=base[3*i],Y=base[3*i+1],Z=base[3*i+2];if(Z<0){g.push(0);continue}
-    const el=Math.asin(Math.max(-1,Math.min(1,Y))),az=Math.atan2(X,Z),v=gainAt(P,w,f,az,el);g.push(v);if(v>mx)mx=v}
-  for(let i=0;i<pos.count;i++){const db=g[i]>0?10*Math.log10(g[i]/mx):-99,r=Math.max(0,(db+20)/20)*R;
-    pos.setXYZ(i,base[3*i]*r,base[3*i+1]*r,base[3*i+2]*r)}
+    const v=gainAt(P,w,f,Math.atan2(X,Z),Math.asin(Math.max(-1,Math.min(1,Y))));g.push(v);if(v>mx)mx=v}
+  for(let i=0;i<pos.count;i++){const db=g[i]>0?10*Math.log10(g[i]/mx):-99,r=Math.max(0,(db+20)/20)*R;pos.setXYZ(i,base[3*i]*r,base[3*i+1]*r,base[3*i+2]*r)}
   pos.needsUpdate=true;lobe.geometry.computeVertexNormals();
-  rays.forEach(l=>{const on=S.beam==="preset"&&Math.abs(l.userData.a*Math.PI/180-steerTo)<.01;l.material.opacity=on?1:.35;l.material.linewidth=on?2:1});}
-function paint(){people.forEach((p,i)=>{const on=i===S.talker;p.head.material.color.set(on?COL[1]:0x8c96a3);p.body.material.color.set(on?COL[1]:0x8c96a3)})}
-
-/* ---------- 声波 ---------- */
-function wave(at,color){const m=new THREE.Mesh(new THREE.SphereGeometry(1,18,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.2,wireframe:true,depthWrite:false}));
-  m.position.copy(at);m.scale.setScalar(.05);m.userData.t=0;world.add(m);waves.push(m)}
+  rays.forEach(l=>{l.material.opacity=S.beam==="preset"&&Math.abs(l.userData.a*Math.PI/180-steerNow)<.02?1:.3})}
+function paint(){people.forEach((p,i)=>{const c=i===S.talker?COL[1]:0x8c96a3;p.head.material.color.set(c);p.body.material.color.set(c)})}
+function speak(i){S.talker=i;paint();t0=performance.now()/1000;turnAt=t0+T_DOA;ptz.yaw0=ptz.yaw.rotation.y}
+function wave(at,color){const m=helper(new THREE.Mesh(new THREE.SphereGeometry(1,18,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.2,wireframe:true,depthWrite:false})));
+  m.position.copy(at);m.scale.setScalar(.04);m.userData.t=0;world.add(m);waves.push(m)}
 
 /* ---------- 视角 ---------- */
 let tween=null;
-function view(v){const L=G.L,tgt={overview:[0,1.2,L*.22],front:[0,1.3,L*.5],top:[0,0,L*.47],side:[0,1.2,L*.45]};
-  let p,t;if(v==="talker"){const m=people[S.talker].mouth;p=[m.x,m.y+.05,m.z];t=[0,G.bot+G.sh/2,0]}
+function view(v){const L=G.L,tgt={overview:[0,1.2,L*.22],front:[0,1.3,L*.5],top:[0,0,L*.47],side:[0,1.2,L*.45]};let p,t;
+  if(v==="talker"){const m=people[S.talker].mouth,d=Math.hypot(m.x,m.z)||1;p=[m.x+m.x/d*.7,m.y+.35,m.z+m.z/d*.7];t=[0,G.bot+G.sh/2,0]}
   else{t=tgt[v];p={overview:[G.W*.55,2.7,L*.92],front:[0,1.6,L+2.2],top:[0,L*1.45,L*.47+.01],side:[G.W+3.4,1.6,L*.45]}[v]}
   tween={p0:cam.position.clone(),t0:ctrl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:0}}
+
+/* ---------- 讲解 ---------- */
+const TOUR=[
+ ["会议室长这样","中屏挂在前墙，云台摄像头在屏幕顶上，6 个人围坐长桌。麦克风可以装在 4 处，扬声器有 2 种摆法。",{pos:1,n:6,form:"ring",spk:0,echo:false,auto:false,room:"long",beam:"preset",f:1000},"overview"],
+ ["什么是波束","几个麦克风听到同一句话有先后之差。把各路声音按这个先后对齐再相加，正对方向的声音叠加变强，别的方向互相抵消变弱，就像一束看不见的“声音手电筒”。图里半透明的形状就是它：越往外伸，那个方向听得越清。一束照不到所有座位，所以要么转着跟人，要么事先备好几束朝不同方向的（预设波束），用时挑一束。",{pos:1,n:6,form:"ring",spk:0,echo:false,auto:true,room:"long",beam:"preset",f:1000},"top"],
+ ["麦克风横排在上边框","横排一排的波束贴着墙成半圆，上下都收进来：屏幕下方扬声器的回声只压 "+DATA["上边框 · 6 麦线阵 17.5 cm"].echo[0]+" dB，拾音只提升 +"+DATA["上边框 · 6 麦线阵 17.5 cm"].pick[0]+" dB。",{pos:2,n:6,spk:0,echo:true,auto:false,f:1000},"side"],
+ ["换成底座上的一圈","一圈把上下压住：回声压 "+DATA[RING6].echo[0]+" dB，拾音提升 +"+DATA[RING6].pick[0]+" dB；扬声器换到两侧也一样（+"+DATA[RING6].pick[1]+" dB）。",{pos:1,n:6,form:"ring",spk:0,echo:true,auto:false,f:1000},"side"],
+ ["装 4 个还是 6 个","4 个一圈拾音接近（+"+DATA["摄像头模组 · 4 麦小环 r5 cm"].pick[0]+" dB），但测向只有 "+DATA["摄像头模组 · 4 麦小环 r5 cm"].doa[0]+"%。需要几个波束看尺寸：一圈 5–6 个，4 麦和 6 麦一样多。",{pos:1,n:4,form:"ring",spk:0,echo:false,auto:false,f:2000},"front"],
+ ["有人开口：测向 → 波束 → 摄像头","约 0.5 s 测出方向，波束切到最近的预设波束，云台摄像头以 120°/s 转过去；右上角是摄像头画面。",{pos:1,n:6,form:"ring",spk:0,echo:false,auto:true,beam:"preset",f:1000},"overview"],
+ ["推荐方案","摄像头模组底座上 6 个一圈（直径约 10 cm），底座不随云台转；5 个预设波束按测向切换，阶段二加稳健自适应。拾音 +"+DATA[RING6].pick[0]+" dB，测向 "+DATA[RING6].doa[0]+"%。",{pos:1,n:6,form:"ring",spk:0,echo:false,auto:true,beam:"preset",f:1000},"talker"]];
+let step=0;
+function showStep(k){step=Math.max(0,Math.min(TOUR.length-1,k));const [h,p,st,v]=TOUR[step];$("tT").textContent=h;$("tP").textContent=p;$("tN").textContent=`讲解 ${step+1} / ${TOUR.length}`;
+  $("tPrev").disabled=step===0;$("tNext").textContent=step===TOUR.length-1?"从头再看":"下一步"}
+function runStep(k){showStep(k);const [,,st,v]=TOUR[step];Object.assign(S,st);build();view(v)}
+$("tPrev").onclick=()=>runStep(step-1);$("tNext").onclick=()=>runStep(step===TOUR.length-1?0:step+1);
 
 /* ---------- 界面 ---------- */
 function setSeg(id,val){[...$(id).children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===String(val))))}
@@ -254,44 +307,52 @@ function ui(){const cfg=G.cfg,d=DATA[cfg],sp=S.spk;
   setSeg("sPos",S.pos);setSeg("sN",S.n);setSeg("sForm",S.form);setSeg("sSpk",sp);setSeg("sRoom",S.room);setSeg("sSize",S.size);setSeg("sBeam",S.beam);setSeg("sF",S.f);
   [...$("sForm").children].forEach(b=>{b.disabled=S.pos!==1||(S.n===2&&b.dataset.k==="ring")||(S.n===6&&b.dataset.k==="endfire")});
   $("bEcho").setAttribute("aria-pressed",String(S.echo));$("bAuto").setAttribute("aria-pressed",String(S.auto));
-  const [h,p,c]=VERD(cfg);$("verdict").style.borderColor=c;$("verdict").querySelector("h2").textContent=short(cfg)+"："+h;$("verdict").querySelector("p").textContent=p;
-  const all=Object.keys(DATA),pk=all.map(k=>DATA[k].pick[sp]).sort((a,b)=>b-a),rk=pk.indexOf(d.pick[sp])+1;
+  const [h,p,c]=VERD(cfg);$("verdict").style.borderColor=c;$("verdict").querySelector("h3").textContent=short(cfg)+"："+h;$("verdict").querySelector("p").textContent=p;
+  const all=Object.keys(DATA),rk=all.map(k=>DATA[k].pick[sp]).sort((a,b)=>b-a).indexOf(d.pick[sp])+1;
   $("fPick").textContent=`+${d.pick[sp].toFixed(1)} dB`;$("fPickR").textContent=`扬声器${sp?"在两侧":"在下方"}；13 种中第 ${rk}`;
-  if(d.doa[0]==null){$("fDoa").textContent="不能测向";$("fDoaR").textContent="前后一排分不出左右"}
-  else{$("fDoa").textContent=d.doa[0]+"%";$("fDoaR").textContent=`有回声时 ${d.doa[1+sp]}%`}
-  const spkTxt=sp?"在两侧":"在下方";$("hPick").textContent=`拾音提升：13 种摆法（扬声器${spkTxt}）`;
+  if(d.doa[0]==null){$("fDoa").textContent="不能测向";$("fDoaR").textContent="前后一排分不出左右"}else{$("fDoa").textContent=d.doa[0]+"%";$("fDoaR").textContent=`有回声时 ${d.doa[1+sp]}%`}
+  $("hPick").textContent=`拾音提升：13 种摆法（扬声器${sp?"在两侧":"在下方"}）`;
   const row=(k,v,max,txt)=>`<div class="bar${k===cfg?" on":""}" data-c="${k}"><span>${short(k)}</span><i style="width:${Math.max(1,v/max*100)}%;background:${colOf(k)}"></i><span>${txt}</span></div>`;
   $("lPick").innerHTML=all.slice().sort((a,b)=>DATA[b].pick[sp]-DATA[a].pick[sp]).map(k=>row(k,DATA[k].pick[sp],10,`+${DATA[k].pick[sp].toFixed(1)} dB`)).join("");
   $("lDoa").innerHTML=all.filter(k=>DATA[k].doa[0]!=null).sort((a,b)=>DATA[b].doa[0]-DATA[a].doa[0]).map(k=>row(k,DATA[k].doa[0],100,DATA[k].doa[0]+"%")).join("");
-  document.querySelectorAll(".bar").forEach(b=>b.onclick=()=>applyCfg(b.dataset.c));}
-function liveText(){const a=talkerAz()*180/Math.PI,b=steerNow*180/Math.PI;
-  $("live").innerHTML=`说话人方位 <b>${a.toFixed(0)}°</b> · 波束指向 <b>${b.toFixed(0)}°</b>（${/端射/.test(G.cfg)?"固定朝前":S.beam==="preset"?"5 个预设里挑最近的":"连续对准"}）· 显示 ${S.f/1000} kHz 的波束形状`}
-function applyCfg(c){S.pos=+(tag(c)==="①"?1:tag(c)==="②"?2:tag(c)==="③"?3:4);const m=c.match(/(\d) 麦/);S.n=+m[1];S.form=/端射/.test(c)?"endfire":"ring";build()}
+  document.querySelectorAll(".bar").forEach(b=>b.onclick=()=>applyCfg(b.dataset.c))}
+function applyCfg(c){S.pos={"①":1,"②":2,"③":3,"④":4}[tag(c)];S.n=+c.match(/(\d) 麦/)[1];S.form=/端射/.test(c)?"endfire":"ring";build()}
 const bind=(id,key,num)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S[key]=num?+b.dataset.k:b.dataset.k;
   if(key==="n"){if(S.n===2)S.form="endfire";if(S.n===6)S.form="ring"}
   if(key==="beam"||key==="f"){steerTo=targetAz();drawLobe();ui()}else build()});
 bind("sPos","pos",1);bind("sN","n",1);bind("sForm","form");bind("sSpk","spk",1);bind("sRoom","room");bind("sSize","size",1);bind("sBeam","beam");bind("sF","f",1);
-$("bEcho").onclick=()=>{S.echo=!S.echo;ui()};$("bAuto").onclick=()=>{S.auto=!S.auto;ui()};
-$("bReco").onclick=()=>applyCfg("摄像头模组 · 6 麦环形 r5 cm");
+$("bEcho").onclick=()=>{S.echo=!S.echo;build()};$("bAuto").onclick=()=>{S.auto=!S.auto;ui()};
 document.querySelector(".views").addEventListener("click",e=>{const b=e.target.closest("button");if(b)view(b.dataset.v)});
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;ray.layers.enableAll();
 renderer.domElement.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
 renderer.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();
   mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);
-  const hit=ray.intersectObjects(people.flatMap(p=>[p.head,p.body]))[0];if(hit){S.talker=hit.object.userData.i;steerTo=targetAz();paint()}});
-const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(stage);
+  const hit=ray.intersectObjects(people.flatMap(p=>[p.head,p.body]))[0];if(hit)speak(hit.object.userData.i)});
+let pipR={w:0,h:0};
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const pw=Math.round(Math.min(w*.36,340)),ph=Math.round(pw*9/16);pipR={w:pw,h:ph};Object.assign($("pip").style,{width:pw+"px",height:ph+"px"})});ro.observe(stage);
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-build();view("overview");if(tween){cam.position.copy(tween.p1);ctrl.target.copy(tween.t1);tween=null}
+build();showStep(0);view("overview");cam.position.copy(tween.p1);ctrl.target.copy(tween.t1);tween=null;
 let tPrev=performance.now();
-function loop(now){const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;
+function loop(now){const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;const ts=now/1000;
   if(tween){tween.k=Math.min(1,tween.k+dt/.8);const e=1-(1-tween.k)**3;cam.position.lerpVectors(tween.p0,tween.p1,e);ctrl.target.lerpVectors(tween.t0,tween.t1,e);if(tween.k>=1)tween=null}
-  if(Math.abs(steerTo-steerNow)>1e-3){const step=dt/.3*Math.max(.35,Math.abs(steerTo-steerNow));steerNow+=Math.sign(steerTo-steerNow)*Math.min(Math.abs(steerTo-steerNow),step);drawLobe()}
-  if(S.auto&&now-lastAuto>3200){lastAuto=now;S.talker=(S.talker+1+Math.floor(Math.random()*(people.length-1)))%people.length;steerTo=targetAz();paint()}
+  if(S.auto&&now-lastAuto>3800){lastAuto=now;speak((S.talker+1+Math.floor(Math.random()*(people.length-1)))%people.length)}
+  const decided=ts>=turnAt;
+  if(decided){const tgt=targetAz();if(Math.abs(tgt-steerTo)>1e-4)steerTo=tgt;ptz.yawTo=talkerAz(ptzPos());ptz.pitchTo=talkerEl()}
+  if(Math.abs(steerTo-steerNow)>1e-3){steerNow+=Math.sign(steerTo-steerNow)*Math.min(Math.abs(steerTo-steerNow),dt*6);drawLobe()}
+  const yd=ptz.yawTo-ptz.yaw.rotation.y;if(decided&&Math.abs(yd)>1e-3)ptz.yaw.rotation.y+=Math.sign(yd)*Math.min(Math.abs(yd),PAN*dt);
+  ptz.pitch.rotation.x+=(-ptz.pitchTo-ptz.pitch.rotation.x)*Math.min(1,dt*4);
+  const tCam=T_DOA+Math.abs(ptz.yawTo-ptz.yaw0)/PAN,el=ts-t0,seq=$("seq").children;
+  seq[0].classList.toggle("on",el>=0);seq[1].classList.toggle("on",el>=T_DOA);seq[2].classList.toggle("on",el>=T_DOA);seq[3].classList.toggle("on",el>=tCam);
+  seq[3].lastChild.textContent=`${tCam.toFixed(1)} s（转 ${Math.round(Math.abs(ptz.yawTo-ptz.yaw0)*180/Math.PI)}°）`;
   if(!reduce&&now-lastWave>650){lastWave=now;wave(people[S.talker].mouth,COL[1]);if(S.echo)G.spk.forEach(p=>wave(p,COL.red))}
-  for(let i=waves.length-1;i>=0;i--){const m=waves[i];m.userData.t+=dt;const s=.04+m.userData.t*.75;m.scale.setScalar(s);m.material.opacity=.2*(1-m.userData.t/1.2);
+  for(let i=waves.length-1;i>=0;i--){const m=waves[i];m.userData.t+=dt;m.scale.setScalar(.04+m.userData.t*.75);m.material.opacity=.2*(1-m.userData.t/1.2);
     if(m.userData.t>1.2){world.remove(m);m.geometry.dispose();m.material.dispose();waves.splice(i,1)}}
-  liveText();ctrl.update();renderer.render(scene,cam);requestAnimationFrame(loop)}
+  ctrl.update();const W=stage.clientWidth,H=stage.clientHeight;
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,cam);
+  if(pipR.w){renderer.setScissorTest(true);const x=W-pipR.w-10,y=H-pipR.h-10;renderer.setViewport(x,y,pipR.w,pipR.h);renderer.setScissor(x,y,pipR.w,pipR.h);renderer.render(scene,ptzCam);renderer.setScissorTest(false)}
+  requestAnimationFrame(loop)}
 const bgOf=()=>{const c=getComputedStyle(stage).backgroundColor;scene.background=new THREE.Color(c.startsWith("rgb")?c:"#eef1f3")};bgOf();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",bgOf);
 requestAnimationFrame(loop);
