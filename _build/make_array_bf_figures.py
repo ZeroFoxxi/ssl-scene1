@@ -174,5 +174,81 @@ def fig_layout_screen():
     ax.add_patch(FancyBboxPatch((-0.15, 0.82 + 0.025), 0.3, 0.32, boxstyle="round,pad=0.01", fc="none", ec=TEAL, lw=2.5, zorder=8))
     fig.savefig(os.path.join(OUT, "fig_layout_screen.png"), dpi=170); plt.close(fig)
 
+def _tv(ax, mic=None, spk=None, title=None, sub=None, col=None):
+    """一张小屏幕：只画一种麦克风装法（mic）或一种扬声器摆法（spk）。麦克风画大了（示意）。"""
+    from matplotlib.patches import FancyBboxPatch, Circle, Ellipse
+    w, h = 1.45, 0.82
+    ax.set_xlim(-1.0, 1.0); ax.set_ylim(-0.42, 1.2); ax.set_aspect("equal"); ax.axis("off")
+    ax.add_patch(FancyBboxPatch((-w / 2, 0), w, h, boxstyle="round,pad=0.015,rounding_size=0.03", fc="#DCE3EA", ec="#2F2F2F", lw=3))
+    ax.add_patch(FancyBboxPatch((-0.09, h + 0.03), 0.18, 0.08, boxstyle="round,pad=0.01", fc="#5A5A5A", ec="#2F2F2F", lw=1))   # 摄像头
+    ax.add_patch(Circle((0, h + 0.07), 0.022, fc="#1F1F1F"))
+    dot = 0.03
+    if mic == "ring":
+        ax.add_patch(Ellipse((0, h + 0.07), 0.42, 0.2, fc="none", ec=col, lw=2.2, ls="--"))
+        for k in range(6):
+            t = np.deg2rad(60 * k + 30); ax.add_patch(Circle((0.21 * np.cos(t), h + 0.07 + 0.1 * np.sin(t)), dot, fc=col, zorder=5))
+    elif mic in ("top", "bottom"):
+        y = h + 0.0 if mic == "top" else 0.0
+        for x in np.linspace(-0.3, 0.3, 6):
+            ax.add_patch(Circle((x, y), dot, fc=col, zorder=5, ec="white", lw=1))
+    elif mic == "ends":
+        for sgn in (-1, 1):
+            for g in (-0.07, 0.0, 0.07):
+                ax.add_patch(Circle((sgn * (w / 2 - 0.12) + g, h), dot, fc=col, zorder=5, ec="white", lw=1))
+    if spk == "below":
+        for sgn in (-1, 1): icon(ax, "speaker-fill", sgn * (w / 2 - 0.15), -0.17, 0.26, RED)
+    elif spk == "sides":
+        for sgn in (-1, 1): icon(ax, "speaker-fill", sgn * (w / 2 + 0.14), h / 2, 0.26, RED)
+    if title:
+        ax.text(0, -0.36 if spk != "below" else -0.4, "", fontsize=1)
+    return ax
+
+
+def fig_layout_simple():
+    """位置示意（一个选项一张小图）：上排 4 种麦克风装法，下排 2 种扬声器摆法 + 线阵 / 环形的样子。"""
+    from matplotlib.patches import Circle, FancyBboxPatch
+    fig = plt.figure(figsize=(15, 7.4))
+    fig.text(0.015, 0.965, "麦克风装在哪（4 种，分别仿真）", fontsize=23, fontweight="bold", color="#262626", va="center")
+    opts = [("ring", TEAL, "① 摄像头模组里", "一圈 4 或 6 个，水平放"),
+            ("top", NAVY, "② 上边框正中", "横排一排 2 / 4 / 6 个"),
+            ("bottom", "#5B8DB8", "③ 下边框正中", "横排一排 2 / 4 / 6 个"),
+            ("ends", GRAY, "④ 上边框两个角", "左右各 1–3 个")]
+    for i, (m, col, t1, t2) in enumerate(opts):
+        ax = fig.add_axes([0.005 + i * 0.25, 0.5, 0.24, 0.43]); _tv(ax, mic=m, col=col)
+        ax.text(0, -0.15, t1, ha="center", va="center", fontsize=21, fontweight="bold", color=col)
+        ax.text(0, -0.35, t2, ha="center", va="center", fontsize=18, color="#404040")
+    fig.add_artist(plt.Line2D([0.015, 0.985], [0.475, 0.475], color="#D9D9D9", lw=1))
+    fig.text(0.015, 0.435, "扬声器放哪（2 种，分别仿真）", fontsize=23, fontweight="bold", color=RED, va="center")
+    for i, (sp, t1, t2) in enumerate([("below", "A：屏幕下方两角", "每次只有 2 个扬声器"), ("sides", "B：屏幕左右两侧", "播放远端会场的声音")]):
+        ax = fig.add_axes([0.005 + i * 0.25, 0.0, 0.24, 0.41]); _tv(ax, spk=sp)
+        ax.text(0, 0.43, t1, ha="center", va="center", fontsize=19, fontweight="bold", color=RED)
+        ax.text(0, 0.24, t2, ha="center", va="center", fontsize=15.5, color="#595959")
+    # 线阵 / 环形长什么样
+    fig.text(0.53, 0.435, "两种排法（实际尺寸）", fontsize=23, fontweight="bold", color="#262626", va="center")
+    ax = fig.add_axes([0.52, 0.0, 0.47, 0.41]); ax.set_xlim(0, 2.0); ax.set_ylim(-0.1, 0.82); ax.set_aspect("equal"); ax.axis("off")
+    for x in np.linspace(0.12, 0.92, 6):
+        ax.add_patch(Circle((x, 0.38), 0.035, fc=NAVY))
+    ax.annotate("", (0.12, 0.5), (0.92, 0.5), arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.3))
+    ax.text(0.52, 0.55, "17.5 cm", ha="center", va="bottom", fontsize=17, color=NAVY)
+    ax.text(0.52, 0.2, "一排 = 线阵", ha="center", va="center", fontsize=21, fontweight="bold", color=NAVY)
+    ax.text(0.52, 0.04, "6 个时间距 3.5 cm", ha="center", va="center", fontsize=16, color="#404040")
+    cx, cy, r = 1.5, 0.42, 0.23
+    ax.add_patch(Circle((cx, cy), r, fc="none", ec=TEAL, lw=1.5, ls="--"))
+    for k in range(6):
+        t = np.deg2rad(60 * k); ax.add_patch(Circle((cx + r * np.cos(t), cy + r * np.sin(t)), 0.035, fc=TEAL))
+    ax.text(cx, 0.06, "一圈 = 环形（俯视）\n直径约 10 cm", ha="center", va="center", fontsize=17, color="#404040")
+    ax.text(cx, cy, "环形", ha="center", va="center", fontsize=20, fontweight="bold", color=TEAL)
+    fig.text(0.985, 0.485, "示意图：麦克风画大了；屏幕按 65 英寸（宽 1.45 m）", ha="right", fontsize=13, color="#8C8C8C")
+    fig.savefig(os.path.join(OUT, "fig_layout_simple.png"), dpi=170); plt.close(fig)
+
+
+def fig_reco():
+    """结论页用：推荐位置（① 摄像头模组里的环形），与 fig_layout_simple 同一画法。"""
+    fig = plt.figure(figsize=(6.0, 4.4)); ax = fig.add_axes([0, 0.12, 1, 0.88]); _tv(ax, mic="ring", col=TEAL)
+    ax.text(0, -0.2, "推荐：① 摄像头模组里的 6 麦环形", ha="center", va="center", fontsize=17, fontweight="bold", color=TEAL)
+    fig.text(0.5, 0.05, "一圈 6 个，直径约 10 cm，水平放", ha="center", fontsize=14, color="#404040")
+    fig.savefig(os.path.join(OUT, "fig_reco.png"), dpi=170); plt.close(fig)
+
+
 if __name__ == "__main__":
-    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); print("ok →", OUT)
+    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); fig_layout_simple(); fig_reco(); print("ok →", OUT)
