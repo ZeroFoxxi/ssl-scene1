@@ -3,6 +3,7 @@
 输出到 figures/array_bf/：
   icon_*.png                      彩色图标（Material Symbols，Apache 2.0，见 _build/icons）
   fig_views.png                   线阵 vs 环形：俯视（左右）与侧视（上下）的波束形状，标出空调、扬声器、说话人的方向
+  fig_layout_clear.png            中屏正面示意：麦克风可以装的 4 处（编号 + 说明 + 放大图），扬声器两种摆法分开画
 运行：python _build/make_array_bf_figures.py
 """
 import os, re, sys
@@ -86,5 +87,92 @@ def fig_views():
     fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(os.path.join(OUT, "fig_views.png"), dpi=170); plt.close(fig)
 
 
+def fig_layout_clear():
+    """中屏正面示意（65 英寸比例）：麦克风可以装的 4 处（屏上只标编号，旁边一列说明 + 放大图），扬声器两种摆法分开画（二选一，分别仿真）。"""
+    from matplotlib.patches import FancyBboxPatch, Circle
+    fig = plt.figure(figsize=(15, 6.2))
+    w, h = 1.45, 0.82
+    BLUE = "#5B8DB8"
+    def num(ax, x, y, k, col, r=0.055, fs=13):
+        ax.add_patch(Circle((x, y), r, fc=col, ec="white", lw=1.5, zorder=6)); ax.text(x, y - 0.004, k, ha="center", va="center", fontsize=fs, color="white", fontweight="bold", zorder=7)
+    # 左：屏幕正面 + 4 处位置（只标编号）
+    ax = fig.add_axes([0.0, 0.08, 0.42, 0.9]); draw_screen(ax)
+    _legend_and_speakers(fig)
+    fig.savefig(os.path.join(OUT, "fig_layout_clear.png"), dpi=170); plt.close(fig)
+
+
+def draw_screen(ax, highlight=None):
+    from matplotlib.patches import FancyBboxPatch, Circle
+    w, h = 1.45, 0.82
+    BLUE = "#5B8DB8"
+    def num(ax, x, y, k, col, r=0.055, fs=13):
+        ax.add_patch(Circle((x, y), r, fc=col, ec="white", lw=1.5, zorder=6)); ax.text(x, y - 0.004, k, ha="center", va="center", fontsize=fs, color="white", fontweight="bold", zorder=7)
+    ax.set_xlim(-0.88, 0.88); ax.set_ylim(-0.52, 1.18); ax.set_aspect("equal"); ax.axis("off")
+    ax.add_patch(FancyBboxPatch((-w / 2, 0), w, h, boxstyle="round,pad=0.012,rounding_size=0.02", fc="#EEF2F6", ec="#3A3A3A", lw=2.5))
+    ax.text(0, h / 2 + 0.04, "会议中屏（正面）", ha="center", va="center", fontsize=19, color="#7F7F7F")
+    ax.text(0, h / 2 - 0.08, "65 英寸：宽 1.45 m、高 0.82 m", ha="center", va="center", fontsize=14, color="#A6A6A6")
+    ax.add_patch(FancyBboxPatch((-0.12, h + 0.035), 0.24, 0.1, boxstyle="round,pad=0.008", fc="#D8EFEC", ec=TEAL, lw=2))
+    ax.add_patch(Circle((0, h + 0.085), 0.025, fc="#3A3A3A"))
+    for k in range(6):
+        t = np.deg2rad(60 * k); ax.add_patch(Circle((0.08 * np.cos(t), h + 0.085 + 0.03 * np.sin(t)), 0.009, fc=TEAL, zorder=5))
+    num(ax, 0, h + 0.25, "1", TEAL); ax.plot([0, 0], [h + 0.14, h + 0.195], color=TEAL, lw=1.2)
+    for x in np.linspace(-0.0875, 0.0875, 6):
+        ax.add_patch(Circle((x, h + 0.013), 0.011, fc=NAVY, zorder=5))
+    num(ax, 0.22, h + 0.013, "2", NAVY)
+    for x in np.linspace(-0.0875, 0.0875, 6):
+        ax.add_patch(Circle((x, -0.015), 0.011, fc=BLUE, zorder=5))
+    num(ax, 0.22, -0.015, "3", BLUE)
+    for sgn in (-1, 1):
+        for g in (-0.035, 0.0, 0.035):
+            ax.add_patch(Circle((sgn * (w / 2 - 0.08) + g, h + 0.013), 0.011, fc=GRAY, zorder=5))
+        num(ax, sgn * (w / 2 - 0.08), h + 0.12, "4", GRAY)
+    # 放大图（屏幕下方）
+    ax.add_patch(Circle((-0.5, -0.3), 0.13, fc="white", ec=TEAL, lw=1.5, ls="--"))
+    for k in range(6):
+        t = np.deg2rad(60 * k); ax.add_patch(Circle((-0.5 + 0.085 * np.cos(t), -0.3 + 0.085 * np.sin(t)), 0.013, fc=TEAL))
+    ax.text(-0.5, -0.47, "1 放大（俯视）：直径约 10 cm", ha="center", va="top", fontsize=13.5, color=TEAL)
+    for x in np.linspace(0.12, 0.62, 6):
+        ax.add_patch(Circle((x, -0.3), 0.015, fc=NAVY))
+    ax.annotate("", (0.12, -0.21), (0.62, -0.21), arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1))
+    ax.text(0.37, -0.19, "17.5 cm", ha="center", va="bottom", fontsize=13.5, color=NAVY)
+    ax.text(0.37, -0.47, "2、3 放大：6 个，间距 3.5 cm", ha="center", va="top", fontsize=13.5, color=NAVY)
+
+
+def _legend_and_speakers(fig):
+    from matplotlib.patches import FancyBboxPatch
+    w, h = 1.45, 0.82
+    BLUE = "#5B8DB8"
+    # 中：编号说明
+    al = fig.add_axes([0.43, 0.08, 0.24, 0.9]); al.set_xlim(0, 1); al.set_ylim(0, 1); al.axis("off")
+    al.text(0.0, 0.95, "麦克风可以装的 4 处（分别仿真）", fontsize=17, fontweight="bold", color="#262626", va="center")
+    items = [("1", TEAL, "摄像头模组里", "屏幕顶上，一圈 4 或 6 个麦水平放\n（环形）；也试了前后排一排（端射）"),
+             ("2", NAVY, "上边框正中", "沿屏幕横排一排 4 或 6 个麦\n（线阵），总长 17.5 cm"),
+             ("3", BLUE, "下边框正中", "同样横排一排；\n更接近人坐着时嘴的高度"),
+             ("4", GRAY, "上边框两个角", "左右各 1–3 个，两组相距\n1.3–1.8 m")]
+    for i, (k, col, t1, t2) in enumerate(items):
+        y = 0.8 - i * 0.2
+        al.scatter([0.05], [y], s=800, c=col, zorder=3); al.text(0.05, y - 0.003, k, ha="center", va="center", fontsize=14, color="white", fontweight="bold", zorder=4)
+        al.text(0.13, y + 0.04, t1, fontsize=15.5, fontweight="bold", color=col, va="center")
+        al.text(0.13, y - 0.06, t2, fontsize=13, color="#404040", va="center")
+    # 右：扬声器两种摆法
+    fig.text(0.84, 0.95, "扬声器放哪（二选一，分别仿真）", ha="center", fontsize=17, fontweight="bold", color=RED)
+    for i, (ttl, kind) in enumerate([("A：屏幕下方左右两角", "下方"), ("B：屏幕左右两侧", "两侧")]):
+        a2 = fig.add_axes([0.69, 0.5 - i * 0.4, 0.3, 0.37]); a2.set_xlim(-1.05, 1.05); a2.set_ylim(-0.32, 1.0); a2.set_aspect("equal"); a2.axis("off")
+        a2.add_patch(FancyBboxPatch((-w / 2, 0), w, h, boxstyle="round,pad=0.012,rounding_size=0.02", fc="#EEF2F6", ec="#3A3A3A", lw=1.8))
+        if kind == "下方":
+            for sgn in (-1, 1): icon(a2, "speaker-fill", sgn * (w / 2 - 0.15), -0.16, 0.22, RED)
+        else:
+            for sgn in (-1, 1): icon(a2, "speaker-fill", sgn * (w / 2 + 0.15), h / 2, 0.22, RED)
+        a2.text(0, h / 2, ttl, ha="center", va="center", fontsize=15, color=RED, fontweight="bold")
+    fig.text(0.84, 0.04, "每次只有 2 个扬声器，播放远端会场的声音", ha="center", fontsize=13.5, color="#595959")
+
+
+def fig_layout_screen():
+    """只画屏幕正面与 4 处位置，突出推荐的位置 1（结论页、拾音页用）。"""
+    from matplotlib.patches import FancyBboxPatch
+    fig = plt.figure(figsize=(6.4, 6.2)); ax = fig.add_axes([0, 0, 1, 1]); draw_screen(ax)
+    ax.add_patch(FancyBboxPatch((-0.15, 0.82 + 0.025), 0.3, 0.32, boxstyle="round,pad=0.01", fc="none", ec=TEAL, lw=2.5, zorder=8))
+    fig.savefig(os.path.join(OUT, "fig_layout_screen.png"), dpi=170); plt.close(fig)
+
 if __name__ == "__main__":
-    icons(); fig_views(); print("ok →", OUT)
+    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); print("ok →", OUT)
