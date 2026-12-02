@@ -255,6 +255,33 @@ def test_streaming_turner_matches_offline():
     assert angdiff(sp[-1], 30.0) < 10.0, sp[-1]
 
 
+def test_beam_metrics_theory():
+    """波束指标与理论值一致：延迟求和白噪声增益 = 10·lg N；半波长间距侧射 N 麦延迟求和指向性 = 10·lg N；
+    小间距 2 麦端射超指向（无约束）指向性 → 6.0 dB（超心形上限 N²）；麦克风误差为 0 时与无误差公式相同。"""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import bf_array_geometry as G
+    for n in (2, 4, 6):
+        pos = G.lin_x(n, 0.105)
+        for f in (500, 2000):
+            a = G.steer(pos, 0.0, f); w = G.weights(pos, 0.0, f, "DS")
+            assert abs(G.di_wng(w, a, G.diffuse(pos, f))[1] - 10 * np.log10(n)) < 1e-9
+    lam = 343.0 / 1000.0
+    for n in (2, 4):
+        pos = G.lin_x(n, (n - 1) * lam / 2); a = G.steer(pos, 0.0, 1000.0)
+        di = G.di_wng(a / n, a, G.diffuse(pos, 1000.0))[0]
+        assert abs(di - 10 * np.log10(n)) < 0.01, (n, di)
+    G.BEAMS["无约束"] = -400.0
+    try:
+        pos = G.lin_y(2, 0.01); a = G.steer(pos, 0.0, 500.0)
+        di = G.di_wng(G.weights(pos, 0.0, 500.0, "无约束"), a, G.diffuse(pos, 500.0))[0]
+        assert abs(di - 6.02) < 0.1, di
+    finally:
+        del G.BEAMS["无约束"]
+    pos = G.ring(6, 0.05); a = G.steer(pos, 0.0, 1000.0); Gm = G.diffuse(pos, 1000.0); w = G.weights(pos, 0.0, 1000.0, "SD0")
+    assert abs(G.di_wng(w, a, Gm, np.ones(6))[0] - G.di_wng(w, a, Gm)[0]) < 1e-12
+    assert G.di_wng(w, a, Gm)[1] >= -1e-6                              # 稳健超指向满足 WNG ≥ 0 dB
+
+
 if __name__ == "__main__":
     fns = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for fn in fns:
