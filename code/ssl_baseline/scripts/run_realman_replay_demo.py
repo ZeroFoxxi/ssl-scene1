@@ -195,6 +195,7 @@ def main():
     ap.add_argument("--models", nargs="*", default=None,
                     help="只评测这些小网络，每项“名称=模型路径”（相对 code/ssl_baseline）；不给则用脚本里的 MODELS")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--post", type=float, default=0.5, help="小网络在 1.0 s 判决时最多用开口后多少秒（0.5 = 训练时的窗长，等同于不微调；1.0 = 用满 1.0 s）")
     a = ap.parse_args()
     from ssl_baseline.nn_doa import NNDOA
     sub, prefix, only = SPLITS[a.split]
@@ -210,7 +211,7 @@ def main():
     for m, ck in models.items():
         if not os.path.exists(os.path.join(ROOT, ck)):
             print("找不到模型，跳过：", ck); continue
-        nn = NNDOA(os.path.join(ROOT, ck), in_ch=2 * (XY.shape[1] - 1) + 1)
+        nn = NNDOA(os.path.join(ROOT, ck), in_ch=2 * (XY.shape[1] - 1) + 1, post_max=a.post)
         ests[m] = (nn, 0.0, None)
         for th in a.conf:
             ests[f"{m}|置信≥{th:g}"] = (nn, th, None)
