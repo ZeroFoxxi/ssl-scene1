@@ -107,67 +107,84 @@ def home():
     save(fig, "scene_home.png")
 
 
+# ---------- 耳机：通用元素（A 风格：单色图标） ----------
+def ear_person(ax, x, y, tgt=False, talking=False, size=0.8):
+    icon(ax, "record_voice_over-fill" if (tgt or talking) else "person-fill", x, y, size, NAVY if tgt else GRAY)
+
+
+def ear_wearer(ax, x, y, label="你（戴耳机）", size=0.8):
+    icon(ax, "headphones-fill", x, y, size, DGRAY)
+    if label:
+        ax.text(x, y - 0.62, label, ha="center", fontsize=FS - 2, color=DGRAY)
+
+
 # ---------- 耳机：情况 1 / 情况 2 ----------
-def ear_case(ax, x0, talk_others, beam, title):
-    pos = [(-1.1, 2.0), (0.0, 2.3), (1.1, 2.0)]
-    for i, (x, y) in enumerate(pos):
-        person(ax, x0 + x, y, NAVY if i == 1 else GRAY, face=-90)
-        if i == 1:
-            waves(ax, x0 + x, y, -90, NAVY)
-        elif talk_others:
-            waves(ax, x0 + x, y, -90 + (25 if x < 0 else -25), GRAY, n=2)
+def ear_case(ax, x0, talk_others, beam, title, sub):
     if beam:
-        lobe(ax, x0, 0.3, 90, 2.1, order=14)
-    wearer(ax, x0, 0)
-    ax.text(x0, -0.85, title, ha="center", fontsize=FS, color=NAVY, weight="bold")
+        lobe(ax, x0, 0.35, 90, 1.45, order=14)
+    for i, (x, y) in enumerate([(-1.15, 2.0), (0.0, 2.3), (1.15, 2.0)]):
+        ear_person(ax, x0 + x, y, tgt=(i == 1), talking=talk_others)
+    ear_wearer(ax, x0, 0)
+    ax.text(x0, -1.05, title, ha="center", fontsize=FS, color=NAVY, weight="bold")
+    ax.text(x0, -1.45, sub, ha="center", fontsize=FS - 2, color=DGRAY)
 
 
 def ear_cases():
-    fig, ax = canvas(8.0, 3.6, (-2.0, 6.4), (-1.1, 2.9))
-    ear_case(ax, 0.0, False, False, "情况 1：只有他在说")
-    ear_case(ax, 4.4, True, True, "情况 2：其他人也在说")
-    ax.text(1.65, 0.15, "定位", fontsize=FS - 2, color=DGRAY)
-    ax.text(6.05, 0.15, "定位 + 增强", fontsize=FS - 2, color=DGRAY)
+    fig, ax = canvas(5.6, 3.0, (-2.0, 6.4), (-1.7, 2.8))
+    ear_case(ax, 0.0, False, False, "情况 1：只有他在说", "只需定位")
+    ear_case(ax, 4.4, True, True, "情况 2：其他人也在说", "定位 + 增强")
     save(fig, "earbud_cases.png")
 
 
 # ---------- 耳机：固定方向 vs 可转向 ----------
 def beams():
-    fig, ax = canvas(8.0, 3.9, (-2.2, 6.6), (-1.3, 3.0))
-    # 固定方向：波束朝正前方
-    lobe(ax, 0, 0.3, 90, 2.0, order=3)
-    person(ax, 0, 2.0, NAVY, face=-90); waves(ax, 0, 2.0, -90, NAVY, n=2)
-    person(ax, 1.5, 1.2, GRAY, face=-150)
-    wearer(ax, 0, 0)
-    ax.text(0, -0.8, "固定方向：一直朝正前方", ha="center", fontsize=FS, color=NAVY, weight="bold")
-    ax.text(0, -1.2, "对方在正前方时够用（助听器、耳机通话）", ha="center", fontsize=FS - 3, color=DGRAY)
-    # 可转向：波束转到侧面的说话人
-    x0 = 4.4
-    a = 40
-    xt, yt = x0 + 1.9 * np.cos(np.deg2rad(a)), 1.9 * np.sin(np.deg2rad(a))
-    lobe(ax, x0, 0.3, a, 1.9, order=14)
-    person(ax, x0, 2.0, GRAY, face=-90)
-    person(ax, xt, yt, NAVY, face=a + 180); waves(ax, xt, yt, a + 180, NAVY, n=2)
-    wearer(ax, x0, 0)
-    ax.text(x0, -0.8, "可转向：按定位结果对准说话人", ha="center", fontsize=FS, color=NAVY, weight="bold")
-    ax.text(x0, -1.2, "对方在侧面、多人轮流说话（会议设备、本方案）", ha="center", fontsize=FS - 3, color=DGRAY)
+    fig, ax = canvas(7.0, 3.15, (-2.6, 7.4), (-1.5, 3.0))
+    lobe(ax, 0, 0.35, 90, 1.4, order=3)
+    ear_person(ax, 0, 2.1, tgt=True)
+    ear_person(ax, 1.7, 1.25)
+    ear_wearer(ax, 0, 0)
+    ax.text(0, -1.15, "固定方向：一直朝正前方", ha="center", fontsize=FS - 1, color=NAVY, weight="bold")
+    x0, a = 5.0, 45
+    xt, yt = x0 + 2.0 * np.cos(np.deg2rad(a)), 0.3 + 2.0 * np.sin(np.deg2rad(a))
+    lobe(ax, x0, 0.35, a, 1.55, order=14)
+    ear_person(ax, x0, 2.1)
+    ear_person(ax, xt, yt, tgt=True)
+    ear_wearer(ax, x0, 0)
+    ax.text(x0, -1.15, "可转向：按定位结果对准说话人", ha="center", fontsize=FS - 1, color=NAVY, weight="bold")
     save(fig, "earbud_beams.png")
 
 
 # ---------- 耳机：产品定位示意 ----------
 def positioning():
-    fig, ax = canvas(5.6, 4.2, (-2.6, 2.6), (-1.3, 2.9))
-    ax.add_patch(Wedge((0, 0.25), 2.75, 58, 122, color=LT, alpha=0.15, lw=0))
-    pos = [(-1.2, 2.0, False), (0.0, 2.35, True), (1.2, 2.0, False)]
-    for x, y, tgt in pos:
-        person(ax, x, y, NAVY if tgt else GRAY, face=-90)
-        waves(ax, x, y, -90 if tgt else (-65 if x < 0 else -115), NAVY if tgt else GRAY, n=3 if tgt else 2)
-    lobe(ax, 0, 0.3, 90, 2.15, order=14, alpha=0.25)
-    wearer(ax, 0, 0)
-    ax.text(0, -0.8, "锁定正在和你说话的人，压低其他人", ha="center", fontsize=FS, color=NAVY, weight="bold")
-    ax.text(-1.95, 0.75, "摄像头：\n人脸 + 唇动", fontsize=FS - 3, color=DGRAY, ha="center")
-    ax.text(1.95, 0.75, "两只耳机：\n定位 + 增强", fontsize=FS - 3, color=DGRAY, ha="center")
+    fig, ax = canvas(4.2, 3.35, (-2.7, 2.7), (-1.45, 2.85))
+    lobe(ax, 0, 0.4, 90, 1.45, order=14, alpha=0.2)
+    for x, y, tgt in [(-1.25, 2.0, False), (0.0, 2.3, True), (1.25, 2.0, False)]:
+        ear_person(ax, x, y, tgt=tgt, talking=True)
+    ear_wearer(ax, 0, 0, label=None, size=0.85)
+    icon(ax, "videocam-fill", 0.75, 0.45, 0.4, NAVY)
+    ax.text(1.05, 0.45, "摄像头：人脸 + 唇动", fontsize=FS - 3, color=DGRAY, va="center")
+    ax.text(-0.55, -0.05, "两只耳机：\n定位 + 增强", fontsize=FS - 3, color=DGRAY, ha="right", va="center")
+    ax.text(0, -1.05, "锁定正在和你说话的人，压低其他人", ha="center", fontsize=FS, color=NAVY, weight="bold")
     save(fig, "earbud_positioning.png")
+
+
+# ---------- 耳机：麦克风间距（硬件限制） ----------
+def head_spacing():
+    fig, ax = canvas(4.6, 2.96, (-2.8, 2.8), (-1.7, 1.9))
+    ax.add_patch(Ellipse((0, 0.25), 2.3, 2.6, color="#E6E6E6", lw=0))
+    ax.add_patch(Polygon([[-0.15, 1.5], [0.15, 1.5], [0, 1.75]], color="#E6E6E6", lw=0))
+    ax.text(0, 1.95, "前", ha="center", fontsize=FS - 2, color=DGRAY)
+    for sx in (-1, 1):
+        x = sx * 1.25
+        ax.add_patch(FancyBboxPatch((x - 0.13, -0.05), 0.26, 0.6, boxstyle="round,pad=0.03", color=NAVY, lw=0))
+        for yy in (0.08, 0.42):
+            ax.add_patch(Circle((x, yy), 0.055, color="white", lw=0))
+    ax.annotate("", xy=(1.25, -0.45), xytext=(-1.25, -0.45), arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.4))
+    ax.text(0, -0.85, "两耳之间约 18 cm：最大时间差约 0.5 ms", ha="center", fontsize=FS - 1, color=NAVY, weight="bold")
+    ax.annotate("", xy=(1.62, 0.42), xytext=(1.62, 0.08), arrowprops=dict(arrowstyle="<->", color="#B22222", lw=1.2))
+    ax.text(1.75, 0.25, "单只耳机两麦\n1.5 cm：约 44 µs", fontsize=FS - 2, color="#B22222", va="center")
+    ax.text(0, -1.35, "时间差是测向的依据：间距越小越测不准", ha="center", fontsize=FS - 2, color=DGRAY)
+    save(fig, "earbud_spacing.png")
 
 
 # ---------- 会议：定位原理（时间差） ----------
@@ -240,6 +257,6 @@ def beam_patterns():
 
 
 if __name__ == "__main__":
-    meeting(); home(); ear_cases(); beams(); positioning(); doa_principle(); beam_patterns()
+    meeting(); home(); ear_cases(); beams(); positioning(); head_spacing(); doa_principle(); beam_patterns()
     for f in sorted(os.listdir(OUT)):
         print(f)
