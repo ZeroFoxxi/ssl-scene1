@@ -275,5 +275,32 @@ def fig_reco():
     fig.savefig(os.path.join(OUT, "fig_reco.png"), dpi=170); plt.close(fig)
 
 
+def fig_views_side():
+    """只画侧视（上下方向）：6 麦线阵 vs 6 麦环形，标出吊顶空调、屏幕下方扬声器、说话人。"""
+    arrs = [("6 麦线阵（沿屏幕横排）", G.ARRAYS["6 麦线阵 17.5 cm"][1], NAVY), ("6 麦环形（水平一圈）", G.ARRAYS["6 麦环形 r5 cm"][1], TEAL)]
+    ang = np.arange(-90.0, 90.01, 0.5)
+    fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.6))
+    for ax, (nm, pos, col) in zip(axs, arrs):
+        for f, lw, al in ((1000, 2.6, 1.0), (2000, 1.3, 0.55)):
+            w = G.weights(pos, 0.0, f, "SD0")
+            x, y = lobe_xy([gain_dir(pos, w, f, 0.0, e) for e in ang], ang)
+            ax.fill(np.r_[0, x, 0], np.r_[0, y, 0], color=col, alpha=0.14 if f == 1000 else 0.0, lw=0)
+            ax.plot(x, y, color=col, lw=lw, alpha=al, label=f"{f // 1000} kHz")
+        for rad in (0.5, 1.0):
+            t = np.deg2rad(ang); ax.plot(rad * np.cos(t), rad * np.sin(t), color="#D9D9D9", lw=0.7)
+        ax.add_patch(Rectangle((-0.09, -1.05), 0.07, 2.1, color="#404040"))
+        icon(ax, "speaker-fill", 0.22, -0.92, 0.22, RED); ax.text(0.36, -1.13, "扬声器（屏幕下方）", fontsize=12, color=RED, va="center")
+        ax.add_patch(Rectangle((0.72, 1.02), 0.34, 0.06, color=GRAY)); ax.text(1.12, 1.05, "吊顶空调", fontsize=12, color="#5F6B78", ha="left", va="center")
+        icon(ax, "record_voice_over-fill", 1.15, -0.22, 0.24, NAVY); ax.text(1.15, -0.45, "说话人", fontsize=12, ha="center", va="center", color=NAVY)
+        ax.text(-0.02, 1.13, "↑ 上", fontsize=12, color="#595959"); ax.text(-0.02, -1.24, "↓ 下", fontsize=12, color="#595959")
+        ax.set_xlim(-0.2, 1.75); ax.set_ylim(-1.3, 1.3); ax.set_aspect("equal"); ax.axis("off")
+        ax.set_title(nm, fontsize=15, color=col, fontweight="bold")
+    axs[0].text(1.05, 0.62, "上、下都收进来\n（压不住）", fontsize=13, color=RED, ha="left", fontweight="bold")
+    axs[1].text(1.05, 0.62, "上、下压住\n（−11 ~ −20 dB）", fontsize=13, color=TEAL, ha="left", fontweight="bold")
+    axs[0].legend(loc="lower right", bbox_to_anchor=(1.0, 0.12), fontsize=10, frameon=False)
+    fig.text(0.5, 0.02, "侧面看（屏幕在左，房间在右）；外圈 0 dB、内圈 −10 dB；稳健超指向，指向正前方", ha="center", fontsize=10.5, color="#595959")
+    fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(os.path.join(OUT, "fig_views_side.png"), dpi=170); plt.close(fig)
+
+
 if __name__ == "__main__":
-    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); fig_layout_simple(); fig_reco(); print("ok →", OUT)
+    icons(); fig_views(); fig_layout_clear(); fig_layout_screen(); fig_layout_simple(); fig_reco(); fig_views_side(); print("ok →", OUT)
