@@ -26,7 +26,7 @@
       OMP_NUM_THREADS=1 python scripts/run_scheme_review.py --rooms 10 --layouts 长桌,小会议室 --head --tag _head
 输出：out/scheme_review{tag}.json
 """
-import argparse, json, os, sys, time
+import argparse, json, os, sys, time, zlib
 from multiprocessing import Pool
 import numpy as np
 import scipy.signal as sps
@@ -73,7 +73,8 @@ ARR = {
     "下边框 · 4 麦线阵 17.5 cm": ("下边框", "侧射", P.lin_y(4, 0.175), 0.0, ""),
     "摄像头模组 · 4 麦端射 4.5 cm": ("摄像头模组", "端射", P.lin_x(4, 0.045), -10.0, "Neat 类（拾音部分）"),
 }
-CONDS = {"无回声": None, "下方": ("下方", 0.0), "下方−10": ("下方", -10.0), "两侧": ("两侧", 0.0)}
+CONDS = {"无回声": None, "下方": ("下方", 0.0), "下方−10": ("下方", -10.0), "两侧": ("两侧", 0.0), "下方·晚期": ("下方晚", 0.0)}
+# 下方·晚期：回声残留只含 50 ms 之后的部分（线性回声消除抵消了直达与早期反射，剩下尾巴）；"下方"为完整回声路径（如非线性残留）
 LAYOUTS = ["长桌", "小会议室", "大会议室"]
 
 
@@ -209,7 +210,8 @@ def run_room(args):
     conv = lambda h, s, n: np.stack([sps.fftconvolve(s, hm)[:n] for hm in h], 0)
     banks = {nm: Bank(cfgs[nm][2]) for nm in cfgs}
     srps = {nm: SRP(cfgs[nm][2], np.arange(-40.0, 20.1, 4.0) if cfgs[nm][1] == "竖直" else (0.0,), span) for nm in cfgs if cfgs[nm][1] != "端射"}
-    mis = {nm: B.mismatch(rng, len(idx[nm])) for nm in cfgs}
+    mis = {nm: B.mismatch(np.random.default_rng([seed, zlib.crc32(nm.encode("utf-8"))]), len(idx[nm])) for nm in cfgs}
+    rng = np.random.default_rng([seed, 7])     # 信号（语音段、远端、噪声）只由种子决定：敏感性运行与主运行逐样本配对
     out = {"A1": [], "A2": [], "room": {"seed": seed, "layout": layout, "size": size, "dims": [round(v, 2) for v in sc["dims"]], "rt60": round(sc["rt60"], 2)}}
 
     # 参考说话人功率（每个方案各自的麦克风上）
@@ -228,6 +230,7 @@ def run_room(args):
     ac = R.ac_noise(n, rng)
     Y_ac = conv(H["空调"], ac, n)
     Y_echo = {s: sum(conv(H[f"扬声器{s}{j}"], far, n) for j in range(2)) for s in P.SPEAKERS}
+    Y_echo["下方晚"] = sum(conv(H[f"扬声器下方{j}"] - early_part(H[f"扬声器下方{j}"]), far, n) for j in range(2))
     for ti, p in enumerate(sc["people"]):
         on = R.SPEECH_ONSETS[rng.integers(len(R.SPEECH_ONSETS))]
         seg = sp[int((on - 0.02) * FS): int((on - 0.02) * FS) + int(T_SP * FS)]
@@ -240,7 +243,7 @@ def run_room(args):
             pr = pref[nm]
             comp = {"t": Y_t[ii], "te": Y_te[ii], "空调": Y_ac[ii] * np.sqrt(pr / R.band_power(Y_ac[ii], 0, n) / 10 ** 1.5),
                     "自噪声": white[: len(ii)] * np.sqrt(pr / 1e3)}
-            for s in P.SPEAKERS:
+            for s in Y_echo:
                 ye = Y_echo[s][ii]; comp[f"回声{s}"] = ye * np.sqrt(pr / R.band_power(ye, 0, n))
             comp = {k: B.apply_mis(v, g) for k, v in comp.items()}
             Z = {k: B.stft_b(v) for k, v in comp.items()}
@@ -344,8 +347,12 @@ def run_room(args):
                     return None
 
                 def remember(stt, a):
-                    m = [x for x in stt["mem"] if metrics.angdiff(x, a) > 10]
-                    stt["mem"] = (m + [a])[-2:]
+                    keep = [i for i, x in enumerate(stt["mem"]) if metrics.angdiff(x, a) > 10]
+                    old = [i for i, x in enumerate(stt["mem"]) if metrics.angdiff(x, a) <= 10]
+                    stt["mem"] = ([stt["mem"][i] for i in keep] + [a])[-2:]
+                    if "floor" in stt:        # 底噪与记忆方向一一对应，随之重排（同一位说话人沿用原底噪）
+                        fl = ([stt["floor"].get(i) for i in keep] + [stt["floor"].get(old[0]) if old else None])[-2:]
+                        stt["floor"] = {k: v for k, v in enumerate(fl) if v is not None}
 
                 for b in range(nb):
                     t_end = (b + 1) * BLK

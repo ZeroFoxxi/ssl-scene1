@@ -12,13 +12,31 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
 
 
-def ci(k, n):
-    """Wilson 95% 区间（百分比）。"""
-    if n == 0:
+CONDS = ("无回声", "下方", "下方−10", "两侧", "下方·晚期")
+NB = 2000
+
+
+def boot_ci(vals, groups, seed=0):
+    """按房间整体重抽样的 95% 区间（同一间房的 6 个人相关，不能当独立样本）。"""
+    vals, groups = np.asarray(vals, float), np.asarray(groups)
+    if len(vals) == 0:
         return [None, None]
-    p, z = k / n, 1.96
-    c = (p + z * z / (2 * n)) / (1 + z * z / n); h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return [round(100 * (c - h), 1), round(100 * (c + h), 1)]
+    ug = np.unique(groups); rows = [vals[groups == g] for g in ug]
+    sums = np.array([r.sum() for r in rows]); cnts = np.array([len(r) for r in rows])
+    rng = np.random.default_rng(seed); k = rng.integers(0, len(ug), (NB, len(ug)))
+    est = sums[k].sum(1) / cnts[k].sum(1)
+    return [round(float(np.percentile(est, 2.5)), 2), round(float(np.percentile(est, 97.5)), 2)]
+
+
+def paired(rows_a, rows_b, key, fn=lambda v: v):
+    """同一 (房间, 说话人) 配对的差 A − B：均值与按房间重抽样的 95% 区间。"""
+    ka = {(r["seed"], r["talker"]): fn(r[key]) for r in rows_a if key in r}
+    kb = {(r["seed"], r["talker"]): fn(r[key]) for r in rows_b if key in r}
+    ks = sorted(set(ka) & set(kb))
+    if not ks:
+        return None
+    d = [ka[k] - kb[k] for k in ks]
+    return {"n": len(ks), "diff": round(float(np.mean(d)), 2), "ci": boot_ci(d, [k[0] for k in ks])}
 
 
 def m(vals):
@@ -28,10 +46,12 @@ def m(vals):
 
 def a1_stats(rows):
     out = {"n": len(rows)}
-    for cn in ("无回声", "下方", "下方−10", "两侧"):
-        e = [r[f"doa_err[{cn}]"] for r in rows if f"doa_err[{cn}]" in r]
+    for cn in CONDS:
+        rr = [r for r in rows if f"doa_err[{cn}]" in r]
+        e = [r[f"doa_err[{cn}]"] for r in rr]
         if e:
-            k = int(sum(x <= 10 for x in e)); out[f"doa10[{cn}]"] = round(100 * k / len(e), 1); out[f"doa10_ci[{cn}]"] = ci(k, len(e))
+            hit = [100.0 * (x <= 10) for x in e]
+            out[f"doa10[{cn}]"] = round(float(np.mean(hit)), 1); out[f"doa10_ci[{cn}]"] = [round(v, 1) for v in boot_ci(hit, [r["seed"] for r in rr])]
             out[f"doa20[{cn}]"] = round(100 * float(np.mean(np.array(e) <= 20)), 1)
             out[f"doa_med[{cn}]"] = round(float(np.median(e)), 1)
         for mth in ("不可转向", "离散5 · 测向", "连续 · 测向", "连续 · 理想", "MVDR · 实际"):
@@ -100,6 +120,23 @@ def main():
         for lay, v in dist.items():
             S["room_stats"][lay]["dist_p10_50_90"] = [round(float(np.percentile(v, q)), 1) for q in (10, 50, 90)]
         res[tag or "main"] = S
+    # 方案间配对比较（同一房间、同一说话人）
+    if "main" in res:
+        dm0 = json.load(open(os.path.join(OUT, "scheme_review.json"), encoding="utf-8"))
+        by0 = defaultdict(list)
+        for r in dm0["A1"]:
+            by0[r["array"]].append(r)
+        r5, r4, r75 = "摄像头模组 · 6 麦水平环形 r5", "摄像头模组 · 6 麦水平环形 r4", "摄像头模组 · 6 麦水平环形 r7.5"
+        x4, q4, b6 = "摄像头模组 · 4 麦方阵 6.6 cm", "摄像头模组 · 4 麦小环 r5", "下边框 · 6 麦线阵 17.5 cm"
+        hit = lambda v: 100.0 * (v <= 10)
+        PR = {}
+        for a, b in ((r5, r4), (r5, r75), (r5, x4), (r5, q4), (b6, r5), (r4, x4)):
+            if a in by0 and b in by0:
+                for cn in CONDS:
+                    PR[f"{a} − {b} | doa10[{cn}]"] = paired(by0[a], by0[b], f"doa_err[{cn}]", hit)
+                    PR[f"{a} − {b} | g5[{cn}]"] = paired(by0[a], by0[b], f"g[离散5 · 测向][{cn}]")
+                PR[f"{a} − {b} | mvdr[无回声]"] = paired(by0[a], by0[b], "g[MVDR · 实际][无回声]")
+        res["main"]["pairs"] = {k: v for k, v in PR.items() if v}
     # 敏感性运行与主运行的同房间对照（相同种子 = 相同房间与座位）
     if "main" in res:
         dm = json.load(open(os.path.join(OUT, "scheme_review.json"), encoding="utf-8"))
@@ -111,6 +148,14 @@ def main():
             for nm in res[key]["all"]:
                 rows = [r for r in dm["A1"] if r["array"] == nm and r["seed"] in seeds]
                 res[key]["main_same_rooms"][nm] = a1_stats(rows)
+            dk = json.load(open(os.path.join(OUT, f"scheme_review{key}.json"), encoding="utf-8"))
+            res[key]["vs_main"] = {}
+            for nm in res[key]["all"]:
+                ra = [r for r in dk["A1"] if r["array"] == nm]; rb = [r for r in dm["A1"] if r["array"] == nm and r["seed"] in seeds]
+                for cn in CONDS:
+                    v = paired(ra, rb, f"doa_err[{cn}]", lambda x: 100.0 * (x <= 10))
+                    if v:
+                        res[key]["vs_main"][f"{nm} | doa10[{cn}]"] = v
     json.dump(res, open(os.path.join(OUT, "scheme_review_summary.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     # 文本
@@ -123,6 +168,13 @@ def main():
             L.append(f"{nm} | {s.get('doa10[无回声]')} {s.get('doa10_ci[无回声]')} / {s.get('doa10[下方]')} / {s.get('doa10[下方−10]')} / {s.get('doa10[两侧]')} | "
                      f"{s.get('g[离散5 · 测向][无回声]')}/{s.get('g[离散5 · 测向][下方]')}/{s.get('g[离散5 · 测向][下方−10]')}/{s.get('g[离散5 · 测向][两侧]')} | "
                      f"{s.get('gER[离散5 · 测向][无回声]')} | {s.get('g[MVDR · 实际][无回声]')}/{s.get('g[MVDR · 实际][下方]')} | {s.get('tle[MVDR][无回声]')} | {s.get('el10[无回声]')}")
+        L.append("-- 晚期回声残留（下方·晚期）：测向≤10° / 5波束 g")
+        for nm, s in S["all"].items():
+            L.append(f"{nm} | {s.get('doa10[下方·晚期]')} / {s.get('g[离散5 · 测向][下方·晚期]')}")
+        for k in ("pairs", "vs_main"):
+            if k in S:
+                L.append(f"-- 配对比较 {k}（差值 [95% 区间，按房间重抽样]）")
+                L += [f"{kk}: {v['diff']} {v['ci']} n={v['n']}" for kk, v in S[k].items()]
         L.append("-- 按房间：测向≤10°（无回声）/ 5波束 g（下方）/ MVDR g（无回声）")
         for nm in S["by_layout"]:
             L.append(nm + " | " + " ; ".join(f"{lay} {v.get('doa10[无回声]')}% / {v.get('g[离散5 · 测向][下方]')} / {v.get('g[MVDR · 实际][无回声]')}" for lay, v in S["by_layout"][nm].items()))
