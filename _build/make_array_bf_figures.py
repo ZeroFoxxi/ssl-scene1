@@ -272,7 +272,7 @@ def fig_reco():
     """结论页用：推荐位置（① 摄像头模组里的环形），与 fig_layout_simple 同一画法。"""
     fig = plt.figure(figsize=(6.0, 4.4)); ax = fig.add_axes([0, 0.12, 1, 0.88]); _tv(ax, mic="ring", col=TEAL)
     ax.text(0, -0.2, "推荐：① 摄像头模组里的 6 麦环形", ha="center", va="center", fontsize=17, fontweight="bold", color=TEAL)
-    fig.text(0.5, 0.05, "一圈 6 个，直径约 10 cm，水平放", ha="center", fontsize=14, color="#404040")
+    fig.text(0.5, 0.05, "一圈 6 个，直径 8–10 cm，水平放", ha="center", fontsize=14, color="#404040")
     fig.savefig(os.path.join(OUT, "fig_reco.png"), dpi=170); plt.close(fig)
 
 
