@@ -47,8 +47,10 @@ def a1_block(rows):
 def main():
     d = json.load(open(os.path.join(OUT, "beam_steering.json"), encoding="utf-8"))
     A1, A2, arrays = d["A1"], d["A2"], list(d["setup"]["arrays"])
-    p2 = os.path.join(OUT, "beam_steering_2mic.json")                  # 2 麦补跑（同一批房间）
-    if os.path.exists(p2):
+    # 补跑（同一批房间与座位）：2 麦；上边框 4 麦线阵、两端 6 麦（让摆放页也用本仿真）
+    for p2 in (os.path.join(OUT, "beam_steering_2mic.json"), os.path.join(OUT, "beam_steering_place.json")):
+        if not os.path.exists(p2):
+            continue
         d2 = json.load(open(p2, encoding="utf-8"))
         A1, A2 = A1 + d2["A1"], A2 + d2["A2"]; arrays += [a for a in d2["setup"]["arrays"] if a not in arrays]
     layouts = d["setup"]["layouts"]
