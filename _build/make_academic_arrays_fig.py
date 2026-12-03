@@ -15,9 +15,9 @@ OUT = os.path.join(REPO, "figures", "array_bf", "fig_academic_arrays.png")
 TEAL, STEEL, GRAY, NAVY, INK = "#2A9D8F", "#5B8DB8", "#8C96A3", "#134074", "#2B2B2B"
 
 PANELS = [
-    ("桌面圆阵", "会议数据集最常见", TEAL, "ring8", "AMI：8 麦，半径 10 cm\nAliMeeting：8 麦，放桌上"),
+    ("桌面圆阵", "会议数据集最常见", TEAL, "ring8", "AMI：8 麦，半径 10 cm\n放在会议桌中央"),
     ("一圈 + 圆心", "会议数据集（7 通道）", TEAL, "ring6c", "LibriCSS、DiPCo、NOTSOFAR-1\n6 + 1 麦（DiPCo 半径 3.5 cm）"),
-    ("线阵", "电视、家居", STEEL, "line", "电视（DICIT）：15 麦嵌套\n间距 4 / 8 / 16 / 32 cm\nCHiME-5（Kinect）：4 麦"),
+    ("线阵", "电视、家居", STEEL, "line", "电视（DICIT）：15 麦，孔径 2.24 m\n嵌套线阵，间距 4–32 cm\nCHiME-5（Kinect）：4 麦"),
     ("球阵 / 四面体", "三维定位（SELD）", GRAY, "sphere", "Eigenmike：32 麦，半径 4.2 cm\nDCASE 取其中 4 麦"),
     ("分布式", "手机、笔记本拼阵列", GRAY, "adhoc", "Project Denmark：7 台设备\n不同步，需先对齐"),
 ]
