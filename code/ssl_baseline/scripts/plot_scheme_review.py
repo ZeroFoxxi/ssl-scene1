@@ -69,7 +69,7 @@ def fig_map(S):
         ax.grid(alpha=0.3); ax.set_xlim(40, 100)
         if pi == 0:
             ax.set_ylim(-1.8, 7.8)
-    fig.text(0.5, 0.005, "实心 = 我们设计的方案；空心 = 按竞品同类配置仿真（孔径按公开资料或设定值）；横向误差线为 95% 置信区间。3 种会议室 × 2 种屏幕 × 20 间，含麦克风误差 1 dB / 5°",
+    fig.text(0.5, 0.005, "实心 = 我们设计的方案；空心 = 按竞品同类配置仿真（孔径按公开资料或设定值）；横向误差线为 95% 置信区间（按房间重抽样）。3 种会议室 × 2 种屏幕 × 20 间，含麦克风误差 1 dB / 5°",
              ha="center", fontsize=8.5, color=GRAY)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(os.path.join(FIG, "fig_review_map.png"), dpi=200); plt.close(fig)
