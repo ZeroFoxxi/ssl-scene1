@@ -165,9 +165,9 @@ function RADIUS_TEXT() {
 // 4a 学术界：麦克风怎么摆
 {
   const s = newSlide("学术界：麦克风怎么摆", "公开论文与数据集文档（来源见备注）；图为俯视示意，未按比例",
-    "AMI 会议语料：8 麦圆阵，半径 10 cm，放在会议桌中央（groups.inf.ed.ac.uk/ami/corpus/meetingrooms.shtml）。AliMeeting：8 通道定向麦克风阵列放在桌上，人围坐，距离 0.3–5 m（arXiv 2110.07393）。"
+    "AMI 会议语料：8 麦圆阵，半径 10 cm，放在会议桌中央（groups.inf.ed.ac.uk/ami/corpus/meetingrooms.shtml）。AliMeeting：8 通道定向麦克风阵列放在桌上，人围坐，距离 0.3–5 m；论文正文未写明阵列形状与尺寸（arXiv 2110.07393），故图中未列。"
     + "LibriCSS：7 通道圆阵（含圆心麦克风），扬声器离阵列 33–409 cm（arXiv 2001.11482）；DiPCo：6 麦均布在半径 35 mm 的圆上、第 7 个在圆心（arXiv 1909.13447）；NOTSOFAR-1：桌面设备为圆心 1 个 + 周围 6 个（arXiv 2401.08887）。"
-    + "CHiME-5：每台 Kinect 为 4 麦线阵（arXiv 1803.10609）。LOCATA：DICIT 为电视控制项目的 15 麦平面阵，4 组嵌套均匀线阵，间距 4 / 8 / 16 / 32 cm；Eigenmike 32 麦球阵，直径 84 mm（arXiv 1909.01008）。DCASE SELD（STARSS23）：从 Eigenmike 取 4 麦近似四面体，半径 4.2 cm。"
+    + "CHiME-5：每台 Kinect 为 4 麦线阵（arXiv 1803.10609）。LOCATA：DICIT（欧盟电视语音控制项目）为 15 麦平面阵，水平孔径 2.24 m，含 4 组嵌套均匀线阵，间距 4 / 8 / 16 / 32 cm；Eigenmike 32 麦球阵，直径 84 mm（arXiv 1909.01008）。DCASE SELD（STARSS23）：从 Eigenmike 取 4 麦近似四面体，半径 4.2 cm。"
     + "分布式：Project Denmark 用会议参与者的手机、笔记本组成虚拟阵列，7 路时词错误率 22.3%（arXiv 1905.02545）。"
     + "设计原则：相邻麦克风间距 ≤ 半波长，否则出现假方向（4 kHz 对应 4.3 cm）；环形不出现混叠所需麦数约 ≥ 2kR + 1。阵列离墙近时，墙面反射与自由场模型不符，会降低波束与测向效果（Reflection-Aware 波束，EUSIPCO 2018）。");
   key(s, "学术界最常用：桌子中央放一圈（人围着坐）；中屏挂在前墙、人只在前方，学术上相近的是电视上的线阵");
@@ -179,7 +179,7 @@ function RADIUS_TEXT() {
   };
   box(0.6, 5.9, "设计原则（教科书结论）", ["相邻间距 ≤ 半波长：4 kHz 对应 4.3 cm，否则出现假方向", "离墙太近：墙面反射与模型不符，测向、波束变差"], C.navy);
   box(6.8, 6.0, "放到中屏上", ["人只在屏前 ±65°，不需要 360°；但空调、扬声器在上下方，要能分上下 → 水平一圈（第 7 页）",
-    "相邻间距：半径 5 cm 为 5 cm（3.4 kHz 起有假方向），半径 4 cm 为 4 cm（4.3 kHz）→ 半径取 4–5 cm"], COL.ring);
+    `相邻间距 = 半径：最坏方向下 5 cm 从 3.4 kHz、4 cm 从 4.3 kHz 起有假方向（波束只转 ±60° 时为 ${f1(bc("candidates", "6 麦环形 r5 cm").grating_free_hz / 1000)} / ${f1(bc("ring6_radius", "6 麦环形 r4 cm").grating_free_hz / 1000)} kHz，附录 A）→ 半径取 4–5 cm`], COL.ring);
 }
 
 // 4b 学术界主流方法 → 我们怎么做
@@ -188,7 +188,7 @@ function RADIUS_TEXT() {
   const c51 = CN ? CN.pairs : null;
   const c51n = (k) => CN.pairs[k].diff;
   const s = newSlide("主流方法与我们的做法", "学术方法：公开论文与综述（来源见备注）；“5 + 圆心”为房间仿真 3（复核）同一批 120 间房、同一批说话人配对比较",
-    "测向：Grumiaux 等 2022 年综述（JASA）回顾 2011–2021 年 156 篇深度学习声源定位论文；传统方法以 GCC-PHAT / SRP-PHAT、MUSIC 为主，LOCATA 挑战赛中 SRP-PHAT 开源实现被用作参照（arXiv 1812.05901）。"
+    "测向：Grumiaux 等 2022 年综述（JASA）回顾 2011–2021 年 156 篇深度学习声源定位论文；传统方法以 GCC-PHAT / SRP-PHAT、MUSIC 为主，LOCATA 挑战赛中有 SRP-PHAT 开源实现的评测（arXiv 1812.05901）。"
     + "固定波束：延迟求和、超指向；小孔径圆阵的差分波束见 Benesty、Chen、Cohen《Design of Circular Differential Microphone Arrays》（Springer 2015）。"
     + "自适应：MVDR / GEV；神经网络估计时频掩码、再算 MVDR / GEV 的空间协方差（Heymann 等 ICASSP 2016；Erdogan 等 Interspeech 2016），CHiME-3 / 4 的主流做法。"
     + "构型优化：遗传算法、贝叶斯优化、神经网络联合优化几何与波束（Sensors 2024；ICASSP 2023），多用于固定场景定制。"
