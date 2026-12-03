@@ -132,7 +132,7 @@ function RADIUS_TEXT() {
       { x: RX + 0.18, y: y + 0.66 + j * 0.37, w: RW - 0.25, h: j === 2 ? 0.5 : 0.34, valign: "top" }));
   });
   T(s, [{ text: "两种房间相同：", options: { bold: true, color: C.ink } },
-    { text: "RT60 0.3–0.6 s；屏幕下沿离地 0.85–0.95 m；人嘴离地 1.15–1.3 m；吊顶空调信噪比 15 dB；自噪声比人声低 30 dB。大型会议室（12–20 人）未单独仿真", options: { color: C.gray } }],
+    { text: "RT60 0.3–0.6 s；屏幕下沿离地 0.85–0.95 m；人嘴离地 1.15–1.3 m；吊顶空调信噪比 15 dB；自噪声比人声低 30 dB。大会议室只在复核里仿真（第 11 页）", options: { color: C.gray } }],
     { x: RX, y: 6.06, w: RW, h: 0.7, fontSize: 9 });
 }
 
@@ -194,7 +194,7 @@ function RADIUS_TEXT() {
     [BOT6, "下边框 · 6 麦线阵", COL.bot], [BOT4, "下边框 · 4 麦线阵", COL.bot], [TOP6, "上边框 · 6 麦线阵", COL.top], [TOP4, "上边框 · 4 麦线阵", COL.top], [END6, "两端 · 6 麦", COL.ends]];
   const doa = [[BOT6, "下边框 · 6 麦线阵", COL.bot], [BOT4, "下边框 · 4 麦线阵", COL.bot], [RING6, "模组 · 6 麦环形", COL.ring], [TOP6, "上边框 · 6 麦线阵", COL.top],
     [TOP4, "上边框 · 4 麦线阵", COL.top], [END6, "两端 · 6 麦", COL.ends], [RING4, "模组 · 4 麦小环", COL.ring]];
-  const s = newSlide("摆放位置：拾音与测向", SIMSRC + "；13 种方案的完整结果见附录 B",
+  const s = newSlide("摆放位置：拾音与测向", "房间仿真 1：80 个中型会议室（长桌），每方案 480 个样本，理想麦克风；第 9、11 页计入麦克风误差、含小 / 大会议室，绝对数字不同，本页只比排序（与复核一致）；完整结果见附录 B",
     `拾音（扬声器在屏幕两侧时）：6 麦环形 ${f1(steerG(RING6, "合计两侧"))} dB、上边框 6 麦线阵 ${f1(steerG(TOP6, "合计两侧"))} dB、下边框 6 麦线阵 ${f1(steerG(BOT6, "合计两侧"))} dB。`
     + `分项（扬声器在下方）：回声 环形 ${f1(g(RING6, "可转向 SD0", "回声下方"))} dB、下边框线阵 ${f1(g(BOT6, "可转向 SD0", "回声下方"))} dB、上边框线阵 ${f1(g(TOP6, "可转向 SD0", "回声下方"))} dB；吊顶空调各方案 0.1–1.3 dB。`
     + `自适应 MVDR 用理想噪声估计时：环形 ${f1(g(RING6, "MVDR（回声下方）", "合计下方"))} dB，但同时把说话人的早期语音压低约 4–9 dB（第 8 页），不能当可达收益。`
