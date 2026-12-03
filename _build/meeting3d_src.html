@@ -148,9 +148,9 @@ details.src{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
 
   <div class="best">
     <div><h2>推荐：摄像头底座上 6 个麦克风围一圈 + 5 个预设波束</h2>
-      <div class="sub">直径约 10 cm，底座不随云台转；波束朝 −60° / −30° / 0° / 30° / 60°，按测向切换，阶段二加稳健自适应。</div></div>
+      <div class="sub">直径 8–10 cm（半径 4–5 cm），底座不随云台转；波束朝 −60° / −30° / 0° / 30° / 60°，按测向切换，阶段二加稳健自适应。</div></div>
     <div class="nums"><div><b>+9.5 dB</b><span>拾音提升，13 种摆法第 1</span></div><div><b>10.6 dB</b><span>屏幕下方扬声器回声被压</span></div><div><b>88%</b><span>测向误差 ≤10°（计入麦克风误差 80%）</span></div><div><b>≈0.6 s</b><span>开口到摄像头对准（示意）</span></div></div>
-    <ul class="why"><li><b>一圈压得住上下</b>：扬声器回声压 10.6 dB，横排只压 0.5 dB</li><li><b>5 个波束就够</b>：比连续对准只少 0.1 dB</li><li><b>6 麦比 4 麦</b>：测向 88% vs 64%（计入误差 80% vs 67%）</li></ul>
+    <ul class="why"><li><b>一圈压得住上下</b>：扬声器回声压 10.6 dB，横排只压 0.5 dB</li><li><b>5 个波束就够</b>：比波束正对说话人只少 0.1 dB</li><li><b>6 麦比 4 麦</b>：测向 88% vs 64%（计入误差 80% vs 67%）</li></ul>
   </div>
 
   <div class="flow">
@@ -198,7 +198,7 @@ details.src{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
             <div><span class="lab">屏幕</span><div class="seg" id="sSize"><button data-k="65">65″</button><button data-k="86">86″</button></div></div>
           </div>
           <div class="row2">
-            <div><span class="lab">波束怎么转</span><div class="seg" id="sBeam"><button data-k="preset">5 个预设</button><button data-k="cont">连续对准</button></div></div>
+            <div><span class="lab">波束怎么转</span><div class="seg" id="sBeam"><button data-k="preset">5 个预设</button><button data-k="cont">正对说话人</button></div></div>
             <div><span class="lab">显示频率</span><div class="seg" id="sF"><button data-k="500">0.5k</button><button data-k="1000">1k</button><button data-k="2000">2k</button><button data-k="4000">4k</button></div></div>
           </div></div></details>
       </div>
@@ -210,10 +210,11 @@ details.src{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
   <h2 id="concl">选型结论</h2>
   <div class="pick">
     <div class="ans"><h3>装几个</h3><p><b>6 麦为主，4 麦可做低成本。</b></p><p class="m">6 比 4 麦测向 88% vs 64%、拾音多约 0.9 dB；2 麦提升不到 1 dB。波束个数看尺寸不看麦数：一圈 5 个（高频约 10 个）。</p></div>
-    <div class="ans"><h3>装在哪</h3><p><b>摄像头底座上，水平一圈。</b></p><p class="m">上下左右都压，扬声器放下方或两侧都行。下边框横排测向更准（95%），但回声压不住；上边框、两角不推荐。</p></div>
-    <div class="ans"><h3>波束怎么转</h3><p><b>要转：5 个预设，按测向切换。</b></p><p class="m">人坐偏 40° 以上不转少 2.4–3.5 dB。阶段二加稳健自适应再 +1.8–3.7 dB；旁边有人说话，固定波束只压 1–2 dB。XMOS 的双跟踪波束只让再次开口的人快 0.2 s 对准、错切更多，暂不用。</p></div>
+    <div class="ans"><h3>装在哪</h3><p><b>摄像头底座上，水平一圈。</b></p><p class="m">上下左右都压，扬声器放下方或两侧都行（两侧时测向要屏蔽扬声器方向，半径 4 cm 更稳）。下边框横排测向更准（95%），但回声压不住；上边框、两角不推荐。</p></div>
+    <div class="ans"><h3>波束怎么转</h3><p><b>要转：5 个预设，按测向切换。</b></p><p class="m">人坐偏 40° 以上不转少 2.4–3.5 dB。阶段二加稳健自适应再 +1.8–3.7 dB（噪声统计理想时的上限）；旁边有人说话，固定波束只压 1–2 dB。XMOS 的双跟踪波束只让再次开口的人快 0.2 s 对准、错切更多，暂不用。</p></div>
   </div>
   <div class="rv"><h3>复核：替代方案和竞品同类配置放进同一批房间（小 / 中 / 大会议室各 40 间）</h3>
+<p class="note">双讲 = 远端的人在说话（声音从中屏扬声器放出来），同时本地有人说话。这时麦克风会收到扬声器的回声，回声消除后仍有残留，波束要压住它；测向也容易被回声拉向扬声器。</p>
 <div class="rvr hd"><span></span><div>测向误差 ≤10°</div><div>双讲时拾音提升</div></div>
 <div class="rvr on"><span>底座 6 麦一圈 r5<em>推荐</em></span><div><i style="width:75%;background:var(--teal)"></i><span>75%</span></div><div><i style="width:86%;background:var(--teal)"></i><span>+6.8 dB</span></div></div>
 <div class="rvr"><span>底座 6 麦一圈 r4</span><div><i style="width:71%;background:var(--teal)"></i><span>71%</span></div><div><i style="width:86%;background:var(--teal)"></i><span>+6.8 dB</span></div></div>
@@ -223,6 +224,7 @@ details.src{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
 <div class="rvr"><span>镜头四周 2×3 竖着放</span><div><i style="width:67%;background:#7b5ea7"></i><span>67%</span></div><div><i style="width:0%;background:#7b5ea7"></i><span>−0.8 dB</span></div></div>
 <div class="rvr"><span>镜头四周一圈竖着放</span><div><i style="width:60%;background:#7b5ea7"></i><span>60%</span></div><div><i style="width:0%;background:#7b5ea7"></i><span>−0.9 dB</span></div></div>
   <p class="note">一圈是唯一两项都拿得到的方案：4 麦方阵（XMOS 类）拾音相同、测向低 15 个点；下边框横排（Rally Bar 类）测向更准、但扬声器在屏上时双讲拾音只有 +0.6 dB；竖着放在镜头四周没有前后方向的孔径，压不住屏下扬声器。前后一排（Neat 类）不能测向，只朝前拾音。双讲拾音按完整回声路径算；如果回声消除后只剩 50 ms 以后的尾巴，一圈 +2.3 dB、横排 +0.4 dB，差距变小、排序不变。竞品没有公开测向精度等效果指标，这里按其公开的麦克风数量和排法仿真（Rally Bar 孔径未公开，按 17.5 cm 设）。复核里远处的人信噪比更低、还有大会议室，所以数字比上面的低，排序不变。扬声器在两侧时回声会把测向拉向扬声器（一圈 r5 只有 39%）；测向只搜 ±75°、屏蔽扬声器方向后回升到 58%（r4 63%），远端安静只少 1 个点。r5 远端安静测向略好（75 vs 71%），r4 扬声器在两侧时更稳，所以半径取 4–5 cm。</p></div>
+  <p class="todo"><b>风险：</b>① 一圈比下边框横排多出的双讲拾音取决于回声消除后的残留，约 2–6 dB，需样机实测；② 2 m 外测向不如下边框横排（中型会议室 77% vs 88%），双讲时回声把测向拉向扬声器，靠屏蔽扬声器方向（两侧 39% → 58%）加远端说话时冻结测向。</p>
   <p class="todo"><b>待确认：</b>底座能否放下直径 8–10 cm 的一圈；扬声器实际位置；测向误差与摄像头构图的关系；多人同时说话。所有效果数字来自仿真，需用实物录音验证（可与 XMOS 评估板同场对比）。</p>
 </div></div>
 
