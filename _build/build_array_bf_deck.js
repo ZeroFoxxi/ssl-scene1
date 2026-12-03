@@ -165,7 +165,7 @@ function RADIUS_TEXT() {
   });
   s.addShape(p.shapes.RECTANGLE, { x: 7.75, y: 5.1, w: 5.0, h: 1.1, fill: { color: "E8F5F3" }, line: { color: COL.ring, width: 1 } });
   T(s, "我们：先测向，再挑一个预设波束", { x: 7.9, y: 5.16, w: 4.8, h: 0.34, fontSize: 12, bold: true, color: COL.ring, valign: "middle" });
-  T(s, "三类同类配置已放进同一批房间比较（第 12 页）；XMOS 双跟踪暂不采用（附录 D）",
+  T(s, "三类同类配置已放进同一批房间比较；XMOS 双跟踪暂不采用（附录 D）",
     { x: 7.9, y: 5.55, w: 4.75, h: 0.6, fontSize: 11, color: C.ink });
 }
 
