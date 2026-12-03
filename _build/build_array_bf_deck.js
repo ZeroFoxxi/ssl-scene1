@@ -185,14 +185,16 @@ function RADIUS_TEXT() {
 // 4b 学术界主流方法 → 我们怎么做
 {
   const CN = fs.existsSync(path.join(OUTD, "scheme_review_center_summary.json")) ? J("scheme_review_center_summary.json") : null;
+  const c51 = CN ? CN.pairs : null;
+  const c51n = (k) => CN.pairs[k].diff;
   const s = newSlide("主流方法与我们的做法", "学术方法：公开论文与综述（来源见备注）；“5 + 圆心”为房间仿真 3（复核）同一批 120 间房、同一批说话人配对比较",
     "测向：Grumiaux 等 2022 年综述（JASA）回顾 2011–2021 年 156 篇深度学习声源定位论文；传统方法以 GCC-PHAT / SRP-PHAT、MUSIC 为主，LOCATA 挑战赛中 SRP-PHAT 开源实现被用作参照（arXiv 1812.05901）。"
     + "固定波束：延迟求和、超指向；小孔径圆阵的差分波束见 Benesty、Chen、Cohen《Design of Circular Differential Microphone Arrays》（Springer 2015）。"
     + "自适应：MVDR / GEV；神经网络估计时频掩码、再算 MVDR / GEV 的空间协方差（Heymann 等 ICASSP 2016；Erdogan 等 Interspeech 2016），CHiME-3 / 4 的主流做法。"
-    + "构型优化：遗传算法、贝叶斯优化、神经网络联合优化几何与波束（Sensors 2024；ICASSP 2023），多用于固定场景定制。");
+    + "构型优化：遗传算法、贝叶斯优化、神经网络联合优化几何与波束（Sensors 2024；ICASSP 2023），多用于固定场景定制。"
+    + (CN ? `5 + 圆心 vs 6 麦一圈（同房间同说话人配对，95% 区间按房间重抽样）：测向 ≤10° 远端安静 ${f1(c51n("doa10[无回声]"))} 个点 ${JSON.stringify(CN.pairs["doa10[无回声]"].ci)}，扬声器在下方 ${f1(c51n("doa10[下方]"))} ${JSON.stringify(CN.pairs["doa10[下方]"].ci)}，在两侧 ${f1(c51n("doa10[两侧]"))} ${JSON.stringify(CN.pairs["doa10[两侧]"].ci)}；双讲拾音（5 个预设波束）扬声器在下方 ${f1(c51n("g[离散5 · 测向][下方]"))} dB、在两侧 ${f1(c51n("g[离散5 · 测向][两侧]"))} dB；MVDR 远端安静 ${f1(c51n("g[MVDR · 实际][无回声]"))} dB。圆心麦克风让阵列在两侧扬声器方向的回声下测向更稳，但远端安静时测向略差。` : ""));
   key(s, "我们用的就是学术界的经典基线（SRP-PHAT + 超指向固定波束 + MVDR）；升级方向也一致：神经网络测向、神经网络估计噪声");
-  const c51 = CN ? CN.pairs : null;
-  const cenTxt = CN ? `仿真：5 + 圆心 测向 ${Math.round(CN.all["摄像头模组 · 5 麦环形 r5 + 圆心 1 麦"]["doa10[无回声]"])}% vs 一圈 ${Math.round(CN.all[RV6]["doa10[无回声]"])}%，双讲拾音 ${f1(CN.all["摄像头模组 · 5 麦环形 r5 + 圆心 1 麦"]["g[离散5 · 测向][下方]"])} vs ${f1(CN.all[RV6]["g[离散5 · 测向][下方]"])} dB` : "【待确认】";
+  const cenTxt = CN ? `5 + 圆心 已仿真：远端安静测向低 ${Math.round(-c51["doa10[无回声]"].diff)} 个点，扬声器在两侧高 ${Math.round(c51["doa10[两侧]"].diff)} 个点 → 等扬声器位置定了再选` : "【待确认】";
   const rows = [[bold(""), bold("学术界主流"), bold("我们（中屏）")],
     [bold("测向"), cell("SRP-PHAT、MUSIC；近年转向神经网络（综述 156 篇）"), cell("SRP-PHAT 基线 → 小网络（已有预研）")],
     [bold("固定波束"), cell("延迟求和、超指向 / 差分（小孔径圆阵）"), cell("5 个稳健超指向预设波束，按测向切换")],
