@@ -100,6 +100,17 @@ def main():
         for lay, v in dist.items():
             S["room_stats"][lay]["dist_p10_50_90"] = [round(float(np.percentile(v, q)), 1) for q in (10, 50, 90)]
         res[tag or "main"] = S
+    # 敏感性运行与主运行的同房间对照（相同种子 = 相同房间与座位）
+    if "main" in res:
+        dm = json.load(open(os.path.join(OUT, "scheme_review.json"), encoding="utf-8"))
+        for key in ("_head", "_span75"):
+            if key not in res:
+                continue
+            seeds = {r["seed"] for r in res[key]["rooms"]}
+            res[key]["main_same_rooms"] = {}
+            for nm in res[key]["all"]:
+                rows = [r for r in dm["A1"] if r["array"] == nm and r["seed"] in seeds]
+                res[key]["main_same_rooms"][nm] = a1_stats(rows)
     json.dump(res, open(os.path.join(OUT, "scheme_review_summary.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
     # 文本
