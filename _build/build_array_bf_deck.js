@@ -139,7 +139,7 @@ function RADIUS_TEXT() {
 
 // 4 竞品
 {
-  const s = newSlide("竞品：麦克风数量与波束做法", "厂商官网与数据表（来源见备注）；麦克风在机身上的位置、孔径各家均未公开",
+  const s = newSlide("竞品：麦克风数量与波束做法", "厂商官网与数据表（来源见备注）；麦克风在机身上的位置、孔径各家均未公开；专利与安装建议见附录 F",
     "IdeaHub S2：6 麦，拾音 12 m（华为实验室理论值），声源定位、DNN 去混响。MAXHUB U4：8 个阵列麦克风，180°、12 m。Yealink MeetingBoard：16 麦 MEMS 阵列，Pro 版 12 m。Neat Board 50：5 麦端射阵列（差分，朝摄像头视野）+ 5 个传感麦克风。Logitech Rally Bar：6 个全向 MEMS，5 个自适应侧射波束，7 m。Poly Studio X70：2 个 MEMS + 2 个二阶麦克风，7.62 m。Neat Bar 2：5 麦端射 + 4 个声源跟踪麦克风。Jabra PanaCast 50：8 麦。Yealink MeetingBar A20：8 个 MEMS，6 m。XMOS XVF3800：4 个 PDM 麦克风，1 个扫描波束 + 2 个跟踪波束（xmos.com XVF3800 文档）。Sennheiser TCC2：动态波束自动跟随说话人。\n来源：e.huawei.com/eu/products/enterprise-collaboration/ideahub/ideahub-s2 ；maxhub.com/en/u4_series ；Yealink MeetingBoard 数据表 ；zoom.com/en/hardware/neat-board-50 ；neat.no/bar-2 ；logitech.com Rally Bar 数据表 ；Poly Studio X70 数据表 ；Jabra PanaCast 50 技术规格 ；avispl.com（Yealink A20）。");
   key(s, "中屏多为 6–8 麦（IdeaHub S2 为 6 麦）；波束有三种做法：固定一组波束、端射朝向摄像头、跟随说话人");
   const items = [["Yealink MeetingBoard", 16, "中屏"], ["MAXHUB U4 / V6", 8, "中屏"], ["华为 IdeaHub S2", 6, "中屏"], ["Neat Board 50", 5, "中屏"],
@@ -391,7 +391,7 @@ function RADIUS_TEXT() {
 {
   const s = newSlide("推荐方案与下一步", SIMA_S + "；两端分开取自房间仿真 1；振动、遮挡与衍射未建模，需样机实测",
     "推荐理由：一个阵列同时满足测向与拾音；环形各方位聚焦一致，5 个预设波束即可，不依赖精确测向；回声来自屏幕下方或两侧都能压住。"
-    + "回声消除放在波束之前（每个麦克风一路）或每个预设波束一路：波束切换时回声路径不变，不需要重新收敛；放在波束之后只需一路，但每次转向都要重新收敛（公开资料：Kellermann, ICASSP 1997）。");
+    + "回声消除放在波束之前（每个麦克风一路）或每个预设波束一路：波束切换时回声路径不变，不需要重新收敛；放在波束之后只需一路，但每次转向都要重新收敛（公开资料：Kellermann, ICASSP 1997；Crestron 专利 US10854216B2 写明常规做法是回声消除放在波束之前、固定波束可每个波束一路；Interspeech 2024 Schwartz、Gannot 指出放在前面回声效果更好、放在后面省算力，见附录 F）。");
   key(s, "主方案：摄像头模组 6 麦环形 + 5 个预设波束（按测向切换）+ 回声消除在前；阶段二加稳健 MVDR");
   const r = (a) => [`${Math.round(Adoa(a, "无回声"))}%`, `${f1(A(a, "离散5 · 测向", "合计下方"))} / ${f1(A(a, "MVDR · 实际", "合计下方"))}`];
   table(s, [[bold("方案"), cell("配置"), ctr("测向"), ctr("拾音（双讲，dB）\n5 波束 / MVDR"), ctr("计算量（M 次/s）\n阶段一 / 二"), cell("适用")],
@@ -405,7 +405,7 @@ function RADIUS_TEXT() {
       "测向屏蔽扬声器方向，远端说话时冻结",
       "阶段二：稳健 MVDR（没人说话时更新噪声）"]],
     ["与结构 / 硬件确认【待确认】", COL.endfire, ["模组能否放下直径 8–10 cm 的一圈",
-      "扬声器位置与振动",
+      "扬声器位置与隔振（业界做法见附录 F）",
       "麦克风一致性 ≤1 dB / 5°；云台转动时阵列不动"]],
     ["下一步", COL.ring, ["实物录音验证（与 XMOS 评估板对比）",
       "声源定位：SRP-PHAT 基线 → 小网络",
@@ -529,6 +529,52 @@ function RADIUS_TEXT() {
     T(s, h, { x: x + 0.18, y: 1.8, w: 3.8, h: 0.4, fontSize: 13, bold: true, color: c });
     para(s, items, x + 0.15, 2.3, 3.8, 4.3, { fontSize: 11, paraSpaceAfter: 6 });
   });
+}
+
+// 附录 F：业界专利与厂商资料
+{
+  const s = newSlide("附录 F：业界怎么在前墙设备上放麦克风", "厂商数据表、美国专利、微软 Teams Rooms 文档、Interspeech 2024 论文（来源见备注）；只列与摆放、扬声器、覆盖有关的信息",
+    "厂商数据表：Logitech Rally Bar 数据表（logitech.com rallybar.pdf）：Six omnidirectional digital MEMS microphones forming five adaptive acoustic broadside beams；Pickup Range 4.5 m（早期数据表）；Logitech 规格页（hub.sync.logitech.com Rally Bar Specifications）现为 Pickup Range: 7m / 23 ft；2 speakers；patented speaker suspension system to eliminate vibration-induced camera shake and audio interference。"
+    + "Rally Mic Pod（logitech.com rally-accessories-datasheet.pdf）：Four omnidirectional microphones forming eight acoustic beams，4.5 m。"
+    + "Yealink MeetingBar A40 数据表（support.yealink.com）：Built-in 8 MEMS microphone array，6-meter pickup distance，4-meter high-quality pickup distance，3-meter full-duplex，supports 2 additional expansion microphones。"
+    + "Neat Bar 2（us.neat.no/bar-2）：5-microphone end-fire array, four voice localization tracking mics。"
+    + "Cisco Room Bar 数据表（cisco.com webex-room-bar-ds.pdf，经检索摘要核对）：4-element beamforming microphone array；speaker tracking 用阵列的 audio triangulation；内置阵列适合约 5 人、距设备 3 m 内，大房间建议加外接麦克风。"
+    + "微软（learn.microsoft.com/microsoftteams/hybrid-meetings-device-select）：At least one microphone should be within 7.5 feet (2.3 meters) of each participant (some microphones may have more specific requirements)；Microphone arrays need to be positioned to provide coverage for all meeting room participants within the certified range of the device。"
+    + "专利（patents.google.com）：US9232185B2（ClearOne，优先权 2012）：some AIO displays include a microphone array in the bezel of the display。"
+    + "US20230224631A1（Shure，2022）：loudspeaker housing is configured to minimize acoustic coupling between the loudspeaker and the microphone array, and at least a portion of the loudspeaker housing is positioned outside of the system housing。"
+    + "US12250526B2（Shure，2022）：particularly exacerbated when a loudspeaker is in close physical proximity to the microphone elements；nulls steered towards loudspeakers。"
+    + "US10854216B2（Crestron，2019）：The more conventional and typically used approach is to position echo cancellers before the beamformer；computationally intensive since an AEC is required for each mic element；Since the beams are fixed, each AEC can adapt to the echo path each beam contains；The echo path changes drastically for each beam position。"
+    + "US7852369B2（微软，2002）：microphones located as close to the desktop as possible to eliminate sound reflections from the table。US8526632B2（微软，2007）：six microphones equally spaced on the perimeter of base。"
+    + "论文：Schwartz、Gannot，Efficient Joint Beamforming and Acoustic Echo Cancellation Structure for Conference Call Scenarios，Interspeech 2024（isca-archive.org）：6 麦线阵，远端信号由设备两侧的两个扬声器播放；AEC first 在回声方面更优但每个麦克风需一路，AEC 放在波束之后以降低复杂度，适合端侧。");
+  key(s, "业界把阵列、摄像头、扬声器装在同一机身；专利集中解决“扬声器离麦太近”；大房间靠加麦克风，不靠把阵列做大");
+  const cols = [["videocam_134074", "放在哪：与摄像头、扬声器同机身", C.navy, [
+      "Logitech Rally Bar：6 麦 → 5 个侧射波束，拾音 7 m（早期数据表 4.5 m）；同机身 2 个扬声器，悬挂减振",
+      "Yealink A40：8 麦，拾音 6 m（高质量 4 m），全双工 3 m",
+      "Neat Bar 2：5 麦端射负责拾音，另有 4 个麦克风专做声源跟踪",
+      "Cisco Room Bar：4 麦，三角定位跟踪说话人；建议 3 m 内、约 5 人",
+      "专利：一体机把阵列放进显示器边框（ClearOne，2012）"]],
+    ["speaker_C0392B", "难点：扬声器离麦太近", COL.red, [
+      "同机身扬声器让回声消除更难 → 扬声器单独腔体、部分伸出机身（Shure 专利，2022）",
+      "扬声器越近越严重 → 波束零点对准扬声器（Shure 专利，2022）",
+      "回声消除常规放在波束之前，每麦一路、算力大；固定波束回声路径稳定，可每个波束一路（Crestron 专利，2019）",
+      "6 麦线阵 + 两侧扬声器：回声消除在前效果好，在后省算力（Interspeech 2024）"]],
+    ["mic_2A9D8F", "覆盖：大房间加麦克风", COL.ring, [
+      "微软 Teams Rooms：每人 2.3 m 内至少一个麦克风（设备有认证范围时按认证范围）",
+      "Logitech 加 Mic Pod（4 麦、8 个波束、4.5 m）；Yealink A40 可加 2 个扩展麦",
+      "Cisco：大房间建议加外接麦克风",
+      "桌面阵列尽量贴近桌面，避开桌面反射（微软专利，2002）"]]];
+  cols.forEach(([ic, h, c, items], i) => {
+    const x = 0.6 + i * 4.1;
+    icon(s, ic, x, 1.78, 0.38);
+    T(s, h, { x: x + 0.48, y: 1.78, w: 3.5, h: 0.38, fontSize: 12.5, bold: true, color: c, valign: "middle" });
+    s.addShape(p.shapes.RECTANGLE, { x, y: 2.26, w: 3.9, h: 0.03, fill: { color: c }, line: { type: "none" } });
+    para(s, items, x, 2.38, 3.9, 2.7, { fontSize: 11, paraSpaceAfter: 5 });
+  });
+  s.addShape(p.shapes.RECTANGLE, { x: 0.6, y: 5.25, w: 12.1, h: 1.45, fill: { color: "E8F5F3" }, line: { color: COL.ring, width: 1 } });
+  T(s, "对我们（判断）", { x: 0.78, y: 5.33, w: 4, h: 0.32, fontSize: 12, bold: true, color: COL.ring, valign: "middle" });
+  para(s, ["模组里放 6 麦一圈，与业界同量级（Rally Bar 6 麦、IdeaHub S2 6 麦、A40 8 麦），方案不变",
+    "业界难点与我们的主要风险一致（扬声器回声）→ 结构上扬声器隔振；测向屏蔽扬声器方向 / 波束零点；回声消除放在 5 个固定波束之前（第 14 页）",
+    "大会议室（超出单台设备标称的 3–7 m）靠扩展麦克风，不把模组阵列做大【待确认 产品形态】"], 0.78, 5.7, 11.8, 0.95, { fontSize: 11.5, paraSpaceAfter: 3 });
 }
 
 save(OUT).then(() => require("./zh_notes").fixFile(OUT)).then(() => console.log("已生成：" + OUT));
