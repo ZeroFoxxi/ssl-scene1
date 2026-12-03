@@ -466,7 +466,7 @@ function RADIUS_TEXT() {
     + (SP ? `测向只搜 ±75°（屏蔽扬声器方向；中屏扬声器在摄像头看来都在 ±90° 附近），同一批 120 间房，测向 ≤10° 远端安静 / 双讲下方 / 双讲两侧：${[[n6, "6 麦水平环形 r5"], ["摄像头模组 · 6 麦水平环形 r4", "r4"], ["摄像头模组 · 6 麦水平环形 r7.5", "r7.5"], [x4, "4 麦方阵"], [b6, "屏下 6 麦线阵"]].map(([n, l]) => `${l} ${["无回声", "下方", "两侧"].map((c) => Math.round(SPM[n][`doa10[${c}]`])).join(" / ")} → ${["无回声", "下方", "两侧"].map((c) => Math.round(SP[n][`doa10[${c}]`])).join(" / ")}%`).join("；")}。` : ""));
   key(s, `环形测向随距离下降（2 m 内 ${Math.round(RD(n6, "0–2 m"))}% → 8 m 外 ${Math.round(RD(n6, "8–20 m"))}%）；小会议室与屏下线阵接近（${Math.round(RL(n6, "小会议室")["doa10[无回声]"])} vs ${Math.round(RL(b6, "小会议室")["doa10[无回声]"])}%），中型、大会议室低 ${Math.round(RL(b6, "长桌")["doa10[无回声]"] - RL(n6, "长桌")["doa10[无回声]"])}–${Math.round(RL(b6, "大会议室")["doa10[无回声]"] - RL(n6, "大会议室")["doa10[无回声]"])} 个点`);
   img(s, FIG("fig_review_rooms.png"), 0.4, 1.7, 8.7);
-  const pts = [["大会议室", `环形 ${Math.round(RL(n6, "大会议室")["doa10[无回声]"])}%、屏下线阵 ${Math.round(RL(b6, "大会议室")["doa10[无回声]"])}%：6 麦内可加大环形半径（r7.5 在 6–8 m 测向 ${Math.round(RD("摄像头模组 · 6 麦水平环形 r7.5", "6–8 m"))}%），或靠摄像头人脸辅助`, C.navy],
+  const pts = [["大会议室", `环形 ${Math.round(RL(n6, "大会议室")["doa10[无回声]"])}%、屏下线阵 ${Math.round(RL(b6, "大会议室")["doa10[无回声]"])}%：远处靠摄像头人脸辅助；是否加扩展麦克风【待确认】`, C.navy],
     ["双讲测向", SP ? `回声把方向拉向扬声器（环形 r5 扬声器在两侧 ${Math.round(SPM[n6]["doa10[两侧]"])}%、下方 ${Math.round(SPM[n6]["doa10[下方]"])}%）；只搜 ±75° 后 ${Math.round(SP[n6]["doa10[两侧]"])}% / ${Math.round(SP[n6]["doa10[下方]"])}%，远端安静只少 ${Math.round(SPM[n6]["doa10[无回声]"] - SP[n6]["doa10[无回声]"])} 个点。再加远端说话时冻结测向` : "", COL.red],
     ["头部朝向", `人不朝屏幕说话时测向都下降（同一批房间）：环形 ${Math.round(HM[n6]["doa10[无回声]"])} → ${Math.round(HD[n6]["doa10[无回声]"])}%、线阵 ${Math.round(HM[b6]["doa10[无回声]"])} → ${Math.round(HD[b6]["doa10[无回声]"])}%，拾音基本不变，排序不变`, C.navy],
     ["摄像头够用吗", `粗转向看 ≤20°：环形 ${Math.round(RA(n6)["doa20[无回声]"])}%、线阵 ${Math.round(RA(b6)["doa20[无回声]"])}%，剩下的由人脸检测细调`, COL.ring]];
@@ -533,13 +533,13 @@ function RADIUS_TEXT() {
     `波束个数（≤1 dB）：17.5 cm 线阵 3–6 麦 ${K(lin(3))}–${K(lin(6))} 个；环形 r5 3–6 麦 ${K(ring(3))}–${K(ring(6))} 个；间距固定 4.3 cm 的线阵 2 / 4 / 6 麦 ${K(sp(2))} / ${K(sp(4))} / ${K(sp(6))} 个（孔径随麦数变大）。`
     + `4–8 kHz：环形 r5 ${K(ring(6), "4–8 kHz")} 个、6 麦线阵 17.5 cm ${K(lin(6), "4–8 kHz")} 个。偶数个麦克风的环形在个别频率有对称的假方向（6 麦 r5 约 ${f1(ring(6).grating_free_hz / 1000)} kHz 起），5 / 7 麦环形到 8 kHz 都没有。`
     + `N 个麦克风最多形成 N 个线性独立的波束，自适应（MVDR）最多压 N−1 个干扰方向（阵列信号处理的基本结论）。`);
-  key(s, `6 个麦克风 ≠ 6 个波束：环形选 5 个预设波束，17.5 cm 线阵要 ${K(lin(4))}–${K(lin(6))} 个；个数看阵列尺寸，麦数决定波束好不好`);
+  key(s, `6 个麦克风 ≠ 6 个波束：环形 5 个就够；17.5 cm 线阵按最差位置要 ${K(lin(4))}–${K(lin(6))} 个（房间里 5 个只差 ${f1(Math.max(0, room(BOT6, 5)))} dB）`);
   img(s, FIG("fig_beam_count.png"), 0.45, 1.7, 8.55);
   T(s, "房间里：只用 3 / 5 / 8 个预设波束，比波束正对说话人少多少（dB，双讲）", { x: 0.6, y: 4.6, w: 8.2, h: 0.32, fontSize: 11.5, bold: true, color: C.navy });
   const rr = (arr, n, c) => [bold(n, { color: c }), ...[3, 5, 8].map((k) => ctr(f1(Math.max(0, room(arr, k))), room(arr, k) > 1 ? { color: COL.red, bold: true } : {}))];
   table(s, [[bold("方案"), ctr("3 个"), ctr("5 个"), ctr("8 个")], rr(RING4, "4 麦小环 r5", COL.ring), rr(RING6, "6 麦环形 r5", COL.ring), rr(BOT4, "4 麦线阵 17.5 cm", COL.bot), rr(BOT6, "6 麦线阵 17.5 cm", COL.bot)],
     0.6, 4.97, [2.6, 1.0, 1.0, 1.0], [0.32, 0.32, 0.32, 0.32, 0.32]);
-  T(s, `→ 环形选 5 个：与正对说话人只差 ${f1(Math.max(0, room(RING6, 5)))} dB；线阵要 5–8 个`, { x: 6.4, y: 4.97, w: 2.6, h: 1.4, fontSize: 12, bold: true, color: COL.ring });
+  T(s, `→ 环形选 5 个：与正对说话人只差 ${f1(Math.max(0, room(RING6, 5)))} dB；线阵 5 个差 ${f1(Math.max(0, room(BOT6, 5)))} dB`, { x: 6.4, y: 4.97, w: 2.6, h: 1.4, fontSize: 12, bold: true, color: COL.ring });
   const pts = [["尺寸 → 个数", `同为 17.5 cm 线阵，3–6 麦都要 ${K(lin(3))}–${K(lin(6))} 个`],
     ["麦数 → 质量", `环形 4 → 6 麦：增益 ${f1(Gn(ring(4)))} → ${f1(Gn(ring(6)))} dB，假方向 ${f1(ring(4).grating_free_hz / 1000)} → ${f1(ring(6).grating_free_hz / 1000)} kHz 起`],
     ["高频", `4–8 kHz 个数约翻倍（环形 ${K(ring(6), "4–8 kHz")} 个），只算选中的一个，不增加计算量`]];
