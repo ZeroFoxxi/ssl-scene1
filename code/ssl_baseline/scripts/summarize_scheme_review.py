@@ -32,6 +32,7 @@ def a1_stats(rows):
         e = [r[f"doa_err[{cn}]"] for r in rows if f"doa_err[{cn}]" in r]
         if e:
             k = int(sum(x <= 10 for x in e)); out[f"doa10[{cn}]"] = round(100 * k / len(e), 1); out[f"doa10_ci[{cn}]"] = ci(k, len(e))
+            out[f"doa20[{cn}]"] = round(100 * float(np.mean(np.array(e) <= 20)), 1)
             out[f"doa_med[{cn}]"] = round(float(np.median(e)), 1)
         for mth in ("不可转向", "离散5 · 测向", "连续 · 测向", "连续 · 理想", "MVDR · 实际"):
             for key in ("g", "gER"):
@@ -65,7 +66,7 @@ def a2_stats(rows, cond):
 
 def main():
     res = {}
-    for tag in ("", "_head"):
+    for tag in ("", "_head", "_span75"):
         fn = os.path.join(OUT, f"scheme_review{tag}.json")
         if not os.path.exists(fn):
             continue
@@ -82,7 +83,7 @@ def main():
         by2 = defaultdict(list)
         for r in d["A2"]:
             by2[r["array"]].append(r)
-        for nm, rows in by2.items():
+        for nm, rows in (by2.items() if d["A2"] else []):
             S["A2"][nm] = {c: a2_stats(rows, c) for c in ("无回声", "下方")}
             S["A2"][nm]["by_layout"] = {lay: a2_stats([r for r in rows if r["layout"] == lay], "无回声") for lay in d["setup"]["layouts"]}
         # 房间统计

@@ -19,6 +19,7 @@
        离散5 · 测向    同上，取最近的预设波束
        双跟踪 · 快切   同上，另外记住最近 2 位已确认说话人的方向；有声块的单次估计落在某个已知方向 12° 内时，立刻切过去（不等 3 次一致）
        双跟踪 · 能量   两个波束分别对着两位已知说话人，每块比较两个波束的能量（减去各自静音时的底噪），高 1 dB 即切换；新说话人仍由测向跟踪器确认
+  7. 测向搜索范围（--az-span 75）：屏蔽两侧扬声器所在的方向（人都坐在 ±65° 内），检验"双讲时测向被扬声器拉走"能否用这个常规做法消除。
   6. 说话人头部指向性（--head）：亚心形（背面 −6 dB），朝向 = 面向屏幕 ± 100° 内均匀（看屏幕或看同事）。敏感性测试，单独运行。
 麦克风失配、频带（300–4000 Hz）、稳健超指向（白噪声增益 ≥ 0 dB）、稳健 MVDR（开口前 1.0 s 估计噪声）与研究 A 相同。
 运行：OMP_NUM_THREADS=1 python scripts/run_scheme_review.py --rooms 20 --workers 4
@@ -100,10 +101,10 @@ class Bank:
 class SRP:
     """SRP-PHAT（与 WakeDOA srp_sub、无背景扣除相同的算法：帧能量门限 −30 dB → 平均互谱 → PHAT → 各麦克风对相干相加）。
     三维网格（方位 × 仰角）；els=(0,) 时退化为水平面搜索。"""
-    def __init__(self, pos3, els=(0.0,)):
+    def __init__(self, pos3, els=(0.0,), span=90.0):
         f = np.fft.rfftfreq(NFFT, 1 / FS)
         self.band = (f >= P.BAND[0]) & (f <= P.BAND[1]); fb = f[self.band]
-        azs = np.arange(-90.0, 90.1, 1.0); els = np.asarray(els, float)
+        azs = np.arange(-span, span + 0.1, 1.0); els = np.asarray(els, float)
         self.az = np.repeat(azs, len(els)); self.el = np.tile(els, len(azs))
         u = np.stack([np.cos(np.deg2rad(self.el)) * np.cos(np.deg2rad(self.az)), np.cos(np.deg2rad(self.el)) * np.sin(np.deg2rad(self.az)),
                       np.sin(np.deg2rad(self.el))], 0)                    # 3 × G
@@ -194,7 +195,9 @@ def wrap(a):
 
 # ---------------- 一个房间 ----------------
 def run_room(args):
-    seed, size, layout, head, arrays = args
+    seed, size, layout, head, arrays = args[:5]
+    span = args[5] if len(args) > 5 else 90.0
+    a1only = args[6] if len(args) > 6 else False
     rng = np.random.default_rng(seed)
     sp = R.load("speech_zh.wav")
     sc = {"长桌": P.make_scene, "小会议室": B.make_small, "大会议室": make_large}[layout](rng, size)
@@ -205,7 +208,7 @@ def run_room(args):
     H, idx = rirs(sc, cfgs, head, rng)
     conv = lambda h, s, n: np.stack([sps.fftconvolve(s, hm)[:n] for hm in h], 0)
     banks = {nm: Bank(cfgs[nm][2]) for nm in cfgs}
-    srps = {nm: SRP(cfgs[nm][2], np.arange(-40.0, 20.1, 4.0) if cfgs[nm][1] == "竖直" else (0.0,)) for nm in cfgs if cfgs[nm][1] != "端射"}
+    srps = {nm: SRP(cfgs[nm][2], np.arange(-40.0, 20.1, 4.0) if cfgs[nm][1] == "竖直" else (0.0,), span) for nm in cfgs if cfgs[nm][1] != "端射"}
     mis = {nm: B.mismatch(rng, len(idx[nm])) for nm in cfgs}
     out = {"A1": [], "A2": [], "room": {"seed": seed, "layout": layout, "size": size, "dims": [round(v, 2) for v in sc["dims"]], "rt60": round(sc["rt60"], 2)}}
 
@@ -285,6 +288,8 @@ def run_room(args):
                 score("MVDR · 实际", B.robust_mvdr(B.cov(Zmix[..., fpre]), steer3(pos3, a_est, el_c), 0.0), cn, nz)
             out["A1"].append(row)
 
+    if a1only:
+        return out
     # ===== A2 对话 A→B→A→B =====
     nA, nG = int(2.0 * FS), int(0.3 * FS)
     t_on = [T_PRE + k * (2.0 + 0.3) for k in range(4)]
@@ -432,17 +437,19 @@ def main():
     ap.add_argument("--sizes", default=",".join(P.SIZES))
     ap.add_argument("--arrays", default="")
     ap.add_argument("--head", action="store_true")
+    ap.add_argument("--az-span", type=float, default=90.0, help="测向搜索范围 ±span°（屏蔽两侧扬声器方向时用 75）")
+    ap.add_argument("--a1only", action="store_true", help="只跑单人静态（A1）")
     a = ap.parse_args()
     arrs = a.arrays.split(",") if a.arrays else list(ARR)
     lays, sizes = a.layouts.split(","), a.sizes.split(",")
-    jobs = [(a.seed * 1000 + 100 * LAYOUTS.index(lay) + 10 * list(P.SIZES).index(sz) * 0 + k + 50 * list(P.SIZES).index(sz), sz, lay, a.head, arrs)
+    jobs = [(a.seed * 1000 + 100 * LAYOUTS.index(lay) + 10 * list(P.SIZES).index(sz) * 0 + k + 50 * list(P.SIZES).index(sz), sz, lay, a.head, arrs, a.az_span, a.a1only)
             for lay in lays for sz in sizes for k in range(a.rooms)]
     t0 = time.time(); res = {"A1": [], "A2": [], "rooms": []}
     with Pool(a.workers) as pool:
         for i, r in enumerate(pool.imap_unordered(run_room, jobs)):
             res["A1"] += r["A1"]; res["A2"] += r["A2"]; res["rooms"].append(r["room"])
             print(f"[{time.time() - t0:5.0f}s] 房间 {i + 1}/{len(jobs)}", flush=True)
-    json.dump({"setup": {"rooms_per_size_layout": a.rooms, "layouts": lays, "sizes": sizes, "seed": a.seed, "head": a.head,
+    json.dump({"setup": {"rooms_per_size_layout": a.rooms, "layouts": lays, "sizes": sizes, "seed": a.seed, "head": a.head, "az_span": a.az_span, "a1only": a.a1only,
                          "arrays": {k: {"loc": ARR[k][0], "form": ARR[k][1], "el_design": ARR[k][3], "label": ARR[k][4]} for k in arrs},
                          "levels": "按屏前 2.5 m 参考说话人定标：空调带内 15 dB、回声残留 0 dB（另算 −10 dB）、自噪声 −30 dB",
                          "mismatch": B.MIS, "band_hz": P.BAND},
