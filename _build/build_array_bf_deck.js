@@ -177,7 +177,7 @@ function RADIUS_TEXT() {
     + "CHiME-5：每台 Kinect 为 4 麦线阵（arXiv 1803.10609）。LOCATA：DICIT（欧盟电视语音控制项目）为 15 麦平面阵，水平孔径 2.24 m，含 4 组嵌套均匀线阵，间距 4 / 8 / 16 / 32 cm；Eigenmike 32 麦球阵，直径 84 mm（arXiv 1909.01008）。DCASE SELD（STARSS23）：从 Eigenmike 取 4 麦近似四面体，半径 4.2 cm。"
     + "分布式：Project Denmark 用会议参与者的手机、笔记本组成虚拟阵列，7 路时词错误率 22.3%（arXiv 1905.02545）。"
     + "设计原则：相邻麦克风间距 ≤ 半波长，否则出现假方向（4 kHz 对应 4.3 cm）；环形不出现混叠所需麦数约 ≥ 2kR + 1。阵列离墙近时，墙面反射与自由场模型不符，会降低波束与测向效果（Reflection-Aware 波束，EUSIPCO 2018）。");
-  key(s, "学术界常把一圈麦克风放在桌子中央（人围坐）；中屏的人在前方、干扰在上下方，所以我们把一圈缩小、水平放在摄像头模组上");
+  key(s, "同样用一圈，但放在屏顶摄像头模组上：人都在前方，扬声器和空调在上下方，一圈能分开上下");
   img(s, AB("fig_academic_arrays.png"), 1.5, 1.6, 10.3);
   // 学术界 vs 我们：逐项对比（人在哪 / 干扰在哪 / 怎么摆 / 离墙）
   const gf = f1(bc("candidates", "6 麦环形 r5 cm").grating_free_hz / 1000);
@@ -203,7 +203,7 @@ function RADIUS_TEXT() {
     + "构型优化：遗传算法（Yu、Donohue，JASA 2013）、贝叶斯优化（Zhang、Li、Yiu，Sensors 2024, 24(8):2434）、神经网络联合优化线阵几何与固定波束（Yan 等 ICASSP 2023），多用于固定场景定制。"
     + "2025–2026 端侧进展：SRP-PHAT 特征图 + 精简 CNN（Cross3D-Edge），127.1 MFLOPS、树莓派 4B 每帧 8.59 ms（arXiv 2503.02046）；LABNet 轻量注意力波束网络，5.2 万参数、6 麦 0.316 GMACs，可处理任意麦克风数与几何（arXiv 2507.16190）；神经方向滤波：3 麦圆阵 + 圆心 1 麦（直径 3 cm），87.4 万参数（arXiv 2511.07185，JASA 预印本）。"
     + (CN ? `5 + 圆心 vs 6 麦一圈（同房间同说话人配对，95% 区间按房间重抽样）：测向 ≤10° 远端安静 ${f1(c51n("doa10[无回声]"))} 个点 ${JSON.stringify(CN.pairs["doa10[无回声]"].ci)}，扬声器在下方 ${f1(c51n("doa10[下方]"))} ${JSON.stringify(CN.pairs["doa10[下方]"].ci)}，在两侧 ${f1(c51n("doa10[两侧]"))} ${JSON.stringify(CN.pairs["doa10[两侧]"].ci)}；双讲拾音（5 个预设波束）扬声器在下方 ${f1(c51n("g[离散5 · 测向][下方]"))} dB、在两侧 ${f1(c51n("g[离散5 · 测向][两侧]"))} dB；MVDR 远端安静 ${f1(c51n("g[MVDR · 实际][无回声]"))} dB。圆心麦克风让阵列在两侧扬声器方向的回声下测向更稳，但远端安静时测向略差。` : ""));
-  key(s, "我们用的就是学术界的经典基线（SRP-PHAT + 超指向固定波束 + MVDR）；升级方向也一致：神经网络测向、神经网络估计噪声");
+  key(s, `经典方法、不用训练（SRP-PHAT + 5 个预设波束 + MVDR），与规划一致；仿真测向 ${Math.round(Adoa(RING6, "无回声"))}%、双讲拾音 +${f1(A(RING6, "离散5 · 测向", "合计下方"))} dB`);
   const cenTxt = CN ? `5 + 圆心 已仿真：远端安静测向低 ${Math.round(-c51["doa10[无回声]"].diff)} 个点，扬声器在两侧高 ${Math.round(c51["doa10[两侧]"].diff)} 个点 → 等扬声器位置定了再选` : "【待确认】";
   const rows = [[bold(""), bold("学术界主流"), bold("我们（中屏）")],
     [bold("测向"), cell("SRP-PHAT、MUSIC → 神经网络；端侧：SRP-PHAT 特征 + 小 CNN，树莓派每帧 8.6 ms（2025）"), cell("SRP-PHAT 基线 → 小网络（已有预研）")],
