@@ -173,7 +173,7 @@ function body(kicker, headline, source) {
 
 // ═════════ 2 主流方法
 {
-  const s = body("01  主流方法", "近三年论文中神经网络方法约占六成，会议场景的前端处理仍以经典波束形成为主",
+  const s = body("01  主流方法", "近三年论文中神经网络方法约占六成，会议场景的实际系统仍以经典波束形成为主",
     "统计：ICASSP、Interspeech、WASPAA、IWAENC、EUSIPCO、TASLP、SPL、JASA、JASA-EL 2024–2026 年全部论文；会议评测：NOTSOFAR-1 / CHiME-8 总结（Computer Speech & Language 2025）；算力：NDF（JASA 2026）14.1 G 次乘加 / s，本方案阶段一约 26 M 次 / s（估算）");
   T(s, "论文统计（2024–2026）", { x: X0, y: 1.9, w: 3, h: 0.35, fontSize: 15, bold: true, color: K.mute });
   s.addChart(p.charts.DOUGHNUT, [{ name: "方法", labels: ["经典方法", "含神经网络"], values: [141, 212] }], {
@@ -204,7 +204,7 @@ function body(kicker, headline, source) {
   RR(s, xr, 1.9, wr, 4.65, K.soft);
   T(s, "会议场景的实际系统", { x: xr + 0.35, y: 2.08, w: 4, h: 0.35, fontSize: 15, bold: true, color: K.mute });
   const rows = [
-    ["MdEmojiEvents", K.classic, "会议评测前三名均采用经典前端", "CHiME-8 / NOTSOFAR-1：说话人引导的 MVDR（GSS）"],
+    ["MdEmojiEvents", K.classic, "会议评测前三名均采用经典波束形成", "CHiME-8 / NOTSOFAR-1：按说话人分段后做 MVDR 波束（GSS）"],
     ["MdBlurCircular", K.classic, "会议阵列构型研究以固定波束为主", "同心圆阵、稀疏圆弧阵、区域波束"],
     ["MdMemory", K.risk, "神经可转向滤波计算量较高", "约为本方案阶段一的 500 倍"],
   ];
@@ -322,11 +322,11 @@ function body(kicker, headline, source) {
 
 // ═════════ 5 讨论与下一步
 {
-  const s = body("04  待讨论与下一步", "三项问题请讨论确定；下一步补充两项文献未覆盖的仿真及一组对照",
+  const s = body("04  待讨论与下一步", "三项事项需要确认；下一步补充两项文献未覆盖的仿真及一组对照",
     "唤醒扇区：ICASSP 2024 Sector-Based Interference Cancellation for Robust KWS（4 麦圆阵，仿真）；干扰 ≥ 90°：IWAENC 2026、SPL 2025 两篇固定波束组论文的测试条件");
   const cw = (CW - 0.5) / 2;
   const cols = [
-    { h: "待讨论问题", icon: "MdForum", c: K.classic, bg: K.pale, items: [
+    { h: "需要确认的事项", icon: "MdForum", c: K.classic, bg: K.pale, items: [
       ["声源定位算法是否作为下一步调研重点？", "本次调研范围为阵列与波束"],
       ["唤醒阶段是否采用多扇区波束分别检测唤醒词？", "文献报告检出率提升 24%，需与唤醒模块约定接口"],
       ["扬声器安装在屏幕下方还是两侧？", "影响环形阵列半径选择（4 cm 或 5 cm）"],
@@ -357,7 +357,7 @@ function body(kicker, headline, source) {
     "统计口径：9 个会议 / 期刊 2024–2026 年全部 22083 篇 → 关键词初筛 + 逐篇看摘要得 353 篇相关论文 → 精读 34 篇；归类经第二遍规则复核，“经典 / 含神经网络”两分一致 86%。完整笔记与逐篇清单见同目录《学术界_麦克风阵列与波束主流方法》");
   table(s, [
     ["问题", "论文", "条件", "关键数字"],
-    ["方法", "CHiME-8 / NOTSOFAR-1 总结（CSL 2025）", "会议转写评测，前三名系统", "前端都以 GSS（说话人引导的 MVDR）为核心"],
+    ["方法", "CHiME-8 / NOTSOFAR-1 总结（CSL 2025）", "会议转写评测，前三名系统", "系统都以 GSS（按说话人分段后做 MVDR 波束）为核心"],
     ["摆放", "EUSIPCO 2018 反射面前的波束", "8 麦，墙前 12 / 20 cm，混响 0.7 s，实测", "建模墙面反射后指向性 +0.5–1.5 dB"],
     ["麦数", "arXiv 2602.23119 环形差分阵", "均匀圆阵差分波束", "连续转向 N 阶需 ≥ 2N+1 麦"],
     ["麦数", "Interspeech 2026 Spatial-Magnifier", "6 麦孔径 20 cm，输入 SNR −10–5 dB，仿真", "2 / 3 / 6 麦 SI-SDR 3.1 / 5.4 / 9.5 dB"],
