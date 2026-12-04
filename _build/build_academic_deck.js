@@ -131,6 +131,46 @@ function body(kicker, headline, source) {
   T(s, "2026 年 12 月", { x: 0.8, y: 6.45, w: 3, h: 0.3, fontSize: 12, color: K.classicLt });
 }
 
+// ═════════ 调研范围与关键发现
+{
+  const s = body("调研范围与关键发现", "近三年 9 个会议 / 期刊全量筛选、精读 34 篇，发现三处文献未覆盖的问题",
+    "9 个会议 / 期刊：ICASSP、Interspeech、WASPAA、IWAENC、EUSIPCO、IEEE/ACM TASLP、IEEE SPL、JASA、JASA Express Letters，2024–2026 年；②：IWAENC 2026、SPL 2025 固定波束组论文的测试条件；会议室方位分布：120 个会议室房间仿真（长桌会议室中位 14.8°，偏离 > 30° 仅 3.3%）；③：IEEE SPL 2026 圆阵 LCMV 转向限制");
+  // 左：筛选过程
+  T(s, "调研范围", { x: X0, y: 1.9, w: 5, h: 0.35, fontSize: 15, bold: true, color: K.mute });
+  const st = [["22083", "篇论文全部筛选", 1.9, "C9D6E3", K.dark], ["353", "篇与阵列 / 波束相关", 1.45, K.classicLt, "FFFFFF"], ["34", "篇全文精读", 1.05, K.classic, "FFFFFF"]];
+  st.forEach(([n, t, d, fill, fc], i) => {
+    const cx = X0 + 1.0, cy = 3.05 + i * 1.12 + (i === 0 ? -0.05 : 0);
+    const dd = [1.0, 0.85, 0.7][i];
+    dot(s, cx, cy, dd, fill);
+    T(s, n, { x: cx - 0.8, y: cy - 0.3, w: 1.6, h: 0.6, fontSize: i === 0 ? 17 : 19, bold: true, color: fc, align: "center", valign: "middle" });
+    T(s, t, { x: cx + 0.65, y: cy - 0.2, w: 3.6, h: 0.4, fontSize: 14, color: K.ink, valign: "middle" });
+    if (i < 2) T(s, "↓", { x: cx - 0.2, y: cy + dd / 2 - 0.02, w: 0.4, h: 0.3, fontSize: 12, color: K.faint, align: "center" });
+  });
+  let vx = X0, vy = 5.95;
+  ["ICASSP", "Interspeech", "WASPAA", "IWAENC", "EUSIPCO", "TASLP", "SPL", "JASA", "JASA-EL"].forEach((v, i) => {
+    const w = 0.22 + v.length * 0.075;
+    if (vx + w > X0 + 5.6) { vx = X0; vy += 0.36; }
+    RR(s, vx, vy, w, 0.3, K.pale);
+    T(s, v, { x: vx, y: vy, w, h: 0.3, fontSize: 9, color: K.classic, align: "center", valign: "middle" });
+    vx += w + 0.08;
+  });
+  // 右：三处文献空白
+  const xr = 6.75, wr = W - X0 - xr;
+  RR(s, xr, 1.9, wr, 4.75, K.oursLt);
+  T(s, "精读发现：文献未覆盖的三处问题", { x: xr + 0.35, y: 2.05, w: wr - 0.7, h: 0.38, fontSize: 15, bold: true, color: K.ours });
+  const gaps = [
+    ["研究前墙 / 屏幕阵列布局的论文为 0 篇", "→ 用房间仿真补充，确定模组环形布局（第 4 页）"],
+    ["固定波束组论文只测试了两人相隔 ≥ 90°", "→ 会议室两人通常相隔 < 60°，列为下一步仿真"],
+    ["小圆阵对干扰方向置零，1 kHz 附近主瓣偏离目标", "→ 阶段二自适应波束需加主瓣约束"],
+  ];
+  gaps.forEach(([t, d], i) => {
+    const y = 2.7 + i * 1.25;
+    T(s, String(i + 1), { x: xr + 0.35, y, w: 0.45, h: 0.5, fontSize: 26, bold: true, color: K.ours });
+    T(s, t, { x: xr + 0.9, y: y + 0.04, w: wr - 1.15, h: 0.4, fontSize: 14, bold: true, color: K.dark });
+    T(s, d, { x: xr + 0.9, y: y + 0.48, w: wr - 1.15, h: 0.35, fontSize: 11.5, color: K.mute });
+  });
+}
+
 // ═════════ 2 主流方法
 {
   const s = body("01  主流方法", "近三年论文中神经网络方法约占六成，会议场景的前端处理仍以经典波束形成为主",
