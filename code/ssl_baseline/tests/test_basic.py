@@ -301,6 +301,27 @@ def test_beam_steering_building_blocks():
     assert np.abs(B.apply_mis(x, np.ones(4)) - x).max() < 1e-12
 
 
+def test_followup_h_designs():
+    """研究 H 的波束设计：差分（频率不变）设计在低频复现 1 阶超心形（无失真、背面 −6 dB、水平面方向图误差小）；
+    含镜像项的设计在 β = 0 时与普通 SD0 相同；LCMV 在干扰方向的响应 ≈ 0 且对目标无失真。"""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import run_followup_h as Hm
+    import run_screen_placement as P
+    import run_beam_steering as B
+    pos = P.ring(6, 0.05)
+    k = int(np.argmin(np.abs(Hm.FB - 1000)))
+    W = Hm.cdma(pos, 0.0, Hm.PATTERNS["CDMA1"], -10.0)
+    resp = lambda W, th: np.abs(np.einsum("fm,fm->f", W.conj(), P.steer(pos, th, Hm.FB)))[k]
+    assert abs(resp(W, 0.0) - 1) < 1e-9
+    assert abs(resp(W, 180.0) - 0.5) < 0.05                             # (1 + 3cos180°)/4 = −0.5
+    assert abs(resp(W, 90.0) - 0.25) < 0.05
+    Wref = B.Bank(pos).w(20.0)
+    Ww = Hm.sd_wall(pos, 20.0, 0.13, 0.0, Wref, 0.0)
+    assert np.abs(Ww - Wref).max() < 1e-8
+    Wl = Hm.lcmv_null(P.diffuse(pos, Hm.FB), P.steer(pos, 0.0, Hm.FB), P.steer(pos, 60.0, Hm.FB), -40.0)
+    assert resp(Wl, 60.0) < 1e-3 and abs(resp(Wl, 0.0) - 1) < 1e-6
+
+
 if __name__ == "__main__":
     fns = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for fn in fns:
