@@ -316,3 +316,95 @@ for ax, srcs, ttl in [(axs[0], [(30, 1.0)], "一个人在 30°"), (axs[1], [(30,
 axs[0].set_ylabel("“这个方向有声音”的得分")
 fig.suptitle("SRP-PHAT：把波束扫一圈，哪个方向输出最强，声音就从哪来（6 麦环形，自由场仿真，SNR 10 dB）", fontsize=11.5, y=1.03)
 save(fig, "08_SRP-PHAT空间谱.png")
+
+# ═════════ 9 STFT：波形 → 声谱图
+fs9 = 16000
+t9 = np.arange(int(1.6 * fs9)) / fs9
+f0 = 140 + 40 * np.sin(2 * np.pi * 0.8 * t9)  # 起伏的基频，类似说话的音调
+ph = 2 * np.pi * np.cumsum(f0) / fs9
+voiced = sum(np.sin(k * ph) / k for k in range(1, 25))
+env = np.zeros_like(t9)
+for a, b in [(0.1, 0.55), (0.75, 1.3)]:
+    env[(t9 > a) & (t9 < b)] = 1
+env = np.convolve(env, np.hanning(800) / np.hanning(800).sum(), "same")
+sig = voiced * env
+burst = (t9 > 0.6) & (t9 < 0.7)  # 一段“擦音”（宽带噪声）
+sig[burst] += rng.standard_normal(burst.sum()) * 0.6
+sig += rng.standard_normal(len(t9)) * 0.02
+fig, axs = plt.subplots(2, 1, figsize=(9, 5.2), sharex=True, gridspec_kw={"height_ratios": [1, 2]})
+axs[0].plot(t9, sig, color=NAVY, lw=0.4)
+axs[0].set_ylabel("幅度")
+axs[0].set_title("上：波形（时间域）；下：声谱图（每 16 ms 做一次 FFT，颜色 = 该频率的能量）", fontsize=11)
+nfft, hop = 512, 256
+win = np.hanning(nfft)
+frames = np.array([np.abs(np.fft.rfft(sig[i:i + nfft] * win)) for i in range(0, len(sig) - nfft, hop)])
+S_db = 20 * np.log10(frames.T + 1e-6)
+axs[1].imshow(S_db, origin="lower", aspect="auto", cmap="magma", vmin=S_db.max() - 70, vmax=S_db.max(),
+              extent=[0, len(sig) / fs9, 0, fs9 / 2])
+axs[1].set_ylim(0, 5000)
+axs[1].set_ylabel("频率（Hz）")
+axs[1].set_xlabel("时间（s）")
+axs[1].annotate("谐波：基频的整数倍\n（元音）", xy=(0.3, 700), xytext=(0.32, 3300), color="white", fontsize=9.5,
+                arrowprops=dict(arrowstyle="->", color="white"))
+axs[1].annotate("宽带噪声\n（类似辅音 s）", xy=(0.65, 2500), xytext=(0.9, 4000), color="white", fontsize=9.5,
+                arrowprops=dict(arrowstyle="->", color="white"))
+fig.text(0.01, -0.02, "合成示意信号。STFT 参数与项目代码一致：16 kHz 采样、512 点 FFT（32 ms 一帧）、帧移 256 点（16 ms），频点间隔 31.25 Hz。", fontsize=9, color="#555")
+save(fig, "09_STFT声谱图.png")
+
+# ═════════ 10 自适应波束：MVDR 在干扰方向打零点
+fig = plt.figure(figsize=(11, 4.4))
+fig.subplots_adjust(wspace=0.4)
+xyr = ring_xy(6, 0.05)
+for i, fq in enumerate([1000, 2000]):
+    ax = fig.add_subplot(1, 2, i + 1, projection="polar")
+    w_das = das(xyr, 0, fq)
+    ai = steer(xyr, 60, fq)[0]
+    R = 100 * np.outer(ai, ai.conj()) + np.eye(6)  # 60° 处一个强干扰 + 麦克风自噪声
+    a0 = steer(xyr, 0, fq)[0]
+    ri = np.linalg.solve(R, a0)
+    w_mv = ri / (a0.conj() @ ri)
+    ax.plot(np.deg2rad(ANG), db(pattern(w_das, xyr, fq, ANG)), color=GRAY, lw=1.6, label="延迟求和")
+    ax.plot(np.deg2rad(ANG), db(pattern(w_mv, xyr, fq, ANG)), color=ORANGE, lw=2, label="MVDR")
+    ax.plot([np.deg2rad(60)] * 2, [-30, 0], color=RED, ls="--", lw=1.2)
+    polar_ax(ax, f"{fq} Hz：目标 0°，干扰在 60°（红虚线）")
+    if i == 0:
+        ax.legend(loc="upper left", bbox_to_anchor=(-0.35, 1.05), fontsize=9)
+fig.text(0.02, -0.04, "6 麦环形 r = 5 cm，自由场计算。MVDR 已知干扰在哪（噪声协方差估计准确），在 60° 方向压到很低；延迟求和做不到。估计不准时零点会偏、甚至把目标压掉（自消）。", fontsize=9.5, color="#555")
+save(fig, "10_MVDR打零点.png")
+
+# ═════════ 11 跟踪：圆周卡尔曼（项目代码 ssl_baseline/tracker.py）
+import sys
+sys.path.insert(0, os.path.join(ROOT, "code", "ssl_baseline"))
+from ssl_baseline.tracker import CircularKalman, TrackerConfig  # noqa: E402
+
+dt = 0.1
+tt = np.arange(0, 12, dt)
+true_az = np.where(tt < 4, -30 + 0 * tt, np.where(tt < 9, -30 + (tt - 4) * 12, 30.0))  # 静止 → 边走边说 → 静止
+speaking = ~((tt > 6.0) & (tt < 7.0))  # 6–7 s 停顿
+meas = true_az + rng.normal(0, 6, len(tt))
+outl = rng.random(len(tt)) < 0.12
+meas[outl] = rng.uniform(-90, 90, outl.sum())  # 混响假峰 / 噪声
+trk = CircularKalman(TrackerConfig(dt=dt))
+est = []
+for k in range(len(tt)):
+    trk.predict()
+    if speaking[k]:
+        trk.update(meas[k])
+    a = trk.az
+    est.append(np.nan if a is None else (a + 180) % 360 - 180)
+fig, ax = plt.subplots(figsize=(9.5, 3.8))
+ax.axvspan(6.0, 7.0, color="#F4F6F9")
+ax.text(6.5, 75, "停顿\n（不更新，只预测）", ha="center", fontsize=9, color="#555")
+ax.plot(tt, true_az, color="#999", lw=6, alpha=0.35, label="真实方位")
+m = speaking & ~outl
+ax.plot(tt[m], meas[m], ".", color=NAVY, ms=5, label="每 0.1 s 的测向结果")
+m2 = speaking & outl
+ax.plot(tt[m2], meas[m2], "x", color=RED, ms=6, label="离群值（假峰）：偏得远的被门控拒绝")
+ax.plot(tt, est, color=ORANGE, lw=2.2, label="跟踪器输出")
+ax.set_xlabel("时间（s）")
+ax.set_ylabel("方位（°）")
+ax.set_ylim(-95, 95)
+ax.legend(loc="lower right", fontsize=8.5, ncol=2)
+ax.set_title("圆周卡尔曼跟踪：平滑抖动、拒绝离群值、停顿时保持（项目代码 tracker.py，合成观测）", fontsize=11)
+ax.grid(alpha=0.3)
+save(fig, "11_卡尔曼跟踪.png")
