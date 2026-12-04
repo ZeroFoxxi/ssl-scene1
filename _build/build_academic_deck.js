@@ -143,11 +143,12 @@ function body(kicker, headline, source) {
   });
   T(s, "353", { x: X0 + 0.55, y: 3.55, w: 2.4, h: 0.6, fontSize: 32, bold: true, color: K.dark, align: "center", valign: "middle" });
   T(s, "篇相关论文", { x: X0 + 0.55, y: 4.12, w: 2.4, h: 0.3, fontSize: 11, color: K.mute, align: "center" });
-  [["60%", "含神经网络", K.neural], ["40%", "经典方法", K.classic]].forEach(([n, t, c], i) => {
-    const y = 2.85 + i * 1.25;
-    R(s, 4.35, y + 0.08, 0.08, 0.85, c);
-    T(s, n, { x: 4.6, y, w: 1.8, h: 0.62, fontSize: 34, bold: true, color: c, valign: "middle" });
-    T(s, t, { x: 4.6, y: y + 0.62, w: 1.8, h: 0.3, fontSize: 12, color: K.ink });
+  [["60%", "含神经网络", "神经网络 + 线性波束\n全神经多通道、可转向神经滤波", K.neural], ["40%", "经典方法", "MVDR / GSS 自适应\n固定 / 差分 / 超指向波束", K.classic]].forEach(([n, t, m, c], i) => {
+    const y = 2.4 + i * 1.75;
+    R(s, 4.2, y + 0.08, 0.08, 1.45, c);
+    T(s, n, { x: 4.45, y, w: 1.9, h: 0.6, fontSize: 32, bold: true, color: c, valign: "middle" });
+    T(s, t, { x: 4.45, y: y + 0.6, w: 1.9, h: 0.3, fontSize: 12, bold: true, color: K.ink });
+    T(s, m, { x: 4.45, y: y + 0.92, w: 2.2, h: 0.6, fontSize: 9.5, color: K.mute });
   });
   // 漏斗一行
   const fy = 5.95;
@@ -158,9 +159,9 @@ function body(kicker, headline, source) {
     if (i < 2) T(s, "→", { x: x + 1.7, y: fy, w: 0.35, h: 0.55, fontSize: 14, color: K.faint, align: "center", valign: "middle" });
   });
   // vs
-  T(s, "vs", { x: 6.55, y: 3.6, w: 0.6, h: 0.5, fontSize: 18, bold: true, color: K.faint, align: "center", valign: "middle" });
+  T(s, "vs", { x: 6.65, y: 3.6, w: 0.6, h: 0.5, fontSize: 18, bold: true, color: K.faint, align: "center", valign: "middle" });
   // 右：设备里
-  const xr = 7.3, wr = W - X0 - xr;
+  const xr = 7.35, wr = W - X0 - xr;
   RR(s, xr, 1.9, wr, 4.65, K.soft);
   T(s, "会议设备里", { x: xr + 0.35, y: 2.08, w: 3, h: 0.35, fontSize: 15, bold: true, color: K.mute });
   const rows = [
@@ -221,8 +222,8 @@ function body(kicker, headline, source) {
 
 // ═════════ 4 我们怎么做
 {
-  const s = body("03  我们该怎么做", "摄像头模组放 6 麦环形，5 个固定波束按测向切换，与学术主线一致",
-    "我们：120 个会议室房间仿真（麦克风误差 1 dB / 5°）；拾音 = 双讲时波束输出比单麦提高的信噪比；测向 = 误差 ≤ 10° 的比例（远端安静）；2 麦为下边框 6 cm 线阵，4 / 6 麦为模组环形（半径 5 cm）；计算量为估算。文献：IWAENC 2026 环形差分波束融合 + 测向（8 麦圆阵，仿真）");
+  const s = body("03  我们该怎么做（数量 · 波束方向）", "摄像头模组放 6 麦环形，5 个固定波束按测向切换，与学术主线一致",
+    "我们：120 个会议室房间仿真（麦克风误差 1 dB / 5°）；拾音 = 双讲时波束输出比单麦提高的信噪比；测向 = 误差 ≤ 10° 的比例（远端安静）；2 麦为下边框 6 cm 线阵，4 / 6 麦为模组环形（半径 5 cm）；计算量为估算。文献：IWAENC 2026 环形差分波束融合 + 测向（8 麦圆阵，仿真）；可连续转向阶数：arXiv 2602.23119（N 阶需 ≥ 2N+1 麦）");
   // 左：俯视图
   const lw = 6.9;
   RR(s, X0, 1.9, lw, 4.75, K.soft);
@@ -250,12 +251,12 @@ function body(kicker, headline, source) {
   T(s, "麦克风数量", { x: xr, y: 1.9, w: wr, h: 0.35, fontSize: 15, bold: true, color: K.dark });
   T(s, "双讲拾音提升（dB，仿真）", { x: xr, y: 2.25, w: wr, h: 0.26, fontSize: 9.5, color: K.mute });
   const mrows = [
-    [6, "6 麦", 7.0, "测向 80% · 26 M 次/s", "推荐", K.ours],
-    [4, "4 麦", 6.6, "测向 67% · 16 M 次/s", "低成本", K.classic],
+    [6, "6 麦", 7.0, "测向 80% · 可连续转向 2 阶 · 26 M 次/s", "推荐", K.ours],
+    [4, "4 麦", 6.6, "测向 67% · 可连续转向 1 阶 · 16 M 次/s", "低成本", K.classic],
     [2, "2 麦", 0.1, "只能判断大致方向", "不够用", K.faint],
   ];
   mrows.forEach(([n, t, v, sub, tag, c], i) => {
-    const y = 2.65 + i * 0.95;
+    const y = 2.6 + i * 0.78;
     if (n === 2) { dot(s, xr + 0.2, y + 0.22, 0.09, c); dot(s, xr + 0.42, y + 0.22, 0.09, c); }
     else glyph(s, xr + 0.31, y + 0.22, 0.2, n, c, { d: 0.075 });
     T(s, t, { x: xr + 0.65, y, w: 0.7, h: 0.44, fontSize: 14, bold: true, color: n === 2 ? K.mute : K.dark, valign: "middle" });
@@ -266,9 +267,18 @@ function body(kicker, headline, source) {
     T(s, tag, { x: xr + wr - 0.85, y: y + 0.08, w: 0.85, h: 0.28, fontSize: 10, bold: true, color: n === 6 ? "FFFFFF" : (n === 4 ? K.classic : K.mute), align: "center", valign: "middle" });
     T(s, sub, { x: xr + 0.65, y: y + 0.45, w: wr - 0.65, h: 0.28, fontSize: 9.5, color: K.mute });
   });
-  L(s, xr, 5.5, xr + wr, 5.5, K.hair);
-  T(s, "为什么用固定波束组", { x: xr, y: 5.6, w: wr, h: 0.3, fontSize: 12, bold: true, color: K.dark });
-  RT(s, [["文献同类做法：信干比 ", {}], ["5.4 → 18.4 dB", { b: true, c: K.classic }], ["；算力最小，神经可转向滤波约 500 倍", {}]], { x: xr, y: 5.92, w: wr, h: 0.6, fontSize: 10.5, color: K.ink });
+  L(s, xr, 4.98, xr + wr, 4.98, K.hair);
+  T(s, "波束方向：固定还是可转向", { x: xr, y: 5.05, w: wr, h: 0.3, fontSize: 15, bold: true, color: K.dark });
+  [["一组固定波束 + 测向选", "文献 SIR 5.4 → 18.4 dB", 1, K.ours, true],
+   ["连续转向的差分波束", "6 麦最多 2 阶", 1, K.classic, false],
+   ["神经网络可转向滤波", "算力约 500 倍", 3, K.risk, false]].forEach(([t, d, cost, c, ours], i) => {
+    const y = 5.45 + i * 0.38;
+    T(s, t, { x: xr, y, w: 2.05, h: 0.34, fontSize: 11, bold: ours, color: ours ? K.ours : K.dark, valign: "middle" });
+    T(s, d, { x: xr + 2.05, y, w: 1.75, h: 0.34, fontSize: 9.5, color: K.mute, valign: "middle" });
+    for (let k = 0; k < 3; k++) dot(s, xr + wr - 0.95 + k * 0.17, y + 0.17, 0.11, k < cost ? c : K.hair);
+    if (ours) { RR(s, xr + wr - 0.42, y + 0.05, 0.42, 0.24, K.ours); T(s, "采用", { x: xr + wr - 0.42, y: y + 0.05, w: 0.42, h: 0.24, fontSize: 8.5, bold: true, color: "FFFFFF", align: "center", valign: "middle" }); }
+  });
+  T(s, "算力", { x: xr + wr - 0.98, y: 5.22, w: 0.6, h: 0.22, fontSize: 8.5, color: K.mute });
 }
 
 // ═════════ 5 讨论与下一步
