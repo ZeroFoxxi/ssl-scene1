@@ -1,5 +1,9 @@
 ﻿类别,可能的另一类（有争议时）,标题,会议 / 期刊,链接（DOI 或 ISCA）,是否也在 arXiv
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Robust Differential Beamformers for Linear Superarrays with Non-Uniformly Oriented Directional Microphones,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226698,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Differential Beamforming with Null Constraints for Spherical Microphone Arrays,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446768,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Array Geometry Optimization for Region-of-Interest Near-Field Beamforming,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446604,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Beamforming Through Online Convex Combination of Differential Beamformers,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447989,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,On the Design of Planar Differential Microphone Arrays with Specified Beamwidth or Sidelobe Level,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446803,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Design of Robust Differential Beamformers with Microphone Arrays of Arbitrary Planar Geometry,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888941,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Design and Optimization of Superdirective Beamforming and Post-Filtering for Speech Enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890758,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Data-Driven White Noise Gain Constrained Robust Superdirective Beamformer for Speech Enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10889723,否
@@ -11,12 +15,30 @@
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Design of Differential Microphone Arrays via a 3D Spatial Difference Operator,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462993,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Optimization of High Directivity Beamforming and WPE Method for Improved Speech Dereverberation,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464896,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Joint Optimization of Microphone Array Geometry and Region-of-Interest Beamforming with Sparse Circular Sector Arrays,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694616,否
-固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Greedy Design of Circular Concentric Arrays for Broadband MVDR,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694147,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Greedy Design of Circular Concentric Arrays for Broadband MVDR,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694147,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,On Limitations and Improvement of Differential Beam Forming Via Quadratic Eigenvalue Optimization,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694530,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,FRISCCAN: Frequency- and Rotationally-Invariant Sparse Concentric Circular Array Design via Neural Networks,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798058,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Circular Differential Beamformer Fusion with Target DOA Estimation for Robust Speech Enhancement,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798033,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,ASoBO: Attentive Beamformer Selection for Distant Speaker Diarization in Meetings,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/mariotte24_interspeech.html,是
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,On the Design of a Robust Superdirective Beamformer and Topology Parameter Optimization with Frustum-Shaped Microphone Arrays Featuring Multiple Rings,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/zhao25c_interspeech.html,是
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Head-Worn Dipole Microphone Array-based Speech Enhancement System for Single-Sided Deafness,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/takaki26_interspeech.html,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Microphone array based on tangent line method,JASA 2024,https://doi.org/10.1121/10.0024344,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,全神经多通道（网络直接输出语音）,A circular microphone array with virtual microphones based on acoustics-informed neural networks,JASA 2024,https://doi.org/10.1121/10.0027915,是
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Circular array based on the tangent line method,JASA 2025,https://doi.org/10.1121/10.0041872,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Beamforming in the reproducing kernel domain based on spatial differentiation,JASA 2026,https://doi.org/10.1121/10.0043911,是
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Beampattern null characterization in planar differential microphone arrays: Analytical modeling and experiment results,JASA 2026,https://doi.org/10.1121/10.0046670,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Radiation mode–based microphone array: Experimental verification,JASA-EL 2024,https://doi.org/10.1121/10.0028322,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,On the Design of Robust Differential Beamformers From the Beampattern Error Perspective,SPL 2024,https://doi.org/10.1109/lsp.2024.3465894,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Fast Beam Pattern Synthesis Based on Vector Accelerated Alternating Direction Multiplier Method,SPL 2024,https://doi.org/10.1109/lsp.2024.3522858,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,MPPCAD: Minimum Power Pattern Constrained Adaptive Differential Beamforming,SPL 2025,https://doi.org/10.1109/lsp.2025.3560596,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Robust Fusion of Differential Beamformers for Speech Enhancement in Dynamic Interference Conditions,SPL 2025,https://doi.org/10.1109/lsp.2025.3612336,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Differential Beamforming With Planar Arrays of Arbitrary-Order Directional Elements,SPL 2026,https://doi.org/10.1109/lsp.2026.3722155,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Design of Fully Steerable Differential Beamformers With Linear Superarrays,TASLP 2024,https://doi.org/10.1109/taslp.2024.3407513,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Theoretical Analysis of Maclaurin Expansion Based Linear Differential Microphone Arrays and Improved Solutions,TASLP 2024,https://doi.org/10.1109/taslp.2024.3439994,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Spherically Steerable Vector Differential Microphone Arrays,TASLP 2024,https://doi.org/10.1109/taslp.2024.3458799,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Unequally Spaced Sound Field Interpolation for Rotation-Robust Beamforming,TASLP 2024,https://doi.org/10.1109/taslp.2024.3410879,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Robust Beamforming for Multispeaker Audio Conferencing Under DOA Uncertainty,TASLP 2024,https://doi.org/10.1109/taslp.2024.3512358,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Constant Elevation-Beamwidth Beamforming With Concentric Ring Arrays,TASLP 2024,https://doi.org/10.1109/taslp.2024.3365390,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,STFT-Domain Least-Distortion Region-of-Interest Beamforming,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3580986,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Neural Optimisation of Fixed Beamformers With Flexible Geometric Constraints,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3533372,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Study and Design of Robust Differential Beamformers for Maximum Front-to-Back Ratio,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3587398,否
@@ -24,33 +46,50 @@
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,A Finite Difference Framework for Differential Beamforming With Planar Microphone Arrays,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3604660,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,"A General Framework for Trigonometric Beamformers: Theoretical Analysis, Efficient Design and Implementation",TASLP 2025,https://doi.org/10.1109/taslpro.2025.3539029,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Design of 3D Steerable Frequency-Invariant Beamformers With Concentric Circular Superarrays,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3636609,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Least-Distortion Maximum Gain Beamformer for Time-Domain Region-of-Interest Beamforming,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3577388,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,A Temporal–Spatial Joint High-Gain Beamforming Method in the STFT Domain Based on Kronecker Product Filters,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3617242,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,On the Extension of Differential Beamforming Theory to Arbitrary Planar Arrays of First-Order Elements,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3675799,是
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Design of Highly Directive Beamformers Under General SNR Gain Constraints,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3654229,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Time-Domain Constrained Maximum Gain Region-of-Interest Beamforming,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3682075,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Microphone Array Beamforming With Csiszár's I-Divergence for Angular Region Sound Acquisition,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3751911,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Generalized Sidelobe Canceller for Time-Domain Region-of-Interest Beamforming,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3657239,否
+固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Region-of-Interest Beamforming With Time-Domain Matrix Filters,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3717232,否
 固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,,Optimal Region-of-Interest Beamforming for Audio Conferencing with Dual Perpendicular Sparse Circular Sectors,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11231016,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Multichannel Extension of Language-Queried Audio Source Separation via Independent Vector Analysis,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226181,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Warping: Data-Driven Mixture Preprocessing to Boost the Performance of Blind Speech Separation,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226076,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,与阵列几何无关 / 分布式,Speech Denoising in Multi-Noise Source Environments Using Multiple Microphone Devices Via Relative Transfer Matrix,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715298,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Low Algorithmic Delay Implementation of Convolutional Beamformer for Online Joint Source Separation and Dereverberation,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715020,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Audio Spotforming Using Nonnegative Tensor Factorization with Attractor-Based Regularization,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10714995,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Ray-Space Constrained Multichannel Nonnegative Matrix Factorization for Audio Source Separation,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715403,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Direct Update of Back-Projected Demixing Matrices in Blind Source Separation,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715137,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Multiplicative Update Reformulation of Online Independent Vector Analysis for Source-Dependent Forgetting Factor Control,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226808,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Comparative Analysis of Generalised Echo and Interference Cancelling and Extended Multichannel Wiener Filtering for Combined Noise Reduction and Acoustic Echo Cancellation,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890146,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Multichannel Extension of Language-Queried Audio Source Separation via Independent Vector Analysis,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226181,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Warping: Data-Driven Mixture Preprocessing to Boost the Performance of Blind Speech Separation,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226076,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Theoretical Formulation of Online Independent Vector Analysis Using Framewise Probabilistic Generative Model,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226474,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Directional Gain Based Noise Covariance Matrix Estimation for MVDR Beamforming,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447393,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Speech Enhancement in Hearing Aids Using Target Speech Presence Estimation Based on a Delayed Remote Microphone Signal,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446069,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447074,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Microphone Subset Selection for the Weighted Prediction Error Algorithm Using a Group Sparsity Penalty,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448463,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Practical Online Multichannel Dereverberation Approach with Data-Reuse Technique,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446330,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Permutation-Alignment Method Using Manifold Optimization for Frequency-Domain Blind Source Separation,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448080,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Microphone Array Beamforming for Speech Enhancement Based on Dynamic Mode Decomposition,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888043,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,"A Bilinear Source Separation, Dereverberation, and Background Noise Suppression Algorithm for Augmented Reality Applications",ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10889664,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,RTF Estimation Using Riemannian Geometry for Speech Enhancement in the Presence of Interferences,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888479,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Comparative Analysis of Generalised Echo and Interference Cancelling and Extended Multichannel Wiener Filtering for Combined Noise Reduction and Acoustic Echo Cancellation,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890146,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A Novel Weighted Sparse Component Analysis for Underdetermined Blind Speech Separation,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888252,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Robust Online Overdetermined Independent Vector Analysis Based on Bilinear Decomposition,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462932,是
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Loose Coupling of Spectral and Spatial Models for Multi-Channel Diarization and Enhancement of Meetings in Dynamic Environments,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463540,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Beamforming Using Virtual Microphones for Hearing Aid Applications,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462612,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Reference Microphone Selection for Guided Source Separation Based on The Normalized L-P Norm,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463742,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Reference Microphone Selection for Guided Source Separation Based on The Normalized L-P Norm,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463742,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Loose Coupling of Spectral and Spatial Models for Multi-Channel Diarization and Enhancement of Meetings in Dynamic Environments,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463540,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Spatial Covariance Matrix Reconstruction for Speech Enhancement in Reverberant Multi-Source Environments,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464924,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,An Effective MVDR Post-Processing Method for Low-Latency Convolutive Blind Source Separation,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694238,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Informed FastICA: Semi-Blind Minimum Variance Distortionless Beamformer,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694166,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Reference Microphone Selection for the Weighted Prediction Error Algorithm using the Normalized L-P Norm,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694577,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Harmonics to the Rescue: Why Voiced Speech is Not a WSS Process,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694182,是
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,An Effective MVDR Post-Processing Method for Low-Latency Convolutive Blind Source Separation,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694238,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Third-Order Tensor Decomposition Based Multichannel Linear Prediction for Robust Dereverberation,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694189,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,"A Cascaded Semi-Blind Source Separation Method for Joint Acoustic Echo Cancellation, Interference Suppression, and Noise Reduction",IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694572,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Accurate Delayed Source Model for Multi-Frame Full-Rank Spatial Covariance Analysis,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694473,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Adaptive Diagonal Loading for Norm Constrained Beamforming,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798014,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Online Segmented Beamforming via Dynamic Programming,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798024,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,cSTMM: A Unified Complex Spherical Student's $T$ Mixture Model for Directional Statistics in Mask-Based Blind Speech Separation,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798088,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,LISTEN FIRST: Output-Based Multi-Microphone Speech Enhancement,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798113,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Evaluation of Real-Time Speech Enhancement in an Assistive Listening Device with Successive Stages of Spectro-Temporal Post-Filtering,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798042,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Decentralised Rank-Constrained Spatial Covariance Matrix Estimation for Dual Unmanned Aerial Vehicle Audition,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798107,否
@@ -58,51 +97,106 @@
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Does Fewer Mean Worse? Noise Suppression with Four Microphones via Spectral Image Inpainting,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798074,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Blind Extraction of Static Speaker from Dynamic Background,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798093,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Adaptive Estimation of Relative Transfer Matrix in Dynamic Acoustic Environment via Extended Kalman Filtering,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798075,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,cSTMM: A Unified Complex Spherical Student's $T$ Mixture Model for Directional Statistics in Mask-Based Blind Speech Separation,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798088,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Joint Optimization of Demixing Filters and Asymmetric Window Function for Independent Vector Analysis,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798053,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Efficient Joint Bemforming and Acoustic Echo Cancellation Structure for Conference Call Scenarios,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/schwartz24_interspeech.html,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Spatial Acoustic Enhancement Using Unbiased Relative Harmonic Coefficients,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/tao24_interspeech.html,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Speech Enhancement with Dual-path Multi-Channel Linear Prediction Filter and Multi-norm Beamforming,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/qin25_interspeech.html,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Power Spectral Density Estimation for Acoustic Source Separation Using A Spherical Microphone Array,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/tao25b_interspeech.html,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,Fast Multichannel Nonnegative Matrix Factorization with Directivity Regularization for DOA-Informed Speech Separation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/ono26_interspeech.html,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Wideband Relative Transfer Function (RTF) Estimation Exploiting Frequency Correlations,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3533371,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Spatial-temporal activity-informed diarization and separation,JASA 2025,https://doi.org/10.1121/10.0035830,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Robust regularized blind system identification with application to adaptive speech dereverberation,JASA 2025,https://doi.org/10.1121/10.0037195,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Enhancing binaural speech perception in noise via weighted coherence masking for hearables,JASA 2026,https://doi.org/10.1121/10.0042015,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Simplified fixed and adaptive beamforming methods beyond the generalized sidelobe canceler,JASA 2026,https://doi.org/10.1121/10.0046882,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Computable diagonal loading attaining a target spatial white noise gain in spherical-harmonic minimum variance distortionless response beamforming,JASA 2026,https://doi.org/10.1121/10.0047485,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,A unified beamforming and source separation model for static and dynamic human-robot interaction,JASA-EL 2024,https://doi.org/10.1121/10.0025238,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Parametric Binaural Beamforming Based on Auditory Perception,SPL 2024,https://doi.org/10.1109/lsp.2024.3465895,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Blind Capon Beamformer Based on Independent Component Extraction: Single-Parameter Algorithm,SPL 2025,https://doi.org/10.1109/lsp.2025.3538261,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Online Blind Speech Separation Using Time-Varying All-Pole Source Model,SPL 2025,https://doi.org/10.1109/lsp.2025.3570668,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Cepstrum Enhancement-Based Nonnegative Matrix Factorization for Blind Source Separation,SPL 2026,https://doi.org/10.1109/lsp.2026.3675984,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Revisiting Steering Limitations of LCMV Beamforming for Circular Microphone Arrays and a Mainlobe-Controlled Solution,SPL 2026,https://doi.org/10.1109/lsp.2026.3703642,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Auxiliary-Function-Based Dynamic Independent Vector Analysis for Blind Extraction of a Single Moving Source,SPL 2026,https://doi.org/10.1109/lsp.2026.3746945,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,"Blind and Spatially-Regularized Online Joint Optimization of Source Separation, Dereverberation, and Noise Reduction",TASLP 2024,https://doi.org/10.1109/taslp.2024.3351353,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Envelope-Based Multichannel Noise Reduction for Cochlear Implant Applications,TASLP 2024,https://doi.org/10.1109/taslp.2024.3372891,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Statistical Beamformer Exploiting Non-Stationarity and Sparsity With Spatially Constrained ICA for Robust Speech Recognition,TASLP 2024,https://doi.org/10.1109/taslp.2024.3352249,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Multi-Channel to Multi-Channel Noise Reduction and Reverberant Speech Preservation in Time-Varying Acoustic Scenes for Binaural Reproduction,TASLP 2024,https://doi.org/10.1109/taslp.2024.3416668,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Reverberant Source Separation Using NTF With Delayed Subsources and Spatial Priors,TASLP 2024,https://doi.org/10.1109/taslp.2024.3374065,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,On Ambisonic Source Separation With Spatially Informed Non-Negative Tensor Factorization,TASLP 2024,https://doi.org/10.1109/taslp.2024.3399618,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Binaural Beamforming Taking Into Account Spatial Release From Masking,TASLP 2024,https://doi.org/10.1109/taslp.2024.3451988,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Multichannel Linear Prediction-Based Speech Dereverberation Considering Sparse and Low-Rank Priors,TASLP 2024,https://doi.org/10.1109/taslp.2024.3369535,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Attend to Listen: A Single-Input/Binaural-Output Heterophasic MVDR Filter for Noise Reduction and Perceptual Rendering,TASLP 2024,https://doi.org/10.1109/taslp.2024.3519895,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Causal and Relaxed-Distortionless Response Beamforming for Online Target Source Extraction,TASLP 2024,https://doi.org/10.1109/taslp.2023.3329377,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Joint Dereverberation and Beamforming With Blind Estimation of the Shape Parameter of the Desired Source Prior,TASLP 2024,https://doi.org/10.1109/taslp.2023.3335000,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Beamforming in the Short-Time Fourier Transform Domain via Dimensionality Reduction,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3559309,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Wideband Relative Transfer Function (RTF) Estimation Exploiting Frequency Correlations,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3533371,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Multimicrophone Signal Parameter Estimation in a Multi-Source Noisy Reverberant Scenario,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3533374,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Closed-Form Successive Relative Transfer Function Vector Estimation Based on Blind Oblique Projection Incorporating Noise Whitening,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3686997,是
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Gaussian Process Regression of Steering Vectors With Physics-Aware Deep Composite Kernels for Augmented Listening,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3684398,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Basis Clustering Regularized NMF for Multichannel Blind Source Separation,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3642556,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Determined Blind Source Separation With Sinkhorn Divergence-Based Optimal Allocation of the Source Power,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3609150,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Approximate MVDR Beamformer With Automatic Null Steering and Free of Noise Covariance Matrix Estimation,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3657247,否
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Adaptive Time-Domain ROI Beamforming With Acoustic-Feedback Suppression for Assistive Hearing Glasses,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3685905,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Closed-Form Successive Relative Transfer Function Vector Estimation Based on Blind Oblique Projection Incorporating Noise Whitening,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3686997,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Gaussian Process Regression of Steering Vectors With Physics-Aware Deep Composite Kernels for Augmented Listening,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3684398,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Adaptive Time-Domain ROI Beamforming With Acoustic-Feedback Suppression for Assistive Hearing Glasses,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3685905,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Theoretical Model for the Rate-Constrained Multichannel Wiener Filter in Binaural Hearing Aid Applications,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3700869,否
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Fast and Stable Block Majorization-Minimization Algorithms for Independent Vector Analysis With Scale-Consistent Spatial Regularization,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3744582,否
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Cyclic Multichannel Wiener Filter for Acoustic Beamforming,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230937,是
-经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Microphone Occlusion Mitigation for Own-Voice Enhancement in Head-Worn Microphone Arrays Using Switching-Adaptive Beamforming,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230992,是
 经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Beamforming with Interaural Time-To-Level Difference Conversion for Hearing Loss Compensation,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230971,否
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Target Speaker Selection for Neural Network Beamforming in Multi-Speaker Scenarios,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226058,是
+经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,,Microphone Occlusion Mitigation for Own-Voice Enhancement in Head-Worn Microphone Arrays Using Switching-Adaptive Beamforming,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230992,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,"DiffCBF: A Diffusion Model with Convolutional Beamformer for Joint Speech Separation, Denoising, and Dereverberation",EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226214,否
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Attention-Based Beamformer For Multi-Channel Speech Enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890720,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Target Speaker Selection for Neural Network Beamforming in Multi-Speaker Scenarios,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226058,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Joint Beamforming and Speaker-Attributed ASR for Real Distant-Microphone Meeting Transcription,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226137,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,3S-TSE: Efficient Three-Stage Target Speaker Extraction for Real-Time and Low-Resource Applications,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448000,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,An MVDR-Embedded U-Net Beamformer for Effective and Robust Multichannel Speech Enhancement,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448366,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,全神经多通道（网络直接输出语音）,On the Importance of Neural Wiener Filter for Resource Efficient Multichannel Speech Enhancement,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448014,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Plug-and-Play MVDR Beamforming for Speech Separation,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10445739,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,All Neural Kronecker Product Beamforming for Speech Extraction with Large-Scale Microphone Arrays,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447292,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,A Lightweight Hybrid Multi-Channel Speech Extraction System with Directional Voice Activity Detection,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10445953,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Determined BSS by Combination of IVA and DNN via Proximal Average,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448266,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Directional Source Separation for Robust Speech Recognition on Smart Glasses,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888256,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Ultra low-compute complex spectral masking for multichannel speech enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890512,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Attention-Based Beamformer For Multi-Channel Speech Enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890720,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Neural Network-Based Time-Frequency-Bin-Wise Linear Combination of Beamformers for Underdetermined Target Source Extraction,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464475,是
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Online Neural Fusion of Distortionless Differential Beamformers for Robust Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464126,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,S-PHiNe: Physics-Informed Multichannel Speech Enhancement Using Spectro-Spatial Fusion for Low-SNR Conditions,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464982,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Neural Variable Span Filters for Interpretable Multi-Channel Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464002,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Online Neural Fusion of Distortionless Differential Beamformers for Robust Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464126,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Learning-Based Multi-Channel Speech Presence Probability Estimation using A Low-Parameter Model and Integration with MVDR Beamforming for Multi-Channel Speech Enhancement,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694149,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Linearly Constrained Deep Beamformer for Multi-Speaker Scenarios,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798035,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,End-to-End Generalized Echo and Interference Cancellation with Learned Adaptive Control,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798054,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Neural Blind Source Separation and Diarization for Distant Speech Recognition,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/bando24_interspeech.html,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Unsupervised Improved MVDR Beamforming for Sound Enhancement,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/kealey24_interspeech.html,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,与阵列几何无关 / 分布式,Array Geometry-Robust Attention-Based Neural Beamformer for Moving Speakers,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/tammen24_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,A Lightweight Hybrid Dual Channel Speech Enhancement System under Low-SNR Conditions,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/wang25h_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,A Three-Stage Beamforming with Harmonic Guidance for Multi-Channel Speech Enhancement,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/alip25_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Deep learning based spatial aliasing reduction in beamforming for audio capture,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/guzik25_interspeech.html,是
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,CabinSep: IR-Augmented Mask-Based MVDR for Real-Time In-car Speech Separation with Distributed Heterogeneous Arrays,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/han25d_interspeech.html,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,与阵列几何无关 / 分布式,CabinSep: IR-Augmented Mask-Based MVDR for Real-Time In-car Speech Separation with Distributed Heterogeneous Arrays,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/han25d_interspeech.html,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,ABSE-NET: A Lightweight Neural Model for Active Binaural Speech Enhancement in Open-Fit Hearing Aids,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/hu26f_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Neural Multichannel Distant Speaker Diarization and Source Separation with Beta Speaker Activity Prior,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/mao26_interspeech.html,是
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Deep Learning Based Relative Transfer Matrix Estimation for Multiple Sources and Multiple Microphones,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/yalegama26_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Cloud-Boosted Low-Compute Multi-Channel Speech Enhancement,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/fan26d_interspeech.html,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Joint Learning of Covariance Estimation and White Noise Gain for Robust MVDR Beamforming,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/deng26d_interspeech.html,是
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,ABSE-NET: A Lightweight Neural Model for Active Binaural Speech Enhancement in Open-Fit Hearing Aids,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/hu26f_interspeech.html,否
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Deep Learning Based Relative Transfer Matrix Estimation for Multiple Sources and Multiple Microphones,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/yalegama26_interspeech.html,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Semi-Supervised Joint Separation and Diarization for Multichannel Noisy Speech Mixtures,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/nozaki26_interspeech.html,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Integrated DNN-Based Parameter Estimation for Multichannel Speech Enhancement,SPL 2025,https://doi.org/10.1109/lsp.2025.3599455,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,ZoneSep: A Lightweight End-to-End Neural Beamformer With Post-Mask Decoder for In-Vehicle Multi-Zone Speech Separation,SPL 2026,https://doi.org/10.1109/lsp.2026.3701231,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Deep Kronecker Product Beamforming for Large-Scale Microphone Arrays,TASLP 2024,https://doi.org/10.1109/taslp.2024.3459430,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Interference-Controlled Maximum Noise Reduction Beamformer Based on Deep-Learned Interference Manifold,TASLP 2024,https://doi.org/10.1109/taslp.2024.3485551,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Explainable DNN-Based Beamformer With Postfilter,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3581110,是
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,peerRTF: Robust MVDR Beamforming Using Graph Convolutional Network,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3548434,是
-神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Visual-Informed Speech Enhancement Using Attention-Based Beamforming,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3636603,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Multi-Channel Speech Enhancement Guided by Learning-Based $A$ $Posteriori$ Speech Presence Probability Estimation,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3599782,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,peerRTF: Robust MVDR Beamforming Using Graph Convolutional Network,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3548434,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Recurrent Neural Beamformer for Multichannel Speech Enhancement Under Adverse Noise Condition,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3577345,否
+神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Visual-Informed Speech Enhancement Using Attention-Based Beamforming,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3636603,是
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,OBFNet: A Neural Beamforming Network Using Orthonormal Basis Functions,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3664168,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Online Frontend System for Multi-Talker DSR Using Neural Blind Source Separation and Diarization,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3711759,否
 神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,,Controlling the Parameterized Multi-channel Wiener Filter using a tiny neural network,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230930,是
+全神经多通道（网络直接输出语音）,,Unsupervised Training of Neural Network-Based Virtual Microphone Estimator,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715335,否
+全神经多通道（网络直接输出语音）,,Reference Channel Selection by Multi-Channel Masking for End-to-End Multi-Channel Speech Enhancement,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715275,是
+全神经多通道（网络直接输出语音）,,Binaural Speech Enhancement Using Deep Complex Convolutional Transformer Networks,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447090,是
+全神经多通道（网络直接输出语音）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Attention-Driven Multichannel Speech Enhancement in Moving Sound Source Scenarios,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448177,是
+全神经多通道（网络直接输出语音）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,Leveraging Sound Localization to Improve Continuous Speaker Separation,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446934,否
+全神经多通道（网络直接输出语音）,,Multi-Microphone Noise Data Augmentation for DNN-Based Own Voice Reconstruction for Hearables in Noisy Environments,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447066,是
+全神经多通道（网络直接输出语音）,,Decoupled Spatial and Temporal Processing for Resource Efficient Multichannel Speech Enhancement,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446087,是
+全神经多通道（网络直接输出语音）,固定 / 差分 / 区域波束设计（与信号无关，含阵列构型优化）,Neural Network-Based Virtual Microphone Estimation with Virtual Microphone and Beamformer-Level Multi-Task Loss,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446139,是
+全神经多通道（网络直接输出语音）,,Efficient Multi-Channel Speech Enhancement with Spherical Harmonics Injection for Directional Encoding,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10445847,是
+全神经多通道（网络直接输出语音）,,Real-Time Stereo Speech Enhancement with Spatial-Cue Preservation Based on Dual-Path Structure,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447153,是
+全神经多通道（网络直接输出语音）,,Unsupervised Multi-Channel Separation And Adaptation,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447422,是
+全神经多通道（网络直接输出语音）,,Opine: Leveraging a Optimization-Inspired Deep Unfolding Method for Multi-Channel Speech Enhancement,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10447369,否
 全神经多通道（网络直接输出语音）,,DeFT-Mamba: Universal Multichannel Sound Separation and Polyphonic Audio Classification,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890324,是
 全神经多通道（网络直接输出语音）,,Leveraging Joint Spectral and Spatial Learning with MAMBA for Multichannel Speech Enhancement,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890412,是
 全神经多通道（网络直接输出语音）,,LMFCA-Net: A Lightweight Model for Multi-Channel Speech Enhancement with Efficient Narrow-Band and Cross-Band Attention,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10889867,是
@@ -111,33 +205,63 @@
 全神经多通道（网络直接输出语音）,与阵列几何无关 / 分布式,Enhancing Multi-Channel Speech with Limited Microphones via Spherical Harmonic Transform,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890442,否
 全神经多通道（网络直接输出语音）,,MC-LExt: Multi-Channel Target Speaker Extraction with Onset-Prompted Speaker Conditioning Mechanism,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11461577,是
 全神经多通道（网络直接输出语音）,,RelUNet: Relative Channel Fusion U-Net for Multichannel Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11461436,是
+全神经多通道（网络直接输出语音）,,VM-UNSSOR: Unsupervised Neural Speech Separation Enhanced by Higher-SNR Virtual Microphone Arrays,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464236,是
+全神经多通道（网络直接输出语音）,,A Lightweight Fourier-Based Network for Binaural Speech Enhancement with Spatial Cue Preservation,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463903,是
 全神经多通道（网络直接输出语音）,,Multi-Channel Speech Enhancement for Cocktail Party Speech Emotion Recognition,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464972,是
 全神经多通道（网络直接输出语音）,,ArrayDPS-Refine: Generative Refinement of Discriminative Multi-Channel Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463558,是
-全神经多通道（网络直接输出语音）,,Mixture To Beamformed Mixture: Leveraging Beamformed Mixture As Weak-Supervision for Speech Enhancement and Noise-Robust ASR,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462226,是
-全神经多通道（网络直接输出语音）,,VM-UNSSOR: Unsupervised Neural Speech Separation Enhanced by Higher-SNR Virtual Microphone Arrays,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464236,否
-全神经多通道（网络直接输出语音）,,A Lightweight Fourier-Based Network for Binaural Speech Enhancement with Spatial Cue Preservation,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11463903,是
 全神经多通道（网络直接输出语音）,,TMS: Text-Prompted Multi-Channel Speech Separation on Smart Glasses,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11465066,否
+全神经多通道（网络直接输出语音）,,Mixture To Beamformed Mixture: Leveraging Beamformed Mixture As Weak-Supervision for Speech Enhancement and Noise-Robust ASR,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462226,是
 全神经多通道（网络直接输出语音）,,Auditory-Inspired Transformer for Binaural Speech Enhancement and Spatial Cue Preservation,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462218,否
 全神经多通道（网络直接输出语音）,,Utilizing Head Rotation Data in DNN-based Multi-Channel Speech Enhancement for Hearing AIDS,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694403,否
 全神经多通道（网络直接输出语音）,,Split-Attention Mechanisms with Graph Convolutional Network for Multi-Channel Speech Separation,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10693983,否
 全神经多通道（网络直接输出语音）,,AMDM-SE: Attention-Based Multichannel Diffusion Model for Speech Enhancement,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798082,是
 全神经多通道（网络直接输出语音）,,Drone Audition: Lifting-Based U-Net for Intelligibility-Preserving Multi-Channel Speech Enhancement,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798124,否
 全神经多通道（网络直接输出语音）,,Target and Non-Target Multichannel Sound Extraction with Dual-Path Modeling for Wearable Microphone Arrays,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798028,否
+全神经多通道（网络直接输出语音）,,Improving Speech Enhancement by Integrating Inter-Channel and Band Features with Dual-branch Conformer,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/li24w_interspeech.html,是
+全神经多通道（网络直接输出语音）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,Joint Speaker Features Learning for Audio-visual Multichannel Speech Separation and Recognition,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/li24v_interspeech.html,是
+全神经多通道（网络直接输出语音）,方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,MSDET: Multitask Speaker Separation and Direction-of-Arrival Estimation Training,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/hartanto24_interspeech.html,否
+全神经多通道（网络直接输出语音）,,PLDNet: PLD-Guided Lightweight Deep Network Boosted by Efﬁcient Attention for Handheld Dual-Microphone Speech Enhancement,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/zhou24d_interspeech.html,是
+全神经多通道（网络直接输出语音）,,Binaural Selective Attention Model for Target Speaker Extraction,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/meng24b_interspeech.html,是
 全神经多通道（网络直接输出语音）,,Mel-McNet: A Mel-Scale Framework for Online Multichannel Speech Enhancement,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/yang25k_interspeech.html,是
 全神经多通道（网络直接输出语音）,,ARiSE: Auto-Regressive Multi-Channel Speech Enhancement,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/shen25_interspeech.html,是
 全神经多通道（网络直接输出语音）,,WTFormer: A Wavelet Conformer Network for MIMO Speech Enhancement with Spatial Cues Peservation,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/han25c_interspeech.html,是
 全神经多通道（网络直接输出语音）,,Deep-Simplex Multichannel Speech Separation,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/avidan25_interspeech.html,是
 全神经多通道（网络直接输出语音）,,Pseudo Labels-based Neural Speech Enhancement for the AVSR Task in the MISP-Meeting Challenge,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/luo25b_interspeech.html,是
 全神经多通道（网络直接输出语音）,,"SepVAC: Multitask Learning of Speaker Separation, Speaker Localization, Microphone Array Localization, and Room Acoustic Parameter Estimation in Various Acoustic Conditions",Interspeech 2025,https://www.isca-archive.org/interspeech_2025/hartanto25_interspeech.html,是
+全神经多通道（网络直接输出语音）,,MCA-DCF-DS: An Adaptive Framework for Unified Diarization and Separation with Spatial Information,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/niu26b_interspeech.html,否
 全神经多通道（网络直接输出语音）,,Improving Multichannel Speech Enhancement through Accurate Room-Acoustic Simulations,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/gotz26_interspeech.html,是
+全神经多通道（网络直接输出语音）,,USDnet++: Distilling Signal Processing Based Dereverberation for Unsupervised Neural Speech Dereverberation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/pang26_interspeech.html,否
 全神经多通道（网络直接输出语音）,,Spatial-Magnifier: Spatial upsampling for multichannel speech enhancement,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/lee26k_interspeech.html,是
 全神经多通道（网络直接输出语音）,,A Dynamic Knowledge Distillation Framework for Mitigating Spatial Ambiguity in Lightweight Dual-Channel Speech Enhancement,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/yang26i_interspeech.html,是
 全神经多通道（网络直接输出语音）,,MeCo: One-Step MeanFlow-based Corrector for Multi-Channel Speech Separation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/kim26j_interspeech.html,是
-全神经多通道（网络直接输出语音）,,MCA-DCF-DS: An Adaptive Framework for Unified Diarization and Separation with Spatial Information,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/niu26b_interspeech.html,否
-全神经多通道（网络直接输出语音）,,USDnet++: Distilling Signal Processing Based Dereverberation for Unsupervised Neural Speech Dereverberation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/pang26_interspeech.html,否
+全神经多通道（网络直接输出语音）,,Recovering speech intelligibility with deep learning and multiple microphones in noisy-reverberant situations for people using cochlear implants,JASA 2024,https://doi.org/10.1121/10.0026218,是
+全神经多通道（网络直接输出语音）,神经网络 + 线性波束（网络估掩码 / 权重，再 MVDR）,Multi-scale spatio-temporal learning-based neural beamformer for multichannel speech enhancement,JASA 2026,https://doi.org/10.1121/10.0044273,否
+全神经多通道（网络直接输出语音）,,Speech separation for hearing-impaired children in the classroom,JASA 2026,https://doi.org/10.1121/10.0046649,是
+全神经多通道（网络直接输出语音）,,Multichannel Long-Term Streaming Neural Speech Enhancement for Static and Moving Speakers,SPL 2024,https://doi.org/10.1109/lsp.2024.3418714,是
+全神经多通道（网络直接输出语音）,,Mixture to Mixture: Leveraging Close-Talk Mixtures as Weak-Supervision for Speech Separation,SPL 2024,https://doi.org/10.1109/lsp.2024.3417284,是
+全神经多通道（网络直接输出语音）,,TF-CorrNet: Leveraging Spatial Correlation for Continuous Speech Separation,SPL 2025,https://doi.org/10.1109/lsp.2025.3562819,是
+全神经多通道（网络直接输出语音）,,FSTF-AN: Fused Sparse Temporal-Frequency Attentive Network for Multi-Channel Speech Enhancement,SPL 2025,https://doi.org/10.1109/lsp.2025.3567248,否
+全神经多通道（网络直接输出语音）,,MCFLOW-SE: Efficient One-Step Multichannel Speech Enhancement via Meanflow,SPL 2026,https://doi.org/10.1109/lsp.2026.3678470,否
+全神经多通道（网络直接输出语音）,,ADS-BiMamba: Attentive Dynamic-Split Bidirectional Mamba for Multi-Channel Speech Enhancement,SPL 2026,https://doi.org/10.1109/lsp.2026.3718783,否
+全神经多通道（网络直接输出语音）,,MulSE: Integrating Dual-Path Modeling and Global Attention for Multi-Channel Speech Enhancement,SPL 2026,https://doi.org/10.1109/lsp.2026.3714308,否
+全神经多通道（网络直接输出语音）,,Multichannel Speech Enhancement With Spatial-Aware Explicit Phase Estimation,SPL 2026,https://doi.org/10.1109/lsp.2026.3724103,否
+全神经多通道（网络直接输出语音）,,A Parallel Magnitude-Phase Spectra Estimation Model for Binaural Speech Enhancement With Spatial Cue Preservation,SPL 2026,https://doi.org/10.1109/lsp.2026.3735641,否
+全神经多通道（网络直接输出语音）,,"SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation",TASLP 2024,https://doi.org/10.1109/taslp.2024.3357036,是
+全神经多通道（网络直接输出语音）,,TS-SEP: Joint Diarization and Separation Conditioned on Estimated Speaker Embeddings,TASLP 2024,https://doi.org/10.1109/taslp.2024.3350887,是
+全神经多通道（网络直接输出语音）,,Multi-Channel Conversational Speaker Separation via Neural Diarization,TASLP 2024,https://doi.org/10.1109/taslp.2024.3393726,是
+全神经多通道（网络直接输出语音）,,"TF-CrossNet: Leveraging Global, Cross-Band, Narrow-Band, and Positional Encoding for Single- and Multi-Channel Speaker Separation",TASLP 2024,https://doi.org/10.1109/taslp.2024.3492803,是
+全神经多通道（网络直接输出语音）,,DeFTAN-II: Efficient Multichannel Speech Enhancement With Subgroup Processing,TASLP 2024,https://doi.org/10.1109/taslp.2024.3488564,是
+全神经多通道（网络直接输出语音）,,Real-Time Multichannel Deep Speech Enhancement in Hearing Aids: Comparing Monaural and Binaural Processing in Complex Acoustic Scenarios,TASLP 2024,https://doi.org/10.1109/taslp.2024.3473315,是
+全神经多通道（网络直接输出语音）,,A Novel Approach to Multi-Channel Speech Enhancement Based on Graph Neural Networks,TASLP 2024,https://doi.org/10.1109/taslp.2024.3352259,否
+全神经多通道（网络直接输出语音）,,USDnet: Unsupervised Speech Dereverberation via Neural Forward Filtering,TASLP 2024,https://doi.org/10.1109/taslp.2024.3445120,是
 全神经多通道（网络直接输出语音）,,Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3577360,否
+全神经多通道（网络直接输出语音）,,Dual-Path State-Space Modeling With Cross-Domain Interaction for Multichannel Speech Enhancement,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3618543,否
 全神经多通道（网络直接输出语音）,,Moving Speaker Separation via Parallel Spectral-Spatial Processing,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3671599,是
 全神经多通道（网络直接输出语音）,,Unsupervised Multi-channel Speech Dereverberation via Diffusion,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11231009,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Spatially Constrained vs. Unconstrained Filtering in Neural Spatiospectral Filters for Multichannel Speech Enhancement,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715258,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,McRTSE: Multi-channel Reverberant Target Sound Extraction,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715277,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,A Study of Multichannel Spatiotemporal Features and Knowledge Distillation on Robust Target Speaker Extraction,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446870,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Binaural Angular Separation Network,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10446587,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Multichannel-to-Multichannel Target Sound Extraction Using Direction and Timestamp Clues,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10890145,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10889345,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Leveraging Boolean Directivity Embedding for Binaural Target Speaker Extraction,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888158,否
@@ -151,52 +275,80 @@
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Weakly DOA Guided Speaker Separation with Random Look Directions and Iteratively Refined Target and Interference Priors,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694382,否
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,GAN-Based Multi-Microphone Spatial Target Speaker Extraction,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798128,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Flexible Multi-Channel Target Speaker Extraction Using Geometry-Conditioned Spatially Selective Non-Linear Filters,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798110,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,NDF+: Joint Neural Directional Filtering and Diffuse Sound Extraction,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798016,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Weakly Guided and Autoregressive Beamformer Parameterization for Generalizable Moving Speaker Extraction in Higher-Order Ambisonics,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798048,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,GAN-Based Joint Dereverberation and Directional Filtering,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798023,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Location-Based Training with Complementary Folded Linear Orderings for Multichannel Speech Separation,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798037,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Directivity-Conditioned Low-Latency Neural Filtering for Speech Enhancement in Hearing Aids,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798106,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Dual-Microphone Steerable High-Order Neural Differential Beamformer,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798011,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,A Priori Informed Multistage Neural Filtering with Microphone Arrays for Target Speaker Extraction,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798043,否
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,NDF+: Joint Neural Directional Filtering and Diffuse Sound Extraction,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798016,否
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Directivity-Conditioned Low-Latency Neural Filtering for Speech Enhancement in Hearing Aids,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798106,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Real-Time Gaze-directed speech enhancement for audio-visual hearing-aids,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/anway24_interspeech.html,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,FoVNet: Configurable Field-of-View Speech Enhancement with Low Computation and Distortion for Smart Glasses,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/xu24i_interspeech.html,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,SoundSculpt: Direction and Semantics Driven Ambisonic Target Sound Extraction,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/chen25l_interspeech.html,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,End-to-End DOA-Guided Speech Extraction in Noisy Multi-Talker Scenarios,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/jing25b_interspeech.html,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Exploring Efficient Directional and Distance Cues for Regional Speech Separation,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/jiang25_interspeech.html,是
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Steering Deep Non-Linear Spatially Selective Filters for Weakly Guided Extraction of Moving Speakers in Dynamic Scenarios,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/kienegger25_interspeech.html,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Location-Aware Target Speaker Extraction for Hearing Aids,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/alcalapadilla25_interspeech.html,否
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,SoundSculpt: Direction and Semantics Driven Ambisonic Target Sound Extraction,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/chen25l_interspeech.html,否
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Position-Aware Target Speaker Extraction for Long-Form Multi-Party Conversations: A Diarization-Free Framework for ASR,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/wang26m_interspeech.html,否
-方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,HRTF-guided Binaural Target Speaker Extraction with Real-World Validation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/ellinson26_interspeech.html,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Steering Deep Non-Linear Spatially Selective Filters for Weakly Guided Extraction of Moving Speakers in Dynamic Scenarios,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/kienegger25_interspeech.html,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Position-Aware Target Speaker Extraction for Long-Form Multi-Party Conversations: A Diarization-Free Framework for ASR,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/wang26m_interspeech.html,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,HRTF-guided Binaural Target Speaker Extraction with Real-World Validation,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/ellinson26_interspeech.html,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,AV-SNINet: A multi-channel audio-visual speech-noise interaction network for Target Speaker Extraction with cross-beam attention,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/tu26c_interspeech.html,否
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Sweep-RSE: Streaming Region-of-Interest Speech Extraction in Multi-Talker Scenarios via Explicit Spatial Sweeping,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/yu26d_interspeech.html,否
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Neural Directional Coding: Joint Spatial Coding and Filtering with Configurable Directivity Patterns,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/huang26o_interspeech.html,否
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,SPOT-TSE: Spatial Point-Guided Target Speech Extraction,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/ryu26c_interspeech.html,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Neural directional filtering using a compact microphone array,JASA 2026,https://doi.org/10.1121/10.0047250,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,DOA or Speaker Embedding: Which is Better for Multi-Microphone Target Speaker Extraction,SPL 2025,https://doi.org/10.1109/lsp.2025.3600168,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,SSDQ: Target Speaker Extraction via Semantic and Spatial Dual Querying,SPL 2025,https://doi.org/10.1109/lsp.2025.3591408,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Inference-Adaptive Steering of Neural Networks for Real-Time Area-Based Sound Source Separation,SPL 2025,https://doi.org/10.1109/lsp.2025.3543454,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,DPARNet-RSE: Toward Angular Region-Customizable Speech Extraction,SPL 2025,https://doi.org/10.1109/lsp.2025.3613271,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,ReZero: Region-Customizable Sound Extraction,TASLP 2024,https://doi.org/10.1109/taslp.2024.3393713,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Dual-Channel Target Speaker Extraction Based on Conditional Variational Autoencoder and Directional Information,TASLP 2024,https://doi.org/10.1109/taslp.2024.3376154,否
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Multi-Channel Speech Separation Using Spatially Selective Deep Non-Linear Filters,TASLP 2024,https://doi.org/10.1109/taslp.2023.3334101,是
+方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Spatially Selective Speaker Separation Using a DNN With a Location Dependent Feature Extraction,TASLP 2024,https://doi.org/10.1109/taslp.2023.3343605,否
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Leveraging Sound Source Trajectories for Universal Sound Separation,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3577352,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Autoregressive Guidance of Deep Spatially Selective Filters Using Bayesian Tracking for Efficient Extraction of Moving Speakers,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3739144,是
 方向 / 区域可控的神经空间滤波（输入目标方向、区域或人脸）,,Self-Steering Deep Non-Linear Spatially Selective Filters for Efficient Extraction of Moving Speakers under Weak Guidance,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230948,是
+与阵列几何无关 / 分布式,,Topology-Independent GEVD-Based Distributed Adaptive Node-Specific Signal Estimation in Ad-Hoc Wireless Acoustic Sensor Networks,EUSIPCO 2024,https://doi.org/10.23919/eusipco63174.2024.10715035,是
 与阵列几何无关 / 分布式,,Array Agnostic Multi-Channel Speech Presence Probability Estimation,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226120,否
+与阵列几何无关 / 分布式,,Improved Topology-Independent Distributed Adaptive Node-Specific Signal Estimation for Wireless Acoustic Sensor Networks,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226289,是
 与阵列几何无关 / 分布式,,Distributed Weighted Prediction Error for Speech Dereverberation with Regularization by Denoising,EUSIPCO 2025,https://doi.org/10.23919/eusipco63237.2025.11226542,否
+与阵列几何无关 / 分布式,,Improving Design of Input Condition Invariant Speech Enhancement,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448155,是
+与阵列几何无关 / 分布式,,UniX-Encoder: A Universal X-Channel Speech Encoder for AD-HOC Microphone Array Speech Processing,ICASSP 2024,https://doi.org/10.1109/icassp48485.2024.10448072,是
 与阵列几何无关 / 分布式,,Co-Attention Based Multi-Channel TF-GridNet for Speech Separation with Ad-Hoc Microphone Arrays,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10888193,否
 与阵列几何无关 / 分布式,,Learning-Based Utility Estimation with Application to Speech Enhancement of a Moving Speaker,ICASSP 2025,https://doi.org/10.1109/icassp49660.2025.10889220,否
 与阵列几何无关 / 分布式,,Flexio: Flexible Single- and Multi-Channel Speech Separation and Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462393,是
 与阵列几何无关 / 分布式,,AmbiDrop: Array-Agnostic Speech Enhancement Using Ambisonics Encoding and Dropout-Based Learning,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11462120,是
-与阵列几何无关 / 分布式,,CaSNet: Compress-and-send Network Based Multi-Device Speech Enhancement Model for Distributed Microphone Arrays,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464853,是
 与阵列几何无关 / 分布式,,Eigenbeam-Feature-Based Multi-Order Encoder for Geometry-Agnostic Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464064,否
+与阵列几何无关 / 分布式,,CaSNet: Compress-and-send Network Based Multi-Device Speech Enhancement Model for Distributed Microphone Arrays,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11464853,是
 与阵列几何无关 / 分布式,,On The Design of Efficient Neural Methods for Geometry-Agnostic Multichannel Speech Enhancement,ICASSP 2026,https://doi.org/10.1109/icassp55912.2026.11461458,否
 与阵列几何无关 / 分布式,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Joint Audio Source Localization and Separation with Distributed Microphone Arrays Based on Spatially-Regularized Multichannel NMF,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694042,否
 与阵列几何无关 / 分布式,,Meta-Learning For Variable Array Configurations in End-to-End Few-Shot Multichannel Speech Enhancement,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10693988,否
-与阵列几何无关 / 分布式,,One-Shot Distributed Node-Specific Signal Estimation with Non-Overlapping Latent Subspaces in Acoustic Sensor Networks,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694548,否
+与阵列几何无关 / 分布式,,One-Shot Distributed Node-Specific Signal Estimation with Non-Overlapping Latent Subspaces in Acoustic Sensor Networks,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694548,是
 与阵列几何无关 / 分布式,,Latency-Agnostic Speech Enhancement for Wireless Acoustic Sensor Networks Using Polynomial Eigenvalue Decomposition,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694321,否
 与阵列几何无关 / 分布式,,Low Latency Two Stage Beamforming with Distributed Microphone Arrays Using a Planewave Decomposition,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694131,否
 与阵列几何无关 / 分布式,,"Efficient, Cluster-Informed, Deep Speech Separation with Cross-Cluster Information in AD-HOC Wireless Acoustic Sensor Networks",IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694357,否
 与阵列几何无关 / 分布式,,Source Signal Capture in Acoustic Sensor Networks based on Robust Beamforming and Source-Related Cluster Estimation,IWAENC 2024,https://doi.org/10.1109/iwaenc61483.2024.10694670,否
 与阵列几何无关 / 分布式,,A Study on Online Mask-Based Beamforming Using Per-Channel Masking for Spatially Distributed Microphones,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798078,是
 与阵列几何无关 / 分布式,经典自适应 / 盲分离（MVDR、MWF、IVA、GSS 等）,Joint Separation and Tracking of Moving Speakers Based on a Unified Audio-Visual Probabilistic Model for Distributed Sensors,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798109,否
+与阵列几何无关 / 分布式,,Cooperative Node-Specific Speech Enhancement in Resource-Constrained Acoustic Sensor Networks,IWAENC 2026,https://doi.org/10.1109/iwaenc71538.2026.11798116,否
+与阵列几何无关 / 分布式,,Graph Attention Based Multi-Channel U-Net for Speech Dereverberation With Ad-Hoc Microphone Arrays,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/guo24_interspeech.html,否
+与阵列几何无关 / 分布式,,Enhanced Deep Speech Separation in Clustered Ad Hoc Distributed Microphone Environments,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/kim24m_interspeech.html,是
+与阵列几何无关 / 分布式,,Audio Enhancement from Multiple Crowdsourced Recordings: A Simple and Effective Baseline,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/aziz24_interspeech.html,是
+与阵列几何无关 / 分布式,,DeFTAN-AA: Array Geometry Agnostic Multichannel Speech Enhancement,Interspeech 2024,https://www.isca-archive.org/interspeech_2024/lee24g_interspeech.html,否
+与阵列几何无关 / 分布式,,"TfCleanformer: A streaming, array-agnostic, full- and sub-band modeling front-end for robust ASR",Interspeech 2024,https://www.isca-archive.org/interspeech_2024/heitkaemper24_interspeech.html,否
+与阵列几何无关 / 分布式,,Joint Rate Allocation and Sensor Selection for Speech Enhancement in Wireless Acoustic Sensor Networks,Interspeech 2025,https://www.isca-archive.org/interspeech_2025/hu25g_interspeech.html,否
 与阵列几何无关 / 分布式,,Geometrically Constrained Decentralized Independent Vector Analysis for Distributed Microphone Arrays,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/chen26h_interspeech.html,是
 与阵列几何无关 / 分布式,,Towards Array-Invariant Speech Enhancement via Geometry-Aware Dynamic Convolution,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/liu26d_interspeech.html,是
 与阵列几何无关 / 分布式,,An All-neural Distributed Filtering Algorithm for Speech Extraction in Wireless Acoustic Sensor Networks,Interspeech 2026,https://www.isca-archive.org/interspeech_2026/wang26l_interspeech.html,否
+与阵列几何无关 / 分布式,,UniArray: Unified Spectral-Spatial Modeling for Array-Geometry-Agnostic Speech Separation,SPL 2025,https://doi.org/10.1109/lsp.2025.3562949,是
+与阵列几何无关 / 分布式,,Extended Node-Specific Distributed Generalized Sidelobe Canceler for Outdoor Wireless Acoustic Sensor Networks,SPL 2025,https://doi.org/10.1109/lsp.2025.3644315,否
+与阵列几何无关 / 分布式,,Subnetwork-Specific Distributed Speech Enhancement for Multiple Sources Using Acoustic Sensor Networks,SPL 2026,https://doi.org/10.1109/lsp.2026.3731099,否
+与阵列几何无关 / 分布式,,Smoothed Frame-Level SINR and Its Estimation for Sensor Selection in Distributed Acoustic Sensor Networks,TASLP 2024,https://doi.org/10.1109/taslp.2024.3477277,否
+与阵列几何无关 / 分布式,,Node-Specific Distributed Generalized Sidelobe Canceler,TASLP 2024,https://doi.org/10.1109/taslp.2024.3513833,否
+与阵列几何无关 / 分布式,,Diffusion-Based Distributed Multi-Frame Kalman Filtering With Speech Distortionless Constraint for Speech Enhancement,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3543970,否
 与阵列几何无关 / 分布式,,An Approach to Microphone Array Geometry Transform,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3539025,否
 与阵列几何无关 / 分布式,,PEVD-Based Speech Enhancement in Wireless Acoustic Sensor Networks,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3552893,否
 与阵列几何无关 / 分布式,,Maximizing Predicted Signal-to-Distortion Ratio: A New Microphone Selection Criterion for Beamforming in Acoustic Sensor Networks,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3574841,否
-与阵列几何无关 / 分布式,,Diffusion-Based Distributed Multi-Frame Kalman Filtering With Speech Distortionless Constraint for Speech Enhancement,TASLP 2025,https://doi.org/10.1109/taslpro.2025.3543970,否
 与阵列几何无关 / 分布式,,Distributed Multichannel Wiener Filtering for Wireless Acoustic Sensor Networks,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3727933,是
 与阵列几何无关 / 分布式,,A Collaborative Microphone Clustering Framework for Multi-Task Distributed Microphone Arrays,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3700021,否
+与阵列几何无关 / 分布式,,Bayesian Distributed Speech Enhancement With Adaptive Stein Variational Gradient Descent for Non-Ideal Wireless Acoustic Sensor Networks,TASLP 2026,https://doi.org/10.1109/taslpro.2026.3739132,否
 与阵列几何无关 / 分布式,,Distributed Asynchronous Device Speech Enhancement via Windowed Cross-Attention,WASPAA 2025,https://doi.org/10.1109/waspaa66052.2025.11230972,是
