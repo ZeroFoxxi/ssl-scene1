@@ -2,7 +2,9 @@
 精读,数量,是,EUSIPCO 2024,Unsupervised Training of Neural Network-Based Virtual Microphone Estimator,https://doi.org/10.23919/eusipco63174.2024.10715335
 精读,形态,,EUSIPCO 2025,Robust Differential Beamformers for Linear Superarrays with Non-Uniformly Oriented Directional Microphones,https://doi.org/10.23919/eusipco63237.2025.11226698
 精读,形态,,ICASSP 2024,Array Geometry Optimization for Region-of-Interest Near-Field Beamforming,https://doi.org/10.1109/icassp48485.2024.10446604
+精读,方向,是,ICASSP 2024,Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer,https://doi.org/10.1109/icassp48485.2024.10447074
 精读,数量,,ICASSP 2025,Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario,https://doi.org/10.1109/icassp49660.2025.10889345
+精读,方向,是,ICASSP 2025,SoundTRC: DNN-based Acoustic Target Region Control,https://doi.org/10.1109/icassp49660.2025.10890422
 精读,数量,是,ICASSP 2026,Flexio: Flexible Single- and Multi-Channel Speech Separation and Enhancement,https://doi.org/10.1109/icassp55912.2026.11462393
 精读,形态,,ICASSP 2026,Sequential and Simultaneous Optimization of Microphone Array Geometry and Region-of-Interest Beamforming,https://doi.org/10.1109/icassp55912.2026.11461491
 精读,方向,,ICASSP 2026,Online Neural Fusion of Distortionless Differential Beamformers for Robust Speech Enhancement,https://doi.org/10.1109/icassp55912.2026.11464126
@@ -11,6 +13,7 @@
 精读,形态,是,IWAENC 2024,Greedy Design of Circular Concentric Arrays for Broadband MVDR,https://doi.org/10.1109/iwaenc61483.2024.10694147
 精读,方向,,IWAENC 2026,Flexible Multi-Channel Target Speaker Extraction Using Geometry-Conditioned Spatially Selective Non-Linear Filters,https://doi.org/10.1109/iwaenc71538.2026.11798110
 精读,数量,,IWAENC 2026,Dual-Microphone Steerable High-Order Neural Differential Beamformer,https://doi.org/10.1109/iwaenc71538.2026.11798011
+精读,形态,,IWAENC 2026,Circular Differential Beamformer Fusion with Target DOA Estimation for Robust Speech Enhancement,https://doi.org/10.1109/iwaenc71538.2026.11798033
 精读,方向,是,Interspeech 2024,ASoBO: Attentive Beamformer Selection for Distant Speaker Diarization in Meetings,https://www.isca-archive.org/interspeech_2024/mariotte24_interspeech.html
 精读,方向,是,Interspeech 2024,Array Geometry-Robust Attention-Based Neural Beamformer for Moving Speakers,https://www.isca-archive.org/interspeech_2024/tammen24_interspeech.html
 精读,方向,是,Interspeech 2025,Exploring Efficient Directional and Distance Cues for Regional Speech Separation,https://www.isca-archive.org/interspeech_2025/jiang25_interspeech.html
@@ -19,7 +22,9 @@
 精读,数量,,Interspeech 2026,Spatial-Magnifier: Spatial upsampling for multichannel speech enhancement,https://www.isca-archive.org/interspeech_2026/lee26k_interspeech.html
 精读,数量,,JASA 2026,Neural directional filtering using a compact microphone array,https://doi.org/10.1121/10.0047250
 精读,数量,,SPL 2025,Inference-Adaptive Steering of Neural Networks for Real-Time Area-Based Sound Source Separation,https://doi.org/10.1109/lsp.2025.3543454
+精读,形态,,SPL 2025,Robust Fusion of Differential Beamformers for Speech Enhancement in Dynamic Interference Conditions,https://doi.org/10.1109/lsp.2025.3612336
 精读,数量,,SPL 2025,UniArray: Unified Spectral-Spatial Modeling for Array-Geometry-Agnostic Speech Separation,https://doi.org/10.1109/lsp.2025.3562949
+精读,形态,,SPL 2026,Revisiting Steering Limitations of LCMV Beamforming for Circular Microphone Arrays and a Mainlobe-Controlled Solution,https://doi.org/10.1109/lsp.2026.3703642
 精读,形态,是,TASLP 2024,Robust Beamforming for Multispeaker Audio Conferencing Under DOA Uncertainty,https://doi.org/10.1109/taslp.2024.3512358
 精读,形态,,TASLP 2024,Constant Elevation-Beamwidth Beamforming With Concentric Ring Arrays,https://doi.org/10.1109/taslp.2024.3365390
 精读,形态,,TASLP 2025,STFT-Domain Least-Distortion Region-of-Interest Beamforming,https://doi.org/10.1109/taslpro.2025.3580986
@@ -41,25 +46,20 @@
 浏览,方向,,TASLP 2026,Autoregressive Guidance of Deep Spatially Selective Filters Using Bayesian Tracking for Efficient Extraction of Moving Speakers,https://doi.org/10.1109/taslpro.2026.3739144
 未读-闭源,形态,,ICASSP 2024,Beamforming Through Online Convex Combination of Differential Beamformers,https://doi.org/10.1109/icassp48485.2024.10447989
 未读-闭源,形态,,ICASSP 2024,On the Design of Planar Differential Microphone Arrays with Specified Beamwidth or Sidelobe Level,https://doi.org/10.1109/icassp48485.2024.10446803
-未读-闭源,方向,是,ICASSP 2024,Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer,https://doi.org/10.1109/icassp48485.2024.10447074
 未读-闭源,形态,,ICASSP 2025,Design of Robust Differential Beamformers with Microphone Arrays of Arbitrary Planar Geometry,https://doi.org/10.1109/icassp49660.2025.10888941
 未读-闭源,形态,,ICASSP 2025,Design and Optimization of Superdirective Beamforming and Post-Filtering for Speech Enhancement,https://doi.org/10.1109/icassp49660.2025.10890758
 未读-闭源,形态,,ICASSP 2025,Data-Driven White Noise Gain Constrained Robust Superdirective Beamformer for Speech Enhancement,https://doi.org/10.1109/icassp49660.2025.10889723
-未读-闭源,方向,是,ICASSP 2025,SoundTRC: DNN-based Acoustic Target Region Control,https://doi.org/10.1109/icassp49660.2025.10890422
 未读-闭源,数量,,ICASSP 2025,Enhancing Multi-Channel Speech with Limited Microphones via Spherical Harmonic Transform,https://doi.org/10.1109/icassp49660.2025.10890442
 未读-闭源,形态,,ICASSP 2025,On the Design of Low-Rank Differential Beamformers with Nonuniform Linear Microphone Arrays,https://doi.org/10.1109/icassp49660.2025.10889353
 未读-闭源,形态,,ICASSP 2026,An Analysis on the Influence of Array Element Directivity on the Performance of Differential Beamformers,https://doi.org/10.1109/icassp55912.2026.11462030
 未读-闭源,形态,,IWAENC 2024,On Limitations and Improvement of Differential Beam Forming Via Quadratic Eigenvalue Optimization,https://doi.org/10.1109/iwaenc61483.2024.10694530
 未读-闭源,形态,,IWAENC 2026,FRISCCAN: Frequency- and Rotationally-Invariant Sparse Concentric Circular Array Design via Neural Networks,https://doi.org/10.1109/iwaenc71538.2026.11798058
 未读-闭源,数量,,IWAENC 2026,Does Fewer Mean Worse? Noise Suppression with Four Microphones via Spectral Image Inpainting,https://doi.org/10.1109/iwaenc71538.2026.11798074
-未读-闭源,形态,,IWAENC 2026,Circular Differential Beamformer Fusion with Target DOA Estimation for Robust Speech Enhancement,https://doi.org/10.1109/iwaenc71538.2026.11798033
 未读-闭源,形态,,JASA 2024,Microphone array based on tangent line method,https://doi.org/10.1121/10.0024344
 未读-闭源,形态,,JASA 2025,Circular array based on the tangent line method,https://doi.org/10.1121/10.0041872
 未读-闭源,形态,,SPL 2024,On the Design of Robust Differential Beamformers From the Beampattern Error Perspective,https://doi.org/10.1109/lsp.2024.3465894
 未读-闭源,形态,,SPL 2025,MPPCAD: Minimum Power Pattern Constrained Adaptive Differential Beamforming,https://doi.org/10.1109/lsp.2025.3560596
-未读-闭源,形态,,SPL 2025,Robust Fusion of Differential Beamformers for Speech Enhancement in Dynamic Interference Conditions,https://doi.org/10.1109/lsp.2025.3612336
 未读-闭源,方向,,SPL 2025,DPARNet-RSE: Toward Angular Region-Customizable Speech Extraction,https://doi.org/10.1109/lsp.2025.3613271
-未读-闭源,形态,,SPL 2026,Revisiting Steering Limitations of LCMV Beamforming for Circular Microphone Arrays and a Mainlobe-Controlled Solution,https://doi.org/10.1109/lsp.2026.3703642
 未读-闭源,形态,,SPL 2026,Differential Beamforming With Planar Arrays of Arbitrary-Order Directional Elements,https://doi.org/10.1109/lsp.2026.3722155
 未读-闭源,形态,,TASLP 2024,Design of Fully Steerable Differential Beamformers With Linear Superarrays,https://doi.org/10.1109/taslp.2024.3407513
 未读-闭源,形态,,TASLP 2024,Theoretical Analysis of Maclaurin Expansion Based Linear Differential Microphone Arrays and Improved Solutions,https://doi.org/10.1109/taslp.2024.3439994
