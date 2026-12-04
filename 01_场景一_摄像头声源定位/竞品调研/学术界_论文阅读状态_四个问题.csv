@@ -1,4 +1,6 @@
 ﻿阅读状态,核心问题（空=相关度较低）,会议场景,会议/期刊,标题,链接
+精读,数量,是,EUSIPCO 2024,Unsupervised Training of Neural Network-Based Virtual Microphone Estimator,https://doi.org/10.23919/eusipco63174.2024.10715335
+精读,形态,,EUSIPCO 2025,Robust Differential Beamformers for Linear Superarrays with Non-Uniformly Oriented Directional Microphones,https://doi.org/10.23919/eusipco63237.2025.11226698
 精读,形态,,ICASSP 2024,Array Geometry Optimization for Region-of-Interest Near-Field Beamforming,https://doi.org/10.1109/icassp48485.2024.10446604
 精读,数量,,ICASSP 2025,Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario,https://doi.org/10.1109/icassp49660.2025.10889345
 精读,数量,是,ICASSP 2026,Flexio: Flexible Single- and Multi-Channel Speech Separation and Enhancement,https://doi.org/10.1109/icassp55912.2026.11462393
@@ -37,8 +39,6 @@
 浏览,形态,,TASLP 2025,Neural Optimisation of Fixed Beamformers With Flexible Geometric Constraints,https://doi.org/10.1109/taslpro.2025.3533372
 浏览,形态,,TASLP 2025,A Finite Difference Framework for Differential Beamforming With Planar Microphone Arrays,https://doi.org/10.1109/taslpro.2025.3604660
 浏览,方向,,TASLP 2026,Autoregressive Guidance of Deep Spatially Selective Filters Using Bayesian Tracking for Efficient Extraction of Moving Speakers,https://doi.org/10.1109/taslpro.2026.3739144
-未读-闭源,数量,是,EUSIPCO 2024,Unsupervised Training of Neural Network-Based Virtual Microphone Estimator,https://doi.org/10.23919/eusipco63174.2024.10715335
-未读-闭源,形态,,EUSIPCO 2025,Robust Differential Beamformers for Linear Superarrays with Non-Uniformly Oriented Directional Microphones,https://doi.org/10.23919/eusipco63237.2025.11226698
 未读-闭源,形态,,ICASSP 2024,Beamforming Through Online Convex Combination of Differential Beamformers,https://doi.org/10.1109/icassp48485.2024.10447989
 未读-闭源,形态,,ICASSP 2024,On the Design of Planar Differential Microphone Arrays with Specified Beamwidth or Sidelobe Level,https://doi.org/10.1109/icassp48485.2024.10446803
 未读-闭源,方向,是,ICASSP 2024,Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer,https://doi.org/10.1109/icassp48485.2024.10447074
