@@ -325,7 +325,10 @@ function body(kicker, headline, source) {
   const JSZip = require("jszip");
   const z = await JSZip.loadAsync(buf);
   for (const n of Object.keys(z.files)) {
-    if (/\.xml$/.test(n)) z.file(n, (await z.file(n).async("string")).replace(/lang="en-US"/g, 'lang="zh-CN"'));
+    if (!/\.xml$/.test(n)) continue;
+    let x = (await z.file(n).async("string")).replace(/lang="en-US"/g, 'lang="zh-CN"');
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(n)) x = x.replace(/typeface="Arial"/g, 'typeface="Microsoft YaHei"');
+    z.file(n, x);
   }
   require("fs").writeFileSync(OUT, await z.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   console.log("saved " + OUT);
