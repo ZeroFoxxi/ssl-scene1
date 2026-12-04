@@ -1,366 +1,526 @@
-// 会议中屏麦克风阵列：学术界主流方法与我们的做法（mentor 12-03：主流方法是哪些、怎么摆放、我们该怎么做；PPT 少字多图）。
+// 会议中屏麦克风阵列：学术界主流方法与我们的选择（mentor 12-03：主流方法是哪些、怎么摆放、我们该怎么做；PPT 少字多图）。
 // 数字来源：01_场景一_摄像头声源定位/竞品调研/学术界_麦克风阵列与波束主流方法.md（第 6 节统计、第 7 节全文精读）
 //   与 01_场景一_摄像头声源定位/方案选型/会议中屏麦克风阵列与波束.pptx（我们的房间仿真）。
-// 颜色含义：经典方法 深蓝 134074；含神经网络 青绿 2A9D8F；我们的仿真 橙 E07B39；文献 灰 8C96A3；风险 红 C0392B。
-// 运行：node _build/build_academic_deck.js
+// 颜色含义：经典方法 深蓝 134074；含神经网络 青绿 2A9D8F；我们 / 推荐 橙 E07B39；风险 红 C0392B；文献中性 灰。
+// 运行：NODE_PATH=<含 pptxgenjs jszip react react-dom react-icons sharp 的 node_modules> node _build/build_academic_deck.js
 const path = require("path");
-const fs = require("fs");
-const S = require("./deck_style")("会议中屏麦克风阵列：学术界主流方法");
-const { p, C, T, cell, bold, ctr, table, newSlide, key, para, hbars, save } = S;
-const REPO = path.join(__dirname, "..");
-const OUT = path.join(process.env.OUT_DIR || path.join(REPO, "01_场景一_摄像头声源定位", "竞品调研"), "会议中屏麦克风阵列_学术界主流方法.pptx");
-const AB = (n) => path.join(REPO, "figures", "array_bf", n);
-const pngRatio = (f) => { const b = fs.readFileSync(f); return b.readUInt32BE(20) / b.readUInt32BE(16); };
-const img = (s, f, x, y, w) => s.addImage({ path: f, x, y, w, h: w * pngRatio(f) });
-const icon = (s, name, x, y, w) => s.addImage({ path: AB(`icon_${name}.png`), x, y, w, h: w });
-const K = { classic: "134074", neural: "2A9D8F", neuralLt: "7CC6BC", ours: "E07B39", lit: "8C96A3", red: "C0392B", pale: "EAF2F8", white: "FFFFFF" };
-const NOTE_SRC = "来源与推导见笔记《学术界_麦克风阵列与波束主流方法.md》（同目录）";
+const pptxgen = require("pptxgenjs");
+const React = require("react");
+const RDS = require("react-dom/server");
+const sharp = require("sharp");
+const Md = require("react-icons/md");
 
-// 圆角卡片
-function card(s, x, y, w, h, o) {
+const OUT = path.join(__dirname, "..", "01_场景一_摄像头声源定位", "竞品调研", "会议中屏麦克风阵列_学术界主流方法.pptx");
+const F = "Microsoft YaHei";
+const K = {
+  dark: "0B2545", ink: "1B2A3A", mute: "6B7785", faint: "A3ADB8", hair: "DDE2E8", bg: "FFFFFF", soft: "F4F6F9",
+  classic: "134074", classicLt: "8DA9C4", neural: "2A9D8F", ours: "E07B39", oursLt: "FDF0E6", oursMid: "F3C5A2", risk: "C0392B", pale: "EAF2F8",
+};
+const W = 13.333, X0 = 0.7, CW = W - 2 * X0;
+
+const p = new pptxgen();
+p.layout = "LAYOUT_WIDE";
+p.title = "会议室中屏麦克风阵列：学术界主流方法";
+
+// ───────── 基础工具
+const T = (s, text, o) => s.addText(text, Object.assign({ fontFace: F, lang: "zh-CN", fontSize: 12, color: K.ink, margin: 0, valign: "top", isTextBox: true }, o));
+const R = (s, x, y, w, h, fill, o) => s.addShape(p.shapes.RECTANGLE, Object.assign({ x, y, w, h, fill: { color: fill }, line: { type: "none" } }, o || {}));
+const RR = (s, x, y, w, h, fill, o) => s.addShape(p.shapes.ROUNDED_RECTANGLE, Object.assign({ x, y, w, h, rectRadius: 0.08, fill: { color: fill }, line: { type: "none" } }, o || {}));
+const L = (s, x1, y1, x2, y2, color, wd) => s.addShape(p.shapes.LINE, { x: x1, y: y1, w: x2 - x1, h: y2 - y1, line: { color, width: wd || 0.75 } });
+const dot = (s, cx, cy, d, color) => s.addShape(p.shapes.OVAL, { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fill: { color }, line: { type: "none" } });
+const ring = (s, cx, cy, r, color) => s.addShape(p.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { type: "none" }, line: { color, width: 1, dashType: "dash" } });
+// 富文本：[[文字, {b, c}], ...]
+const RT = (s, arr, o) => s.addText(arr.map(([t, q]) => ({ text: t, options: Object.assign({ fontFace: F, lang: "zh-CN" }, q && q.b ? { bold: true } : {}, q && q.c ? { color: q.c } : {}) })),
+  Object.assign({ fontFace: F, lang: "zh-CN", fontSize: 12, color: K.ink, margin: 0, valign: "top", isTextBox: true }, o));
+
+// 圆阵符号：n 个麦克风均布在半径 r 的圆上
+function glyph(s, cx, cy, r, n, color, o) {
   o = o || {};
-  s.addShape(p.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: o.fill || K.white }, line: { color: o.line || "D9D9D9", width: o.lw || 0.75 } });
-}
-// 小标签（文献 / 我们仿真 / 判断）
-function chip(s, text, x, y, color, w) {
-  w = w || 0.95;
-  s.addShape(p.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.26, rectRadius: 0.06, fill: { color }, line: { type: "none" } });
-  T(s, text, { x, y, w, h: 0.26, fontSize: 9.5, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-}
-// 圆形编号
-function num(s, n, x, y, color, d) {
-  d = d || 0.42;
-  s.addShape(p.shapes.OVAL, { x, y, w: d, h: d, fill: { color: color || C.navy }, line: { type: "none" } });
-  T(s, String(n), { x, y, w: d, h: d, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-}
-// 带强调数字的一行：[{text, b?, c?}]
-const runs = (arr, o) => arr.map((r, i) => ({ text: r.text, options: Object.assign({ bold: !!r.b, color: r.c || C.ink, breakLine: !!r.br && i < arr.length - 1 }, o || {}) }));
-function rich(s, arr, x, y, w, h, o) {
-  s.addText(runs(arr), Object.assign({ x, y, w, h, fontFace: S.F, lang: "zh-CN", fontSize: 12, color: C.ink, valign: "top", margin: 0, isTextBox: true, paraSpaceAfter: 4 }, o || {}));
+  ring(s, cx, cy, r, o.ringColor || K.faint);
+  const d = o.d || 0.1;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI / 2 + (2 * Math.PI * i) / n;
+    dot(s, cx + r * Math.cos(a), cy - r * Math.sin(a), d, color);
+  }
+  if (o.center) dot(s, cx, cy, d, color);
 }
 
-// ───────── 1 封面
-{
-  const s = p.addSlide({ masterName: "COVER" });
-  T(s, "会议中屏麦克风阵列：学术界主流方法", { x: 0.9, y: 2.1, w: 11.5, h: 0.8, fontSize: 32, bold: true, color: C.navy, valign: "middle" });
-  T(s, "主流方法是哪些 · 学术界怎么摆放 · 我们该怎么做（2 / 4 / 6 麦，结合波束方向）", { x: 0.9, y: 2.95, w: 11.5, h: 0.5, fontSize: 17, color: C.gray, valign: "middle" });
-  s.addShape(p.shapes.LINE, { x: 0.9, y: 3.65, w: 11.5, h: 0, line: { color: C.navy, width: 1 } });
-  T(s, "2026 年 12 月", { x: 0.9, y: 3.8, w: 4, h: 0.4, fontSize: 13, color: C.light, valign: "middle" });
-  ["tv_134074", "videocam_134074", "mic_2A9D8F", "record_voice_over_134074"].forEach((n, i) => icon(s, n, 0.9 + i * 0.75, 4.7, 0.5));
+// 波束瓣：从 (ox, oy) 指向 phi 度（90° = 朝房间），半宽 half 度，长 len 英寸
+function lobe(s, ox, oy, len, phi, half, color, transp) {
+  const pts = [];
+  const N = 36;
+  for (let k = 0; k <= N; k++) {
+    const d = -half + (2 * half * k) / N;
+    const r = len * Math.pow(Math.cos((Math.PI / 2) * (d / half)), 1.6);
+    const th = ((phi + d) * Math.PI) / 180;
+    pts.push([ox + r * Math.cos(th), oy - r * Math.sin(th)]);
+  }
+  pts.push([ox, oy]);
+  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x || 0.01, h = Math.max(...ys) - y || 0.01;
+  s.addShape(p.shapes.CUSTOM_GEOMETRY, {
+    x, y, w, h,
+    points: pts.map(([px, py]) => ({ x: px - x, y: py - y })).concat([{ close: true }]),
+    fill: { color, transparency: transp || 0 }, line: { type: "none" },
+  });
 }
 
-// ───────── 2 一页结论
+// 图标（react-icons → PNG）
+const iconCache = {};
+async function icon(name, color) {
+  const key = name + color;
+  if (!iconCache[key]) {
+    const svg = RDS.renderToStaticMarkup(React.createElement(Md[name], { color: "#" + color, size: 256 }));
+    iconCache[key] = "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
+  }
+  return iconCache[key];
+}
+async function ic(s, name, color, x, y, d) { s.addImage({ data: await icon(name, color), x, y, w: d, h: d }); }
+async function icCircle(s, name, bg, cx, cy, d) { dot(s, cx, cy, d, bg); await ic(s, name, "FFFFFF", cx - d * 0.3, cy - d * 0.3, d * 0.6); }
+
+// 表格（按 mentor 调研 PPT：表头 #134074 白字加粗，正文 #EAF2F8 与白色交替，颜色逐格写死）
+function table(s, rows, x, y, colW, rowH, fs, center) {
+  const B = { type: "solid", pt: 0.75, color: "FFFFFF" };
+  const data = rows.map((r, i) => r.map((c, j) => ({ text: c, options: {
+    fontFace: F, lang: "zh-CN", fontSize: fs, valign: "middle", margin: [0.03, 0.08, 0.03, 0.08], border: [B, B, B, B],
+    align: center && j > 0 ? "center" : "left",
+    color: i === 0 ? "FFFFFF" : K.ink, bold: i === 0, fill: { color: i === 0 ? "134074" : (i % 2 ? "EAF2F8" : "FFFFFF") },
+  } })));
+  s.addTable(data, { x, y, colW, rowH, autoPage: false });
+}
+
+// ───────── 正文页版式：小标签 + 一句结论（加粗大字）+ 页脚来源
+let pageNo = 0;
+function body(kicker, headline, source) {
+  const s = p.addSlide();
+  pageNo += 1;
+  s.background = { color: K.bg };
+  R(s, X0, 0.5, 0.3, 0.05, K.ours);
+  T(s, kicker, { x: X0 + 0.42, y: 0.38, w: 8, h: 0.28, fontSize: 11, bold: true, color: K.ours, charSpacing: 1, valign: "middle" });
+  T(s, headline, { x: X0, y: 0.78, w: CW, h: 0.95, fontSize: 23, bold: true, color: K.dark });
+  L(s, X0, 6.9, W - X0, 6.9, K.hair);
+  if (source) T(s, source, { x: X0, y: 6.97, w: CW - 0.7, h: 0.45, fontSize: 8.5, color: K.mute });
+  T(s, String(pageNo), { x: W - X0 - 0.5, y: 6.97, w: 0.5, h: 0.25, fontSize: 9, color: K.mute, align: "right" });
+  return s;
+}
+
+(async () => {
+// ═════════ 1 封面
 {
-  const s = newSlide("结论：主流方法、怎么摆、我们怎么做",
-    "文献：2024–2026 年 9 个会议 / 期刊全量统计 + 34 篇核心论文全文；我们：房间仿真（120 个会议室，含麦克风误差），见《会议中屏麦克风阵列与波束》");
-  key(s, "我们的方案与学术主流一致；“中屏上怎么摆”学术界没有现成答案，靠我们的仿真；还差两项验证");
+  const s = p.addSlide();
+  pageNo += 1;
+  s.background = { color: K.dark };
+  const ox = 9.75, oy = 6.15;
+  [[30, 80, 3.0], [60, 72, 3.5], [120, 72, 3.5], [150, 80, 3.0]].forEach(([phi, tr, ln]) => lobe(s, ox, oy, ln, phi, 17, K.classicLt, tr));
+  lobe(s, ox, oy, 4.7, 90, 17, K.ours, 10);
+  L(s, 6.6, 6.55, 12.9, 6.55, "3E5C7E", 2);
+  glyph(s, ox, oy, 0.22, 6, "FFFFFF", { ringColor: "5E7A99", d: 0.09 });
+  T(s, "前墙 / 屏幕", { x: 11.4, y: 6.62, w: 1.5, h: 0.25, fontSize: 9, color: K.classicLt, align: "right" });
+
+  R(s, 0.8, 1.75, 0.45, 0.06, K.ours);
+  T(s, "场景一 · 声源定位与波束成形", { x: 0.8, y: 1.98, w: 7, h: 0.35, fontSize: 13, color: "CADCFC" });
+  T(s, "会议室中屏麦克风阵列", { x: 0.8, y: 2.45, w: 7.5, h: 0.9, fontSize: 40, bold: true, color: "FFFFFF" });
+  T(s, "学术界主流方法与我们的选择", { x: 0.8, y: 3.38, w: 7.5, h: 0.6, fontSize: 24, color: "CADCFC" });
+  let tx = 0.8;
+  ["主流方法", "摆放方式", "2 / 4 / 6 麦", "波束方向"].forEach((t) => {
+    const w = 0.4 + [...t].reduce((a, ch) => a + (/[\x00-\x7F]/.test(ch) ? (ch === " " ? 0.05 : 0.1) : 0.17), 0);
+    RR(s, tx, 4.4, w, 0.4, "17365D");
+    T(s, t, { x: tx, y: 4.4, w, h: 0.4, fontSize: 12, color: "FFFFFF", align: "center", valign: "middle" });
+    tx += w + 0.15;
+  });
+  T(s, "2026 年 12 月", { x: 0.8, y: 6.45, w: 3, h: 0.3, fontSize: 12, color: K.classicLt });
+}
+
+// ═════════ 2 结论
+{
+  const s = body("结论", "方案与学术主流一致；中屏上怎么摆，学术界没有现成答案，靠我们的仿真",
+    "文献：9 个会议 / 期刊 2024–2026 年全量统计 + 34 篇核心论文全文精读；仿真：120 个会议室房间仿真（麦克风误差 1 dB / 5°），见《会议中屏麦克风阵列与波束》第 8–11 页");
   const cols = [
-    { n: 1, q: "主流方法是哪些", ic: "record_voice_over_134074", lines: [
-      [{ text: "论文数量：", b: true }, { text: "含神经网络约 " }, { text: "六成", b: true, c: K.neural }, { text: "，经典约 " }, { text: "四成", b: true, c: K.classic }],
-      [{ text: "落地与会议：", b: true }, { text: "会议阵列构型研究、会议评测（CHiME-8 前三名）的前端仍是" }, { text: "经典波束", b: true, c: K.classic }],
-      [{ text: "波束方向：", b: true }, { text: "“一组固定波束 + 测向选择”是 2025–2026 年仍在发的主线" }],
-    ] },
-    { n: 2, q: "学术界怎么摆放", ic: "tv_134074", lines: [
-      [{ text: "会议数据集：", b: true }, { text: "都是" }, { text: "桌面中央 6–8 麦小圆阵", b: true }, { text: "，人围坐" }],
-      [{ text: "前墙 / 屏幕：", b: true }, { text: "353 篇相关论文中" }, { text: "没有一篇", b: true, c: K.red }, { text: "专门研究" }],
-      [{ text: "唯一靠墙实测：", b: true }, { text: "把墙面反射建进模型，指向性 " }, { text: "+0.5–1.5 dB", b: true }],
-    ] },
-    { n: 3, q: "我们该怎么做", ic: "videocam_134074", lines: [
-      [{ text: "方案：", b: true }, { text: "摄像头模组 " }, { text: "6 麦环形 + 5 个预设波束", b: true, c: K.ours }, { text: "按测向切换（与主流一致）" }],
-      [{ text: "麦数：", b: true }, { text: "6 麦为主、4 麦做低成本版；2 麦经典波束几乎没有增益" }],
-      [{ text: "待补：", b: true }, { text: "两人相隔 <90°", b: true, c: K.red }, { text: "、" }, { text: "前墙反射", b: true, c: K.red }, { text: " 两项仿真" }],
-    ] },
+    { q: "主流方法是哪些", big: "经典为主", c: K.classic, cap: "会议设备的前端",
+      pts: [[["论文数量：含神经网络 ", {}], ["60%", { b: true, c: K.neural }], ["、经典 ", {}], ["40%", { b: true, c: K.classic }]],
+            [["会议评测 CHiME-8 前三名的前端都是经典方法（GSS + MVDR）", {}]]] },
+    { q: "学术界怎么摆放", big: "0 篇", c: K.risk, cap: "353 篇中专门研究前墙 / 屏幕上阵列的",
+      pts: [[["会议数据集都是", {}], ["桌面中央 6–8 麦小圆阵", { b: true }]],
+            [["唯一靠墙实测：建模墙面反射后 +0.5–1.5 dB", {}]]] },
+    { q: "我们该怎么做", big: "+7.0 dB", c: K.ours, cap: "6 麦环形双讲拾音提升（仿真）",
+      pts: [[["摄像头模组 ", {}], ["6 麦环形", { b: true }], ["，4 麦做低成本版", {}]],
+            [["5 个预设波束按测向切换", { b: true }], ["，与学术主线一致", {}]]] },
   ];
+  const cw = 3.75, gap = 0.4;
   cols.forEach((c, i) => {
-    const x = 0.6 + i * 4.11, y = 1.75, w = 3.91, h = 4.15;
-    card(s, x, y, w, h);
-    num(s, c.n, x + 0.2, y + 0.22, C.navy);
-    T(s, c.q, { x: x + 0.75, y: y + 0.2, w: w - 1.5, h: 0.46, fontSize: 16, bold: true, color: C.navy, valign: "middle" });
-    icon(s, c.ic, x + w - 0.68, y + 0.2, 0.46);
-    s.addShape(p.shapes.LINE, { x: x + 0.2, y: y + 0.85, w: w - 0.4, h: 0, line: { color: "E3E3E3", width: 0.75 } });
-    c.lines.forEach((ln, j) => rich(s, ln, x + 0.25, y + 1.0 + j * 1.02, w - 0.5, 0.95, { fontSize: 12.5 }));
+    const x = X0 + i * (cw + gap), y = 2.0;
+    T(s, "0" + (i + 1), { x, y, w: 0.5, h: 0.35, fontSize: 14, bold: true, color: K.ours, valign: "middle" });
+    T(s, c.q, { x: x + 0.5, y, w: cw - 0.5, h: 0.35, fontSize: 15, bold: true, color: K.dark, valign: "middle" });
+    L(s, x, y + 0.5, x + cw, y + 0.5, K.hair);
+    T(s, c.big, { x, y: y + 0.68, w: cw, h: 0.85, fontSize: 40, bold: true, color: c.c, valign: "middle" });
+    T(s, c.cap, { x, y: y + 1.55, w: cw, h: 0.3, fontSize: 11, color: K.mute });
+    c.pts.forEach((pt, k) => {
+      const yy = y + 2.15 + k * 0.72;
+      dot(s, x + 0.06, yy + 0.12, 0.08, c.c);
+      RT(s, pt, { x: x + 0.24, y: yy, w: cw - 0.24, h: 0.62, fontSize: 12 });
+    });
   });
-  // 底部：研究范围一句
-  s.addShape(p.shapes.RECTANGLE, { x: 0.6, y: 6.08, w: 12.13, h: 0.58, fill: { color: K.pale }, line: { type: "none" } });
-  rich(s, [{ text: "怎么查的：", b: true, c: C.navy }, { text: "9 个会议 / 期刊 2024–2026 年全部 " }, { text: "22083", b: true }, { text: " 篇 → 阵列 / 波束相关 " }, { text: "353", b: true },
-    { text: " 篇 → 核心 " }, { text: "73", b: true }, { text: " 篇 → 全文精读 " }, { text: "34", b: true }, { text: " 篇；结论逐条对照我们的房间仿真（第 3 页）" }],
-    0.8, 6.08, 11.8, 0.58, { valign: "middle", fontSize: 12.5 });
+  RR(s, X0, 5.85, CW, 0.68, K.soft);
+  RT(s, [["还差两项验证：", { b: true, c: K.dark }], ["两人相隔 < 90° 时固定波束组的效果；前墙反射对测向与拾音的影响。另有三个问题需要讨论（第 8 页）", {}]],
+    { x: X0 + 0.25, y: 5.85, w: CW - 0.5, h: 0.68, fontSize: 12, valign: "middle" });
 }
 
-// ───────── 3 研究范围（漏斗）
+// ═════════ 3 调研范围
 {
-  const s = newSlide("研究范围：怎么查的",
-    "9 个会议 / 期刊：ICASSP、Interspeech、WASPAA、IWAENC、EUSIPCO、TASLP、SPL、JASA、JASA Express Letters；EUSIPCO 2026 论文集尚未收录；篇数核对与筛选规则见附录 A");
-  key(s, "全量筛查而不是抽样：近三年 22083 篇 → 精读 34 篇核心论文，每个数字都有出处");
-  const F = [
-    ["22083", "9 个会议 / 期刊 2024–2026 年全部论文", 1.0, "B7C7D8"],
-    ["353", "与麦克风阵列 / 波束相关（逐篇看摘要）", 0.82, "8DA9C4"],
-    ["160", "与形态、麦数、摆放、波束方向相关", 0.64, "5B8DB8"],
-    ["73", "人工挑出的核心论文", 0.47, "2E5C8A"],
-    ["34", "全文精读（另浏览 11 篇）", 0.32, K.classic],
+  const s = body("调研范围", "覆盖近三年 9 个会议 / 期刊的全部论文，从中精读 34 篇核心论文",
+    "篇数来自 OpenAlex、Crossref 与 ISCA 官方目录，逐会核对（ICASSP 2024 官方录用 2826 篇，本统计收到 2712 篇，96%）；EUSIPCO 2026 论文集尚未收录；筛选与复核见附录 A");
+  const steps = [
+    ["22083", "全部论文", "9 个会议 / 期刊\n2024–2026 年", 2.3, "C9D6E3", K.dark],
+    ["353", "阵列 / 波束相关", "关键词初筛后\n逐篇看摘要", 1.95, K.classicLt, "FFFFFF"],
+    ["160", "与四个问题相关", "形态、麦数\n摆放、波束方向", 1.7, "4F7CAC", "FFFFFF"],
+    ["73", "核心论文", "人工挑选", 1.45, "2E5C8A", "FFFFFF"],
+    ["34", "全文精读", "另浏览 11 篇", 1.25, K.classic, "FFFFFF"],
   ];
-  const cx = 2.75, W0 = 4.4, y0 = 1.8, rh = 0.78;
-  F.forEach(([n, t, f, col], i) => {
-    const w = W0 * f, y = y0 + i * (rh + 0.1);
-    s.addShape(p.shapes.RECTANGLE, { x: cx - w / 2, y, w, h: rh, fill: { color: col }, line: { type: "none" } });
-    T(s, n, { x: cx - w / 2, y, w, h: rh, fontSize: 22, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-    T(s, t, { x: cx + W0 / 2 + 0.15, y, w: 3.6, h: rh, fontSize: 12, color: C.ink, valign: "middle" });
+  const cy = 3.2, slot = CW / 5;
+  steps.forEach(([n, t, sub, d, fill, fc], i) => {
+    const cx = X0 + slot * i + slot / 2;
+    dot(s, cx, cy, d, fill);
+    T(s, n, { x: cx - d / 2, y: cy - 0.35, w: d, h: 0.7, fontSize: 28, bold: true, color: fc, align: "center", valign: "middle" });
+    T(s, t, { x: cx - slot / 2, y: 4.55, w: slot, h: 0.32, fontSize: 13, bold: true, color: K.dark, align: "center" });
+    T(s, sub, { x: cx - slot / 2, y: 4.9, w: slot, h: 0.5, fontSize: 10.5, color: K.mute, align: "center" });
+    if (i < 4) T(s, "›", { x: cx + slot / 2 - 0.2, y: cy - 0.3, w: 0.4, h: 0.6, fontSize: 28, color: K.faint, align: "center", valign: "middle" });
   });
-  // 右：怎么保证可靠
-  const R = [
-    ["全量，不只看 arXiv", "官方目录 + 两个文献库逐会核对；只看 arXiv 时经典方法只占 21%，全量是 40%，会明显高估神经网络"],
-    ["归类做了独立复核", "按固定规则自动再归一遍，“经典 / 含神经网络”两分一致 86%；不一致的 89 篇逐条复查"],
-    ["全文尽量拿全", "arXiv、作者主页、大学仓库取得全文；5 篇闭源论文用学校账号下载；未读的 28 篇核心论文按摘要都是差分 / 超指向设计推导"],
-  ];
-  const xr = 9.0;
-  card(s, xr - 0.15, 1.75, 3.88, 4.55, { fill: "FFFFFF" });
-  T(s, "怎么保证可靠", { x: xr, y: 1.85, w: 3.6, h: 0.4, fontSize: 14, bold: true, color: C.navy, valign: "middle" });
-  R.forEach(([h, d], i) => {
-    const y = 2.35 + i * 1.3;
-    num(s, i + 1, xr, y + 0.02, K.classic, 0.34);
-    T(s, h, { x: xr + 0.45, y, w: 3.1, h: 0.36, fontSize: 12.5, bold: true, valign: "middle" });
-    T(s, d, { x: xr + 0.45, y: y + 0.38, w: 3.15, h: 0.9, fontSize: 10.5, color: C.gray });
+  let vx = X0;
+  const vy = 5.72;
+  T(s, "覆盖", { x: vx, y: vy, w: 0.5, h: 0.34, fontSize: 10.5, color: K.mute, valign: "middle" });
+  vx += 0.55;
+  ["ICASSP", "Interspeech", "WASPAA", "IWAENC", "EUSIPCO", "IEEE/ACM TASLP", "IEEE SPL", "JASA", "JASA Express Letters"].forEach((v) => {
+    const w = 0.3 + v.length * 0.085;
+    RR(s, vx, vy, w, 0.34, K.pale);
+    T(s, v, { x: vx, y: vy, w, h: 0.34, fontSize: 10, color: K.classic, align: "center", valign: "middle" });
+    vx += w + 0.1;
   });
+  RT(s, [["分类经第二遍规则复核：“经典 / 含神经网络”两分一致 ", {}], ["86%", { b: true }], ["；只看 arXiv 会把经典方法的占比从 40% 低估到 21%", {}]],
+    { x: X0, y: 6.25, w: CW, h: 0.32, fontSize: 10.5, color: K.mute });
 }
 
-// ───────── 4 主流方法
+// ═════════ 4 主流方法
 {
-  const s = newSlide("主流方法是哪些",
-    "353 篇按主方法各归一类；括号内为有争议论文改归另一类后的范围；会议评测：NOTSOFAR-1 / CHiME-8 总结（Computer Speech & Language 2025）；归类复核见附录 A");
-  key(s, "论文数量上神经网络约六成；但面向会议的阵列构型研究和会议评测的前端，仍以经典波束为主");
+  const s = body("01  主流方法", "论文数量上神经网络约占六成，但会议设备的前端仍以经典波束为主",
+    "353 篇按主方法各归一类，有争议论文改归另一类后各类变动 ≤ 13 篇（附录 A）；会议评测：NOTSOFAR-1 / CHiME-8 总结（Computer Speech & Language 2025）；神经滤波算力：NDF（JASA 2026）14.1 G 次乘加 / s，我们阶段一约 26 M 次 / s（估算）");
+  [["40%", "经典方法  141 篇", K.classic], ["60%", "含神经网络  212 篇", K.neural]].forEach(([n, t, c], i) => {
+    const x = X0 + i * 2.6;
+    T(s, n, { x, y: 1.95, w: 2.4, h: 0.7, fontSize: 36, bold: true, color: c, valign: "middle" });
+    T(s, t, { x, y: 2.65, w: 2.4, h: 0.3, fontSize: 11, color: K.mute });
+  });
+  T(s, "2024–2026 年 353 篇相关论文 · 按主方法分类（篇）", { x: X0, y: 3.15, w: 7.2, h: 0.3, fontSize: 11, bold: true, color: K.ink });
+  const cats = ["经典自适应 / 盲分离（MVDR、GSS）", "固定 / 差分 / 区域波束设计", "全神经多通道（网络直接出语音）", "方向可控的神经空间滤波", "神经网络 + 线性波束", "与阵列几何无关 / 分布式"];
+  s.addChart(p.charts.BAR, [
+    { name: "经典", labels: cats, values: [85, 56, 0, 0, 0, 0] },
+    { name: "含神经网络", labels: cats, values: [0, 0, 73, 49, 45, 45] },
+  ], {
+    x: X0 - 0.1, y: 3.45, w: 7.45, h: 3.3, barDir: "bar", barGrouping: "stacked", barGapWidthPct: 55,
+    chartColors: [K.classic, K.neural], catAxisOrientation: "maxMin",
+    catAxisLabelFontFace: F, valAxisLabelFontFace: F, titleFontFace: F, legendFontFace: F, catAxisLabelFontSize: 11, catAxisLabelColor: K.ink, catAxisLineShow: false,
+    valAxisHidden: true, valAxisMaxVal: 90, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+    showValue: true, dataLabelPosition: "inEnd", dataLabelFontFace: F, dataLabelFontSize: 11, dataLabelColor: "FFFFFF", dataLabelFontBold: true,
+    dataLabelFormatCode: "0;;;", showLegend: false,
+  });
+  const xr = 8.45, wr = W - X0 - xr;
+  RR(s, xr, 1.95, wr, 4.75, K.soft);
+  T(s, "落到会议设备上", { x: xr + 0.3, y: 2.12, w: wr - 0.6, h: 0.35, fontSize: 14, bold: true, color: K.dark });
   const items = [
-    { name: "经典自适应 / 盲分离（MVDR、GSS 等）", value: 85, label: "85 篇（73–97）", color: K.classic },
-    { name: "固定 / 差分 / 区域波束设计", value: 56, label: "56 篇（43–64）", color: K.classic },
-    { name: "全神经多通道（网络直接出语音）", value: 73, label: "73 篇（65–75）", color: K.neural },
-    { name: "方向可控的神经空间滤波", value: 49, label: "49 篇（49–55）", color: K.neural },
-    { name: "神经网络 + 线性波束", value: 45, label: "45 篇（37–55）", color: K.neural },
-    { name: "与阵列几何无关 / 分布式", value: 45, label: "45 篇（43–49）", color: K.neuralLt },
+    ["MdGroups", K.classic, [["会议评测", { b: true }], ["（CHiME-8 / NOTSOFAR-1）前三名的前端都是 GSS + MVDR", {}]]],
+    ["MdBlurCircular", K.classic, [["会议阵列构型研究", { b: true }], ["（同心圆阵、稀疏圆弧阵、区域波束）都是经典固定波束设计", {}]]],
+    ["MdMemory", K.neural, [["神经可转向滤波", { b: true }], ["增长最快，但算力约为我们阶段一的 ", {}], ["500 倍", { b: true, c: K.risk }]]],
   ];
-  T(s, "2024–2026 年 353 篇相关论文，按方法分类", { x: 0.6, y: 1.72, w: 7.2, h: 0.32, fontSize: 12, bold: true, color: C.gray });
-  hbars(s, items, 0.6, 2.1, 7.3, 0.52, { nameW: 3.4, labW: 1.4, vmax: 95, fs: 11 });
-  // 图例
-  [["经典 141 篇（40%）", K.classic], ["含神经网络 212 篇（60%）", K.neural]].forEach(([t, c], i) => {
-    s.addShape(p.shapes.RECTANGLE, { x: 4.0 + i * 2.15, y: 5.38, w: 0.18, h: 0.18, fill: { color: c }, line: { type: "none" } });
-    T(s, t, { x: 4.24 + i * 2.15, y: 5.3, w: 1.95, h: 0.34, fontSize: 10.5, valign: "middle" });
-  });
-  T(s, "三年里含神经网络的占比：61% → 60% → 65%，增长缓慢", { x: 0.6, y: 5.75, w: 7.2, h: 0.3, fontSize: 10.5, color: C.gray });
-  // 右：但是
-  const xr = 8.25;
-  card(s, xr, 1.72, 4.48, 4.75);
-  T(s, "但和我们相关的部分仍是经典方法", { x: xr + 0.2, y: 1.82, w: 4.1, h: 0.4, fontSize: 13.5, bold: true, color: C.navy, valign: "middle" });
-  const pts = [
-    [{ text: "会议阵列构型", b: true }, { text: "（同心圆阵、稀疏圆阵、区域波束）基本都是" }, { text: "经典固定波束设计", b: true, c: K.classic }],
-    [{ text: "会议评测", b: true }, { text: "（NOTSOFAR-1 / CHiME-8）前三名的前端都是 " }, { text: "GSS", b: true, c: K.classic }, { text: "：先分段谁在说话，再按人做 MVDR" }],
-    [{ text: "神经网络增长最快的", b: true }, { text: "是“输入目标方向就能转向”的空间滤波，但计算量是我们阶段一的约 " }, { text: "500 倍", b: true, c: K.red }],
-  ];
-  pts.forEach((ln, i) => {
-    s.addShape(p.shapes.OVAL, { x: xr + 0.25, y: 2.42 + i * 1.08 + 0.08, w: 0.14, h: 0.14, fill: { color: i < 2 ? K.classic : K.neural }, line: { type: "none" } });
-    rich(s, ln, xr + 0.5, 2.38 + i * 1.08, 3.85, 1.0, { fontSize: 11.5 });
-  });
-  s.addShape(p.shapes.RECTANGLE, { x: xr + 0.2, y: 5.62, w: 4.08, h: 0.72, fill: { color: K.pale }, line: { type: "none" } });
-  rich(s, [{ text: "修正上次的说法：", b: true, c: C.navy }, { text: "“学术主流基本是神经网络”只对论文数量成立；落到会议设备，主流仍是经典波束 + 神经网络辅助" }],
-    xr + 0.3, 5.62, 3.9, 0.72, { fontSize: 10.5, valign: "middle" });
+  for (let i = 0; i < items.length; i++) {
+    const [nm, c, txt] = items[i];
+    const y = 2.68 + i * 1.02;
+    await icCircle(s, nm, c, xr + 0.55, y + 0.3, 0.5);
+    RT(s, txt, { x: xr + 0.95, y, w: wr - 1.2, h: 0.9, fontSize: 11.5 });
+  }
+  L(s, xr + 0.3, 5.8, xr + wr - 0.3, 5.8, K.hair);
+  RT(s, [["对 12-03 结论的补充：", { b: true, c: K.dark }], ["“主流是神经网络”只按论文数量成立；含神经网络的占比三年 61% → 60% → 65%，增长缓慢", {}]],
+    { x: xr + 0.3, y: 5.9, w: wr - 0.6, h: 0.72, fontSize: 10.5, color: K.mute });
 }
 
-// ───────── 5 学术界怎么摆放
+// ═════════ 5 摆放
 {
-  const s = newSlide("学术界怎么摆放",
-    "数据集：AMI、LibriCSS、DiPCo、NOTSOFAR-1、DICIT（LOCATA 文档）；靠墙实测：EUSIPCO 2018《Acoustic Beamforming in Front of a Reflective Plane》（8 麦，墙前 12 / 20 cm，混响 0.7 s）；我们：房间仿真 120 个会议室");
-  key(s, "学术界几乎只研究桌面中央的圆阵；中屏贴着前墙怎么摆，没有现成答案，要靠我们的仿真");
-  img(s, AB("fig_academic_arrays.png"), 0.6, 1.7, 12.1);
-  // 下方三块：学术事实 / 我们仿真
-  const y = 5.25, h = 1.5;
-  const blocks = [
-    { tag: "文献", col: K.lit, x: 0.6, w: 3.95, lines: [[{ text: "353 篇中 41 篇提到会议，" }, { text: "0 篇", b: true, c: K.red }, { text: "研究前墙 / 屏幕上的阵列摆放" }]] },
-    { tag: "文献", col: K.lit, x: 4.69, w: 3.95, lines: [[{ text: "阵列贴墙时，墙面反射与直达声一样强；把反射写进模型、现场标定后，指向性 " }, { text: "+0.5–1.5 dB", b: true }, { text: "（实测）" }]] },
-    { tag: "我们仿真", col: K.ours, x: 8.78, w: 3.95, lines: [[{ text: "摄像头模组 6 麦环形双讲拾音 " }, { text: "+7.0 dB", b: true, c: K.ours }, { text: "，下边框线阵 +1.0 dB；贴墙的 4 麦小环把前墙反射当成另一个声源" }]] },
+  const s = body("02  摆放方式", "学术界几乎只研究桌面中央的圆阵；中屏贴着前墙怎么摆，要靠我们的仿真",
+    "数据集：AMI、LibriCSS、DiPCo、NOTSOFAR-1、DICIT（LOCATA 文档）、Eigenmike（DCASE）、Project Denmark；靠墙实测：EUSIPCO 2018《Acoustic Beamforming in Front of a Reflective Plane》（8 麦，墙前 12 / 20 cm，混响 0.7 s）；我们：120 个会议室房间仿真");
+  const slot = CW / 6, gy = 2.75;
+  const lab = [
+    ["桌面圆阵", "AMI：8 麦，半径 10 cm"],
+    ["圆阵 + 圆心", "LibriCSS、DiPCo 等：6 + 1 麦"],
+    ["电视线阵", "DICIT：15 麦，孔径 2.24 m"],
+    ["球阵", "Eigenmike：32 麦，直径 8.4 cm"],
+    ["分布式", "手机、笔记本拼成阵列"],
+    ["中屏贴前墙", "我们的场景"],
   ];
-  blocks.forEach((b) => {
-    card(s, b.x, y, b.w, h);
-    chip(s, b.tag, b.x + 0.15, y + 0.13, b.col, b.tag.length > 2 ? 1.05 : 0.7);
-    rich(s, b.lines[0], b.x + 0.2, y + 0.5, b.w - 0.4, h - 0.55, { fontSize: 11.5 });
+  const cxs = lab.map((_, i) => X0 + slot * i + slot / 2);
+  RR(s, cxs[5] - slot / 2 + 0.06, 1.85, slot - 0.12, 2.9, K.oursLt);
+  const people = (cx) => { for (let k = 0; k < 6; k++) { const a = (2 * Math.PI * k) / 6 + 0.5; dot(s, cx + 0.72 * Math.cos(a), gy - 0.72 * Math.sin(a), 0.14, K.faint); } };
+  glyph(s, cxs[0], gy, 0.42, 8, K.classic); people(cxs[0]);
+  glyph(s, cxs[1], gy, 0.42, 6, K.classic, { center: true }); people(cxs[1]);
+  R(s, cxs[2] - 0.75, gy - 0.5, 1.5, 0.55, "E3EAF2", { line: { color: K.classicLt, width: 0.75 } });
+  [-0.68, -0.52, -0.36, -0.2, -0.12, -0.06, -0.02, 0.02, 0.06, 0.12, 0.2, 0.36, 0.52, 0.68].forEach((dx) => dot(s, cxs[2] + dx, gy + 0.16, 0.06, K.classic));
+  [-0.4, 0, 0.4].forEach((dx) => dot(s, cxs[2] + dx, gy + 0.65, 0.14, K.faint));
+  s.addShape(p.shapes.OVAL, { x: cxs[3] - 0.45, y: gy - 0.45, w: 0.9, h: 0.9, fill: { color: "E3EAF2" }, line: { color: K.classicLt, width: 0.75 } });
+  [[-0.18, -0.15], [0.18, -0.15], [-0.18, 0.18], [0.18, 0.18]].forEach(([dx, dy]) => dot(s, cxs[3] + dx, gy + dy, 0.1, K.classic));
+  RR(s, cxs[4] - 0.42, gy - 0.25, 0.84, 0.5, "E3EAF2", { line: { color: K.classicLt, width: 0.75 } });
+  [[-0.7, -0.45], [0, -0.62], [0.7, -0.45], [-0.72, 0.38], [0.72, 0.38], [0, 0.55]].forEach(([dx, dy]) => R(s, cxs[4] + dx - 0.06, gy + dy - 0.1, 0.12, 0.2, K.classic));
+  // 我们的场景：前墙 + 屏幕 + 模组环形 + 屏前的人
+  L(s, cxs[5] - 0.8, gy - 0.6, cxs[5] + 0.8, gy - 0.6, K.ours, 2.25);
+  R(s, cxs[5] - 0.62, gy - 0.58, 1.24, 0.12, K.oursMid);
+  glyph(s, cxs[5], gy - 0.22, 0.14, 6, K.ours, { ringColor: K.ours, d: 0.065 });
+  [-0.45, 0, 0.45].forEach((dx) => dot(s, cxs[5] + dx, gy + 0.55, 0.14, K.faint));
+  T(s, "前墙", { x: cxs[5] + 0.35, y: gy - 0.88, w: 0.5, h: 0.22, fontSize: 8.5, color: K.ours });
+  lab.forEach(([t, sub], i) => {
+    T(s, t, { x: cxs[i] - slot / 2, y: 3.75, w: slot, h: 0.3, fontSize: 12.5, bold: true, color: i === 5 ? K.ours : K.dark, align: "center" });
+    T(s, sub, { x: cxs[i] - slot / 2 + 0.03, y: 4.07, w: slot - 0.06, h: 0.5, fontSize: 9.5, color: K.mute, align: "center" });
+  });
+  T(s, "俯视示意，未按比例  ·  蓝点 = 麦克风，灰点 = 说话人", { x: X0, y: 4.88, w: 8, h: 0.25, fontSize: 9, color: K.faint });
+
+  const bw = (CW - 0.6) / 3, by = 5.28;
+  [{ big: "0 / 353", c: K.risk, t: "相关论文中专门研究前墙 / 屏幕上阵列摆放的篇数（41 篇涉及会议）" },
+   { big: "+0.5–1.5 dB", c: K.classic, t: "唯一靠墙实测：把墙面反射写进模型、现场标定后的指向性提升" }].forEach((b, i) => {
+    const x = X0 + i * (bw + 0.3);
+    L(s, x, by, x, by + 1.35, b.c, 2.5);
+    T(s, b.big, { x: x + 0.2, y: by, w: bw - 0.2, h: 0.6, fontSize: 26, bold: true, color: b.c, valign: "middle" });
+    T(s, b.t, { x: x + 0.2, y: by + 0.65, w: bw - 0.3, h: 0.7, fontSize: 11 });
+  });
+  const x3 = X0 + 2 * (bw + 0.3);
+  L(s, x3, by, x3, by + 1.35, K.ours, 2.5);
+  T(s, "我们仿真 · 双讲拾音提升", { x: x3 + 0.2, y: by, w: bw - 0.2, h: 0.3, fontSize: 11, bold: true, color: K.ours });
+  [["摄像头模组 6 麦环形", 7.0, K.ours], ["下边框 6 麦线阵", 1.0, K.oursMid]].forEach(([n, v, c], k) => {
+    const yy = by + 0.42 + k * 0.48, L0 = x3 + 1.95, maxW = bw - 2.85;
+    T(s, n, { x: x3 + 0.2, y: yy, w: 1.75, h: 0.36, fontSize: 10.5, valign: "middle" });
+    R(s, L0, yy + 0.06, (maxW * v) / 7.0, 0.24, c);
+    T(s, "+" + v.toFixed(1) + " dB", { x: L0 + (maxW * v) / 7.0 + 0.08, y: yy, w: 0.8, h: 0.36, fontSize: 11, bold: true, color: K.ours, valign: "middle" });
   });
 }
 
-// ───────── 6 2 / 4 / 6 麦（形态与聚焦）
+// ═════════ 6 2 / 4 / 6 麦
 {
-  const s = newSlide("2 / 4 / 6 麦：形态与聚焦",
-    "文献：2N+1 规则 arXiv 2602.23119；双麦 3 cm ICASSP 2025 CDUNet（输入 SNR 0 dB、一个干扰人）；Spatial-Magnifier Interspeech 2026（6 麦孔径 20 cm，输入 SNR −10–5 dB）；我们：房间仿真 120 个会议室，双讲、麦克风误差 1 dB / 5°");
-  key(s, "麦数决定能做几阶、能不能连续转向；波束宽窄主要看孔径。2 麦经典波束几乎没有增益");
-  const cols = [
-    { m: 2, head: "2 麦", form: "线 / 端射", order: "只能 0–1 阶，经典波束不聚焦",
-      lit: [{ text: "双麦 3 cm：PESQ 不处理 2.08，延迟求和 2.09；要靠神经网络才到 " }, { text: "2.50", b: true }],
-      ours: [{ text: "波束提升 " }, { text: "≤0.9 dB", b: true, c: K.ours }, { text: "，只能判断大致方向" }], col: K.lit },
-    { m: 4, head: "4 麦", form: "小环 / 线阵（波束较宽）", order: "环形可连续转向的最高 1 阶（心形）",
-      lit: [{ text: "4 麦小圆阵（半径 2 cm）分 3 个扇区各跑唤醒词，检出率 " }, { text: "+24%", b: true }],
-      ours: [{ text: "小环双讲 " }, { text: "+6.6 dB", b: true, c: K.ours }, { text: "；测向 67%，偏弱" }], col: "5B8DB8" },
-    { m: 6, head: "6 麦", form: "环形（聚焦中等）", order: "环形可连续转向的最高 2 阶",
-      lit: [{ text: "噪声大时 2 → 6 麦：SI-SDR " }, { text: "3.1 → 9.5 dB", b: true }, { text: "；噪声小时 2–8 麦几乎一样" }],
-      ours: [{ text: "环形双讲 " }, { text: "+7.0 dB", b: true, c: K.ours }, { text: "；测向 80%" }], col: K.classic },
+  const s = body("03  麦克风数量", "6 麦为主、4 麦做低成本版；2 麦的经典波束几乎没有增益",
+    "我们：120 个会议室房间仿真，麦克风误差 1 dB / 5°；2 麦为下边框 6 cm 线阵，4 / 6 麦为摄像头模组环形（半径 5 cm）；拾音 = 5 个预设波束按测向选、双讲（2 麦加稳健 MVDR 也 ≤ 0.9 dB）；计算量为估算。文献：2N+1 规则 arXiv 2602.23119；双麦 ICASSP 2025 CDUNet；4 麦扇区唤醒 ICASSP 2024；Spatial-Magnifier Interspeech 2026");
+  const lw = 2.55, cx0 = X0 + lw + 0.1, gap = 0.15, cw = (CW - lw - 0.1 - 2 * gap) / 3;
+  const colX = (i) => cx0 + i * (cw + gap);
+  RR(s, colX(2) - 0.05, 1.85, cw + 0.1, 4.95, K.oursLt);
+  [[2, "2 麦", "下边框线阵 6 cm"], [4, "4 麦", "模组小环 · 低成本版"], [6, "6 麦", "模组环形 · 主方案"]].forEach(([n, t, sub], i) => {
+    const mid = colX(i) + cw / 2;
+    if (n === 2) { L(s, mid - 0.35, 2.3, mid + 0.35, 2.3, K.faint); dot(s, mid - 0.18, 2.3, 0.12, K.classic); dot(s, mid + 0.18, 2.3, 0.12, K.classic); }
+    else glyph(s, mid, 2.3, 0.28, n, i === 2 ? K.ours : K.classic, { d: 0.11 });
+    T(s, t, { x: colX(i), y: 2.68, w: cw, h: 0.38, fontSize: 18, bold: true, color: i === 2 ? K.ours : K.dark, align: "center" });
+    T(s, sub, { x: colX(i), y: 3.05, w: cw, h: 0.26, fontSize: 10, color: K.mute, align: "center" });
+  });
+  const rows = [
+    ["双讲拾音提升", "仿真", ["+0.1 dB", "+6.6 dB", "+7.0 dB"], 22],
+    ["测向误差 ≤ 10° 的比例", "仿真 · 远端安静", ["72%", "67%", "80%"], 22],
+    ["环形可连续转向的阶数", "理论：N 阶需 ≥ 2N+1 麦", ["—", "1 阶", "2 阶"], 18],
+    ["阶段一计算量", "估算 · M 次 / s", ["7", "16", "26"], 18],
   ];
-  cols.forEach((c, i) => {
-    const x = 0.6 + i * 4.11, y = 1.72, w = 3.91, h = 4.95;
-    card(s, x, y, w, h);
-    s.addShape(p.shapes.RECTANGLE, { x, y, w, h: 0.62, fill: { color: c.col }, line: { type: "none" } });
-    T(s, c.head, { x: x + 0.2, y, w: 1.2, h: 0.62, fontSize: 20, bold: true, color: "FFFFFF", valign: "middle" });
-    // 麦克风点阵示意
-    const r = 0.22, cx = x + w - 0.75, cy = y + 0.31;
-    for (let k = 0; k < c.m; k++) {
-      const a = (2 * Math.PI * k) / c.m + Math.PI / 2;
-      const px = c.m === 2 ? cx + (k ? 0.16 : -0.16) : cx + r * Math.cos(a), py = c.m === 2 ? cy : cy - r * Math.sin(a);
-      s.addShape(p.shapes.OVAL, { x: px - 0.05, y: py - 0.05, w: 0.1, h: 0.1, fill: { color: "FFFFFF" }, line: { type: "none" } });
+  const ry0 = 3.45, rh = 0.66;
+  rows.forEach(([t, sub, vals, fs], r) => {
+    const y = ry0 + r * rh;
+    L(s, X0, y, W - X0, y, K.hair);
+    T(s, t, { x: X0, y: y + 0.08, w: lw, h: 0.3, fontSize: 12, bold: true, color: K.dark });
+    T(s, sub, { x: X0, y: y + 0.36, w: lw, h: 0.25, fontSize: 9, color: K.mute });
+    vals.forEach((v, i) => T(s, v, { x: colX(i), y, w: cw, h: rh, fontSize: fs, bold: true, color: i === 2 ? K.ours : (i === 0 && r === 0 ? K.faint : K.dark), align: "center", valign: "middle" }));
+  });
+  const yl = ry0 + 4 * rh;
+  L(s, X0, yl, W - X0, yl, K.hair);
+  T(s, "文献", { x: X0, y: yl + 0.1, w: lw, h: 0.3, fontSize: 12, bold: true, color: K.dark });
+  T(s, "同麦数下的公开结果", { x: X0, y: yl + 0.38, w: lw, h: 0.25, fontSize: 9, color: K.mute });
+  [
+    [["双麦 3 cm：延迟求和 PESQ 2.08 → 2.09，几乎不变；神经网络到 2.50", {}]],
+    [["4 麦小圆阵分 3 个扇区各跑唤醒词：检出率 ", {}], ["+24%", { b: true }]],
+    [["噪声大时 2 → 6 麦：SI-SDR ", {}], ["3.1 → 9.5 dB", { b: true }], ["；噪声小时差别很小", {}]],
+  ].forEach((t, i) => RT(s, t, { x: colX(i) + 0.15, y: yl + 0.1, w: cw - 0.3, h: 0.8, fontSize: 10.5, align: "center" }));
+}
+
+// ═════════ 7 波束方向
+{
+  const s = body("04  波束方向", "“一组固定波束 + 按测向选”算力最小、效果够用，我们采用这种",
+    "固定波束组：IWAENC 2026《Circular Differential Beamformer Fusion with Target DOA Estimation》，8 麦圆阵半径 2 cm，8 × 6 × 3 m，混响 0.3 s，两个干扰人（相对目标 90°–180° 移动 + 210° 固定），仿真；最早见 Kellermann ICASSP 1991。风险：SPL 2026 圆阵 LCMV 转向限制；WASPAA 2025 自转向空间选择滤波");
+  const lw = 6.75;
+  const ap = [
+    { t: "一组固定波束里选", d: "事先算好几个朝向，按测向或输出功率选一个", cost: 1, ours: true },
+    { t: "连续转向的差分波束", d: "环形阵实时改权重，指向任意角度；6 麦最多 2 阶", cost: 1 },
+    { t: "神经网络可转向滤波", d: "输入目标方向，网络直接输出该方向的语音", cost: 3 },
+  ];
+  ap.forEach((a, i) => {
+    const y = 1.95 + i * 1.12, hh = 1.0;
+    RR(s, X0, y, lw, hh, a.ours ? K.oursLt : K.soft, a.ours ? { line: { color: K.ours, width: 1.25 } } : {});
+    const ox = X0 + 0.75, oy = y + hh - 0.14;
+    if (i === 0) [50, 70, 110, 130].forEach((phi) => lobe(s, ox, oy, 0.6, phi, 9, K.classicLt, 30));
+    if (i === 0) lobe(s, ox, oy, 0.78, 90, 9, K.ours, 0);
+    if (i === 1) {
+      lobe(s, ox, oy, 0.78, 65, 20, K.classic, 15);
+      s.addShape(p.shapes.ARC, { x: ox - 0.5, y: oy - 0.5, w: 1.0, h: 1.0, angleRange: [210, 330], line: { color: K.mute, width: 1, dashType: "dash" } });
     }
-    const rows = [["形态", c.form], ["能做到", c.order]];
-    rows.forEach(([k2, v], j) => {
-      T(s, k2, { x: x + 0.2, y: y + 0.78 + j * 0.62, w: 0.8, h: 0.5, fontSize: 11, bold: true, color: C.gray, valign: "middle" });
-      T(s, v, { x: x + 1.0, y: y + 0.78 + j * 0.62, w: w - 1.2, h: 0.5, fontSize: 12, valign: "middle" });
-    });
-    s.addShape(p.shapes.LINE, { x: x + 0.2, y: y + 2.1, w: w - 0.4, h: 0, line: { color: "E3E3E3", width: 0.75 } });
-    chip(s, "文献", x + 0.2, y + 2.25, K.lit, 0.7);
-    rich(s, c.lit, x + 0.2, y + 2.6, w - 0.4, 1.0, { fontSize: 11.5 });
-    chip(s, "我们仿真", x + 0.2, y + 3.62, K.ours, 1.05);
-    rich(s, c.ours, x + 0.2, y + 3.97, w - 0.4, 0.9, { fontSize: 11.5 });
+    if (i === 2) {
+      lobe(s, ox, oy, 0.78, 90, 16, K.neural, 15);
+      RR(s, ox - 0.25, oy - 0.25, 0.5, 0.22, K.neural);
+      T(s, "NN", { x: ox - 0.25, y: oy - 0.25, w: 0.5, h: 0.22, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    }
+    dot(s, ox, oy, 0.09, K.dark);
+    T(s, a.t, { x: X0 + 1.6, y: y + 0.15, w: 3.5, h: 0.36, fontSize: 14, bold: true, color: K.dark });
+    T(s, a.d, { x: X0 + 1.6, y: y + 0.52, w: 3.6, h: 0.42, fontSize: 10.5, color: K.mute });
+    T(s, "算力", { x: X0 + 5.3, y: y + 0.18, w: 0.5, h: 0.3, fontSize: 9.5, color: K.mute, valign: "middle" });
+    for (let k = 0; k < 3; k++) dot(s, X0 + 5.9 + k * 0.22, y + 0.33, 0.14, k < a.cost ? (a.cost === 3 ? K.risk : K.classic) : K.hair);
+    if (a.ours) { RR(s, X0 + 5.3, y + 0.58, 1.2, 0.3, K.ours); T(s, "我们采用", { x: X0 + 5.3, y: y + 0.58, w: 1.2, h: 0.3, fontSize: 10.5, bold: true, color: "FFFFFF", align: "center", valign: "middle" }); }
+    if (a.cost === 3) T(s, "约 500 倍", { x: X0 + 5.3, y: y + 0.58, w: 1.3, h: 0.3, fontSize: 10.5, bold: true, color: K.risk, valign: "middle" });
   });
-  s.addNotes("圆阵连续转向的 N 阶差分波束至少要 2N+1 个麦（arXiv 2602.23119）：4 麦 N≤1，6 麦 N≤2。双麦 CDUNet：间距 3 cm、74.4 k 参数，广义旁瓣对消 2.12。Spatial-Magnifier：同一网络只改麦数，2 / 3 / 6 麦 3.1 / 5.4 / 9.5 dB。UniArray（SPL 2025）：同一 8 麦圆阵取子集、输入 SNR 10–20 dB 两人分离，8 / 6 / 4 / 2 麦 13.76 / 13.76 / 13.75 / 13.50 dB。唤醒词扇区：ICASSP 2024 Fraunhofer，4 麦圆阵半径 2.05 cm。");
-}
-
-// ───────── 7 波束方向
-{
-  const s = newSlide("波束方向：固定还是可转向",
-    "IWAENC 2026《Circular Differential Beamformer Fusion with Target DOA Estimation》：8 麦圆阵半径 2 cm，8×6×3 m，混响 0.3 s，两个干扰人（相对目标 90°–180° 移动 + 210° 固定），仿真；计算量：NDF（JASA 2026）14.1 G 次乘加/s vs 我们阶段一 26 M 次/s（估算）");
-  key(s, "学术界三种转法里，“一组固定波束 + 测向选择”最省算力、效果够；我们用的就是这种");
-  // 左：三种做法
-  const W3 = [
-    ["一组固定波束里选", "事先算好几个朝向，按测向或输出功率选一个", "计算量小；1991 年会议系统起一直在用，2025–2026 年仍在发", K.classic, true],
-    ["连续转向的差分波束", "环形阵改权重，波束可指向任意角度", "阶数受麦数限制：6 麦最多 2 阶", K.classic, false],
-    ["神经网络可转向滤波", "输入目标方向，网络直接输出该方向的语音", "效果最好，但约为我们阶段一的 500 倍算力", K.neural, false],
-  ];
-  W3.forEach(([h, d, e, col, ours], i) => {
-    const y = 1.75 + i * 1.18;
-    card(s, 0.6, y, 5.6, 1.06, { line: ours ? K.ours : "D9D9D9", lw: ours ? 1.75 : 0.75 });
-    s.addShape(p.shapes.RECTANGLE, { x: 0.6, y, w: 0.12, h: 1.06, fill: { color: col }, line: { type: "none" } });
-    T(s, h, { x: 0.9, y: y + 0.08, w: 3.6, h: 0.34, fontSize: 13, bold: true, valign: "middle" });
-    if (ours) chip(s, "我们用的", 4.95, y + 0.1, K.ours, 1.05);
-    T(s, d, { x: 0.9, y: y + 0.42, w: 5.1, h: 0.3, fontSize: 10.5, color: C.gray });
-    T(s, e, { x: 0.9, y: y + 0.7, w: 5.1, h: 0.3, fontSize: 10.5 });
+  const xr = X0 + lw + 0.45, wr = W - X0 - xr;
+  T(s, "固定波束组的效果", { x: xr, y: 1.95, w: wr, h: 0.32, fontSize: 13, bold: true, color: K.dark });
+  T(s, "文献 · 8 麦圆阵 · 信干比 SIR（dB）", { x: xr, y: 2.27, w: wr, h: 0.26, fontSize: 9.5, color: K.mute });
+  const nameW = 1.85, bx = xr + nameW, bwMax = wr - nameW - 0.95;
+  [["不处理", 5.4, 5.4, "5.4", K.faint], ["单个固定波束", 9.8, 14.9, "9.8–14.9", K.classicLt], ["按测向 + 输出功率选", 18.4, 18.4, "18.4", K.classic]].forEach(([n, lo, hi, lab, c], i) => {
+    const y = 2.75 + i * 0.62;
+    T(s, n, { x: xr, y, w: nameW - 0.1, h: 0.4, fontSize: 11, valign: "middle" });
+    R(s, bx, y + 0.06, (bwMax * lo) / 18.4, 0.28, c);
+    if (hi > lo) R(s, bx + (bwMax * lo) / 18.4, y + 0.06, (bwMax * (hi - lo)) / 18.4, 0.28, c, { fill: { color: c, transparency: 55 } });
+    T(s, lab, { x: bx + (bwMax * hi) / 18.4 + 0.08, y, w: 0.95, h: 0.4, fontSize: 12, bold: true, color: i === 2 ? K.classic : K.mute, valign: "middle" });
   });
-  // 右：图——固定波束组的效果
-  T(s, "固定波束组的效果（8 麦圆阵，信干比 SIR，dB）", { x: 6.6, y: 1.72, w: 6.1, h: 0.32, fontSize: 12, bold: true, color: C.gray });
-  hbars(s, [
-    { name: "不处理", value: 5.36, label: "5.4", color: "BFBFBF" },
-    { name: "单个固定波束（三选一）", value: 12.4, label: "9.8–14.9", color: "8DA9C4" },
-    { name: "按测向 + 输出功率选", value: 18.39, label: "18.4（PESQ 1.75 → 2.24）", color: K.classic },
-  ], 6.6, 2.1, 6.1, 0.55, { nameW: 2.3, labW: 2.0, vmax: 20, fs: 11 });
-  T(s, "测向误差 3.6° 时与用真实方向几乎一样（PESQ 2.24 vs 2.25）", { x: 6.6, y: 3.82, w: 6.1, h: 0.3, fontSize: 10.5, color: C.gray });
-  // 风险
-  card(s, 0.6, 5.42, 12.13, 1.3, { fill: "FFF6F2", line: "F2C5B3" });
-  T(s, "文献没覆盖、要注意的", { x: 0.8, y: 5.5, w: 4, h: 0.32, fontSize: 12.5, bold: true, color: K.red, valign: "middle" });
+  RT(s, [["PESQ 1.75 → ", {}], ["2.24", { b: true }], ["；测向误差 3.6° 时与用真实方向几乎一样（2.24 vs 2.25）", {}]], { x: xr, y: 4.65, w: wr, h: 0.5, fontSize: 10.5, color: K.mute });
+  const ry = 5.42;
+  T(s, "文献没覆盖、需要注意", { x: X0, y: ry, w: 4, h: 0.3, fontSize: 12, bold: true, color: K.risk });
   const risks = [
-    [{ text: "干扰都离目标 ≥90°；", b: true }, { text: "会议室发言人都在屏前，常相隔不到 90°，没人测过" }],
-    [{ text: "小圆阵对扬声器方向置零，", b: true }, { text: "1 kHz 附近主瓣会偏离目标，要加主瓣约束" }],
-    [{ text: "测向误差 3° → 14°，", b: true }, { text: "神经空间滤波的增益 3.5 → 2.7 dB：定位与波束要一起调" }],
+    [["干扰都离目标 ≥ 90°", { b: true }], ["：会议室发言人都在屏前，常相隔不到 90°，没人测过", {}]],
+    [["小圆阵对扬声器方向置零", { b: true }], ["：1 kHz 附近主瓣偏离目标，要加主瓣约束", {}]],
+    [["测向误差 3° → 14°", { b: true }], ["：神经空间滤波增益 3.5 → 2.7 dB，定位与波束要联调", {}]],
   ];
-  risks.forEach((ln, i) => rich(s, ln, 0.8 + i * 4.0, 5.88, 3.8, 0.8, { fontSize: 10.5 }));
+  const rw = (CW - 0.4) / 3;
+  for (let i = 0; i < 3; i++) {
+    const x = X0 + i * (rw + 0.2);
+    await ic(s, "MdWarningAmber", K.risk, x, ry + 0.42, 0.3);
+    RT(s, risks[i], { x: x + 0.4, y: ry + 0.4, w: rw - 0.45, h: 0.95, fontSize: 10.5 });
+  }
 }
 
-// ───────── 8 我们怎么做 + 待讨论
+// ═════════ 8 下一步与讨论
 {
-  const s = newSlide("我们该怎么做、要讨论的问题", NOTE_SRC + "；我们的数字见《会议中屏麦克风阵列与波束》第 8–11 页");
-  key(s, "方案保持不变（与主流一致）；下一步补两项仿真，有三个问题请 mentor 定");
-  const rows = [
-    [bold("问题"), bold("学术界主流"), bold("我们的做法"), bold("结论")],
-    [bold("形态"), cell("小阵列：超指向 + 白噪声增益约束、环形差分"), cell("6 麦水平环形 + 稳健超指向"), cell("一致", { color: K.neural, bold: true })],
-    [bold("麦数"), cell("麦数定阶数和稳健性，孔径定宽窄"), cell("6 麦为主，4 麦低成本版"), cell("一致；2 / 4 / 6 的直接对比主要靠我们仿真")],
-    [bold("摆放"), cell("桌面中央圆阵；前墙 / 屏幕没有专门研究"), cell("摄像头模组（仿真选出）"), cell("学术界无答案，补前墙反射仿真", { color: K.red })],
-    [bold("方向"), cell("一组固定波束 + 测向选择；神经网络可转向是前沿"), cell("5 个预设波束按测向切换；阶段二稳健 MVDR"), cell("一致；神经网络列为后续")],
+  const s = body("下一步", "补两项仿真、做一组对照；有三个问题需要讨论确定",
+    "唤醒扇区：ICASSP 2024《Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer》（4 麦圆阵半径 2.05 cm，仿真，声源功率用真值）；扬声器位置与环形半径见《会议中屏麦克风阵列与波束》第 12 页");
+  const cw = (CW - 0.6) / 2;
+  const cols = [
+    { h: "下一步仿真", icon: "MdScience", c: K.ours, items: [
+      ["两人相隔 < 90°", "固定波束组能否压住另一位发言人"],
+      ["前墙反射", "把墙面镜像写进波束与测向，看贴墙能补回多少"],
+      ["对照：6 麦环形差分（1–2 阶）", "加按输出功率选波束，与现方案比较"],
+    ] },
+    { h: "需要讨论", icon: "MdForum", c: K.classic, items: [
+      ["测向算法是否作为下一步调研重点", "本次只覆盖阵列与波束"],
+      ["唤醒阶段是否用多扇区波束分别跑唤醒词", "文献检出率 +24%（单波束 +9%），需与唤醒模块约定接口"],
+      ["扬声器装在屏下还是两侧", "决定环形半径取 4 cm 还是 5 cm"],
+    ] },
   ];
-  table(s, rows, 0.6, 1.72, [1.0, 4.1, 3.6, 3.43], [0.4, 0.5, 0.5, 0.5, 0.5]);
-  // 下一步 & 待讨论
-  card(s, 0.6, 4.4, 5.95, 2.3);
-  T(s, "下一步（仿真）", { x: 0.8, y: 4.5, w: 4, h: 0.34, fontSize: 13.5, bold: true, color: K.ours, valign: "middle" });
-  para(s, ["两人相隔 <90°：固定波束组还能不能压住另一个人", "前墙反射：把墙面镜像写进波束 / 测向，看模组贴墙时能补回多少",
-    "对照：6 麦环形差分（1–2 阶）+ 按输出功率选波束"], 0.8, 4.92, 5.6, 1.7, { fontSize: 11.5 });
-  card(s, 6.78, 4.4, 5.95, 2.3);
-  T(s, "请 mentor 定", { x: 6.98, y: 4.5, w: 4, h: 0.34, fontSize: 13.5, bold: true, color: C.navy, valign: "middle" });
-  para(s, ["“深入研究”是否也包括测向算法？（按 12-01 的顺序，本次只做阵列与波束）",
-    "唤醒阶段用多个扇区波束各跑唤醒词（检出率 +24% vs 单波束 +9%），要不要和唤醒模块对接口？",
-    "扬声器装在屏下还是两侧？（决定环形半径 4 / 5 cm）"], 6.98, 4.92, 5.6, 1.7, { fontSize: 11.5 });
-}
-
-// ───────── 附录 A 统计口径
-{
-  const s = newSlide("附录 A　论文统计怎么做的", "OpenAlex、Crossref、ISCA 官方目录；ICASSP 2024 官方录用 2826 篇，本统计收到 2712 篇（96%）；完整清单见同目录 CSV");
-  key(s, "9 个会议 / 期刊 2024–2026 全量，关键词初筛 + 逐篇看摘要，归类做独立复核");
-  const rows = [
-    [bold("会议 / 期刊"), ctr("2024", { bold: true }), ctr("2025", { bold: true }), ctr("2026", { bold: true })],
-    [cell("ICASSP"), ctr("31 / 2712"), ctr("25 / 3312"), ctr("32 / 4589")],
-    [cell("Interspeech"), ctr("18 / 1065"), ctr("19 / 1179"), ctr("23 / 1364")],
-    [cell("WASPAA（单数年）"), ctr("—"), ctr("8 / 101"), ctr("—")],
-    [cell("IWAENC（双数年）"), ctr("23 / 103"), ctr("—"), ctr("30 / 126")],
-    [cell("EUSIPCO"), ctr("10 / 559"), ctr("11 / 559"), ctr("未收录")],
-    [cell("IEEE/ACM TASLP"), ctr("33 / 430"), ctr("26 / 399"), ctr("19 / 358")],
-    [cell("IEEE SPL"), ctr("5 / 763"), ctr("13 / 890"), ctr("11 / 847")],
-    [cell("JASA"), ctr("3 / 678"), ctr("3 / 793"), ctr("8 / 784")],
-    [cell("JASA Express Letters"), ctr("2 / 137"), ctr("0 / 161"), ctr("0 / 174")],
-  ];
-  table(s, rows, 0.6, 1.72, [2.4, 1.45, 1.45, 1.45], 0.4);
-  T(s, "相关篇数 / 总篇数", { x: 0.6, y: 5.8, w: 4, h: 0.3, fontSize: 10, color: C.gray });
-  para(s, [
-    "筛选：标题 + 摘要宽关键词初筛 1046 篇 → 逐篇看摘要保留 336 篇 → 去掉“必须出现声学词”条件补查，找回 17 篇 → 共 353 篇",
-    "排除：只测向、识别与说话人日志后端、Ambisonics 编码、主动降噪、回声消除、扬声器阵列、水声与超声",
-    "归类：每篇按主方法归一类；43 篇有争议的同时记“可能的另一类”，第 4 页括号即改归后的范围",
-    "复核：固定关键词规则自动再归一遍，六类一致 71%（κ = 0.64），“经典 / 含神经网络”两分一致 86%；不一致的 89 篇逐条复查",
-    "只看 arXiv 的偏差：353 篇中 151 篇在 arXiv；固定波束 56 篇中只有 5 篇在 arXiv，只看 arXiv 时经典约 21%（全量 40%）",
-  ], 7.6, 1.72, 5.13, 4.9, { fontSize: 11 });
-}
-
-// ───────── 附录 B 精读论文的关键数字
-{
-  const s = newSlide("附录 B　精读论文的关键数字", "均为论文中的仿真或实测结果，条件见第 3 列；全部出处见笔记第 7 节");
-  key(s, "每条结论对应的论文与数字");
-  const rows = [
-    [bold("问题"), bold("论文"), bold("条件"), bold("关键数字")],
-    [cell("麦数"), cell("Interspeech 2026 Spatial-Magnifier"), cell("6 麦孔径 20 cm，输入 SNR −10–5 dB，仿真"), cell("2 / 3 / 6 麦 SI-SDR 3.1 / 5.4 / 9.5 dB")],
-    [cell("麦数"), cell("SPL 2025 UniArray"), cell("8 麦圆阵取子集，两人分离，SNR 10–20 dB"), cell("8 / 6 / 4 / 2 麦 13.76 / 13.76 / 13.75 / 13.50 dB")],
-    [cell("麦数"), cell("ICASSP 2025 CDUNet"), cell("双麦 3 cm，SNR 0 dB，一个干扰人"), cell("PESQ 不处理 2.08、延迟求和 2.09、网络 2.50")],
-    [cell("形态"), cell("arXiv 2602.23119（西北工业大学）"), cell("均匀圆阵差分波束"), cell("连续转向 N 阶需 ≥ 2N+1 麦")],
-    [cell("形态"), cell("TASLP 2025 会议稳健区域波束（Technion）"), cell("23–24 麦，说话人偏 40°"), cell("区域波束 PESQ 1.93 vs 超指向 1.66")],
-    [cell("摆放"), cell("EUSIPCO 2018 反射面前的波束"), cell("8 麦，墙前 12 / 20 cm，混响 0.7 s，实测"), cell("建模墙面反射后指向性 +0.5–1.5 dB")],
-    [cell("方向"), cell("IWAENC 2026 环形差分波束融合 + 测向"), cell("8 麦圆阵半径 2 cm，混响 0.3 s，两个干扰人，仿真"), cell("SIR 5.4 → 18.4 dB，PESQ 1.75 → 2.24")],
-    [cell("方向"), cell("ICASSP 2024 扇区干扰抵消 + 唤醒词"), cell("4 麦圆阵半径 2.05 cm，3 个扇区，仿真（声源功率用真值）"), cell("唤醒检出率 +24%（传统 MPDR −56%）")],
-    [cell("方向"), cell("SPL 2026 圆阵 LCMV 转向限制"), cell("8 麦圆阵半径 3 cm，两个置零方向"), cell("1 kHz 主瓣偏离目标，需主瓣约束")],
-    [cell("方向"), cell("WASPAA 2025 自转向空间选择滤波"), cell("3 麦圆阵直径 10 cm，移动说话人"), cell("测向误差 3° / 14°：增益 3.5 / 2.7 dB")],
-  ];
-  table(s, rows, 0.6, 1.72, [0.8, 3.7, 3.85, 3.78], 0.43, { fontSize: 10 });
-}
-
-// ───────── 附录 C 阅读覆盖
-{
-  const s = newSlide("附录 C　读到什么程度", "逐篇状态见同目录《学术界_论文阅读状态_四个问题.csv》");
-  key(s, "核心 73 篇：精读 34、浏览 11、未读 28（闭源，按摘要都是差分 / 超指向设计推导，不影响结论）");
-  const bars = [
-    { name: "核心 73 篇", parts: [[34, K.classic, "精读 34"], [11, "8DA9C4", "浏览 11"], [28, "D9D9D9", "未读 28"]] },
-    { name: "相关 160 篇", parts: [[35, K.classic, "精读 35"], [23, "8DA9C4", "浏览 23"], [102, "D9D9D9", "未读 102"]] },
-  ];
-  const x0 = 2.4, bw = 9.8, y0 = 1.9;
-  bars.forEach((b, i) => {
-    const tot = b.parts.reduce((a, q) => a + q[0], 0);
-    const y = y0 + i * 0.9;
-    T(s, b.name, { x: 0.6, y, w: 1.7, h: 0.6, fontSize: 12, bold: true, align: "right", valign: "middle" });
-    let xx = x0;
-    b.parts.forEach(([v, col, lab]) => {
-      const w = bw * v / tot;
-      s.addShape(p.shapes.RECTANGLE, { x: xx, y, w, h: 0.6, fill: { color: col }, line: { color: "FFFFFF", width: 1 } });
-      T(s, lab, { x: xx, y, w, h: 0.6, fontSize: 11, bold: true, color: col === "D9D9D9" ? C.ink : "FFFFFF", align: "center", valign: "middle" });
-      xx += w;
+  for (let j = 0; j < 2; j++) {
+    const c = cols[j], x = X0 + j * (cw + 0.6), y0 = 2.0;
+    await icCircle(s, c.icon, c.c, x + 0.3, y0 + 0.28, 0.56);
+    T(s, c.h, { x: x + 0.75, y: y0 + 0.08, w: cw - 0.8, h: 0.4, fontSize: 17, bold: true, color: K.dark, valign: "middle" });
+    L(s, x, y0 + 0.75, x + cw, y0 + 0.75, c.c, 1.5);
+    c.items.forEach(([t, d], i) => {
+      const y = y0 + 1.0 + i * 1.22;
+      T(s, String(i + 1), { x, y, w: 0.45, h: 0.5, fontSize: 24, bold: true, color: c.c });
+      T(s, t, { x: x + 0.55, y: y + 0.02, w: cw - 0.6, h: 0.36, fontSize: 14, bold: true, color: K.dark });
+      T(s, d, { x: x + 0.55, y: y + 0.42, w: cw - 0.6, h: 0.6, fontSize: 11, color: K.mute });
+      if (i < 2) L(s, x + 0.55, y + 1.08, x + cw, y + 1.08, K.hair);
     });
-  });
-  para(s, [
-    "160 篇里未读的 102 篇：闭源 72、开放 30；开放的多是分布式阵列、去混响、盲分离，与本课题关系较远",
-    "已查过的公开渠道：作者主页、大学仓库（Oldenburg、KCL、UGent、Hamburg、西北工业大学、INRS）、Fraunhofer Publica、arXiv（按标题与作者查改名版本）、开放获取索引（Semantic Scholar、OpenAlex、OpenAIRE、CORE）、EURASIP 论文集",
-    "闭源中最相关的 5 篇已用学校账号下载并读完（附录 B 中的 ICASSP 2024 唤醒词、IWAENC 2026 融合、SPL 2025 融合、SPL 2026 LCMV、ICASSP 2025 SoundTRC）",
-    "未读的 28 篇核心论文按摘要判断为差分 / 超指向的设计推导（平面阵、超阵列、指向麦、多项式波束等）；需要具体设计细节时再下载",
-  ], 0.6, 3.85, 12.1, 2.9, { fontSize: 11.5 });
+  }
 }
 
-save(OUT);
+// ═════════ 附录 A 统计口径
+{
+  const s = body("附录 A  ·  统计口径", "9 个会议 / 期刊 2024–2026 年全量统计，归类做第二遍复核",
+    "篇数来源：OpenAlex、Crossref、ISCA 官方目录；ICASSP 2024 官方录用 2826 篇，本统计收到 2712 篇（96%）");
+  table(s, [
+    ["会议 / 期刊", "2024", "2025", "2026"],
+    ["ICASSP", "31 / 2712", "25 / 3312", "32 / 4589"],
+    ["Interspeech", "18 / 1065", "19 / 1179", "23 / 1364"],
+    ["WASPAA（单数年）", "—", "8 / 101", "—"],
+    ["IWAENC（双数年）", "23 / 103", "—", "30 / 126"],
+    ["EUSIPCO", "10 / 559", "11 / 559", "未收录"],
+    ["IEEE/ACM TASLP", "33 / 430", "26 / 399", "19 / 358"],
+    ["IEEE SPL", "5 / 763", "13 / 890", "11 / 847"],
+    ["JASA", "3 / 678", "3 / 793", "8 / 784"],
+    ["JASA Express Letters", "2 / 137", "0 / 161", "0 / 174"],
+  ], X0, 1.95, [2.3, 1.35, 1.35, 1.35], 0.4, 10, true);
+  T(s, "相关篇数 / 总篇数", { x: X0, y: 6.05, w: 4, h: 0.25, fontSize: 9.5, color: K.mute });
+  const xr = 7.75, wr = W - X0 - xr;
+  [
+    ["筛选", "标题 + 摘要宽关键词初筛 1046 篇 → 逐篇看摘要保留 336 篇 → 放宽“必须出现声学词”补查找回 17 篇 → 共 353 篇"],
+    ["排除", "只测向、识别与说话人日志后端、Ambisonics 编码、主动降噪、回声消除、扬声器阵列、水声与超声"],
+    ["归类", "每篇按主方法归一类；43 篇有争议的同时记“可能的另一类”，改归后各类范围：85（73–97）、56（43–64）、73（65–75）、49（49–55）、45（37–55）、45（43–49）"],
+    ["复核", "固定关键词规则再归一遍：六类一致 71%（κ = 0.64），“经典 / 含神经网络”两分一致 86%；不一致的 89 篇逐条复查"],
+    ["精读", "核心 73 篇：全文精读 34、浏览 11、仅读摘要 28（摘要均为差分 / 超指向设计推导）"],
+  ].forEach(([h, d], i) => {
+    const y = 1.95 + i * 0.88;
+    T(s, h, { x: xr, y, w: 0.6, h: 0.3, fontSize: 11, bold: true, color: K.classic });
+    T(s, d, { x: xr + 0.65, y, w: wr - 0.65, h: 0.84, fontSize: 10 });
+  });
+}
+
+// ═════════ 附录 B 关键数字
+{
+  const s = body("附录 B  ·  关键数字", "每条结论对应的论文、条件与数字", "均为论文中的仿真或实测结果；完整出处见附录 C");
+  table(s, [
+    ["问题", "论文", "条件", "关键数字"],
+    ["麦数", "Interspeech 2026 Spatial-Magnifier", "6 麦孔径 20 cm，输入 SNR −10–5 dB，仿真", "2 / 3 / 6 麦 SI-SDR 3.1 / 5.4 / 9.5 dB"],
+    ["麦数", "SPL 2025 UniArray", "8 麦圆阵半径 5 cm 取子集，两人分离，SNR 10–20 dB", "8 / 6 / 4 / 2 麦 13.76 / 13.76 / 13.75 / 13.50 dB"],
+    ["麦数", "ICASSP 2025 CDUNet", "双麦 3 cm，SNR 0 dB，一个干扰人", "PESQ 不处理 2.08、延迟求和 2.09、网络 2.50"],
+    ["形态", "arXiv 2602.23119", "均匀圆阵差分波束", "连续转向 N 阶需 ≥ 2N+1 麦"],
+    ["形态", "TASLP 2025 会议稳健波束（Technion）", "23 麦，说话人偏 40°", "区域波束 PESQ 1.93 vs 超指向 1.66"],
+    ["摆放", "EUSIPCO 2018 反射面前的波束", "8 麦，墙前 12 / 20 cm，混响 0.7 s，实测", "建模墙面反射后指向性 +0.5–1.5 dB"],
+    ["方向", "IWAENC 2026 环形差分波束融合 + 测向", "8 麦圆阵半径 2 cm，混响 0.3 s，两个干扰人，仿真", "SIR 5.4 → 18.4 dB，PESQ 1.75 → 2.24"],
+    ["方向", "ICASSP 2024 扇区干扰抵消 + 唤醒词", "4 麦圆阵半径 2.05 cm，3 个扇区，仿真（声源功率用真值）", "唤醒检出率 +24%（传统 MPDR −56%）"],
+    ["方向", "SPL 2026 圆阵 LCMV 转向限制", "8 麦圆阵半径 3 cm，两个置零方向", "1 kHz 主瓣偏离目标，需主瓣约束"],
+    ["方向", "WASPAA 2025 自转向空间选择滤波", "3 麦圆阵直径 10 cm，移动说话人", "测向误差 3° / 14°：增益 3.5 / 2.7 dB"],
+  ], X0, 1.95, [0.75, 3.55, 4.15, 3.48], 0.42, 10);
+}
+
+// ═════════ 附录 C 参考文献
+{
+  const s = body("附录 C  ·  参考文献", "正文引用的主要论文", "");
+  const refs = [
+    ["主流方法", 0, 1.95, [
+      "Abramovski 等，NOTSOFAR-1 / CHiME-8 挑战总结，Computer Speech & Language 2025（arXiv 2501.17304）",
+      "Huang 等，神经方向滤波 NDF，JASA 2026（arXiv 2511.07185）",
+      "SoundTRC: DNN-based Acoustic Target Region Control，ICASSP 2025",
+    ]],
+    ["摆放方式", 0, 3.5, [
+      "Acoustic Beamforming in Front of a Reflective Plane，EUSIPCO 2018",
+      "Robust Beamforming for Multispeaker Audio Conferencing Under DOA Uncertainty，IEEE/ACM TASLP 2025",
+      "Optimal Region-of-Interest Beamforming for Audio Conferencing with Dual Perpendicular Sparse Circular Sectors，WASPAA 2025",
+    ]],
+    ["麦克风数量", 0, 5.05, [
+      "Spatial-Magnifier，Interspeech 2026（arXiv 2605.04749）",
+      "UniArray，IEEE SPL 2025",
+      "CDUNet 双麦定向增强，ICASSP 2025（arXiv 2412.18141）",
+      "Huang、Cohen、Chen、Benesty，均匀圆阵差分波束的零点约束设计，arXiv 2602.23119",
+    ]],
+    ["波束方向", 1, 1.95, [
+      "Kellermann，A Self-Steering Digital Microphone Array，ICASSP 1991",
+      "Xiong 等，Circular Differential Beamformer Fusion with Target DOA Estimation for Robust Speech Enhancement，IWAENC 2026",
+      "Robust Fusion of Differential Beamformers for Speech Enhancement in Dynamic Interference Conditions，IEEE SPL 2025",
+      "Revisiting Steering Limitations of LCMV Beamforming for Circular Microphone Arrays and a Mainlobe-Controlled Solution，IEEE SPL 2026",
+      "Milano、Thiergart、Habets，Sector-Based Interference Cancellation for Robust Keyword Spotting Applications Using an Informed MPDR Beamformer，ICASSP 2024",
+      "自转向空间选择滤波（Hamburg），WASPAA 2025",
+    ]],
+  ];
+  const cw = (CW - 0.5) / 2;
+  refs.forEach(([h, col, y, list]) => {
+    const x = X0 + col * (cw + 0.5);
+    T(s, h, { x, y, w: cw, h: 0.3, fontSize: 11.5, bold: true, color: K.classic });
+    s.addText(list.map((t, k) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: k < list.length - 1 } })),
+      { x, y: y + 0.34, w: cw, h: col === 1 ? 4.5 : 1.2, fontFace: F, lang: "zh-CN", fontSize: 9.5, color: K.ink, valign: "top", margin: 0, paraSpaceAfter: 4, isTextBox: true });
+  });
+}
+
+  // 保存，并把所有语言标签统一为 zh-CN
+  const buf = await p.write({ outputType: "nodebuffer" });
+  const JSZip = require("jszip");
+  const z = await JSZip.loadAsync(buf);
+  for (const n of Object.keys(z.files)) {
+    if (/\.xml$/.test(n)) z.file(n, (await z.file(n).async("string")).replace(/lang="en-US"/g, 'lang="zh-CN"'));
+  }
+  require("fs").writeFileSync(OUT, await z.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("saved " + OUT);
+})();
