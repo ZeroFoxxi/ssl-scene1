@@ -36,11 +36,11 @@ LADDER = [
 ]
 
 OPEN_ITEMS = [
-    "思必驰 ±5°、讯飞 ±10° 的测试条件（几人、距离、平均值还是最大值）",
-    "mentor 提到的典型论文，收到后并入学术对照",
-    "目标芯片量化位宽（8 比特还是 4 比特）；4 比特对测向的影响没有公开数据，需要自己测",
-    "量产产品的孔位与间距（拆机或 FCC 内部照片）",
-    "产品能否在下边框开孔、扬声器放在哪里；摄像头能否实时给出人脸仰角",
+    "±5° / ±10° 的测试条件公开查不到：按自定测试（1–5 m、安静和噪声）报平均误差和 5° / 10° 内比例",
+    "典型算法论文自己选：IPDnet、GCC-PHAT + 小网络，基线 SRP-PHAT",
+    "量化位宽查不到：用我们的 CRNN 自己测 8 比特和 4 比特（算法层）",
+    "量产孔位：在浏览器查视频条的 FCC 内部照片；不影响阵列结论",
+    "人脸仰角：用人脸框像素位置和摄像头视场角自己算，与视觉同事对齐坐标系",
 ]
 
 KEY_PAPERS = [
@@ -224,7 +224,7 @@ def build(fig_prefix, for_print):
 <div class="meta">2026-12-09 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
 <div class="ladder">{''.join(steps)}</div>
 <div class="side">
-<div class="panel"><h3>待确认</h3><ul>{opens}</ul></div>
+<div class="panel"><h3>公开资料查不到的，我们自己怎么做</h3><ul>{opens}</ul></div>
 <div class="panel"><h3>结论主要依据的三篇论文</h3><ul>{papers}</ul></div>
 </div>
 </div></header>

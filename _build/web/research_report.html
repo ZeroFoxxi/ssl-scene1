@@ -76,7 +76,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <div class="meta">2026-12-09 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
 <div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><div class="step todo" style="--w:76%"><span class="n">④</span><span><span class="t">算法</span><br><span class="c">前三层确认后再做。候选：IPDnet；GCC-PHAT + 小网络；传统基线 SRP-PHAT。</span></span><span class="chip">未开始</span></div></div>
 <div class="side">
-<div class="panel"><h3>待确认</h3><ul><li>思必驰 ±5°、讯飞 ±10° 的测试条件（几人、距离、平均值还是最大值）</li><li>mentor 提到的典型论文，收到后并入学术对照</li><li>目标芯片量化位宽（8 比特还是 4 比特）；4 比特对测向的影响没有公开数据，需要自己测</li><li>量产产品的孔位与间距（拆机或 FCC 内部照片）</li><li>产品能否在下边框开孔、扬声器放在哪里；摄像头能否实时给出人脸仰角</li></ul></div>
+<div class="panel"><h3>公开资料查不到的，我们自己怎么做</h3><ul><li>±5° / ±10° 的测试条件公开查不到：按自定测试（1–5 m、安静和噪声）报平均误差和 5° / 10° 内比例</li><li>典型算法论文自己选：IPDnet、GCC-PHAT + 小网络，基线 SRP-PHAT</li><li>量化位宽查不到：用我们的 CRNN 自己测 8 比特和 4 比特（算法层）</li><li>量产孔位：在浏览器查视频条的 FCC 内部照片；不影响阵列结论</li><li>人脸仰角：用人脸框像素位置和摄像头视场角自己算，与视觉同事对齐坐标系</li></ul></div>
 <div class="panel"><h3>结论主要依据的三篇论文</h3><ul><li><a href="https://arxiv.org/abs/2405.07021">IPDnet</a>（IEEE/ACM TASLP 2024）：看表 III、表 V。4 / 6 麦、线阵 / 环形的误差对比；算法层首选候选</li><li><a href="https://arxiv.org/abs/2406.19959">RealMAN</a>（NeurIPS 2024）：看第 4.2 节表 5。只用仿真训练，实录 5° 内准确率 89.2% → 60.4%</li><li><a href="https://arxiv.org/abs/1711.11565">SSLR</a>（ICRA 2018）：看表 III。4 麦实录：一人约 4°，两人同时约 9°；方法简单</li></ul></div>
 </div>
 </div></header>
@@ -320,7 +320,44 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
 <ul>
 <li>以 65–86 英寸的会议中屏为准，面向 6–12 人的中型会议室。</li>
-<li>小会议室用广角镜头拍全景就够了，发言人跟踪的价值不大。大会议室通常另配吊顶麦或桌面麦，不在本次范围。</li>
+<li>小会议室用广角镜头拍全景就够了，发言人跟踪的价值不大。大会议室通常另配吊顶麦或桌面麦，不在本次范围，原因见下。</li>
+</ul>
+<p><strong>为什么大会议室另配吊顶麦 / 桌面麦，且不在本次范围</strong></p>
+<figure><img alt="中会议室与大会议室覆盖" loading="lazy" src="figures/fig_room_size_coverage.png"/><figcaption>中会议室与大会议室覆盖</figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">距离<span class="tag t-p">事实 + 估算</span></td>
+<td data-l="内容">按微软的房间尺寸画长桌：中会议室最远座位离屏约 5 m；大会议室约 9 m，一半座位超出屏上阵列约 4.5 m 的有效范围（Logitech Rally Bar 只在 4.5 m 内检测发言人）</td>
+</tr>
+<tr>
+<td data-l="依据">微软的要求<span class="tag t-p">事实</span></td>
+<td data-l="内容">"每个参会人 2.3 m 内至少要有一个麦克风"（认证设备按厂商自己的范围）；"大房间麦克风和扬声器要分开布置"；"长会议桌可能需要两个以上麦克风"；董事会议室用吊顶波束成形麦克风</td>
+</tr>
+<tr>
+<td data-l="依据">声学原因<span class="tag t-j">估算</span></td>
+<td data-l="内容">超过混响半径（中、大会议室约 1.1–1.2 m）后，直达声比混响弱；最远座位处，中会议室弱约 13 dB，大会议室弱约 17 dB。拾到的语音更"空"，远端听不清，这是要把麦克风放到人附近的主要原因</td>
+</tr>
+<tr>
+<td data-l="依据">大会议室里谁来定位<span class="tag t-p">事实</span></td>
+<td data-l="内容">吊顶阵列自己输出说话人位置：Shure MXA920 输出每个说话人的 X / Y / Z 坐标给摄像机，Shure 称 100 ms 内；Sennheiser TeamConnect Ceiling 2 报告最响说话人的位置；单台覆盖约 9 × 9 m（Q-SYS 设计指南）</td>
+</tr>
+<tr>
+<td data-l="依据">我们的仿真</td>
+<td data-l="内容">屏下 6 麦线阵在大会议室（9–13 × 6–8.5 m）测向 ≤10° 仍有 86%，8 m 外 83%：<strong>定位本身在大会议室也能做，难的是拾音</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判断</strong>：</p>
+<ul>
+<li>大会议室的拾音要靠分布在人附近的麦克风，定位也随之交给吊顶阵列。这是另一种产品，阵列形状（天花板上的平面阵）和输出（三维坐标）都不同。</li>
+<li>所以本次以屏上 6 麦为准，覆盖中会议室；大会议室作为后续扩展：屏上阵列负责近处几排，远处交给吊顶阵列或外接麦克风。</li>
 <li>麦克风装在哪里（上边框、摄像头模组还是下边框），留到第 3 层"阵列"再定。</li>
 </ul>
 <h3>7.2 要多远：定位精度按 1–5 m 考核，拾音距离可以更远</h3>
@@ -669,8 +706,126 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 </tbody>
 </table></div>
+<h2>四种会议设备长什么样</h2>
+<figure><img alt="会议设备四种形态" loading="lazy" src="figures/fig_meeting_product_forms.png"/><figcaption>会议设备四种形态</figcaption></figure>
+<ul>
+<li><strong>会议中屏一体机</strong>：屏、摄像头、麦克风、扬声器、电脑做在一台里，例如华为 IdeaHub S2。这是我们的产品形态。</li>
+<li><strong>视频条</strong>：一根约 0.9 m 长的条，装在普通电视上方或下方，例如 Logitech Rally Bar、Poly Studio X50。麦克风和中屏一样是横向一排。</li>
+<li><strong>360° 桌面设备</strong>：小圆柱放在桌子中间，顶部一圈摄像头和一圈麦克风，例如 Owl Labs Meeting Owl 3。环形阵列只出现在这一类。</li>
+<li><strong>吊顶阵列</strong>：大会议室另配，装在天花板上，例如 Shure MXA920。阵列自己输出说话人的 X / Y / Z 坐标，交给摄像机去转。</li>
+</ul>
+<h2>华为自己的产品：已经有"声源定位 + 发言人跟踪"</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>产品</th>
+<th>麦克风</th>
+<th>跟人怎么做</th>
+<th>公开指标</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="产品">IdeaHub S2 / ES2（65 / 75 / 86 英寸）</td>
+<td data-l="麦克风">6 麦，前向 180°，12 m</td>
+<td data-l="跟人怎么做">规格写明"智能导播、发言人跟踪、智能音幕"，并列出声源定位、人脸</td>
+<td data-l="公开指标">无定位精度</td>
+<td data-l="来源">华为云会议硬件规格页（A）</td>
+</tr>
+<tr>
+<td data-l="产品">IdeaHub S1 Pro</td>
+<td data-l="麦克风">12 麦，8 m</td>
+<td data-l="跟人怎么做">"发言人跟踪（Pro）"；S1 标准版没有</td>
+<td data-l="公开指标">—</td>
+<td data-l="来源">同上（A）</td>
+</tr>
+<tr>
+<td data-l="产品">IdeaHub S3（2025）</td>
+<td data-l="麦克风">24 麦，15 m</td>
+<td data-l="跟人怎么做">发言人跟踪、Auto-Framing；双摄（广角 80°、长焦 65°）</td>
+<td data-l="公开指标">—</td>
+<td data-l="来源">数据表 PDF、新闻稿（B）</td>
+</tr>
+<tr>
+<td data-l="产品">VPT300 智能摄像机（独立摄像机，接会议终端）</td>
+<td data-l="麦克风"><strong>16 麦</strong>阵列，拾音 10 m、140°</td>
+<td data-l="跟人怎么做">麦克风阵列做声源定位，内置双摄做人脸跟踪；自动跟踪、AutoFrame（两人对话分屏、无人说话拍全景）</td>
+<td data-l="公开指标">切到发言人特写：高 / 中 / 低灵敏度 3–5 / 5–8 / 10–20 s（安静房间、人距 &gt; 2 m、正常音量连续说话，秒表计时）；无定位精度</td>
+<td data-l="来源">产品概述 2017-04、安装调测指南 2020-02（ManualsLib 托管，B）</td>
+</tr>
+<tr>
+<td data-l="产品">专利 WO2019033968A1（2017 年优先权，US10873666B2、EP3657781B1 已授权）</td>
+<td data-l="麦克风">麦克风阵列（数量未限定）</td>
+<td data-l="跟人怎么做">见下</td>
+<td data-l="公开指标">—</td>
+<td data-l="来源">Google Patents（A）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>专利 WO2019033968A1《摄像跟踪方法、装置及设备》讲的是什么</strong>（发明人郑志伟）：</p>
+<ul>
+<li><strong>要解决的问题</strong>：传统"声源定位导播"一换人就切镜头，切得太频繁。</li>
+<li><strong>硬件</strong>：一个只在本地用的双目摄像机 + 麦克风阵列，加一到多台对外输出画面的导播摄像机。</li>
+<li><strong>谁在说话</strong>：<ul>
+<li>双目摄像机算出每张人脸的距离和三维坐标，得到每张脸的水平角、垂直角；</li>
+<li>麦克风阵列算出声源的水平角、垂直角（专利说用现有技术）；</li>
+<li>声源角和哪张人脸的角度最接近，就判定是谁在说。原文的说法是"音频给大致位置，视频给精确位置"。</li>
+</ul>
+</li>
+<li><strong>怎么导播</strong>：统计过去一段时间（举例 30 s、1 min、5 min、10 min）的发言历史，包括谁说了、说了多久、几次。只有超过时长门限的才算"有效发言"，优先级越高门限越低。再按有效发言人数判断模式：<ul>
+<li><strong>单人发言</strong>：第二台导播摄像机先转到这个人并放大到画面中心，转好之后才切过去，远端看不到镜头转动的过程。</li>
+<li><strong>两人辩论</strong>：两人离得近就同框，离得远就两台摄像机各拍一人，再合成一个画面。</li>
+<li><strong>多人讨论</strong>：离得近就框住这几个人，离得远就拍全景。</li>
+</ul>
+</li>
+<li><strong>和我们的关系</strong><span class="tag t-j">判断</span>：华为的做法是"声音给大致方向，人脸给精确位置"，与竞品的"声音 + 视觉"一致。我们交付的"方位 + 置信度"正对应其中"声源水平角"这一路输入；专利里的垂直角也说明仰角信息有用，与阵列层的仰角补偿一致。</li>
+</ul>
+<p><strong>所以</strong>：华为已有这项功能，从 2017 年的 VPT300 到 IdeaHub S1 Pro、S2、S3 一直在做，但没有公开定位精度和算法。我们要做的是在 6 麦中屏上把定位这一环做准、做快（换人后 1 s 内给出新方向），并用公开的测试条件和学术界、竞品对比。VPT300 的 5–8 s 是导播切镜头的时间，里面有为了不频繁切换而故意等待的部分，不等于定位时间。</p>
 <figure><img alt="功能：区域外抑制、自适应波束、声音 + 视觉" loading="lazy" src="figures/fig_meeting_features.png"/><figcaption>功能：区域外抑制、自适应波束、声音 + 视觉</figcaption></figure>
 <figure><img alt="麦克风数量与拾音距离" loading="lazy" src="figures/fig_meeting_mic_vs_range.png"/><figcaption>麦克风数量与拾音距离</figcaption></figure>
+<h2>公开资料查不到的问题：我们自己怎么解决</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>已查到的</th>
+<th>我们自己的做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="问题">思必驰 ±5°、讯飞 ±10° 在什么条件下测</td>
+<td data-l="已查到的">两家都没写条件。两条旁证：① 讯飞机器人阵列写的是"±10° 内定位准确率 90%"，即口径是"误差落在 ±10° 内的比例"，不是平均误差（C）；② 思必驰自家 6 麦环形开发套件标 ±10°（检索摘要，C），与 mentor PPT 转述的"线阵约 ±5°、六麦环形约 ±10°"一致</td>
+<td data-l="我们自己的做法">不依赖对方的条件，按价值层第 7.5 节自定测试：安静和典型噪声各一组，1–5 m，正常音量连续说话；同时报平均误差、5° 内比例、10° 内比例。学术对照（02b）按论文条件逐项对齐</td>
+</tr>
+<tr>
+<td data-l="问题">典型算法论文</td>
+<td data-l="已查到的">—</td>
+<td data-l="我们自己的做法">自己选：IPDnet（4 / 6 麦都有仿真和实录结果，代码开源）、GCC-PHAT + 小网络（SSLR 一类），传统基线 SRP-PHAT。到算法层展开</td>
+</tr>
+<tr>
+<td data-l="问题">芯片量化位宽（8 / 4 比特）</td>
+<td data-l="已查到的">海思 NPU 的量化和算子文档需要开发者账号，公开资料查不到</td>
+<td data-l="我们自己的做法">两种都测：用我们的 CRNN（已有模型文件）做 8 比特和 4 比特模拟量化，比较测向精度。放在算法层做</td>
+</tr>
+<tr>
+<td data-l="问题">量产孔位与间距</td>
+<td data-l="已查到的">云端打不开 FCC 内部照片</td>
+<td data-l="我们自己的做法">在浏览器查 fccid.io 上 Logitech、Poly、Yealink 视频条的内部照片；不影响阵列结论，阵列参数按论文和仿真定</td>
+</tr>
+<tr>
+<td data-l="问题">下边框能否开孔、扬声器放哪</td>
+<td data-l="已查到的">竞品多装上边框，扬声器在下方或两侧</td>
+<td data-l="我们自己的做法">两种都给出数字（阵列层第 4、5 节），由产品结构选</td>
+</tr>
+<tr>
+<td data-l="问题">摄像头能否给人脸仰角</td>
+<td data-l="已查到的">华为专利 WO2019033968A1 已用双目算人脸的水平角和垂直角</td>
+<td data-l="我们自己的做法">自己算：仰角 = arctan((人脸中心像素纵坐标 − 图像中心) / 焦距像素数)，焦距像素数由摄像头竖直视场角得到；与视觉同事只需对齐坐标系</td>
+</tr>
+</tbody>
+</table></div>
 <h2>对下一层（阵列）的输入<span class="tag t-j">判断</span></h2>
 <ol>
 <li><strong>形态</strong>：带屏设备的竞品全部是横向线阵。阵列层要回答的问题：6 麦线阵放在上边框还是摄像头模组里，孔径多大，等间距还是非均匀。</li>
@@ -1008,12 +1163,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li><strong>算法层</strong>：典型方法候选是 IPDnet（4 / 6 麦都有仿真和实录结果，代码开源）和 GCC-PHAT + 小网络（SSLR、SLoClas 这一类，结构简单、4 麦实录 4° 左右）；传统基线用 SRP-PHAT。展开放到第 ④ 层。</li>
 <li><strong>评测口径</strong>：要和工业界对齐，至少给出"一人 / 两人""1–8 m 分档""浮点 / 8 比特"三组数。</li>
 </ol>
-<h2>待确认</h2>
+<h2>公开资料查不到的，我们自己怎么做</h2>
 <ul>
-<li>思必驰 ±5°、讯飞 ±10° 的测试条件（一人还是多人、距离、平均值还是最大值）。</li>
-<li>mentor 提到的典型论文（会后发来），与本表合并。</li>
-<li>目标芯片的量化位宽（8 比特还是 4 比特）和算子支持。</li>
-<li>DCASE 2024 第一名（13.6°）用的是 4 麦格式还是一阶 Ambisonics 格式。</li>
+<li>思必驰 ±5°、讯飞 ±10° 的测试条件查不到：按自定测试条件报平均误差、5° 内比例、10° 内比例（见 02 竞品"我们自己怎么解决"）。讯飞机器人阵列的写法"±10° 内准确率 90%"说明它的口径是"落在 ±10° 内的比例"。</li>
+<li>典型论文自己选：本表的 IPDnet、RealMAN、SSLR 已覆盖 4 / 6 麦的仿真和实录。</li>
+<li>量化位宽查不到：到算法层用我们的 CRNN 自己测 8 比特和 4 比特。</li>
+<li>DCASE 2024 第一名（13.6°）的输入格式（4 麦还是一阶 Ambisonics）还没核实，不影响结论。</li>
 </ul>
 <details><summary>来源</summary>
 <ol>
@@ -1379,6 +1534,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <h2>6 和之前"摄像头模组 6 麦环形"推荐的关系（改结论说明）</h2>
 <ul>
 <li><strong>之前的推荐</strong>（12-02 至 12-04 PPT《会议中屏麦克风阵列与波束》）：摄像头模组 6 麦水平环形 r = 5 cm。理由是一个阵列同时兼顾测向和拾音，双讲拾音比屏下线阵多 6.8 dB。</li>
+<li><strong>为什么之前一直说环形</strong>：<ol>
+<li>当时的任务是波束：mentor 12-02 的问题是"麦克风数量、摆放位置对波束的影响"，所以按拾音选型。环形能压住屏下扬声器的回声，在 1 kHz 以下也能聚焦（500 Hz 时环形 6.0 dB，线阵 1.2 dB）。</li>
+<li>最早参照的公开方案（XMOS、乐鑫）和思必驰、讯飞的 6 麦开发套件都是智能音箱类的环形阵列，按 360° 设计。</li>
+<li>当时还没有系统查过带屏竞品的麦克风摆法。12-09 查完发现，带屏设备全部是横向线阵，环形只出现在 360° 桌面设备上。</li>
+</ol>
+</li>
 <li><strong>这次改为定位用线阵，依据有三条</strong>：<ol>
 <li>两篇论文（IPDnet、Liu 等）在同麦数下比较，线阵的测向误差不大于环形；</li>
 <li>竞品带屏设备全部是横向线阵，按 mentor 12-08 "和业界在同样硬件下比算法"的要求，线阵才能直接对比；</li>
