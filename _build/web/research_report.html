@@ -1,0 +1,1456 @@
+<title>会议室声源定位调研</title>
+<meta name="claude:search" content="会议室摄像头声源定位的调研报告，按从大往小的顺序分为价值、竞品、学术界对照和麦克风阵列四层。首屏是一条逐层收窄的结论阶梯，下面每层有表格、图和来源。类似技术调研白皮书或选型报告。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work：给自己和 mentor 读的调研报告
+   IDEA mentor 要求的“从大往小”：价值 → 竞品 → 学术 → 阵列 → 算法，层层收窄
+   PICTURE 首屏一条逐层收窄的阶梯，每层一句结论和状态
+   COLOUR 白底、墨色，海军蓝 #134074 为主（与图表、表头一致），橙色只标待确认，绿色标已完成
+   TYPE 系统中文黑体，标题 40px，正文 16px
+   LAYOUT 顶部细导航；首屏标题 + 阶梯 + 待确认；下面四节依次展开 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#14202e,#e6ebf2);--mut:light-dark(#5a6675,#9aa6b5);--navy:light-dark(#134074,#8db4e2);--navybg:light-dark(#eaf2f8,#172235);--line:light-dark(#d9e1ea,#2a3546);--org:light-dark(#b85c00,#f5a742);--orgbg:light-dark(#fff1e0,#3a2a14);--grn:light-dark(#1f7a6e,#5cc8b8);--card:light-dark(#f6f8fb,#141c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",sans-serif;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:8px;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px;white-space:nowrap}
+nav a:hover{background:var(--navybg)}
+nav b{color:var(--navy);margin-right:8px;font-size:14px}
+header{padding-block:40px 24px}
+h1.top{font-size:clamp(30px,4.6vw,42px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+.lede{font-size:18px;max-width:46em;margin:0;color:var(--ink)}
+.meta{color:var(--mut);font-size:14px;margin-top:10px}
+.ladder{margin:28px 0 8px;display:grid;gap:8px}
+.step{width:var(--w,100%);display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--navy);color:#fff;border-radius:8px;padding:14px 16px;text-decoration:none}
+.step.todo{background:var(--card);color:var(--ink);border:1px dashed var(--line)}
+.step .n{font-size:26px;font-weight:700;text-align:center}
+.step .t{font-weight:700;font-size:17px}
+.step .c{font-size:15px;line-height:1.55;opacity:.95}
+.chip{font-size:13px;padding:2px 10px;border-radius:99px;white-space:nowrap;background:rgba(255,255,255,.18)}
+.todo .chip{background:var(--orgbg);color:var(--org)}
+.side{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin:4px 0;font-size:15px}
+.panel a{color:var(--navy)}
+section.doc{border-top:1px solid var(--line);padding-block:36px 12px;scroll-margin-top:56px}
+.dochead{display:flex;gap:14px;align-items:baseline;margin-bottom:12px}
+.badge{background:var(--navy);color:var(--bg);font-weight:700;border-radius:6px;padding:2px 10px;font-size:18px}
+section.doc h2.dt{font-size:clamp(24px,3.4vw,32px);line-height:1.25;margin:0}
+section.doc h2{font-size:21px;margin:34px 0 10px;line-height:1.35}
+section.doc h3{font-size:17px;margin:24px 0 8px}
+section.doc p,section.doc li{max-width:52em}
+.key{background:var(--navybg);border-left:4px solid var(--navy);border-radius:0 8px 8px 0;padding:14px 18px;margin:8px 0 20px}
+.key p:first-of-type{margin-top:4px}
+.keylab{font-size:13px;color:var(--navy);font-weight:700}
+.scroll{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th{background:#134074;color:#fff;text-align:left;padding:8px 10px;font-weight:700;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(odd) td{background:var(--navybg)}
+figure{margin:18px 0 24px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+figure img{display:block;width:100%;height:auto}
+figcaption{color:#5a6675;font-size:13px;margin-top:6px}
+code{font-size:13.5px;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+details{margin:24px 0;border:1px solid var(--line);border-radius:8px;padding:10px 16px}
+summary{cursor:pointer;font-weight:700}
+details li,details p{font-size:14px}
+.tag{font-size:12.5px;padding:1px 7px;border-radius:4px;margin:0 2px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.t-j{background:var(--orgbg);color:var(--org)}
+.t-q{background:var(--orgbg);color:var(--org);border:1px solid var(--org)}
+.t-p,.t-c,.t-g{background:var(--navybg);color:var(--navy)}
+.t-s{background:light-dark(#e3f4f1,#14302c);color:var(--grn)}
+footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px solid var(--line);margin-top:24px}
+@media(max-width:720px){.step{width:100%}.side{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:44px minmax(0,1fr)}.step .chip{grid-column:2;justify-self:start}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;border:0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px}}
+@media print{nav{display:none}body{font-size:12.5px}section.doc{break-before:page}figure{break-inside:avoid}.step{break-inside:avoid}tr{break-inside:avoid}:root{color-scheme:light}}
+</style>
+<nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a></div></nav>
+<header><div class="wrap">
+<h1 class="top">会议室声源定位调研：从价值到阵列</h1>
+<p class="lede">会议中屏按 6 麦横向线阵、误差 ±5° 来做：这是竞品中屏的主流配置，学术界同样麦数在一人说话时能做到约 2–4.4°，难点在两人同时说话、远距离和压缩量化。</p>
+<div class="meta">2026-12-09 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
+<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><div class="step todo" style="--w:76%"><span class="n">④</span><span><span class="t">算法</span><br><span class="c">前三层确认后再做。候选：IPDnet；GCC-PHAT + 小网络；传统基线 SRP-PHAT。</span></span><span class="chip">未开始</span></div></div>
+<div class="side">
+<div class="panel"><h3>待确认</h3><ul><li>思必驰 ±5°、讯飞 ±10° 的测试条件（几人、距离、平均值还是最大值）</li><li>mentor 提到的典型论文，收到后并入学术对照</li><li>目标芯片量化位宽（8 比特还是 4 比特）；4 比特对测向的影响没有公开数据，需要自己测</li><li>量产产品的孔位与间距（拆机或 FCC 内部照片）</li><li>产品能否在下边框开孔、扬声器放在哪里；摄像头能否实时给出人脸仰角</li></ul></div>
+<div class="panel"><h3>结论主要依据的三篇论文</h3><ul><li><a href="https://arxiv.org/abs/2405.07021">IPDnet</a>（IEEE/ACM TASLP 2024）：看表 III、表 V。4 / 6 麦、线阵 / 环形的误差对比；算法层首选候选</li><li><a href="https://arxiv.org/abs/2406.19959">RealMAN</a>（NeurIPS 2024）：看第 4.2 节表 5。只用仿真训练，实录 5° 内准确率 89.2% → 60.4%</li><li><a href="https://arxiv.org/abs/1711.11565">SSLR</a>（ICRA 2018）：看表 III。4 麦实录：一人约 4°，两人同时约 9°；方法简单</li></ul></div>
+</div>
+</div></header>
+<section class="doc" id="value"><div class="wrap"><div class="dochead"><span class="badge">①</span><h2 class="dt">为什么做：会议室&quot;听声找人&quot;的价值</h2></div>
+<blockquote>
+<p>本系列按"价值 → 竞品 → 阵列 → 算法"的顺序写，本篇是第 1 层。
+标注：<span class="tag t-p">事实</span>为公开资料原文或数据；<span class="tag t-j">估算</span>为我们按公开数字推算；<span class="tag t-j">判断</span>为我们的推断；<span class="tag t-q">待确认</span>为尚需确认的事项。</p>
+</blockquote>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>在混合会议里，远端的人只能通过一个摄像头看会议室，看不清是谁在说话。让设备听声音找到发言人，并把方向交给摄像头去对准，已是同类会议产品的常见卖点。公开资料里的做法都是"声音 + 画面"：声音回答"谁在说、大概在哪"，摄像头负责"对准、拍清"。</strong></p>
+<hr/>
+</div><h2>1. 要解决什么问题</h2>
+<p><strong>场景</strong>：会议室里 6–12 人围桌而坐，前墙是会议大屏，屏上或屏下装着摄像头和麦克风。另有一批人在线上远程参会。</p>
+<p><strong>问题</strong>：远端的人只能看到摄像头拍到的画面。如果画面始终是整个会议室的全景，远端的人看不清每个人的脸，也分不出是谁在说话。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>内容<span class="tag t-p">事实</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="证据">Jabra《Hybrid Ways of Working 2022》，6 国 2,800 名知识工作者</td>
+<td data-l="内容<span class="tag t-p">事实</span>">37% 的员工表示在混合会议中"经常觉得自己插不上话、被冷落"</td>
+</tr>
+<tr>
+<td data-l="证据">微软研究院（Cutler 等，arXiv 2002.03977）</td>
+<td data-l="内容<span class="tag t-p">事实</span>">用户给"专业导播剪辑过的画面"的主观评分，<strong>明显高于</strong>未经剪辑的固定画面。他们的自动导播系统用 4K 广角摄像头 + 深度摄像头 + <strong>麦克风阵列</strong>，主观评分与专业导播只差 0.3 分（5 分制）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>这项功能要做到</strong>：有人开口说话，画面就自动切到这个人；换人说话，画面跟着换。</p>
+<h2>2. 没有这项功能时，现在怎么做</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>问题<span class="tag t-j">判断</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="做法">固定全景画面</td>
+<td data-l="问题<span class="tag t-j">判断</span>">人小、看不清表情，也分不出谁在说话</td>
+</tr>
+<tr>
+<td data-l="做法">人工用遥控器转动摄像头</td>
+<td data-l="问题<span class="tag t-j">判断</span>">需要专人操作，切换慢，大多数会议室没人会去做</td>
+</tr>
+<tr>
+<td data-l="做法">只靠摄像头的"自动取景"（框住所有人）</td>
+<td data-l="问题<span class="tag t-j">判断</span>">画面能包住所有人，但不知道是谁在说话<span class="tag t-j">判断</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. 市场上是不是已经普遍有</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>数据</th>
+<th>来源与口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="项">全球视频会议设备市场</td>
+<td data-l="数据">2024 年 38.0 亿美元，同比增长 10.4%；预计 2025 年 39.4 亿美元，2030 年 62.3 亿美元</td>
+<td data-l="来源与口径">Frost &amp; Sullivan 新闻稿（仅见摘要）<span class="tag t-p">事实</span></td>
+</tr>
+<tr>
+<td data-l="项">中国 / 全球交互平板（含会议平板）</td>
+<td data-l="数据">2025 年第三季度，全球商用交互平板出货 32.7 万台，同比增长 44.1%；中国交互平板 50.5 万台</td>
+<td data-l="来源与口径">洛图科技，媒体转载（C 级）<span class="tag t-p">事实</span></td>
+</tr>
+<tr>
+<td data-l="项">竞品是否标配</td>
+<td data-l="数据">竞品详表中 26 款会议中屏和视频条，<strong>16 款</strong>在公开资料里写了自动取景或发言人跟踪；其余 10 款只是资料中没写，不代表没有</td>
+<td data-l="来源与口径">本仓库《会议产品竞品详表》<span class="tag t-p">事实，按表计数</span></td>
+</tr>
+<tr>
+<td data-l="项">平台方</td>
+<td data-l="数据">Microsoft Teams Rooms 的基础版授权，摄像头画面就提供"当前发言人"视图</td>
+<td data-l="来源与口径">Microsoft Learn<span class="tag t-p">事实</span></td>
+</tr>
+<tr>
+<td data-l="项">华为自己的产品</td>
+<td data-l="数据">IdeaHub S2 的公开规格列出"声源定位、发言人跟踪、智能导播"</td>
+<td data-l="来源与口径">华为云规格页<span class="tag t-p">事实</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>结论<span class="tag t-j">判断</span></strong>：发言人跟踪已是会议中屏和视频条的常见卖点，而不是差异化功能。没有它，产品在功能对比表上就少一项。</p>
+<h2>4. 为什么一定要"听声音"，只用摄像头不行吗</h2>
+<p><strong>只看画面，很难判断是谁在说话<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li>大家都坐着不动，嘴部动作在几米外很小。</li>
+<li>有人侧脸或背对摄像头。</li>
+<li>有人在画面边缘或被别人挡住。</li>
+</ul>
+<p><strong>只听声音，又不够准</strong>：声音能给出"谁在说、大致方向"，但给不出精确到人脸的位置。墙面和桌面的反射还会让方向判断偏到墙上（见竞品详表痛点 3）。</p>
+<p><strong>公开资料里的做法都结合了声音和画面<span class="tag t-p">事实</span></strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="来源">Logitech RightSight 2（Rally Bar）</td>
+<td data-l="做法">官方说明原文："用计算机视觉和声音方向两路数据确定当前发言人"</td>
+</tr>
+<tr>
+<td data-l="来源">微软 Teams 多流智能摄像头</td>
+<td data-l="做法">产品文档写"通过识别面部动作和手势"跟踪发言人；微软工程博客写"结合面部和语音信号确定当前发言人"（博客仅见检索摘要）</td>
+</tr>
+<tr>
+<td data-l="来源">华为专利 WO2019033968A1</td>
+<td data-l="做法">麦克风阵列算出声音的水平角和垂直角，与双目摄像头算出的每张人脸的角度比对，从而确定说话人</td>
+</tr>
+<tr>
+<td data-l="来源">Polycom 专利 US10134414B1</td>
+<td data-l="做法">先看声音方向上有没有人脸，有人脸才当作发言</td>
+</tr>
+<tr>
+<td data-l="来源">微软研究院系统</td>
+<td data-l="做法">摄像头、深度摄像头、麦克风阵列三路特征一起判断谁在说话</td>
+</tr>
+<tr>
+<td data-l="来源">Insta360、MAXHUB、思必驰等竞品</td>
+<td data-l="做法">宣传"声源定位 + 人脸 / 人体 / 唇动"的多模态跟踪</td>
+</tr>
+</tbody>
+</table></div>
+<p>华为自己的 IdeaHub S2 规格也同时列出"声源定位"和"发言人跟踪"。</p>
+<p><strong>声音要多准？一张图说明（下图）<span class="tag t-j">估算</span></strong>：方向差 1° 在远处会被放大成横向的距离差。按会议桌每人至少 0.76 m 宽算，横向偏差超过半个座位（0.38 m）就可能对到邻座。</p>
+<figure><img alt="误差与座位" loading="lazy" src="figures/fig_value_error_vs_seat.png"/><figcaption>误差与座位</figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方向误差</th>
+<th>在 2.7 m 处（我们仿真会议室中发言人距离的中位数）的横向偏差</th>
+<th>多远以外可能对到邻座</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方向误差">±5°（思必驰公开的模组指标）</td>
+<td data-l="在 2.7 m 处（我们仿真会议室中发言人距离的中位数）的横向偏差">0.24 m</td>
+<td data-l="多远以外可能对到邻座">4.3 m</td>
+</tr>
+<tr>
+<td data-l="方向误差">±10°</td>
+<td data-l="在 2.7 m 处（我们仿真会议室中发言人距离的中位数）的横向偏差">0.48 m</td>
+<td data-l="多远以外可能对到邻座">2.2 m</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>这说明三件事<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li><strong>声音需要摄像头配合</strong>：误差 10° 时，在会议室常见距离上就分不清邻座两人。这时要靠摄像头在声音给出的方向附近找人脸（mentor 12-08 也提到这一点）。</li>
+<li><strong>5° 和 10° 差别很大</strong>：5° 在 4 m 以内基本不会对到邻座，摄像头要做的事少得多。</li>
+<li><strong>目标定为 ±5°</strong>：按中型会议室 1–5 m 的距离，我们把精度目标定为 ±5°（见第 7.5 节）。</li>
+</ul>
+<h2>5. 不做会怎样<span class="tag t-j">判断</span></h2>
+<ul>
+<li>会议产品在功能对比中少一项常见卖点：竞品写了发言人跟踪，而我们没有。</li>
+<li>只靠摄像头：只做取景时，画面不知道谁在说话，远端看到的仍是全景；要靠视觉认出发言人，又受第 4 节所列侧脸、遮挡、远处嘴部动作小等限制。</li>
+<li>声音方向还是波束成形的输入：知道人在哪，才能朝那个方向重点拾音、压低别处的噪声（如走廊人声，见竞品详表痛点 2）。不做定位，后面的定向拾音也无从做起。</li>
+</ul>
+<h2>6. 我们交付什么（边界）</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>负责</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="环节">语音唤醒</td>
+<td data-l="负责">mentor</td>
+<td data-l="说明">会议室跟踪不靠唤醒词触发（见第 7 节第 3 条）；唤醒词用于语音助手，唤醒时可顺带给出说话人方向</td>
+</tr>
+<tr>
+<td data-l="环节"><strong>声源定位</strong></td>
+<td data-l="负责"><strong>本人</strong></td>
+<td data-l="说明">输入：4 / 6 个麦克风的录音。输出：发言人方向（角度）+ 置信度 + 更新时间。交给摄像头 / 视觉模块和波束成形</td>
+</tr>
+<tr>
+<td data-l="环节">波束成形（暂定）</td>
+<td data-l="负责">本人</td>
+<td data-l="说明">用定位结果朝发言人方向拾音</td>
+</tr>
+<tr>
+<td data-l="环节">视觉（人脸、取景）</td>
+<td data-l="负责">视觉同事</td>
+<td data-l="说明">在声音给出的方向附近找人脸并对准</td>
+</tr>
+</tbody>
+</table></div>
+<h2>7. 产品定义：五个问题，我们自己的答案</h2>
+<blockquote>
+<p>公开资料能回答的问题，由我们自己来定，作为后面竞品、阵列、算法各层的设计目标。华为内部的产品规划在公开资料里查不到，只留 1 条<span class="tag t-q">待确认</span>。</p>
+</blockquote>
+<h3>7.1 做哪种产品：会议中屏，面向 6–12 人的中型会议室</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容<span class="tag t-p">事实</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">微软会议室规划（Microsoft Learn 培训模块）</td>
+<td data-l="内容<span class="tag t-p">事实</span>">小会议室：16 ft × 16 ft（约 4.9 × 4.9 m），4–6 人，屏幕 ≥ 55 英寸<br/>中会议室：18 ft × 20 ft（约 5.5 × 6.1 m），6–12 人，≥ 65 英寸<br/>大会议室：15 ft × 32 ft（约 4.6 × 9.8 m），12–16 人，≥ 85 英寸或投影</td>
+</tr>
+<tr>
+<td data-l="依据">微软会议室规划指南</td>
+<td data-l="内容<span class="tag t-p">事实</span>">小房间一般用视频条的广角镜头一次拍下所有人；"能跟踪并只显示当前发言人的设备，常用于较大的房间"</td>
+</tr>
+<tr>
+<td data-l="依据">Logitech 会议室设计指南</td>
+<td data-l="内容<span class="tag t-p">事实</span>">大房间的摄像头"需要能对准当前发言人"</td>
+</tr>
+<tr>
+<td data-l="依据">Zoom 智能导播（Intelligent Director）</td>
+<td data-l="内容<span class="tag t-p">事实</span>">官方称"专为中大型会议室设计"（仅见检索摘要）</td>
+</tr>
+<tr>
+<td data-l="依据">华为自己的产品</td>
+<td data-l="内容<span class="tag t-p">事实</span>">IdeaHub S2：65 / 75 / 86 英寸，6 麦，规格列出声源定位和发言人跟踪</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li>以 65–86 英寸的会议中屏为准，面向 6–12 人的中型会议室。</li>
+<li>小会议室用广角镜头拍全景就够了，发言人跟踪的价值不大。大会议室通常另配吊顶麦或桌面麦，不在本次范围。</li>
+<li>麦克风装在哪里（上边框、摄像头模组还是下边框），留到第 3 层"阵列"再定。</li>
+</ul>
+<h3>7.2 要多远：定位精度按 1–5 m 考核，拾音距离可以更远</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">Logitech 屏幕尺寸规则<span class="tag t-p">事实</span></td>
+<td data-l="内容">屏高 ≥ 最远座位距离 ÷ 4，对角线 = 屏高 × 1.8</td>
+</tr>
+<tr>
+<td data-l="依据">按上述规则反推<span class="tag t-j">估算</span></td>
+<td data-l="内容">65 英寸屏对应最远座位约 3.7 m，75 英寸约 4.2 m，86 英寸约 4.9 m</td>
+</tr>
+<tr>
+<td data-l="依据">微软<span class="tag t-p">事实</span></td>
+<td data-l="内容">摄像头离桌子前沿约 1.5 m</td>
+</tr>
+<tr>
+<td data-l="依据">按会议桌推算<span class="tag t-j">估算</span></td>
+<td data-l="内容">每人桌边宽 0.76 m（Neat 指南）<br/>8 人桌每侧 3 人，最远座位约 1.5 + 2.3 + 0.4 ≈ 4.2 m<br/>12 人桌每侧 5 人，约 1.5 + 3.8 + 0.4 ≈ 5.7 m</td>
+</tr>
+<tr>
+<td data-l="依据">Logitech Rally Bar<span class="tag t-p">事实</span></td>
+<td data-l="内容">麦克风拾音宣称 7 m，但发言人画面只在 <strong>4.5 m</strong> 内检测发言人，即<strong>定位距离比拾音距离短</strong></td>
+</tr>
+<tr>
+<td data-l="依据">Surface Hub 3<span class="tag t-p">事实</span></td>
+<td data-l="内容">Teams 认证距离 3.5 m（见竞品详表痛点 1）</td>
+</tr>
+<tr>
+<td data-l="依据">我们的仿真</td>
+<td data-l="内容">会议室发言人距离中位 2.7 m，5–95% 为 1.6–6.0 m</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li>定位精度在 <strong>1–5 m</strong> 内考核，可以覆盖 65–86 英寸屏对应的会议室。</li>
+<li>5–6 m 只要求方向大致正确，由摄像头在附近找人脸补准。</li>
+<li>拾音距离（如 8 m）是波束成形的指标，不作为定位指标。</li>
+</ul>
+<h3>7.3 要不要唤醒词：跟踪不需要，有人连续说话就跟</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容<span class="tag t-p">事实</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">华为 VPT300 摄像机安装调测指南</td>
+<td data-l="内容<span class="tag t-p">事实</span>">发言人说话约 3–5 s（高灵敏度）后，画面切到特写。测试要求：安静房间，发言人距离 &gt; 2 m，正常音量连续说话（第三方托管手册，仅见检索摘要）</td>
+</tr>
+<tr>
+<td data-l="依据">Logitech RightSight 2</td>
+<td data-l="内容<span class="tag t-p">事实</span>">"另一个人开始说话时"，先把两人放进同一画面，随后只留新发言人</td>
+</tr>
+<tr>
+<td data-l="依据">微软</td>
+<td data-l="内容<span class="tag t-p">事实</span>">结合面部和语音信号确定当前发言人</td>
+</tr>
+</tbody>
+</table></div>
+<p>在以上公开资料里，没有一家写过"跟踪前需要先说唤醒词"。</p>
+<p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li>定位模块独立于唤醒、持续运行：有人连续说话，就输出方向。</li>
+<li>唤醒词（mentor 负责）只用于语音助手的语音命令，唤醒时顺带把说话人方向交给助手。原计划里的"唤醒词定向"，保留给家居 / 电视场景。</li>
+</ul>
+<h3>7.4 方向范围：覆盖前方 180°，精度重点放在 ±60°</h3>
+<figure><img alt="摄像头水平视角" loading="lazy" src="figures/fig_value_camera_fov.png"/><figcaption>摄像头水平视角</figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">麦克风覆盖<span class="tag t-p">事实</span></td>
+<td data-l="内容">华为 S2 / B2 / S1 写"拾音角度前向 180°"；MAXHUB 也写 180°</td>
+</tr>
+<tr>
+<td data-l="依据">摄像头视角<span class="tag t-p">事实</span></td>
+<td data-l="内容">上图 12 款中屏 / 视频条的水平视角在 80–180° 之间，多数在 80–136°</td>
+</tr>
+<tr>
+<td data-l="依据">云台转动范围<span class="tag t-p">事实</span></td>
+<td data-l="内容">华为 CloudLink Bar 310 内置摄像机水平 ±100°；Yealink MeetingBoard 摄像头 ±100°</td>
+</tr>
+<tr>
+<td data-l="依据">座位所在角度<span class="tag t-j">估算</span></td>
+<td data-l="内容">假设桌宽 1.2 m、椅子中心离桌边 0.3 m、摄像头离桌子前沿 1.5 m：离摄像头最近的座位在约 ±26°，越往后角度越小<br/>房间小、桌子离得近，或有人站在白板前时，会到 ±60° 以上</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
+<ul>
+<li>定位覆盖前方 180°（±90°）。</li>
+<li>精度考核区取 <strong>±60°</strong>。它覆盖全部座位，也覆盖多数摄像头的视角（视角的一半为 40–68°）。</li>
+<li>±60–90° 只需判断人在画面外的哪一侧。</li>
+<li>360° 只用于放在桌子中间的全向设备（如 Meeting Owl），不在本次范围。</li>
+</ul>
+<h3>7.5 指标：角度误差 ±5°，换人后 1 s 内给出新方向</h3>
+<figure><img alt="换人后多久切镜头" loading="lazy" src="figures/fig_value_switch_time.png"/><figcaption>换人后多久切镜头</figcaption></figure>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>依据</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="依据">平台认证<span class="tag t-p">事实</span></td>
+<td data-l="内容">微软、Zoom 的公开资料里，没有找到定位误差或切换时延的认证指标</td>
+</tr>
+<tr>
+<td data-l="依据">华为 VPT300<span class="tag t-p">事实</span></td>
+<td data-l="内容">切到发言人特写：高 / 中（默认）/ 低灵敏度分别为 3–5 / 5–8 / 10–20 s；超过最长时间的 150% 算故障</td>
+</tr>
+<tr>
+<td data-l="依据">Logitech<span class="tag t-p">事实</span></td>
+<td data-l="内容">对新发言人作出反应：三档 2–4 / 4–5（默认）/ 5–7 s<br/>画面只留新发言人：默认 20–25 s<br/>官方说明有意设置了门限，"避免镜头快速移动影响观看"</td>
+</tr>
+<tr>
+<td data-l="依据">Owl Labs<span class="tag t-p">事实</span></td>
+<td data-l="内容">厂商称约 3 s 内切换发言人</td>
+</tr>
+<tr>
+<td data-l="依据">摄像机转速</td>
+<td data-l="内容"><span class="tag t-p">事实</span>华为 CloudLink Bar 310 内置摄像机水平转速最高 100°/s，CloudLink Camera 200 最高 80°/s<br/><span class="tag t-j">估算</span>转 60° 不到 1 s</td>
+</tr>
+<tr>
+<td data-l="依据">误差<span class="tag t-p">事实</span></td>
+<td data-l="内容">思必驰模组公开 ±5°；mentor PPT 转述：线阵约 ±5°，六麦环形约 ±10°；讯飞双麦语音芯片规格书写声源定位精度 ±10°（见竞品详表第二节）</td>
+</tr>
+<tr>
+<td data-l="依据">误差与座位<span class="tag t-j">估算</span></td>
+<td data-l="内容">±5° 在 4.3 m 内不会对到邻座；±10° 只到 2.2 m（见第 4 节）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>我们的答案<span class="tag t-j">判断</span></strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>目标</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="指标">角度误差</td>
+<td data-l="目标">1–5 m、±60° 内 <strong>±5°</strong>；±60–90° 内 ±10°</td>
+<td data-l="理由">4.3 m 内不会对到邻座；更远处由摄像头找人脸补准</td>
+</tr>
+<tr>
+<td data-l="指标">换人后给出新方向</td>
+<td data-l="目标"><strong>≤ 1 s</strong></td>
+<td data-l="理由">竞品整机默认 4–8 s 才切镜头。定位快一个量级，剩下的时间留给去抖确认（1–3 s）和转镜头（&lt; 1 s）</td>
+</tr>
+<tr>
+<td data-l="指标">输出更新间隔</td>
+<td data-l="目标">≤ 0.5 s</td>
+<td data-l="理由">与 Yealink 专利的 0.5 s 统计窗口同量级（见竞品详表）</td>
+</tr>
+<tr>
+<td data-l="指标">置信度</td>
+<td data-l="目标">每次输出都带</td>
+<td data-l="理由">置信度低时保持上一个方向，避免镜头乱转</td>
+</tr>
+<tr>
+<td data-l="指标">测试条件</td>
+<td data-l="目标">安静房间、典型噪声各一组；发言人距离 1–5 m；正常音量连续说话</td>
+<td data-l="理由">参照华为 VPT300 的测试要求</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7.6 仍需确认</h3>
+<ol>
+<li><span class="tag t-q">待确认</span>这项功能放在华为哪条产品线、哪一代产品上（如 IdeaHub 新款），以及内部是否已有指标。这一条在公开资料里查不到。</li>
+</ol>
+<hr/>
+<details><summary>附：来源</summary>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>来源</th>
+<th>链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="编号">1</td>
+<td data-l="来源">Jabra, Hybrid Ways of Working 2022 Global Report（2,800 人，6 国）</td>
+<td data-l="链接">https://www.jabra.com/hybridwork/2022</td>
+</tr>
+<tr>
+<td data-l="编号">2</td>
+<td data-l="来源">Cutler 等, Multimodal Active Speaker Detection and Virtual Cinematography for Video Conferencing, arXiv 2002.03977</td>
+<td data-l="链接">https://arxiv.org/abs/2002.03977</td>
+</tr>
+<tr>
+<td data-l="编号">3</td>
+<td data-l="来源">Microsoft Learn：Multi-Stream IntelliFrame 与智能摄像头（"通过识别面部动作和手势"做发言人跟踪；基础版授权显示当前发言人视图）</td>
+<td data-l="链接">https://learn.microsoft.com/en-us/microsoftteams/devices/smartvision-admin</td>
+</tr>
+<tr>
+<td data-l="编号">4</td>
+<td data-l="来源">Frost &amp; Sullivan：Global Video Conferencing Devices（2024 年 38.0 亿美元、+10.4%；2025–2030 预测）。仅见新闻稿摘要</td>
+<td data-l="链接">https://www.frost.com/growth-opportunity-news/ai-and-workspace-modernisation-propel-growth-in-the-global-video-conferencing-devices-sector/ ；https://store.frost.com/global-video-conferencing-devices-market-forecast-to-2030.html</td>
+</tr>
+<tr>
+<td data-l="编号">5</td>
+<td data-l="来源">洛图科技 2025 年第三季度交互平板数据（媒体转载）</td>
+<td data-l="链接">https://tech.huanqiu.com/article/4PB0TxXAIXC</td>
+</tr>
+<tr>
+<td data-l="编号">6</td>
+<td data-l="来源">华为云会议硬件规格（IdeaHub S2：声源定位、发言人跟踪、智能导播，摄像头最大广角 80°，拾音前向 180°；CloudLink Bar 310 内置摄像机 ±100°、最高 100°/s；CloudLink Camera 200 最高 80°/s）</td>
+<td data-l="链接">https://support.huaweicloud.com/productdesc-meeting/equip.html</td>
+</tr>
+<tr>
+<td data-l="编号">7</td>
+<td data-l="来源">华为专利 WO2019033968A1；Polycom 专利 US10134414B1</td>
+<td data-l="链接">https://patents.google.com/patent/WO2019033968A1/zh ；https://patents.google.com/patent/US10134414B1/en</td>
+</tr>
+<tr>
+<td data-l="编号">8</td>
+<td data-l="来源">Neat 会议桌尺寸指南（每人 30 in / 76 cm，舒适 76–91 cm）</td>
+<td data-l="链接">https://neat.no/resources/conference-table-size-guide-how-to-choose-the-right-meeting-room-table-in-2026/</td>
+</tr>
+<tr>
+<td data-l="编号">9</td>
+<td data-l="来源">竞品计数、思必驰 ±5°、各产品摄像头视角与麦克风覆盖、Owl 切换时间</td>
+<td data-l="链接">本仓库 <code>01_场景一_摄像头声源定位/竞品调研/会议产品竞品详表_麦数距离痛点.xlsx</code></td>
+</tr>
+<tr>
+<td data-l="编号">10</td>
+<td data-l="来源">发言人距离分布（中位 2.7 m，5–95%：1.6–6.0 m）</td>
+<td data-l="链接">本仓库研究 H 会议室仿真，<code>记录/阶段小结/2026-12-04_会议中屏补充仿真（研究H）.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>| 11 | Microsoft Learn 培训模块：会议室尺寸、人数、屏幕尺寸；摄像头离桌子前沿 1.5 m | https://learn.microsoft.com/en-us/training/modules/plan-microsoft-teams-rooms-surface-hub/5-understand-teams-accessories-components-peripherals |
+| 12 | Microsoft Learn：会议室规划指南（较大房间常用发言人跟踪设备） | https://learn.microsoft.com/en-us/microsoftteams/rooms/room-planning-guidance |
+| 13 | Logitech 会议室设计指南（屏幕尺寸规则；大房间需对准发言人） | https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/logitech-room-design-guide.pdf |
+| 14 | Logitech RightSight 2 说明（视觉 + 声音方向；4.5 m；反应与取景时间各三档） | https://hub.sync.logitech.com/collabosguides/post/3-4-rightsight-2-speaker-view-group-view-PXdfb8qcHkzCMwb |
+| 15 | 华为 VPT300 安装调测指南（切换时间、测试条件；ManualsLib 托管，仅见检索摘要） | https://www.manualslib.com/manual/2138690/Huawei-Vpt300.html?page=31 |
+| 16 | 微软工程博客：智能摄像头深度解读（结合面部与语音信号；仅见检索摘要） | https://techcommunity.microsoft.com/t5/microsoft-teams-blog/a-deep-dive-into-intelligent-cameras-multi-stream-and-cloud/ba-p/3915387 |
+| 17 | Zoom 智能导播（专为中大型会议室；仅见检索摘要） | https://www.zoom.com/en/products/meeting-rooms/features/intelligent-director/ |</p>
+<p>各产品摄像头视角来自各自数据表：Logitech Rally Bar / Rally Bar Mini、Poly Studio X30 / X52 / X70、Yealink MeetingBar A40 / MeetingBoard / MeetingBoard Pro、Neat Bar 2、Jabra PanaCast 50、Microsoft Surface Hub 3（链接见竞品详表"来源"页）。</p>
+<p>图：<code>figures/fig_value_error_vs_seat.png</code>、<code>fig_value_switch_time.png</code>、<code>fig_value_camera_fov.png</code>，由 <code>_build/build_value_figs.py</code> 生成。横向偏差 = 距离 × tan(误差角)。</p></details></div></section><section class="doc" id="comp"><div class="wrap"><div class="dochead"><span class="badge">②</span><h2 class="dt">竞品：业界怎么做</h2></div>
+<p>详细数据见 <code>01_场景一_摄像头声源定位/竞品调研/会议产品竞品详表（麦数·距离·痛点）.md</code> 和同名 xlsx。xlsx 共收 41 款：会议产品 36 款，模组 / 芯片 5 款。</p>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>竞品做法有三个共同点：</strong></p>
+<ul>
+<li>会议中屏用 6–24 麦横向线阵，摄像头在中间。</li>
+<li>跟人靠"声音给方向 + 视觉取景"。</li>
+<li>公开的定位精度只有思必驰 ±5° 和讯飞 ±10°。</li>
+</ul>
+<p>我们按 6 麦线阵、±5° 做，属于中屏的主流配置。</p>
+</div><figure><img alt="会议产品麦克风数量" loading="lazy" src="figures/fig_meeting_mic_count.png"/><figcaption>会议产品麦克风数量</figcaption></figure>
+<figure><img alt="带屏设备的麦克风摆放" loading="lazy" src="figures/fig_meeting_mic_layouts.png"/><figcaption>带屏设备的麦克风摆放</figcaption></figure>
+<h2>按 mentor 12-08 的要求逐条回答</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>mentor 要求</th>
+<th>结论</th>
+<th>证据等级与来源</th>
+<th>还缺什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="mentor 要求">几麦</td>
+<td data-l="结论">视频条 4–8 麦（Poly 4、Logitech 6、Yealink 8）；中屏 6–24 麦，中位数 8；华为 IdeaHub 三代：S1 12 麦 → S2 6 麦 → S3 24 麦</td>
+<td data-l="证据等级与来源">官方数据表 / 产品页（A / B）</td>
+<td data-l="还缺什么">—</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">怎么摆（线形 / 环形）</td>
+<td data-l="结论">带屏设备都是横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。环形只用在桌面设备上</td>
+<td data-l="证据等级与来源">专利原文（A）；渲染图为判断</td>
+<td data-l="还缺什么">量产产品的孔位和间距：需要拆机或看 FCC 内部照片（云端打不开，需在浏览器看）</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">中屏 / 大屏 / 小屏</td>
+<td data-l="结论">中屏 13 款，资料最全；小屏 2 款（Neat Board 50、Surface Hub 3 50"）；大屏 1 款（大华 98"，只见检索摘要）</td>
+<td data-l="证据等级与来源">中屏、小屏 A / B；大屏 C</td>
+<td data-l="还缺什么">大屏资料少；判断大屏会议室多用吊顶麦或桌面麦，不靠屏上阵列<span class="tag t-j">判断</span></td>
+</tr>
+<tr>
+<td data-l="mentor 要求">误差角</td>
+<td data-l="结论">思必驰 ±5°（招股书）；讯飞 ±10°（双麦芯片规格书）。mentor 说的"约 10°"判断为讯飞</td>
+<td data-l="证据等级与来源">A / B</td>
+<td data-l="还缺什么">两家都没给测试条件；"约 10°"是哪家，请 mentor 确认</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">拾音距离</td>
+<td data-l="结论">视频条 4.6–7.6 m，中屏 3.5–15 m；口径不统一（实验室理论值、全双工距离、Teams 认证距离）</td>
+<td data-l="证据等级与来源">A / B</td>
+<td data-l="还缺什么">—</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">降噪 / 自适应波束（如走廊噪声）</td>
+<td data-l="结论">6 款写了区域外人声抑制（华为、MAXHUB 的智能音幕，Poly 的 Acoustic Fence）；5 款写明自适应或多波束（Logitech、Neat）。各家都没有公开原理</td>
+<td data-l="证据等级与来源">B；原理只有 Poly 2015 年技术公告的摘要（C）</td>
+<td data-l="还缺什么">音幕原理没有公开，到算法层看论文</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">靠声音还是摄像头跟人</td>
+<td data-l="结论">8 款写明"声音 + 视觉"，2 款只写人形检测，10 款写了跟踪但没写依据。两人相邻坐时角度差小于定位误差，要靠视觉分开</td>
+<td data-l="证据等级与来源">B</td>
+<td data-l="还缺什么">—</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">思必驰、讯飞</td>
+<td data-l="结论">思必驰：模组 2 / 4 / 6 麦 ±5°，会议麦 M12 为 12 单元。讯飞：会议产品以转写为主（M2 4 麦 5 m；MC10 / AP10 10 m），没有带摄像头跟人的会议平板；±10° 来自芯片和机器人方案</td>
+<td data-l="证据等级与来源">A / B / C</td>
+<td data-l="还缺什么">思必驰 C40 / C60 摄像头的麦数和摆放没有查到</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">国内会议平板（补充）</td>
+<td data-l="结论">华为 S1 / S2 / S3 / B2、MAXHUB 三款、海信 MR6、腾讯天籁模组（12 m）</td>
+<td data-l="证据等级与来源">B / C</td>
+<td data-l="还缺什么">希沃、小鱼易连的官方页面没有麦数</td>
+</tr>
+<tr>
+<td data-l="mentor 要求">对照学术界（同样 4 / 6 麦）</td>
+<td data-l="结论">一人说话：学术界网络方法实录 2–4.4°、仿真 1–2°，与思必驰 ±5° 同量级或更好；两人同时 9–15°，只用仿真训练测实录 7.8°；量化后精度变化的公开数据只有一例（0.29° → 3.63°）。详见 <code>02b_学术界对照（4 · 6 麦能做到多准）.md</code></td>
+<td data-l="证据等级与来源">论文原文表格（A）</td>
+<td data-l="还缺什么">工业界误差角的测试条件；4 比特量化对测向的影响</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img alt="功能：区域外抑制、自适应波束、声音 + 视觉" loading="lazy" src="figures/fig_meeting_features.png"/><figcaption>功能：区域外抑制、自适应波束、声音 + 视觉</figcaption></figure>
+<figure><img alt="麦克风数量与拾音距离" loading="lazy" src="figures/fig_meeting_mic_vs_range.png"/><figcaption>麦克风数量与拾音距离</figcaption></figure>
+<h2>对下一层（阵列）的输入<span class="tag t-j">判断</span></h2>
+<ol>
+<li><strong>形态</strong>：带屏设备的竞品全部是横向线阵。阵列层要回答的问题：6 麦线阵放在上边框还是摄像头模组里，孔径多大，等间距还是非均匀。</li>
+<li><strong>麦数</strong>：6 麦是 S2、Logitech 的配置；4 麦是 Poly 的配置，Poly 靠二阶指向麦补足拾音距离。阵列层要比较 6 麦和 4 麦在精度上差多少。</li>
+<li><strong>指标</strong>：精度按 ±5° 做，同时报 Acc@5° 和 Acc@10°，便于与思必驰、讯飞对比。</li>
+<li><strong>功能</strong>：定位输出要能判断"声源在不在扇区内"，供音幕或波束使用。</li>
+</ol></div></section><section class="doc" id="acad"><div class="wrap"><div class="dochead"><span class="badge">②b</span><h2 class="dt">学术界对照：同样 4 / 6 麦，学术界能做到多准</h2></div>
+<p>对应 mentor 12-08 第 3 点：工业界一般只公开麦数和误差角，用这两项去对照学术界在同样 4 / 6 麦下的方法和精度，看学术界是否更准、差在哪里。</p>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>同样 4–6 麦、一人说话：学术界网络方法在实录上平均误差约 2–4.4°，在仿真上 1–2°，与思必驰 ±5° 同量级或更好，比讯飞 ±10° 好。</strong></p>
+<ul>
+<li>误差会明显变大的条件：两人同时说话（9–15°，但 IPDnet 仿真两人仍 1–2°）、只用仿真训练再测实录（7.8°）、多类声音事件混在一起（14–67°）。</li>
+<li>找到的上芯片公开例子只有一个：浮点 0.29°，上芯片后 3.63°。</li>
+<li>工业界的 ±5° / ±10° 更可能是在这些难条件下、压缩量化之后的保守数字<span class="tag t-j">判断</span>。</li>
+</ul>
+</div><figure><img alt="学术界与工业界误差对照" loading="lazy" src="figures/fig_academia_vs_industry.png"/><figcaption>学术界与工业界误差对照</figcaption></figure>
+<p>图的生成脚本：<code>_build/build_academia_figs.py</code>，数字全部摘自论文原文表格。</p>
+<h2>1 工业界公开了什么</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>厂商</th>
+<th>麦数</th>
+<th>误差角</th>
+<th>测试条件</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="厂商">思必驰</td>
+<td data-l="麦数">模组 2 / 4 / 6 麦</td>
+<td data-l="误差角">±5°</td>
+<td data-l="测试条件">未公开</td>
+<td data-l="来源">招股书（A）</td>
+</tr>
+<tr>
+<td data-l="厂商">讯飞</td>
+<td data-l="麦数">双麦芯片方案（C4203）</td>
+<td data-l="误差角">±10°</td>
+<td data-l="测试条件">未公开</td>
+<td data-l="来源">芯片规格书（B）</td>
+</tr>
+<tr>
+<td data-l="厂商">其余会议产品（36 款）</td>
+<td data-l="麦数">4–24 麦</td>
+<td data-l="误差角">均未公开</td>
+<td data-l="测试条件">—</td>
+<td data-l="来源">竞品详表</td>
+</tr>
+</tbody>
+</table></div>
+<p>两家都没写：一人还是多人、距离、混响、噪声，误差是平均值还是最大值。因此下面的对照只能比量级，不能逐项比。</p>
+<h2>2 学术界同样 4 / 6 麦的结果</h2>
+<p>指标：除注明外，都是方位角平均绝对误差（MAE）；ACC(5°) 表示误差 ≤5° 的比例。</p>
+<h3>2.1 实录、一人说话（最接近会议室"一人发言为主"）</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>论文</th>
+<th>阵列</th>
+<th>方法</th>
+<th>数据与条件</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="论文">SSLR（He、Motlicek、Odobez，ICRA 2018）</td>
+<td data-l="阵列">Pepper 机器人头顶 4 麦，矩形 5.8 × 6.9 cm，指向麦，有风扇噪声</td>
+<td data-l="方法">GCC-PHAT 特征 + MLP / CNN</td>
+<td data-l="数据与条件">实录；扬声器放音 0.5–1.8 m、真人说话 0.8–2.1 m</td>
+<td data-l="结果">网络：扬声器 4.1–4.6° / 93–94%，真人 3.8–4.4° / 94–96%；SRP-PHAT：扬声器 19.0° / 82%，真人 2.6° / 93%</td>
+</tr>
+<tr>
+<td data-l="论文">SLoClas（Qian 等，2021）</td>
+<td data-l="阵列">ReSpeaker Mic Array v2.0，4 麦</td>
+<td data-l="方法">GCC-PHAT + 网络（SLCnet）</td>
+<td data-l="数据与条件">实录；4 × 5 m 录音棚（部分消声），扬声器 1.5 m，72 个方向每 5° 一个，加户外噪声</td>
+<td data-l="结果">4.4° / 95.2%</td>
+</tr>
+<tr>
+<td data-l="论文">RealMAN（NeurIPS 2024）</td>
+<td data-l="阵列">9 麦（最小圆 + 中心）；5 麦线阵</td>
+<td data-l="方法">CRNN；IPDnet</td>
+<td data-l="数据与条件">实录，32 个场景，距离主要 0.5–5 m</td>
+<td data-l="结果">CRNN 实录训练 2.2° / 89.2%；IPDnet 5 麦线阵 3.0° / 87.0%</td>
+</tr>
+<tr>
+<td data-l="论文">IPDnet（TASLP 2024）</td>
+<td data-l="阵列">LOCATA 机器人头取 4 麦</td>
+<td data-l="方法">IPD 网络</td>
+<td data-l="数据与条件">实录，RT60 0.55 s</td>
+<td data-l="结果">1.9° / 漏检 37.1%（误差只算 5° 内检出的声源）；12 麦 1.8° / 漏检 23.1%</td>
+</tr>
+<tr>
+<td data-l="论文">LOCATA 挑战赛（TASLP 2020）</td>
+<td data-l="阵列">DICIT 3 麦 4 cm 子阵</td>
+<td data-l="方法">传统方法</td>
+<td data-l="数据与条件">实录，同上房间</td>
+<td data-l="结果">9.1°，各阵列中最差</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 仿真（条件可控，数字最好看）</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>论文</th>
+<th>阵列</th>
+<th>方法</th>
+<th>条件</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="论文">IPDnet（TASLP 2024 表 III）</td>
+<td data-l="阵列">4 / 6 麦，线阵 / 环形</td>
+<td data-l="方法">IPD 网络</td>
+<td data-l="条件">两人同时，RT60 0.2–1.3 s，SNR −5–15 dB</td>
+<td data-l="结果">4 麦线阵 1.4°、环形 1.8°；6 麦线阵 1.2°、环形 1.6°</td>
+</tr>
+<tr>
+<td data-l="论文">Liu 等（2022）</td>
+<td data-l="阵列">4 麦，孔径 8 cm</td>
+<td data-l="方法">CNN</td>
+<td data-l="条件">20 dB</td>
+<td data-l="结果">一人：环形 2.1°、线阵 2.6°；两人同时：环形 15.4°、线阵 10.2°</td>
+</tr>
+<tr>
+<td data-l="论文">SMP-PHAT（2022）</td>
+<td data-l="阵列">ReSpeaker 4 麦 6.4 cm；ReSpeaker Core 6 麦 9.3 cm</td>
+<td data-l="方法">传统 SRP-PHAT 加速版</td>
+<td data-l="条件">10 × 10 × 3 m，RT60 0.2–0.5 s，白噪声</td>
+<td data-l="结果">4 麦 16.2°、6 麦 14.8°（三维角误差，含仰角）</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 难条件：误差升到哪</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>例子</th>
+<th>误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="条件">两人同时说话（实录）</td>
+<td data-l="例子">SSLR 4 麦</td>
+<td data-l="误差">网络 9.1–10.1° / 73–77%；SRP-PHAT 37.0° / 50%</td>
+</tr>
+<tr>
+<td data-l="条件">只用仿真训练，测实录</td>
+<td data-l="例子">RealMAN 9 麦 CRNN</td>
+<td data-l="误差">7.8° / 60.4%（实录训练 2.2° / 89.2%）</td>
+</tr>
+<tr>
+<td data-l="条件">训练用仿真语音 + 实录噪声，测实录</td>
+<td data-l="例子">RealMAN 同上</td>
+<td data-l="误差">22.9° / 52.4%</td>
+</tr>
+<tr>
+<td data-l="条件">多类声音事件、多声源、真实房间</td>
+<td data-l="例子">STARSS23（DCASE 数据），Eigenmike 取 4 麦近似四面体</td>
+<td data-l="误差">基线 66.9°（只用声音）、60.0°（声音 + 视频）；DCASE 2024 第一名 13.6°（输入格式未核实）</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3 学术界为什么更准：mentor 说的"理想条件"具体是哪几项</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>差别</th>
+<th>学术论文常见做法</th>
+<th>会议产品要面对的</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="差别">说话人数</td>
+<td data-l="学术论文常见做法">多数只测一人；测两人时误差翻几倍</td>
+<td data-l="会议产品要面对的">抢话、插话</td>
+<td data-l="证据">SSLR、Liu 等</td>
+</tr>
+<tr>
+<td data-l="差别">训练与测试同分布</td>
+<td data-l="学术论文常见做法">同一套阵列、同类房间录的数据切开训练和测试；或仿真训练仿真测试</td>
+<td data-l="会议产品要面对的">新房间、新安装位置</td>
+<td data-l="证据">RealMAN：仿真训练测实录 89.2% → 60.4%</td>
+</tr>
+<tr>
+<td data-l="差别">距离</td>
+<td data-l="学术论文常见做法">0.5–2.1 m（SSLR）、1.5 m（SLoClas）、主要 0.5–5 m（RealMAN）</td>
+<td data-l="会议产品要面对的">会议室 1–8 m，大会议室更远</td>
+<td data-l="证据">我们的仿真见第 5 节</td>
+</tr>
+<tr>
+<td data-l="差别">方向范围</td>
+<td data-l="学术论文常见做法">SLoClas 只有 72 个固定方向；SSLR 真人集 −24°–23°</td>
+<td data-l="会议产品要面对的">全角度、连续</td>
+<td data-l="证据">论文数据描述</td>
+</tr>
+<tr>
+<td data-l="差别">指标</td>
+<td data-l="学术论文常见做法">只算检出的声源（漏检另算），或只算有人说话的帧</td>
+<td data-l="会议产品要面对的">漏判、误转都要算</td>
+<td data-l="证据">IPDnet LOCATA 漏检 37%</td>
+</tr>
+<tr>
+<td data-l="差别">模型与算力</td>
+<td data-l="学术论文常见做法">浮点、不限参数量</td>
+<td data-l="会议产品要面对的">几百 K 参数、8 比特（mentor 在研究 4 比特）</td>
+<td data-l="证据">见第 4 节</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4 压缩和量化会损失多少</h2>
+<p><strong>公开资料里没有找到"同一个测向网络，浮点 vs 8 比特 / 4 比特"的对照实验。</strong> 能找到的三类证据：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>内容</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="证据">Hilbert SNN（Haghighatshoar、Muir，Communications Engineering 2025，arXiv 2402.11748）</td>
+<td data-l="内容">7 麦环形（半径 4.5 cm），无混响仿真，20 dB：浮点 0.29°，上 Xylo 芯片（8 比特权重、16 比特状态）3.63°；功耗 2.53–4.60 mW。同条件 MUSIC 0.22°</td>
+<td data-l="性质">论文。差值同时包含编码方式改变，不是单纯量化的影响</td>
+</tr>
+<tr>
+<td data-l="证据">Cross3D-Edge（Yin、Verhelst，ACM TECS 2023）</td>
+<td data-l="内容">12 麦 LOCATA 机器人头阵列；只靠改网络结构（深度可分离卷积、减通道）把计算量从 247.8 降到 55–127 MFLOPS，LOCATA 实录误差反而比原网络小 11.8–54.3%（相对值）；全部为 32 位浮点，没有做量化</td>
+<td data-l="性质">论文。说明"减结构"不一定掉精度</td>
+</tr>
+<tr>
+<td data-l="证据">我们的小网络（11-18）</td>
+<td data-l="内容">CRNN 0.28 M 参数，模拟 8 比特量化（W8 / W8A8）后仿真测试集准确率 95.0% 不变，权重约 270 KB</td>
+<td data-l="性质">我们的仿真</td>
+</tr>
+<tr>
+<td data-l="证据">通用卷积网络（Banner 等，2018，arXiv 1810.05723）</td>
+<td data-l="内容">8 比特接近浮点；低于 8 比特的训练后量化通常明显掉精度，需要专门方法</td>
+<td data-l="性质">论文（非测向任务）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判断</strong>：8 比特对测向网络影响小（我们的模拟和通用经验一致）；4 比特没有任何测向方面的公开数据，需要我们自己测，和 mentor 的 4 比特研究对接。<span class="tag t-q">待确认：目标芯片是否支持 GRU / softmax 的 8 比特，是否必须 4 比特</span></p>
+<h2>5 拾音距离：学术测试距离偏近</h2>
+<ul>
+<li>学术实录多在 2 m 以内（SSLR、SLoClas），RealMAN 主要 0.5–5 m。</li>
+<li>会议中屏要覆盖 1–8 m。我们的仿真（12-03 方案复核，120 间会议室，SRP-PHAT 0.5 s，误差 ≤10° 的比例，远端安静）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方案</th>
+<th>&lt;2 m</th>
+<th>2–4 m</th>
+<th>4–6 m</th>
+<th>6–8 m</th>
+<th>&gt;8 m</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方案">屏下 6 麦线阵</td>
+<td data-l="&lt;2 m">76%</td>
+<td data-l="2–4 m">83%</td>
+<td data-l="4–6 m">92%</td>
+<td data-l="6–8 m">84%</td>
+<td data-l="&gt;8 m">83%</td>
+</tr>
+<tr>
+<td data-l="方案">6 麦水平环形 r5</td>
+<td data-l="&lt;2 m">83%</td>
+<td data-l="2–4 m">77%</td>
+<td data-l="4–6 m">74%</td>
+<td data-l="6–8 m">69%</td>
+<td data-l="&gt;8 m">66%</td>
+</tr>
+<tr>
+<td data-l="方案">4 麦方阵（XMOS 类）</td>
+<td data-l="&lt;2 m">65%</td>
+<td data-l="2–4 m">68%</td>
+<td data-l="4–6 m">52%</td>
+<td data-l="6–8 m">46%</td>
+<td data-l="&gt;8 m">45%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判断</strong>：论文里 2 m 内的精度不能直接外推到 6–8 m；远距离要靠孔径（线阵）和我们自己的距离分档测试。</p>
+<h2>6 我们现在在哪</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="项目">小网络（CRNN，0.28 M 参数），仿真测试集</td>
+<td data-l="结果">≤10° 95%</td>
+<td data-l="性质">我们的仿真</td>
+</tr>
+<tr>
+<td data-l="项目">同一网络测 RealMAN 实录（6 麦 3 cm，600 个样本）</td>
+<td data-l="结果">不微调 ≤10° 81%，平均 11.3°；实录微调后 87%，平均 8.9°</td>
+<td data-l="性质">我们的实录评测</td>
+</tr>
+<tr>
+<td data-l="项目">对照学术界同类实录</td>
+<td data-l="结果">RealMAN 论文 CRNN 2.2°、IPDnet 3.0°</td>
+<td data-l="性质">论文</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判断</strong>：</p>
+<ul>
+<li>差距可能来自三点（未逐项验证）：阵列是 3 cm 小孔径子阵；训练以仿真为主，只用少量实录微调；测试样本包含换人后的短时判决。</li>
+<li>两边指标不完全相同：我们的平均误差算全部样本，部分论文只算检出的声源。</li>
+<li>按 mentor"学术界只能借鉴"的说法，我们的目标定为一人说话 ±5°（对齐思必驰），同时报 MAE、ACC(5°)、ACC(10°) 和漏检率，按距离分档。</li>
+</ul>
+<h2>7 对后续两层的输入<span class="tag t-j">判断</span></h2>
+<ol>
+<li><strong>阵列层</strong>：学术结果同样支持"孔径比麦数重要"（LOCATA 3 麦 4 cm 最差；6 麦比 4 麦只小 0.2°）。</li>
+<li><strong>算法层</strong>：典型方法候选是 IPDnet（4 / 6 麦都有仿真和实录结果，代码开源）和 GCC-PHAT + 小网络（SSLR、SLoClas 这一类，结构简单、4 麦实录 4° 左右）；传统基线用 SRP-PHAT。展开放到第 ④ 层。</li>
+<li><strong>评测口径</strong>：要和工业界对齐，至少给出"一人 / 两人""1–8 m 分档""浮点 / 8 比特"三组数。</li>
+</ol>
+<h2>待确认</h2>
+<ul>
+<li>思必驰 ±5°、讯飞 ±10° 的测试条件（一人还是多人、距离、平均值还是最大值）。</li>
+<li>mentor 提到的典型论文（会后发来），与本表合并。</li>
+<li>目标芯片的量化位宽（8 比特还是 4 比特）和算子支持。</li>
+<li>DCASE 2024 第一名（13.6°）用的是 4 麦格式还是一阶 Ambisonics 格式。</li>
+</ul>
+<details><summary>来源</summary>
+<ol>
+<li>He, Motlicek, Odobez. Deep Neural Networks for Multiple Speaker Detection and Localization. ICRA 2018. arXiv 1711.11565（表 II、表 III）。</li>
+<li>Qian, Sharma, El Abridi, Li. SLoClas: A Database for Joint Sound Localization and Classification. 2021. arXiv 2108.02539（表 2）。</li>
+<li>Yang 等. RealMAN: A Real-Recorded and Annotated Microphone Array Dataset for Dynamic Speech Enhancement and Localization. NeurIPS 2024 Datasets and Benchmarks. arXiv 2406.19959（表 5、表 6，第 3.3、4.2、4.3 节）。</li>
+<li>Wang, Yang, Li. IPDnet: A Universal Direct-Path IPD Estimation Network for Sound Source Localization. IEEE/ACM TASLP 2024. arXiv 2405.07021（表 III、表 V）。</li>
+<li>Evers 等. The LOCATA Challenge: Acoustic Source Localization and Tracking. IEEE/ACM TASLP 2020. arXiv 1909.01008。</li>
+<li>Liu, Feng, Gong, Liang, Zhang, Zhang, Li. Deep Learning Based Stage-wise Two-dimensional Speaker Localization with Large Ad-hoc Microphone Arrays. arXiv 2210.10265 v2（表 IV、VIII）。</li>
+<li>Grondin, Maheux, Lauzon, Vincent, Michaud. SMP-PHAT: Lightweight DoA Estimation by Merging Microphone Pairs. arXiv 2203.14409（表 3）。</li>
+<li>Shimada 等. STARSS23: An Audio-Visual Dataset of Spatial Recordings of Real Scenes with Spatiotemporal Annotations of Sound Events. NeurIPS 2023 Datasets and Benchmarks. arXiv 2306.09126（表 3）。</li>
+<li>DCASE 2024 Task 3 结果页：https://dcase.community/challenge2024/task-audio-and-audiovisual-sound-event-localization-and-detection-with-source-distance-estimation-results</li>
+<li>Haghighatshoar, Muir. Low-power Spiking Neural Network audio source localisation using a Hilbert Transform audio event encoding scheme. Communications Engineering 2025. arXiv 2402.11748（表 I）。</li>
+<li>Yin, Verhelst. CNN-based Robust Sound Source Localization with SRP-PHAT for the Extreme Edge. ACM TECS 2023. arXiv 2503.02046。</li>
+<li>Banner, Nahshan, Soudry. Post-training 4-bit quantization of convolution networks for rapid-deployment. arXiv 1810.05723。</li>
+<li>我们的仿真与实录评测：<code>记录/阶段小结/2026-12-03_会议中屏方案复核（研究G）.md</code>；<code>记录/实习工作记录.md</code> 11-18 节。</li>
+</ol></details></div></section><section class="doc" id="array"><div class="wrap"><div class="dochead"><span class="badge">③</span><h2 class="dt">阵列：4 / 6 麦在会议中屏上怎么摆</h2></div>
+<p>范围：mentor 12-08 要求只做 4 / 6 麦、先做 6 麦，回答"线形还是环形、中屏上怎么摆"，结论尽量有论文支撑。</p>
+<p>本文只讲阵列，定位与波束的算法放到第 4 层。</p>
+<p>标注：</p>
+<ul>
+<li><span class="tag t-p">论文</span>：已发表论文的实验数字。</li>
+<li><span class="tag t-c">竞品</span>：公开产品资料。</li>
+<li><span class="tag t-g">几何</span>：教材公式或我们的几何计算。</li>
+<li><span class="tag t-s">仿真</span>：我们已有的房间仿真（12-01 至 12-04），只作补充，本层没有新跑仿真。</li>
+<li><span class="tag t-j">判断</span>：我们的推断。</li>
+</ul>
+<p>配图脚本：<code>_build/build_array_figs.py</code>。</p>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>定位用 6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm）。尽量装在屏幕下边框；如果装在上边框（和摄像头在一起，竞品多这样做），必须用摄像头给出的人脸高度补偿仰角。</strong></p>
+<ul>
+<li>线阵的定位误差不比环形大（2 篇论文、我们的仿真）。</li>
+<li>孔径比麦数重要（LOCATA 挑战赛的结论、我们的仿真）。</li>
+<li>6 麦比 4 麦只小幅提升（2 篇论文）。</li>
+</ul>
+</div><figure><img alt="论文与仿真证据" loading="lazy" src="figures/fig_array_evidence.png"/><figcaption>论文与仿真证据</figcaption></figure>
+<h2>结论汇总</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>问题</th>
+<th>结论</th>
+<th>论文</th>
+<th>竞品</th>
+<th>我们的仿真（补充）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="问题">线形还是环形</td>
+<td data-l="结论"><strong>线阵</strong>。只看前方 180° 时，线阵"分不清前后"的缺点不存在</td>
+<td data-l="论文">IPDnet：同麦数下线阵误差更小（4 麦 1.4° vs 1.8°，6 麦 1.2° vs 1.6°）；Liu 等：单人时相当，两人同时说时线阵小 5°</td>
+<td data-l="竞品">带屏设备全部是横向线阵</td>
+<td data-l="我们的仿真（补充）">屏下 6 麦线阵 84% vs 摄像头模组 6 麦环形 75%</td>
+</tr>
+<tr>
+<td data-l="问题">6 麦还是 4 麦</td>
+<td data-l="结论"><strong>先 6 麦，4 麦可作低成本版</strong>。差距主要在 5° 的严格口径和多人同时说</td>
+<td data-l="论文">IPDnet：6 麦比 4 麦小 0.2°；实录 4 → 8 麦，5° 漏检率从 37% 降到 25%。SMP-PHAT：4 → 6 麦小 1.4°</td>
+<td data-l="竞品">Logitech、华为 S2 用 6 麦；Poly 用 4 麦</td>
+<td data-l="我们的仿真（补充）">同孔径 4 → 6 → 8 麦：82 → 88 → 87%</td>
+</tr>
+<tr>
+<td data-l="问题">孔径多大</td>
+<td data-l="结论"><strong>≥ 17.5 cm</strong>，间距 ≤ 4.3 cm 以免 4 kHz 以下出现假方向；想再大就做非均匀</td>
+<td data-l="论文">LOCATA：麦数可以和孔径互换；3 麦 4 cm 的子阵误差最大（9.1°）</td>
+<td data-l="竞品">视源专利：8 麦非均匀线阵，孔径 330 mm</td>
+<td data-l="我们的仿真（补充）">6 麦孔径从 10.5 cm 加到 17.5 cm 多 18 个点</td>
+</tr>
+<tr>
+<td data-l="问题">装在哪</td>
+<td data-l="结论"><strong>下边框最好；上边框要补偿仰角</strong></td>
+<td data-l="论文">教材：线阵只测得与轴线的夹角（混淆锥）</td>
+<td data-l="竞品">竞品多装在上边框，与摄像头在一起</td>
+<td data-l="我们的仿真（补充）">下边框 95%；上边框 82%，86 英寸屏只有 77%</td>
+</tr>
+<tr>
+<td data-l="问题">前墙反射</td>
+<td data-l="结论">线阵测向会受前墙反射影响，摆放上躲不开；是否在算法里建模反射，留到算法层</td>
+<td data-l="论文">EUSIPCO 2018：靠墙阵列建模反射后，波束指向性 +0.5–1.5 dB（讲的是波束，不是定位）</td>
+<td data-l="竞品">—</td>
+<td data-l="我们的仿真（补充）">前墙吸声对照：下边框线阵测向 85% → 96%，6 麦环形不变（84.6% → 83.1%）</td>
+</tr>
+</tbody>
+</table></div>
+<p>百分比均为误差 ≤ 10° 的比例。</p>
+<h2>1 线形还是环形：定位看，线阵不吃亏</h2>
+<p><strong><span class="tag t-p">论文</span></strong></p>
+<ul>
+<li>
+<p><strong>IPDnet</strong>（Wang, Yang, Li，IEEE/ACM TASLP 2024，arXiv 2405.07021）表 III：</p>
+<ul>
+<li>实验条件：仿真两人同时说，RT60 0.2–1.3 s，扩散噪声 SNR −5–15 dB；在线、固定阵列模型；10° 容限。</li>
+<li>平均绝对误差：</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阵列</th>
+<th>线阵</th>
+<th>环形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="阵列">4 麦</td>
+<td data-l="线阵">1.4°</td>
+<td data-l="环形">1.8°</td>
+</tr>
+<tr>
+<td data-l="阵列">6 麦</td>
+<td data-l="线阵">1.2°</td>
+<td data-l="环形">1.6°</td>
+</tr>
+<tr>
+<td data-l="阵列">2 麦</td>
+<td data-l="线阵">2.1°</td>
+<td data-l="环形">—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>离线模型同样是线阵更小：4 麦 1.1° vs 1.3°，6 麦 0.9° vs 1.2°。</li>
+<li>漏检率和虚警率两种阵列互有高低。阵列间距见原文图 4，正文没有给出。</li>
+<li><strong>Liu 等</strong>，Deep Learning Based Stage-wise Two-dimensional Speaker Localization with Large Ad-hoc Microphone Arrays（arXiv 2210.10265，2024 修订版）：</li>
+<li>阵列：4 麦环形 vs 4 麦线阵，孔径都是 8 cm。</li>
+<li>实验条件：仿真，RT60 0.2–1.0 s。</li>
+<li>单个节点的测向误差（CNN-ULD，SNR 10 / 20 / 30 dB）：<ul>
+<li>单人：环形 3.0 / 2.1 / 1.8°，线阵 3.7 / 2.6 / 2.4°，两者相当；</li>
+<li>两人同时说：环形 17.4 / 15.4 / 15.0°，线阵 11.6 / 10.2 / 9.9°，线阵明显更好。</li>
+</ul>
+</li>
+<li>作者指出线阵的缺点是每个角度都有一个前后对称的"鬼影"，在多节点合成位置时会出错。</li>
+</ul>
+</li>
+</ul>
+<p><strong><span class="tag t-g">几何</span></strong></p>
+<ul>
+<li>线阵只能测出声源与阵列轴线的夹角，前后对称、上下对称的方向它都分不开。</li>
+<li>阵列挂在墙上、只看前方 180° 时，"前后分不开"不成问题，"上下分不开"见第 4 节。</li>
+<li>线阵的测角精度随偏离正前方按约 1 / cosθ 变差：60° 处约为正前方的 2 倍（Van Trees《Optimum Array Processing》，2002）。这与价值层"精度考核区 ±60°"一致。</li>
+</ul>
+<p><strong><span class="tag t-c">竞品</span></strong> 带屏设备的竞品全部是横向线阵，环形只见于桌面设备（竞品层第一节、摆放图）。</p>
+<p><strong><span class="tag t-s">仿真</span></strong></p>
+<ul>
+<li>方案复核（120 间会议室，SRP-PHAT 0.5 s）：<ul>
+<li>屏下 6 麦线阵 84%，屏下 4 麦线阵 86%；</li>
+<li>摄像头模组 6 麦环形 75%，4 麦方阵 60%，4 麦小环 55%。</li>
+</ul>
+</li>
+<li>首轮摆放仿真：下边框线阵 95%，6 麦环形 88%。</li>
+</ul>
+<p><strong>结论<span class="tag t-j">判断</span></strong></p>
+<ul>
+<li>只看定位，横向线阵不比环形差，而且与竞品同一形态，可以直接和竞品在同硬件下对比算法（mentor 12-08 的要求）。</li>
+<li>环形的优势在拾音：能压住来自屏幕下方的扬声器回声，双讲时比屏下线阵多 6.8 dB<span class="tag t-s">仿真</span>。这属于波束成形的问题，见第 6 节。</li>
+</ul>
+<h2>2 6 麦还是 4 麦：6 麦小幅更好，差在严格口径和多人</h2>
+<p><strong><span class="tag t-p">论文</span></strong></p>
+<ul>
+<li><strong>IPDnet 仿真</strong>（同上）：<ul>
+<li>线阵 2 → 4 → 6 麦，平均误差 2.1 → 1.4 → 1.2°；</li>
+<li>漏检率 8.3 → 5.4 → 4.7%，虚警率 7.7 → 3.7 → 3.5%。</li>
+<li>4 → 6 麦的收益比 2 → 4 麦小得多。</li>
+</ul>
+</li>
+<li><strong>IPDnet 实录</strong>（LOCATA 机器人头阵列，RT60 0.55 s）：<ul>
+<li>4 → 8 → 12 麦，5° 容限下的漏检率 37.1 → 25.1 → 23.1%；</li>
+<li>10° 容限下几乎不变（4.7 / 5.5 / 5.1%）。</li>
+<li>也就是说，多麦主要帮助"误差 ≤ 5°"这一严格口径。</li>
+</ul>
+</li>
+<li><strong>SMP-PHAT</strong>（Grondin 等，arXiv 2203.14409，投稿 Interspeech 2022）：4 种商用小阵列，10 × 10 × 3 m 房间，RT60 0.2–0.5 s，SRP-PHAT 三维误差：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>阵列</th>
+<th>麦数</th>
+<th>形态与尺寸</th>
+<th>误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="阵列">ReSpeaker USB</td>
+<td data-l="麦数">4</td>
+<td data-l="形态与尺寸">方阵 6.4 cm</td>
+<td data-l="误差">16.2°</td>
+</tr>
+<tr>
+<td data-l="阵列">ReSpeaker Core</td>
+<td data-l="麦数">6</td>
+<td data-l="形态与尺寸">环形 9.3 cm</td>
+<td data-l="误差">14.8°</td>
+</tr>
+<tr>
+<td data-l="阵列">MiniDSP UMA</td>
+<td data-l="麦数">7</td>
+<td data-l="形态与尺寸">8.6 cm</td>
+<td data-l="误差">15.9°</td>
+</tr>
+<tr>
+<td data-l="阵列">Matrix Creator</td>
+<td data-l="麦数">8</td>
+<td data-l="形态与尺寸">环形 10.5 cm</td>
+<td data-l="误差">14.2°</td>
+</tr>
+</tbody>
+</table></div>
+<p>麦数多不一定更好，尺寸更大的阵列误差更小。</p>
+<ul>
+<li><strong>计算量</strong>：SRP-PHAT 要对每一对麦克风做互相关，4 麦 6 对，6 麦 15 对，约 2.5 倍（SMP-PHAT 论文）。</li>
+</ul>
+<p><strong><span class="tag t-c">竞品</span></strong> Logitech Rally 全系、华为 IdeaHub S2 用 6 麦；Poly X 系列用 4 麦，靠指向性麦克风拉远拾音距离。</p>
+<p><strong><span class="tag t-s">仿真</span></strong></p>
+<ul>
+<li>同孔径 17.5 cm 的线阵，4 → 6 → 8 麦：82 → 88 → 87%（GEVD-MUSIC）。</li>
+<li>屏下线阵 4 麦 86% 与 6 麦 84% 持平（SRP-PHAT）。</li>
+</ul>
+<p><strong>结论<span class="tag t-j">判断</span></strong> 先做 6 麦，以 ±5° 为目标时更稳；4 麦作为低成本版，±10° 口径下差距不大。</p>
+<h2>3 孔径与间距：孔径比麦数重要</h2>
+<p><strong><span class="tag t-p">论文</span></strong></p>
+<ul>
+<li><strong>LOCATA 挑战赛</strong>（Evers 等，IEEE/ACM TASLP 2020，arXiv 1909.01008）：<ul>
+<li>作者结论：麦克风数量"在一定程度上可以和阵列孔径互换"。</li>
+<li>12 麦机器人头阵列的误差一直小于 32 麦 Eigenmike（直径 8.4 cm）。作者认为原因可能是前者孔径更大或排布不规则，并说这一点"有些推测性"。</li>
+<li>DICIT 阵列只用 3 个麦、间距 4 cm 的子阵时误差最大（9.1°），原因是"麦数少、间距小"。</li>
+</ul>
+</li>
+<li><strong>假方向（空间混叠）</strong>：相邻间距 d 超过半波长时会出现假方向，起始频率为 c / 2d。<ul>
+<li>间距 3.5 cm → 4.9 kHz；</li>
+<li>间距 4.3 cm → 4.0 kHz；</li>
+<li>间距 5.8 cm → 2.9 kHz（4 麦铺满 17.5 cm 时）。</li>
+</ul>
+</li>
+<li><strong>非均匀线阵</strong>：<ul>
+<li>视源专利（WO2023066213A1）的会议大屏 8 麦线阵，中间密、两边疏，总孔径 330 mm，中心一对之间留给摄像头。</li>
+<li>学术上嵌套阵、最小冗余阵用少量麦克风换大孔径（Pal, Vaidyanathan，IEEE TSP 2010）。</li>
+<li>稀疏阵实测（Fischer 等，IEEE JISPIN 2024，消声室）：孔径最小、阵元最少的互质阵误差最大，开口盒形、嵌套阵最稳。</li>
+</ul>
+</li>
+</ul>
+<p><strong><span class="tag t-s">仿真</span></strong>（阵列选型第二轮，上边框 1.6–2.0 m，四种换人条件 × RT60 0.3 / 0.6 s，GEVD-MUSIC 0.5 s）</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>麦数</th>
+<th>孔径 → 误差 ≤10° 的比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="麦数">4 麦</td>
+<td data-l="孔径 → 误差 ≤10° 的比例">6 cm 56% → 10.5 cm 74% → 17.5 cm 82%</td>
+</tr>
+<tr>
+<td data-l="麦数">6 麦</td>
+<td data-l="孔径 → 误差 ≤10° 的比例">10.5 cm 70% → 17.5 cm 88%</td>
+</tr>
+<tr>
+<td data-l="麦数">8 麦</td>
+<td data-l="孔径 → 误差 ≤10° 的比例">24.5 cm 90%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>SRP-PHAT 趋势相同、幅度小：6 麦 1.0 s 窗，59 → 65%。</li>
+<li>结论：孔径从 10.5 cm 到 17.5 cm 的收益（+8–18 个点）大于麦数从 4 到 8（+6 个点）。</li>
+</ul>
+<p><strong>结论<span class="tag t-j">判断</span></strong></p>
+<ul>
+<li>6 麦均匀线阵取孔径约 17.5 cm、间距 3.5 cm，4.9 kHz 以下没有假方向。</li>
+<li>想做到 25–33 cm，参照视源专利做中密外疏的非均匀排布，并在中心留出摄像头。效果没有仿真过，到算法层用同一批房间验证<span class="tag t-q">待确认</span>。</li>
+</ul>
+<h2>4 装在哪：上边框要补偿仰角</h2>
+<figure><img alt="仰角偏差" loading="lazy" src="figures/fig_array_elevation_bias.png"/><figcaption>仰角偏差</figcaption></figure>
+<p><strong><span class="tag t-g">几何</span></strong> 线阵测得的是声源与轴线的夹角，满足 sin(测得角) = sin(方位) · cos(仰角)。阵列比人嘴高时，测得的方位会被拉向正前方。</p>
+<p>按房间仿真的安装假设（屏幕下沿离地 0.9 m，嘴高 1.2 m）计算，即使算法本身没有误差：</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>阵列位置（离地）</th>
+<th>人在 60°、水平距离 1.5 m</th>
+<th>60°、2.7 m</th>
+<th>60°、5 m</th>
+<th>30°、1.5 m</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="阵列位置（离地）">下边框（0.9 m）</td>
+<td data-l="人在 60°、水平距离 1.5 m">1.9°</td>
+<td data-l="60°、2.7 m">0.6°</td>
+<td data-l="60°、5 m">0.2°</td>
+<td data-l="30°、1.5 m">0.6°</td>
+</tr>
+<tr>
+<td data-l="阵列位置（离地）">65 英寸上边框（1.72 m）</td>
+<td data-l="人在 60°、水平距离 1.5 m"><strong>5.1°</strong></td>
+<td data-l="60°、2.7 m">1.7°</td>
+<td data-l="60°、5 m">0.5°</td>
+<td data-l="30°、1.5 m">1.8°</td>
+</tr>
+<tr>
+<td data-l="阵列位置（离地）">86 英寸上边框（1.97 m）</td>
+<td data-l="人在 60°、水平距离 1.5 m"><strong>9.6°</strong></td>
+<td data-l="60°、2.7 m">3.6°</td>
+<td data-l="60°、5 m">1.1°</td>
+<td data-l="30°、1.5 m">3.6°</td>
+</tr>
+<tr>
+<td data-l="阵列位置（离地）">86 英寸上边框，按 2.7 m 估仰角补偿</td>
+<td data-l="人在 60°、水平距离 1.5 m">6.8°</td>
+<td data-l="60°、2.7 m">0.0°</td>
+<td data-l="60°、5 m">−2.9°</td>
+<td data-l="30°、1.5 m">2.4°</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>只按一个假设距离补偿是不够的：近处仍偏 7°，远处反而偏到 −3°，因为线阵本身不知道人有多远。</li>
+<li>要把上边框线阵做到 ±5°，需要知道每个人的仰角。可行的来源：<ul>
+<li>摄像头人脸框给出的仰角（摄像头和阵列在一起，坐标容易对齐）；</li>
+<li>在线阵之外加竖直方向的孔径（例如两排麦克风），但会超出 6 麦。</li>
+</ul>
+</li>
+</ul>
+<p><strong><span class="tag t-s">仿真</span></strong></p>
+<ul>
+<li>上边框线阵 82%，其中仰角大于 15° 的样本只有 58% 在 10° 以内；</li>
+<li>86 英寸比 65 英寸低 9 个点（86% → 77%）；</li>
+<li>下边框 95%，不受屏幕尺寸影响。</li>
+</ul>
+<p><strong><span class="tag t-c">竞品</span></strong></p>
+<ul>
+<li>带屏竞品多把阵列和摄像头放在一起：视源专利摄像头夹在中心一对麦之间；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。</li>
+<li>公开资料都没有写怎么处理仰角。</li>
+</ul>
+<p><strong>结论<span class="tag t-j">判断</span></strong></p>
+<ul>
+<li>定位精度优先时放下边框。</li>
+<li>如果产品要求放上边框（和摄像头一体），定位输出要接入摄像头的人脸仰角做补偿。这需要和视觉同事确认接口：人脸框的仰角、更新率、坐标系。</li>
+<li>下边框的代价：扬声器常装在下方，双讲时测向从 84% 降到 72%<span class="tag t-s">仿真</span>。外观和结构能否在下边框开孔，要问产品<span class="tag t-q">待确认</span>。</li>
+</ul>
+<h2>5 前墙反射：线阵测向受影响，但摆放上躲不开</h2>
+<ul>
+<li><strong><span class="tag t-p">论文</span></strong> EUSIPCO 2018《Acoustic Beamforming in Front of a Reflective Plane》：实测 8 麦 2 × 4 网格，放在墙前 12 / 20 cm；把墙面反射建进模型后，波束指向性提高 0.5–1.5 dB。这项研究讲的是波束，不是定位。专门研究"挂墙阵列测向"的论文没有找到。</li>
+<li><strong><span class="tag t-s">仿真</span></strong>（研究 H2，同一批房间只把前墙改成吸声作对照）：<ul>
+<li>下边框 6 麦线阵：测向 85.3% → 96.1%，+10.8 个点，区间 [7, 15]；</li>
+<li>6 麦环形：84.6% → 83.1%，不显著。</li>
+<li>这个差包含两部分："少了前墙这一面反射"和"整个房间混响变短"。</li>
+<li>把反射写进波束设计，拾音只变 −0.7 至 +0.4 dB。</li>
+</ul>
+</li>
+<li><strong>结论<span class="tag t-j">判断</span></strong>：<ul>
+<li>中屏贴墙安装，前墙反射在摆放上无法避免，线阵会因此损失约 10 个点。</li>
+<li>即便如此，线阵（85%）仍不低于环形（84%）。</li>
+<li>测向时要不要把前墙镜像考虑进去，放到算法层（第 4 层）。</li>
+</ul>
+</li>
+</ul>
+<h2>6 和之前"摄像头模组 6 麦环形"推荐的关系（改结论说明）</h2>
+<ul>
+<li><strong>之前的推荐</strong>（12-02 至 12-04 PPT《会议中屏麦克风阵列与波束》）：摄像头模组 6 麦水平环形 r = 5 cm。理由是一个阵列同时兼顾测向和拾音，双讲拾音比屏下线阵多 6.8 dB。</li>
+<li><strong>这次改为定位用线阵，依据有三条</strong>：<ol>
+<li>两篇论文（IPDnet、Liu 等）在同麦数下比较，线阵的测向误差不大于环形；</li>
+<li>竞品带屏设备全部是横向线阵，按 mentor 12-08 "和业界在同样硬件下比算法"的要求，线阵才能直接对比；</li>
+<li>我们自己的仿真里，屏下线阵的测向一直好于环形（84–95% vs 75–88%）；上边框线阵不补偿仰角时（70–82%）与环形相当。之前选环形是用测向换拾音。</li>
+</ol>
+</li>
+<li><strong>没有改变的</strong>：<ul>
+<li>环形在拾音（压住下方扬声器的回声）上确实更好。</li>
+<li>如果产品方更看重双讲拾音，"线阵定位 + 摄像头模组环形拾音"或"环形同时定位和拾音"仍是候选。</li>
+<li>拾音的大小取决于回声消除后的残留（2–7 dB 之间），要样机实测。</li>
+</ul>
+</li>
+<li><strong>请 mentor 决定的点</strong>：本阶段以定位为主，阵列先按线阵做；波束拾音是否需要单独的环形阵列，放到波束层讨论。</li>
+</ul>
+<h2>7 推荐摆法（给结构 / 硬件的具体参数）</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>6 麦（首选）</th>
+<th>4 麦（低成本）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="项目">形态</td>
+<td data-l="6 麦（首选）">横向均匀线阵</td>
+<td data-l="4 麦（低成本）">横向均匀线阵</td>
+</tr>
+<tr>
+<td data-l="项目">孔径 / 间距</td>
+<td data-l="6 麦（首选）">17.5 cm / 3.5 cm（4.9 kHz 以下无假方向）</td>
+<td data-l="4 麦（低成本）">17.5 cm / 5.8 cm（2.9 kHz 以下无假方向）；或 10.5 cm / 3.5 cm</td>
+</tr>
+<tr>
+<td data-l="项目">位置</td>
+<td data-l="6 麦（首选）">下边框居中，开孔朝前</td>
+<td data-l="4 麦（低成本）">同左</td>
+</tr>
+<tr>
+<td data-l="项目">若必须放上边框</td>
+<td data-l="6 麦（首选）">与摄像头同模组，中心留出摄像头宽度（参照视源专利中心一对相隔 30 mm）；定位输出用摄像头人脸仰角补偿</td>
+<td data-l="4 麦（低成本）">同左</td>
+</tr>
+<tr>
+<td data-l="项目">预期</td>
+<td data-l="6 麦（首选）">论文：误差约 1–2°（仿真，理想条件）；我们仿真：误差 ≤ 10° 的比例 84–95%</td>
+<td data-l="4 麦（低成本）">论文：比 6 麦大约 0.2°；我们仿真：82–86%</td>
+</tr>
+</tbody>
+</table></div>
+<h2>待确认</h2>
+<ol>
+<li>产品能否在下边框开孔，扬声器放在哪里（下方还是两侧）。</li>
+<li>摄像头能否把人脸框的仰角实时给到定位模块。</li>
+<li>是否需要支持 98 英寸以上大屏：上边框更高，仰角问题更严重。</li>
+<li>非均匀线阵（孔径 25–33 cm）的效果，到算法层再仿真验证。</li>
+</ol>
+<details><summary>来源</summary>
+<ol>
+<li>Wang, Yang, Li. IPDnet: A Universal Direct-Path IPD Estimation Network for Sound Source Localization. IEEE/ACM TASLP 2024. arXiv 2405.07021（表 III、表 V）。</li>
+<li>Liu, Feng, Gong, Liang, Zhang, Zhang, Li. Deep Learning Based Stage-wise Two-dimensional Speaker Localization with Large Ad-hoc Microphone Arrays. arXiv 2210.10265 v2（表 IV、VIII）。</li>
+<li>Grondin, Maheux, Lauzon, Vincent, Michaud. SMP-PHAT: Lightweight DoA Estimation by Merging Microphone Pairs. arXiv 2203.14409（投稿 Interspeech 2022，表 3）。</li>
+<li>Evers, Löllmann, Mellmann, Schmidt, Barfuss, Naylor, Kellermann. The LOCATA Challenge: Acoustic Source Localization and Tracking. IEEE/ACM TASLP 2020. arXiv 1909.01008（第 VII-A1、VIII 节）。</li>
+<li>Fischer 等. Evaluation of Sparse Acoustic Array Geometries for the Application in Indoor Localization. IEEE JISPIN 2024. arXiv 2406.09001。</li>
+<li>Pal, Vaidyanathan. Nested Arrays: A Novel Approach to Array Processing With Enhanced Degrees of Freedom. IEEE TSP 58(8), 2010。</li>
+<li>Van Trees. Optimum Array Processing. Wiley, 2002（线阵测角精度与混淆锥）。</li>
+<li>EUSIPCO 2018. Acoustic Beamforming in Front of a Reflective Plane（详见 <code>竞品调研/学术界_麦克风阵列与波束主流方法.md</code> 第 7 节）。</li>
+<li>视源股份专利 WO2023066213A1（会议大屏 8 麦非均匀线阵）。</li>
+<li>我们的仿真：
+        - <code>记录/阶段小结/2026-12-02_会议中屏麦克风摆放（房间仿真）.md</code>
+        - <code>记录/阶段小结/2026-12-03_会议中屏方案复核（研究G）.md</code>
+        - <code>code/ssl_baseline/out/array_study2_log.txt</code>（脚本 <code>scripts/run_array_study2.py</code>）</li>
+</ol></details></div></section>
+<footer><div class="wrap">标注：<span class="tag t-p">论文</span>已发表论文的数字；<span class="tag t-s">仿真</span>我们的房间仿真；<span class="tag t-j">判断</span>我们的推断；<span class="tag t-q">待确认</span>需要确认的问题。</div></footer>
