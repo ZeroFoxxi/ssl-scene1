@@ -46,6 +46,7 @@ SRC = {
     "N3": ("B", "Zoom 硬件页：Neat Board 50；Neat 官网 Bar Pro", "https://www.zoom.com/en/hardware/neat-board-50/"),
     "S1": ("A", "Microsoft Learn：Surface Hub 3 技术规格", "https://learn.microsoft.com/en-us/surface-hub/surface-hub-3-techspecs"),
     "S2": ("A", "Microsoft Learn：Surface Hub 的 Teams 认证（50\"/85\" 分别认证到 2.3 m / 3.5 m）", "https://learn.microsoft.com/en-us/surface-hub/surface-hub-certifications"),
+    "DH": ("C", "大华 98 英寸智慧会议平板 LPH98-MC470-P 产品页（16 阵列麦克风、8–12 m 远场拾音、声源定位、语音追踪；网站拒绝云端访问，仅见检索摘要）", "https://www.dahuasecurity.com/mena/products/All-Products/Interactive-Whiteboards/Business-Series/MC470-P-Series/LPH98-MC470-P=S2A"),
     "S3": ("A", "Microsoft Learn：混合会议设备选型（每位参会者 2.3 m 内应有一支麦克风）", "https://learn.microsoft.com/microsoftteams/hybrid-meetings-device-select"),
     "J1": ("B", "Jabra PanaCast 50 技术规格", "https://www.jabra.com/_/media/Jabra_VXi_Product-Documentation/Jabra-PanaCast-50/Tech-specs/RevJ/EN-PanaCast-50-TechSpec_EMEA-SKUs_28082025.pdf"),
     "C1": ("B", "Cisco Room Bar 数据表（站点拦截自动访问，仅见检索摘要）", "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html"),
@@ -105,6 +106,10 @@ P = [
     ("中屏", "Microsoft Surface Hub 3（85\"）", "85 英寸一体机", 8, "1 个全频 8 元 MEMS 线阵", "3.5 m", "Teams 认证距离（第三方口径）",
      "未列", "未列", "无内置跟踪摄像头", "未公开", "S1 S2"),
     # ---- 视频条
+    ("中屏", "Microsoft Surface Hub 3（50\"）", "50 英寸一体机", 16, "2 个全频 8 元 MEMS 阵列（2 × 8）", "2.3 m", "Teams 认证距离（第三方口径）",
+     "未列", "未列", "无内置跟踪摄像头（选配 Smart Camera，水平 136°）", "未公开", "S1 S2"),
+    ("中屏", "大华 98 英寸智慧会议平板", "98 英寸一体机", 16, "16 阵列麦克风（检索摘要）", "8–12 m", "仅见检索摘要",
+     "声源定位、语音追踪", "未列", "自动取景、语音追踪（内置 AI 摄像头）", "未公开", "DH"),
     ("视频条", "Logitech Rally Bar", "中大会议室视频条", 6, "6 个全向数字 MEMS，形成 5 个自适应侧射波束", "7 m", "厂商宣称（早期数据表 4.5 m）",
      "未列", "RightSound：AI 降噪、AEC、VAD", "RightSight：人形检测自动取景 / 发言人取景", "未公开", "L1"),
     ("视频条", "Logitech Rally Bar Mini", "中小会议室视频条，宽 719 mm", 6, "6 个全向数字 MEMS，5 个自适应侧射波束", "7 m", "厂商宣称",
@@ -168,6 +173,8 @@ PLACE = {
     "海信 MR6C / MR6E": ("中屏【待确认尺寸】", "“环形”（经销商推广文）；位置未公开"),
     "Neat Board 50": ("小屏（50）", "5 麦端射阵列 + 5 个传感麦"),
     "Microsoft Surface Hub 3（85\"）": ("中屏（85）", "1 条 8 元 MEMS 线阵；位置未公开"),
+    "Microsoft Surface Hub 3（50\"）": ("小屏（50）", "2 个 8 元 MEMS 阵列；位置未公开"),
+    "大华 98 英寸智慧会议平板": ("大屏（98）", "未公开"),
     "Logitech Rally Bar": ("视频条（配外接屏，中大会议室）", "6 麦，侧射（broadside）波束【判断：即沿机身横向排列的线阵】"),
     "Logitech Rally Bar Mini": ("视频条（配外接屏，中小会议室）", "6 麦，侧射波束（机身宽 719 mm）【判断：横向线阵】"),
     "Logitech Rally Bar Huddle": ("视频条（配外接屏，小会议室）", "6 麦，侧射波束【判断：横向线阵】"),
@@ -318,9 +325,9 @@ def screen_summary():
               ("大屏（≥ 98 英寸）", lambda p: PLACE[p[1]][0].startswith("大屏")),
               ("视频条（配外接屏）", lambda p: p[0] == "视频条"),
               ("桌面全向（不带屏）", lambda p: p[0] == "360°桌面")]
-    layout = {"小屏（≤ 55 英寸一体机）": "Neat Board 50：5 麦端射 + 5 传感麦",
+    layout = {"小屏（≤ 55 英寸一体机）": "Neat Board 50：5 麦端射 + 5 传感麦；Surface Hub 3 50\"：2 个 8 元阵列；MAXHUB 16 麦款也有 55 英寸（计入中屏）",
               "中屏（65–86 英寸一体机）": "前向阵列、拾音 180°（华为 / MAXHUB 原文）；孔位均未公开；视源专利：8 麦非均匀线阵、摄像头夹在中心一对之间；华为 S3 渲染图：上边框一排孔【判断】",
-              "大屏（≥ 98 英寸）": "—",
+              "大屏（≥ 98 英寸）": "未公开（大华仅见检索摘要）",
               "视频条（配外接屏）": "横向线阵（Logitech 侧射波束原文；Yealink 专利均匀线阵）；Poly 2 全向 + 2 斜置二阶麦；Neat 端射 5 麦 + 跟踪麦",
               "桌面全向（不带屏）": "环形 / 全向，360°"}
     out = []
@@ -328,9 +335,42 @@ def screen_summary():
         ps = [p for p in P if f(p)]
         mics = sorted(p[3] for p in ps if p[3] is not None)
         ds = [p[5] for p in ps if p[5][0].isdigit()]
-        mic_txt = (f"{mics[0]}–{mics[-1]}（中位 {mics[len(mics) // 2]}）" if mics else "—")
+        mic_txt = ("—" if not mics else "、".join(map(str, mics)) if len(mics) <= 2
+                   else f"{mics[0]}–{mics[-1]}（中位 {mics[len(mics) // 2]}）")
         out.append((name, len(ps), mic_txt, "、".join(ds) if ds else "—", layout[name],
                     "；".join(p[1] for p in ps) if ps else "本表未收录：公开资料里大屏会议产品多为 LED / 投影 + 外置吊顶或桌面麦【判断】"))
+    return out
+
+
+# 功能分类（只按"产品详表"原文归类，不做推断）：区域外人声 / 波束 / 跟人依据
+F_FENCE = ["有（音幕 / 声学围栏）", "只有视频围栏", "未列"]
+F_BEAM = ["写明自适应 / 多波束", "写了波束成形，未写是否自适应", "未写"]
+F_TRACK = ["声音 + 视觉（原文写明）", "只写人形 / 人脸检测", "写了发言人跟踪，未写依据", "声音驱动 360° 摄像头", "无跟踪 / 未列"]
+FEAT = {
+    "华为 IdeaHub S2": (0, 2, 0), "华为 IdeaHub B2": (2, 2, 4), "华为 IdeaHub S1 / S1 Pro": (2, 2, 2),
+    "华为 智能协同大屏": (2, 2, 4), "华为 CloudLink Board 65": (2, 2, 4),
+    "MAXHUB V7 标准款 / 经典款": (0, 2, 2), "MAXHUB V7 视讯款 / 视讯智真款": (0, 2, 0), "MAXHUB U4 / V6": (2, 2, 4),
+    "Yealink MeetingBoard": (2, 1, 2), "Yealink MeetingBoard Pro": (1, 2, 2), "华为 IdeaHub S3（2025）": (0, 2, 2),
+    "海信 MR6C / MR6E": (2, 2, 0), "Neat Board 50": (2, 2, 4), "Microsoft Surface Hub 3（85\"）": (2, 2, 4),
+    "Microsoft Surface Hub 3（50\"）": (2, 2, 4), "大华 98 英寸智慧会议平板": (2, 2, 0),
+    "Logitech Rally Bar": (2, 0, 1), "Logitech Rally Bar Mini": (2, 0, 1), "Logitech Rally Bar Huddle": (2, 0, 4),
+    "Logitech Rally Bar 2": (2, 0, 0), "Poly Studio X30": (2, 2, 2), "Poly Studio X52": (0, 2, 2), "Poly Studio X70": (0, 2, 2),
+    "Yealink MeetingBar A40": (2, 2, 2), "Yealink MeetingBar A10 / A20": (2, 2, 4), "Neat Bar 2": (2, 2, 0),
+    "Neat Bar Pro": (2, 0, 4), "Jabra PanaCast 50": (2, 1, 2), "Cisco Room Bar": (2, 1, 0), "Cisco Room Bar Pro": (2, 1, 4),
+    "Owl Labs Meeting Owl 3": (2, 1, 3), "Insta360 Connect": (2, 2, 0), "讯飞 智能全向麦克风 M2": (2, 2, 4),
+    "讯飞 AI 麦克风投屏器 MC10 / AI 投影仪 AP10": (2, 2, 4), "思必驰 会议麦克风 M12": (2, 2, 4), "MAXHUB 会议扬声器": (2, 2, 4),
+}
+
+
+def feature_summary():
+    prods = [p for p in P if p[0] != "模组 / 芯片"]
+    assert set(FEAT) == {p[1] for p in prods}, set(FEAT) ^ {p[1] for p in prods}
+    out = []
+    for k, (title, cats) in enumerate([("区域外人声抑制（走廊 / 隔壁 / 旁人）", F_FENCE),
+                                       ("波束：固定还是自适应", F_BEAM), ("跟人靠什么", F_TRACK)]):
+        for ci, c in enumerate(cats):
+            names = [p[1] for p in prods if FEAT[p[1]][k] == ci]
+            out.append((title, c, len(names), "；".join(names)))
     return out
 
 
@@ -353,6 +393,9 @@ def build_xlsx():
 
     wss = wb.create_sheet("按屏幕档汇总")
     write_sheet(wss, ["屏幕档 / 形态", "产品数", "麦克风数量（个）", "宣称拾音距离", "常见摆放（公开资料）", "包含产品"], screen_summary(), [22, 8, 18, 20, 44, 70])
+
+    wsf = wb.create_sheet("功能汇总")
+    write_sheet(wsf, ["功能", "公开资料写法（分类）", "产品数", "包含产品"], feature_summary(), [30, 30, 8, 90])
 
     ws3 = wb.create_sheet("公开资料查不到")
     write_sheet(ws3, ["缺口", "现状 / 获取途径", "用途"], GAPS, [32, 60, 24])
@@ -379,7 +422,7 @@ def set_font():
 
 def short(name):
     return (name.replace("Microsoft ", "").replace("Logitech ", "").replace("Yealink ", "").replace("Owl Labs ", "")
-            .replace("（85\"）", " 85\"").replace(" / 经典款", "/经典").replace(" / 视讯智真款", "/智真"))
+            .replace("（85\"）", " 85\"").replace("（50\"）", " 50\"").replace("智慧会议平板", "会议平板").replace(" / 经典款", "/经典").replace(" / 视讯智真款", "/智真"))
 
 
 def build_figs():
@@ -402,8 +445,8 @@ def build_figs():
     ax.set_xlim(0, 26)
     ax.spines[["top", "right"]].set_visible(False)
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in order]
-    ax.legend(handles, order, loc="lower right", frameon=False)
-    ax.set_title("会议产品麦克风数量：视频条 4–8 麦为主，中屏 5–24 麦、差异大", fontsize=12, fontweight="bold")
+    ax.legend(handles, ["带屏一体机（50–98 英寸）", "视频条", "360°桌面"], loc="lower right", frameon=False)
+    ax.set_title("会议产品麦克风数量：视频条 4–8 麦为主，带屏一体机 5–24 麦、差异大", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "fig_meeting_mic_count.png"), dpi=200)
     plt.close(fig)
@@ -531,7 +574,37 @@ def build_layout_fig():
     print("layout fig saved")
 
 
+def build_feature_fig():
+    set_font()
+    import matplotlib.pyplot as plt
+    summ = feature_summary()
+    groups = [("区域外人声抑制", F_FENCE, ["#2A9D8F", "#8AC6BE", "#CCCCCC"]),
+              ("波束：固定还是自适应", F_BEAM, ["#2A9D8F", "#8AC6BE", "#CCCCCC"]),
+              ("跟人靠什么", F_TRACK, ["#2A9D8F", "#E9C46A", "#8AC6BE", "#F18F01", "#CCCCCC"])]
+    fig, axs = plt.subplots(3, 1, figsize=(9, 6.6), gridspec_kw={"height_ratios": [3, 3, 5]})
+    n = len([p for p in P if p[0] != "模组 / 芯片"])
+    for ax, (t, cats, cols) in zip(axs, groups):
+        cnt = [r[2] for r in summ if r[1] in cats and r[0].startswith(t[:4])]
+        y = list(range(len(cats)))[::-1]
+        ax.barh(y, cnt, color=cols, height=0.65)
+        for yi, c in zip(y, cnt):
+            ax.text(c + 0.3, yi, str(c), va="center", fontsize=9)
+        ax.set_yticks(y)
+        ax.set_yticklabels(cats, fontsize=9)
+        ax.set_xlim(0, n)
+        ax.set_title(t, fontsize=10.5, loc="left", fontweight="bold")
+        ax.spines[["top", "right"]].set_visible(False)
+    axs[-1].set_xlabel(f"产品数（共 {n} 款会议产品，按公开资料原文归类）")
+    fig.suptitle("只有 6 款写了区域外人声抑制、5 款写明自适应 / 多波束；跟人多为“声音 + 视觉”或未写依据",
+                 fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "fig_meeting_features.png"), dpi=200)
+    plt.close(fig)
+    print("feature fig saved")
+
+
 if __name__ == "__main__":
     build_xlsx()
     build_figs()
     build_layout_fig()
+    build_feature_fig()
