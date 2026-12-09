@@ -27,6 +27,7 @@ SRC = {
     "M1": ("B", "MAXHUB V7 电子产品册（2025–2026，第 27–28 页）", "https://mindlinker.maxhub.com/downloads/MAXHUB%20V7%20%E7%94%B5%E5%AD%90%E4%BA%A7%E5%93%81%E5%86%8C"),
     "M2": ("C", "富士胶片商业创新（韩国，经销商）：MAXHUB V7 产品页", "https://www.fujifilm.com/fbkr/ko/products/supplies-and-more/unified-communications/interactive-display/maxhub-v7"),
     "M3": ("B", "MAXHUB 官网：U4 系列", "https://www.maxhub.com/en/u4_series"),
+    "M4": ("B", "MAXHUB 官网：XBoard for Microsoft Teams Rooms（V7）：16 麦、180°、最佳 8 m / 最大 15 m；55/65/75/86 英寸 + 92 英寸 21:9；音频围栏 + 视频围栏", "https://www.maxhub.com/en/xboard-for-mtr"),
     "Y1": ("B", "Yealink MeetingBoard 数据表（Teams / Zoom 版）", "https://cdn.shopify.com/s/files/1/0338/6245/1337/files/Yealink_MeetingBoard_Teams_Zoom_Edition_Datasheet.pdf"),
     "Y2": ("B", "Yealink MeetingBoard Pro 数据表", "https://www.provu.co.uk/products/yealink-video/MeetingBoard65-PRO/MeetingBoard65-PRO.pdf"),
     "Y3": ("B", "Yealink MeetingBar A40 数据表", "https://www.ipphone-warehouse.com/content/product-datasheets/A40-031.pdf"),
@@ -62,6 +63,17 @@ SRC = {
     "G4": ("A", "华为 WO2019033968A1：摄像机跟踪方法、装置及设备", "https://patents.google.com/patent/WO2019033968A1/zh"),
     "G5": ("A", "Polycom US10134414B1：Interference-free audio pickup in a video conference", "https://patents.google.com/patent/US10134414B1/en"),
     "G6": ("A", "华为 CN112859000B：一种声源定位方法以及装置（麦克风阵列 + 雷达）", "https://patents.google.com/patent/CN112859000B/zh"),
+    "H3": ("B", "华为 IdeaHub S3 数据表（2025，经销商托管的官方 PDF）：24 麦、180°、15 m；65/75/86 英寸；双摄广角 80° / 长焦 65°", "https://download.discomp.cz//Huawei/Datasheets/Huawei%20Ideahub%20S3%20Datasheet.pdf"),
+    "H4": ("B", "华为新闻稿：IdeaHub ES3/S3 发布（MWC 2025）；“智能音幕 2.0，可调圆形音幕范围”（站点拦截自动访问，仅见检索摘要）", "https://e.huawei.com/cn/news/2025/solutions/enterprise-collaboration/ideahub-everywhere"),
+    "HV": ("A", "华为 VPT300 智能摄像机安装调测指南（ManualsLib 托管，站点人机验证，仅见检索摘要）：切换时间 3–5 / 5–8 / 10–20 s", "https://www.manualslib.com/manual/2138690/Huawei-Vpt300.html?page=31"),
+    "L5": ("B", "Logitech RightSight 2 说明：视觉 + 声音方向定发言人；4.5 m 内检测；反应 2–7 s", "https://hub.sync.logitech.com/collabosguides/post/3-4-rightsight-2-speaker-view-group-view-PXdfb8qcHkzCMwb"),
+    "X2": ("A", "科大讯飞 C4203-N02C 双麦降噪芯片产品规格书 V1.1：声源定位精度 ±10°（可选功能）；360° 远场 5 m；适用场景含会议室", "https://cdn.iflyos.cn/public/C4203-N02C%E5%8F%8C%E9%BA%A6%E9%99%8D%E5%99%AA%E8%8A%AF%E7%89%87%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%B9%A6V1.1_Brief.pdf"),
+    "X3": ("A", "科大讯飞 C4203-L02C 双麦离线语音交互芯片产品规格书 V1.0（CSK4002）：声源定位精度 ±10°", "https://cdn.iflyos.cn/public/C4203-L02C%E5%8F%8C%E9%BA%A6%E7%A6%BB%E7%BA%BF%E8%AF%AD%E9%9F%B3%E4%BA%A4%E4%BA%92%E8%8A%AF%E7%89%87%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%B9%A6-Brief_V1.0.pdf"),
+    "X4": ("C", "发现报告转载：科大讯飞《机器人交互现状与趋势展望》（线性 2 麦至环形 6 麦；前四后四麦阵 ±10° 定位准确率 90%）", "https://www.fxbaogao.com/detail/5555925"),
+    "X5": ("C", "IT之家：科大讯飞发布 AI 投影仪 AP10 / AP10W、AI 麦克风投屏器 MC10（全向麦克风阵列，最远 10 m 拾音）", "https://www.ithome.com/0/577/961.htm"),
+    "X6": ("B", "科大讯飞官网：A.I. Speakerphone M2（4 麦，5 m 半径）", "https://www.iflytek.com/en/products/microphone/m2.html"),
+    "HS": ("C", "经销商推广文：海信 MR6C / MR6E 会议平板（8 阵列环形麦克风，声源定位锁定发言人；仅见检索摘要）", "https://m.tech.china.com/articles/20260717/202607171920052.html"),
+    "T1": ("C", "C114：腾讯会议天籁语音模组（12 m 拾音、多讲话人实时追踪、多人自动取景；2021）", "https://m.c114.com.cn/w2684-1167185.html"),
     "MT": ("内部", "mentor《SSL 声源定位技术洞察》（11-18）第 13–14 页；《2027 技术规划 v2》（11-30）第 8–9 页", "01_场景一_摄像头声源定位/资料/"),
 }
 
@@ -70,21 +82,25 @@ SRC = {
 #       定位相关, 区域外人声 / 降噪, 跟人方式, 算力 / 芯片, 来源
 P = [
     # ---- 中屏（会议平板 / 一体机）
-    ("中屏", "华为 IdeaHub S2", "65/75/86 英寸一体机", 6, "6 麦阵列，前向 180°；声学挡板", "12 m", "华为实验室理论值（官网脚注）",
-     "声源定位；DNN 去混响", "智能音幕；AEC、AGC", "发言人跟踪、智能导播、人脸自动唤醒；4K 摄像头 80°", "未公开", "H1 H2"),
+    ("中屏", "华为 IdeaHub S2", "65/75/86 英寸一体机", 6, "6 麦阵列，前向 180°", "12 m", "华为实验室理论值（官网脚注）",
+     "声源定位；DNN 去混响", "智能音幕（英文规格写 acoustic baffle）；AEC、AGC", "发言人跟踪、智能导播、人脸自动唤醒；4K 摄像头 80°", "未公开", "H1 H2"),
     ("中屏", "华为 IdeaHub B2", "65/86 英寸一体机", 6, "6 麦，前向 180°", "10 m", "厂商宣称", "未列", "未列", "未列发言人跟踪", "未公开", "H1"),
     ("中屏", "华为 IdeaHub S1 / S1 Pro", "65/86 英寸一体机", 12, "12 麦，前向 180°", "8 m", "厂商宣称", "未列", "AEC、NS、AGC", "发言人跟踪（仅 Pro）", "未公开", "H1"),
     ("中屏", "华为 智能协同大屏", "65/86 英寸", 6, "6 个内置麦克风", "8 m", "厂商宣称", "未列", "未列", "未列", "未公开", "H1"),
     ("中屏", "华为 CloudLink Board 65", "65 英寸", 13, "“12+1 内置阵列麦克风”", "6 m", "厂商宣称", "未列", "未列", "未列", "未公开", "H1"),
     ("中屏", "MAXHUB V7 标准款 / 经典款", "会议平板（多尺寸）", 8, "“天籁 8 阵列麦克风”", "未给数值（“远距离清晰拾音”）", "—",
      "未列", "经典款：AI 智能音幕（“隔绝环境噪声”）、智能降噪", "Auto-Framing 智能取景、发言人自动追踪", "未公开", "M1"),
-    ("中屏", "MAXHUB V7 视讯款 / 视讯智真款", "会议平板（55–92 英寸）", 16, "“天籁 16 麦克风阵列”，180°", "15 m", "经销商页面宣传，非原厂规格",
-     "未列", "智能降噪", "多模态发言人追踪、智能画廊；三摄", "未公开", "M1 M2"),
+    ("中屏", "MAXHUB V7 视讯款 / 视讯智真款", "会议平板（55–92 英寸）", 16, "“天籁 16 麦克风阵列”，180°", "15 m", "官网宣称最大距离（XBoard MTR 版：最佳 8 m / 最大 15 m）",
+     "未列", "智能降噪；“Intelligent audio fence”（MTR 版）", "多模态发言人追踪、智能画廊；三摄；MTR 版“实时定位声源”，支持两人同时发言双画面", "未公开", "M1 M2 M4"),
     ("中屏", "MAXHUB U4 / V6", "会议平板", 8, "8 个阵列麦克风，180°", "12 m", "官网宣称（V6 86 英寸零售商写 8 m）", "未列", "未列", "未列", "未公开", "M3"),
     ("中屏", "Yealink MeetingBoard", "65/86 英寸一体机", 16, "16 麦 MEMS 波束成形阵列", "8 m", "全双工拾音距离（厂商）",
      "未列", "Enhanced Noise Proof、AI 降噪", "发言人跟踪", "未公开", "Y1"),
     ("中屏", "Yealink MeetingBoard Pro", "65/75/86 英寸一体机", 16, "16 麦 MEMS 阵列", "12 m", "全双工拾音距离（厂商）",
      "未列", "AI Audio 2.1；Video Fence", "发言人跟踪、IntelliFocus", "AI 算力 13.2 TFLOPS（厂商）", "Y2"),
+    ("中屏", "华为 IdeaHub S3（2025）", "65/75/86 英寸一体机", 24, "24 麦阵列，拾音角度 180°", "15 m", "厂商宣称",
+     "DNN 去混响", "智能音幕 2.0（可调圆形音幕范围，新闻稿摘要）；AI 降噪、多路语音增强", "发言人跟踪、Auto-Framing、Auto-Crop；双摄 广角 80° / 长焦 65°", "未公开", "H3 H4"),
+    ("中屏", "海信 MR6C / MR6E", "会议平板", 8, "“8 阵列环形麦克风”（MR6C，经销商推广文）", "未给数值", "—",
+     "声源定位锁定发言人", "腾讯天籁 Inside 算法降噪", "麦克风阵列联动摄像头：单人发言自动裁切聚焦，多人切全景", "未公开", "HS"),
     ("中屏", "Neat Board 50", "50 英寸一体机", 5, "5 麦端射阵列 + 5 个传感麦克风", "未公开", "—", "未列", "未列", "未列", "未公开", "N3"),
     ("中屏", "Microsoft Surface Hub 3（85\"）", "85 英寸一体机", 8, "1 个全频 8 元 MEMS 线阵", "3.5 m", "Teams 认证距离（第三方口径）",
      "未列", "未列", "无内置跟踪摄像头", "未公开", "S1 S2"),
@@ -116,15 +132,68 @@ P = [
      "声源驱动 360° 摄像头", "未列", "切换发言人约 3 s 内（厂商称）", "Snapdragon（官网两页型号不一致）", "O1 MT"),
     ("360°桌面", "Insta360 Connect", "会议一体机", 14, "14 个全向麦克风", "10 m", "厂商宣称（仅见检索摘要）",
      "声源定位", "未列", "声源定位 + 声纹 + 人脸 + 身体 + 唇动融合", "未公开", "I1"),
-    ("360°桌面", "讯飞 智能全向麦克风 M2", "桌面全向麦", 4, "4 麦阵列，360°", "5 m", "新闻稿", "未列", "AEC、降噪、人声增益（内置 DSP）", "—", "内置 DSP", "X1"),
+    ("360°桌面", "讯飞 智能全向麦克风 M2", "桌面全向麦", 4, "4 麦阵列，360°", "5 m", "新闻稿", "未列", "AEC、降噪、人声增益（内置 DSP）", "—", "内置 DSP", "X1 X6"),
+    ("360°桌面", "讯飞 AI 麦克风投屏器 MC10 / AI 投影仪 AP10", "桌面麦 + 投屏 / 投影", None, "“高性能全向麦克风阵列”（麦数未给）", "10 m", "新闻稿（最远拾音）",
+     "未列", "智能降噪；离线分角色转写", "—（无摄像头跟踪）", "未公开", "X5"),
     ("360°桌面", "思必驰 会议麦克风 M12", "桌面全向麦", 12, "12 单元全向阵列", "5 m（半径）", "媒体评测转述", "未列", "未列", "—", "未公开", "A2"),
     ("360°桌面", "MAXHUB 会议扬声器", "桌面全向麦", 6, "6 麦", "5 m", "厂商宣称（mentor 规划转引）", "未列", "未列", "—", "未公开", "MT"),
     # ---- 模组 / 芯片
     ("模组 / 芯片", "思必驰 AI 阵列模组", "可定制模组", 6, "2 / 4 / 6 麦可选（此处按 6 麦计）", "3–5 m", "招股书披露",
      "±5°（招股书）；mentor PPT 转述：线阵约 ±5°、六麦环形约 ±10°", "未列", "—（同公司 C40/C60 摄像头：语音定位 + 视觉锁定发言人）", "未公开", "A1 MT"),
+    ("模组 / 芯片", "讯飞 C4203-N02C 双麦降噪芯片", "语音芯片方案", 2, "双麦", "5 m", "规格书（360° 远场拾音）",
+     "声源定位 ±10°（可选功能）", "环境噪声抑制 > 20 dB；波束增强", "—", "讯飞语音芯片", "X2 X3"),
+    ("模组 / 芯片", "讯飞 机器人麦克风阵列（前四后四 8 麦）", "机器人交互模组", 8, "前 4 后 4；同系列有线性 2 麦至环形 6 麦", "未公开", "—",
+     "±10° 内定位准确率 90%（厂商资料）", "分级降噪", "—（另有多模态套件）", "未公开", "X4"),
+    ("模组 / 芯片", "腾讯会议 天籁语音模组", "授权给会议硬件厂商", None, "未公开", "12 m", "新闻（2021）",
+     "多讲话人实时追踪", "消除 200 余种会议噪声", "多人自动取景", "未公开", "T1"),
     ("模组 / 芯片", "XMOS XVF3800", "语音处理芯片", 4, "4 麦线阵（33 mm）或方阵（66 mm）", "未公开", "—",
      "1 个扫描波束 + 2 个跟踪波束；主机可读说话人方位", "AEC、降噪", "—", "专用语音芯片，约 400 mW（mentor PPT）", "MT"),
 ]
+
+# ---------------------------------------------------------------- 屏幕档与麦克风摆放
+# 屏幕档：小屏 ≤ 55 英寸，中屏 65–86 英寸，大屏 ≥ 98 英寸（含 LED、投影）；视频条与桌面设备不带屏，按面向的会议室写。
+# 摆放：原文能看到的写原文；由渲染图、专利或形态推断的标【判断】；其余写“未公开”。
+PLACE = {
+    "华为 IdeaHub S2": ("中屏（65/75/86）", "前向阵列，拾音 180°；孔位未公开"),
+    "华为 IdeaHub B2": ("中屏（65/86）", "前向阵列，拾音 180°；孔位未公开"),
+    "华为 IdeaHub S1 / S1 Pro": ("中屏（65/86）", "前向阵列，拾音 180°；孔位未公开"),
+    "华为 智能协同大屏": ("中屏（65/86）", "未公开"),
+    "华为 CloudLink Board 65": ("中屏（65）", "未公开（12 + 1）"),
+    "MAXHUB V7 标准款 / 经典款": ("中屏（多尺寸）", "未公开"),
+    "MAXHUB V7 视讯款 / 视讯智真款": ("小屏–中屏（55–92）", "前向阵列，拾音 180°；孔位未公开"),
+    "MAXHUB U4 / V6": ("中屏", "前向阵列，拾音 180°；孔位未公开"),
+    "Yealink MeetingBoard": ("中屏（65/86）", "未公开"),
+    "Yealink MeetingBoard Pro": ("中屏（65/75/86）", "未公开；官方图中云台摄像头装在屏幕顶部中央"),
+    "华为 IdeaHub S3（2025）": ("中屏（65/75/86）", "前向阵列，拾音 180°；【判断】官方渲染图上边框中部有一排等间距小孔、在摄像头模组下方断开，疑为上边框线阵（孔数无法从渲染图确定）"),
+    "海信 MR6C / MR6E": ("中屏【待确认尺寸】", "“环形”（经销商推广文）；位置未公开"),
+    "Neat Board 50": ("小屏（50）", "5 麦端射阵列 + 5 个传感麦"),
+    "Microsoft Surface Hub 3（85\"）": ("中屏（85）", "1 条 8 元 MEMS 线阵；位置未公开"),
+    "Logitech Rally Bar": ("视频条（配外接屏，中大会议室）", "6 麦，侧射（broadside）波束【判断：即沿机身横向排列的线阵】"),
+    "Logitech Rally Bar Mini": ("视频条（配外接屏，中小会议室）", "6 麦，侧射波束（机身宽 719 mm）【判断：横向线阵】"),
+    "Logitech Rally Bar Huddle": ("视频条（配外接屏，小会议室）", "6 麦，侧射波束【判断：横向线阵】"),
+    "Logitech Rally Bar 2": ("视频条（配外接屏，中大会议室）", "横向线阵【判断：同系列】"),
+    "Poly Studio X30": ("视频条（配外接屏，小会议室）", "4 MEMS；位置未公开"),
+    "Poly Studio X52": ("视频条（配外接屏，中会议室）", "【判断，按专利】2 全向 + 2 二阶麦，二阶麦在机身两侧、向内斜 ±20°"),
+    "Poly Studio X70": ("视频条（配外接屏，中大会议室）", "【判断，按专利】同 X52"),
+    "Yealink MeetingBar A40": ("视频条（配外接屏，中小会议室）", "8 MEMS；【判断，按专利】均匀线阵"),
+    "Yealink MeetingBar A10 / A20": ("视频条（配外接屏，小会议室）", "8 MEMS；【判断，按专利】均匀线阵"),
+    "Neat Bar 2": ("视频条（配外接屏，小会议室）", "5 麦端射阵列（斜置）+ 4 个声源跟踪麦"),
+    "Neat Bar Pro": ("视频条（配外接屏，大会议室）", "16 麦，“3D 波束成形”；位置未公开"),
+    "Jabra PanaCast 50": ("视频条（配外接屏，中会议室）", "8 麦；位置未公开"),
+    "Cisco Room Bar": ("视频条（配外接屏，中小会议室）", "4 点波束成形阵列 + 专用发言人检测阵列"),
+    "Cisco Room Bar Pro": ("视频条（配外接屏，大会议室）", "16 元；位置未公开"),
+    "Owl Labs Meeting Owl 3": ("桌面（不带屏）", "环形 8 麦，360°"),
+    "Insta360 Connect": ("桌面 / 前墙均可（不带屏）", "14 个全向麦；位置未公开"),
+    "讯飞 智能全向麦克风 M2": ("桌面（不带屏）", "4 麦，360°"),
+    "讯飞 AI 麦克风投屏器 MC10 / AI 投影仪 AP10": ("桌面 / 投影", "全向阵列；麦数未公开"),
+    "思必驰 会议麦克风 M12": ("桌面（不带屏）", "12 单元全向，360°"),
+    "MAXHUB 会议扬声器": ("桌面（不带屏）", "6 麦，360°"),
+    "思必驰 AI 阵列模组": ("模组", "2 / 4 / 6 麦；mentor PPT 转述：线阵约 ±5°、六麦环形约 ±10°"),
+    "讯飞 C4203-N02C 双麦降噪芯片": ("芯片", "双麦"),
+    "讯飞 机器人麦克风阵列（前四后四 8 麦）": ("模组（机器人）", "前 4 后 4；同系列线性 2 麦至环形 6 麦"),
+    "腾讯会议 天籁语音模组": ("模组（授权给会议平板厂商）", "未公开"),
+    "XMOS XVF3800": ("芯片", "4 麦线阵（33 mm）或方阵（66 mm）"),
+}
 
 CAT_COLOR = {"中屏": "#134074", "视频条": "#2E86AB", "360°桌面": "#F18F01", "模组 / 芯片": "#8E8E8E"}
 
@@ -136,40 +205,40 @@ PAIN = [
      "对标时只用同口径数字；我们的指标写成“距离 d、RT60、SNR 下的定位误差”。我们仿真会议室发言人距离中位 2.7 m（5–95%：1.6–6.0 m）。",
      "H2 Y3 S2 S3"),
     ("2 区域外人声：走廊、隔壁、玻璃墙外、旁人交谈",
-     "Poly 把 Acoustic Fence 写成屏蔽“outside noise and side conversations”；华为 S2、MAXHUB V7 经典款列“智能音幕”；Yealink 有 Audio Fence / Video Fence；Cisco 排障文档建议设“会议区域”避免跟踪到房间外的人。",
+     "Poly 把 Acoustic Fence 写成屏蔽“outside noise and side conversations”；华为 S2、MAXHUB V7 经典款列“智能音幕”，华为 S3 为“智能音幕 2.0，可调圆形音幕范围”（新闻稿摘要）；Yealink 有 Audio Fence / Video Fence；Cisco 排障文档建议设“会议区域”避免跟踪到房间外的人。",
      "Poly：比较主麦与“围栏麦”信号判断声音在围栏内外，另有单阵列 Beam Shaping 版本（2015 公告摘要）；Yealink（Q-SYS 集成）：设定拾音方向范围、按角度排除噪声源；Cisco：限定跟踪区域。",
      "单阵列定位只能可靠给方位，距离难估：输出“方位 + 置信度 + 是否在设定扇区内”，扇区外不转摄像头；区域判断与视觉（画面内是否有人）结合。【待确认】华为智能音幕的原理未公开。",
-     "P1 P4 H1 M1 Y2 Y5 C3"),
+     "P1 P4 H1 H4 M1 Y2 Y5 C3"),
     ("3 墙面 / 桌面反射导致跟踪错人、切换慢",
      "Cisco 排障文档：玻璃墙、混凝土地面等会造成问题；AVIXA 文章：天花、桌面、玻璃反射使麦克风“以为有多个说话人”，导致跟错人和切换慢。",
      "Cisco：设会议区域、改用外置麦跟踪、重新校准；诊断模式显示检测到的人脸是否在说话。AVIXA：吸音挡板、桌垫、窗帘。",
      "测试条件必须包含强反射墙（前墙为屏幕、侧墙玻璃）；方位结果与人脸位置交叉校验，不一致时降置信度、不转向。",
      "C3 AV"),
     ("4 多人交替 / 重叠发言时切换不及时或不稳定",
-     "Neat 官方文章：大房间用“最强波束胜出”时，重叠讲话会让一个人清楚、另一个人模糊，局部噪声会“抢焦点”；为防抖引入的切换延迟让交流不自然。Owl 3 厂商称切换发言人约 3 s 内。",
+     "Neat 官方文章：大房间用“最强波束胜出”时，重叠讲话会让一个人清楚、另一个人模糊，局部噪声会“抢焦点”；为防抖引入的切换延迟让交流不自然。华为 VPT300 切到特写 3–5 / 5–8（默认）/ 10–20 s；Logitech RightSight 2 对新发言人反应 2–4 / 4–5（默认）/ 5–7 s，官方说明有意设门限“避免镜头快速移动”；Owl 3 厂商称约 3 s 内。",
      "Neat：从迟滞选麦改为多波束混音（NeatOS 26.1.0）。",
      "转向逻辑在“保持（防抖）”与“快速切换”之间取舍，需给出切换时延指标；我们已有两人相隔近、唤醒锁定的仿真，可沿用为测试项。",
-     "N2 O1 MT"),
-    ("5 定位精度几乎不公开",
-     "本表 30 余款产品中，只有思必驰公开 ±5°（AI 阵列模组，招股书），mentor PPT 转述其六麦环形约 ±10°；思必驰会议拾音写“方向检测率 >98%”，萤石写公司级“高精度声源定位识别率 86.0%”（见《竞品规格调研_萤石与思必驰.xlsx》），均未给角度阈值与测试条件。",
+     "N2 HV L5 O1 MT"),
+    ("5 定位精度几乎不公开：只有思必驰 ±5°、讯飞 ±10°",
+     "本表约 40 款产品中，只有两家公开角度：思必驰 ±5°（AI 阵列模组，招股书；mentor PPT 转述其六麦环形约 ±10°）；讯飞双麦芯片规格书写“声源定位精度 ±10°”，讯飞机器人资料写前四后四麦阵“±10° 内定位准确率 90%”。mentor 记得的“约 10°”可能出自讯飞【判断】。另外，思必驰会议拾音写“方向检测率 >98%”，萤石写公司级“高精度声源定位识别率 86.0%”（见《竞品规格调研_萤石与思必驰.xlsx》），均未给角度阈值与测试条件。",
      "厂商多只公布麦数与拾音距离。",
      "精度要自己测；统一用 MAE 与 Acc@10°（或 @5°），写明距离、混响、噪声与是否有远端回放。",
-     "A1 MT"),
+     "A1 X2 X3 X4 MT"),
     ("6 声音只给方向，最终取景靠视觉融合",
-     "Insta360 Connect：声源定位 + 声纹 + 人脸 + 身体 + 唇动；MAXHUB：多模态发言人追踪；Logitech RightSight：人形检测；思必驰 C40/C60：语音定位 + 视觉锁定；Cisco 诊断显示人脸是否在说话。",
+     "Insta360 Connect：声源定位 + 声纹 + 人脸 + 身体 + 唇动；MAXHUB：多模态发言人追踪；Logitech RightSight 2：“计算机视觉 + 声音方向”定发言人；海信 MR6：麦克风阵列联动摄像头（经销商）；思必驰 C40/C60：语音定位 + 视觉锁定；Cisco 诊断显示人脸是否在说话。",
      "声学给大致方位，视觉精确取景。",
      "我们的交付是“方位 + 置信度”给摄像头 / 视觉模块；视觉由视觉同事负责，接口（角度坐标系、更新率、置信度含义）需对齐。",
-     "I1 M1 L1 A1 C3"),
+     "I1 M1 L5 HS A1 C3"),
     ("7 远端回放与全双工：设备自己的扬声器干扰定位",
      "Yealink A40：拾音 6 m，但全双工只到 3 m；MeetingBoard / Pro 以全双工距离报 8 m / 12 m；Rally Bar 2 写 AEC + 残余回声抑制。",
      "各家都把 AEC 与残余回声抑制列为标配。",
      "定位应在 AEC 之后做，或远端说话期间降低置信度 / 冻结方位；测试中加入“远端讲话 + 本地讲话”双讲条件。",
      "Y1 Y2 Y3 L4"),
-    ("8 麦克风数量：视频条 4–8 麦为主，中屏多为 6–16 麦",
-     "Poly X30 / X52 / X70 均为 4 麦；Logitech Rally 全系 6 麦（Mini / Huddle / Bar / Bar 2）；Yealink A 系列 8 麦；中屏多为 6–16 麦（Neat Board 50 为 5 麦端射 + 5 传感麦）。华为 IdeaHub 从 S1 的 12 麦到 S2 的 6 麦，宣称距离 8 m → 12 m。",
+    ("8 麦克风数量：视频条 4–8 麦为主，中屏 5–24 麦、差异大",
+     "Poly X30 / X52 / X70 均为 4 麦；Logitech Rally 全系 6 麦（Mini / Huddle / Bar / Bar 2）；Yealink A 系列 8 麦；中屏多为 6–16 麦（Neat Board 50 为 5 麦端射 + 5 传感麦）。华为 IdeaHub 三代：S1 12 麦（8 m）→ S2 6 麦（12 m）→ S3 24 麦（15 m）。",
      "麦数与宣称距离不成正比（见麦数–距离散点图）。",
      "与 mentor 12-08 结论一致：先做 6 麦，再看 4 麦；麦数之外，孔径、孔位与算法同样决定效果。",
-     "H1 L1 L2 L3 L4 P1 P2 P3 Y3"),
+     "H1 H3 L1 L2 L3 L4 P1 P2 P3 Y3"),
 ]
 
 # ---------------------------------------------------------------- 孔位 / 孔径 / 算法（专利原文）
@@ -207,12 +276,12 @@ GEO = [
 ]
 
 GAPS = [
-    ("麦克风在机身上的位置与间距（孔径）", "量产产品均未公开；视源、Poly 专利给出实施例数值（见“孔位与算法（专利）”表）；FCC 内部照片（Poly X30：M72-P018；Yealink A20 / A30：T2C-A20 / T2C-A30）在浏览器中可看，云端访问被拦截", "决定 4 / 6 麦摆放方案"),
-    ("定位精度与测试条件", "除思必驰 ±5° 外均未公开；需实测或向供应商索取", "定指标"),
-    ("切换时延", "只有 Owl 3 厂商称约 3 s；其余未公开", "定转向逻辑指标"),
+    ("麦克风在机身上的位置与间距（孔径）", "量产产品均未公开；视源、Poly 专利给出实施例数值（见“孔位与算法（专利）”表）；华为 S3 官方渲染图上边框可见一排等间距小孔、在摄像头下方断开（判断：疑为上边框线阵）；FCC 内部照片（Poly X30：M72-P018；Yealink A20 / A30：T2C-A20 / T2C-A30）在浏览器中可看，云端访问被拦截", "决定 4 / 6 麦摆放方案"),
+    ("定位精度与测试条件", "只有思必驰 ±5°、讯飞 ±10°（芯片规格书）公开角度，均未给测试条件；需实测或向供应商索取", "定指标"),
+    ("切换时延", "华为 VPT300 三档 3–20 s、Logitech 三档 2–7 s、Owl 3 约 3 s；其余未公开（已用于价值层第 7.5 节定指标）", "定转向逻辑指标"),
     ("智能音幕 / 声学围栏的算法", "华为、MAXHUB 未公开；Poly 有 2015 技术公告（仅见摘要）", "区域外人声屏蔽方案"),
     ("定位与波束在哪块芯片上运行、占多少算力", "均未公开；Yealink 只给整机 AI 算力 13.2 TFLOPS", "端侧资源预算"),
-    ("国内会议平板（讯飞、小鱼易连、腾讯 / 飞书生态）的阵列规格", "官方页面未查到麦数与距离", "补全国内对标"),
+    ("国内会议平板的阵列规格", "讯飞会议产品以转写 / 翻译为主（M2 4 麦 5 m；MC10 / AP10 10 m），未查到带摄像头跟人的讯飞会议平板；海信 MR6C 8 麦环形仅见经销商推广文；希沃、小鱼易连官方页未查到麦数与距离；腾讯天籁模组只公开 12 m", "补全国内对标"),
 ]
 
 # ---------------------------------------------------------------- Excel
@@ -243,15 +312,37 @@ def write_sheet(ws, header, rows, widths):
     ws.freeze_panes = "C2" if len(header) > 6 else "A2"
 
 
+def screen_summary():
+    groups = [("小屏（≤ 55 英寸一体机）", lambda p: PLACE[p[1]][0].startswith("小屏（")),
+              ("中屏（65–86 英寸一体机）", lambda p: PLACE[p[1]][0].startswith("中屏") or PLACE[p[1]][0].startswith("小屏–中屏")),
+              ("大屏（≥ 98 英寸）", lambda p: PLACE[p[1]][0].startswith("大屏")),
+              ("视频条（配外接屏）", lambda p: p[0] == "视频条"),
+              ("桌面全向（不带屏）", lambda p: p[0] == "360°桌面")]
+    layout = {"小屏（≤ 55 英寸一体机）": "Neat Board 50：5 麦端射 + 5 传感麦",
+              "中屏（65–86 英寸一体机）": "前向阵列、拾音 180°（华为 / MAXHUB 原文）；孔位均未公开；视源专利：8 麦非均匀线阵、摄像头夹在中心一对之间；华为 S3 渲染图：上边框一排孔【判断】",
+              "大屏（≥ 98 英寸）": "—",
+              "视频条（配外接屏）": "横向线阵（Logitech 侧射波束原文；Yealink 专利均匀线阵）；Poly 2 全向 + 2 斜置二阶麦；Neat 端射 5 麦 + 跟踪麦",
+              "桌面全向（不带屏）": "环形 / 全向，360°"}
+    out = []
+    for name, f in groups:
+        ps = [p for p in P if f(p)]
+        mics = sorted(p[3] for p in ps if p[3] is not None)
+        ds = [p[5] for p in ps if p[5][0].isdigit()]
+        mic_txt = (f"{mics[0]}–{mics[-1]}（中位 {mics[len(mics) // 2]}）" if mics else "—")
+        out.append((name, len(ps), mic_txt, "、".join(ds) if ds else "—", layout[name],
+                    "；".join(p[1] for p in ps) if ps else "本表未收录：公开资料里大屏会议产品多为 LED / 投影 + 外置吊顶或桌面麦【判断】"))
+    return out
+
+
 def build_xlsx():
     wb = Workbook()
     ws = wb.active
     ws.title = "产品详表"
-    hdr = ["类别", "产品", "形态 / 屏幕", "麦克风数量", "麦克风形态（原文）", "宣称拾音距离", "距离口径",
+    hdr = ["类别", "产品", "形态 / 屏幕", "屏幕档", "麦克风数量", "麦克风形态（原文）", "阵列形态 / 安装位置", "宣称拾音距离", "距离口径",
            "定位相关", "区域外人声 / 降噪", "跟人方式", "算力 / 芯片", "来源编号"]
-    rows = [(c, n, f, (m if m is not None else "未公开"), mf, d, dk, loc, ns, tr, hw, s)
+    rows = [(c, n, f, PLACE[n][0], (m if m is not None else "未公开"), mf, PLACE[n][1], d, dk, loc, ns, tr, hw, s)
             for (c, n, f, m, mf, d, dk, loc, ns, tr, hw, s) in P]
-    write_sheet(ws, hdr, rows, [9, 24, 18, 8, 30, 12, 22, 24, 30, 28, 18, 10])
+    write_sheet(ws, hdr, rows, [9, 24, 18, 16, 8, 30, 34, 12, 22, 24, 30, 28, 18, 10])
 
     ws2 = wb.create_sheet("痛点与对应")
     write_sheet(ws2, ["痛点", "公开证据（事实）", "厂商做法（事实）", "对我们的含义（判断）", "来源编号"], PAIN, [26, 60, 44, 52, 16])
@@ -259,6 +350,9 @@ def build_xlsx():
     wsg = wb.create_sheet("孔位与算法（专利）")
     write_sheet(wsg, ["申请人", "专利号", "用途", "麦克风布置（原文）", "孔径", "处理流程（原文）", "与产品的对应（判断）", "来源编号"],
                 GEO, [16, 22, 16, 48, 22, 60, 36, 8])
+
+    wss = wb.create_sheet("按屏幕档汇总")
+    write_sheet(wss, ["屏幕档 / 形态", "产品数", "麦克风数量（个）", "宣称拾音距离", "常见摆放（公开资料）", "包含产品"], screen_summary(), [22, 8, 18, 20, 44, 70])
 
     ws3 = wb.create_sheet("公开资料查不到")
     write_sheet(ws3, ["缺口", "现状 / 获取途径", "用途"], GAPS, [32, 60, 24])
@@ -268,7 +362,7 @@ def build_xlsx():
     ws4.append([])
     ws4.append(["", "", "证据等级：A 官方技术文档 / 监管披露；B 官方产品页、数据表、新闻稿；C 媒体、经销商、评测、二手整理。信息截至 2026-12-09。", ""])
     ws4.cell(ws4.max_row, 3).font = Font(name=FONT, size=9, italic=True)
-    for w in (ws, ws2, wsg, ws3, ws4):
+    for w in (ws, ws2, wsg, wss, ws3, ws4):
         w.sheet_view.zoomScale = 90
     wb.save(XLSX)
     print("saved", XLSX)
@@ -305,11 +399,11 @@ def build_figs():
     ax.text(4, len(rows) - 0.2, "4 麦", color="#C0392B", ha="center", fontsize=9)
     ax.text(6, len(rows) - 0.2, "6 麦", color="#C0392B", ha="center", fontsize=9)
     ax.set_xlabel("麦克风数量（个，公开资料）")
-    ax.set_xlim(0, 18)
+    ax.set_xlim(0, 26)
     ax.spines[["top", "right"]].set_visible(False)
     handles = [plt.Rectangle((0, 0), 1, 1, color=CAT_COLOR[c]) for c in order]
     ax.legend(handles, order, loc="lower right", frameon=False)
-    ax.set_title("会议产品麦克风数量：视频条 4–8 麦为主，中屏多为 6–16 麦", fontsize=12, fontweight="bold")
+    ax.set_title("会议产品麦克风数量：视频条 4–8 麦为主，中屏 5–24 麦、差异大", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "fig_meeting_mic_count.png"), dpi=200)
     plt.close(fig)
@@ -331,13 +425,16 @@ def build_figs():
     labels = {"华为 IdeaHub S2": (6, 12), "华为 IdeaHub S1 / S1 Pro": (12, 8), "Poly Studio X70": (4, 7.62),
               "Microsoft Surface Hub 3（85\"）": (8, 3.5), "Logitech Rally Bar": (6, 7), "Yealink MeetingBoard Pro": (16, 12),
               "MAXHUB V7 视讯款 / 视讯智真款": (16, 15), "Owl Labs Meeting Owl 3": (8, 5.5), "Poly Studio X30": (4, 4.57),
-              "Yealink MeetingBar A40": (8, 6), "Insta360 Connect": (14, 10)}
+              "Yealink MeetingBar A40": (8, 6), "Insta360 Connect": (14, 10), "华为 IdeaHub S3（2025）": (24, 15)}
+    offs = {"Poly Studio X70": (-7, 3, "right"), "Poly Studio X30": (-4, -12, "left"),
+            "华为 IdeaHub S3（2025）": (-5, 6, "right")}
     for n, (x, yv) in labels.items():
         nm = short(n).replace("华为 ", "").replace(" / S1 Pro", "").replace(" 视讯款/智真", " 16麦")
-        ax.annotate(nm, (x, yv), xytext=(5, 4), textcoords="offset points", fontsize=8)
+        dx, dy, ha = offs.get(n, (5, 4, "left"))
+        ax.annotate(nm, (x, yv), xytext=(dx, dy), textcoords="offset points", fontsize=8, ha=ha)
     ax.set_xlabel("麦克风数量（个）")
     ax.set_ylabel("宣称拾音距离（m）")
-    ax.set_xlim(2, 18)
+    ax.set_xlim(1, 26)
     ax.set_ylim(0, 16.5)
     ax.grid(alpha=0.3)
     ax.spines[["top", "right"]].set_visible(False)
@@ -354,6 +451,87 @@ def build_figs():
     print("figs saved; n points", len(pts))
 
 
+def build_layout_fig():
+    """四种公开可查的麦克风摆放：专利实施例按原文尺寸画，其余为示意。"""
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, Circle, FancyBboxPatch
+    set_font()
+    MIC, CAM, BODY = "#C0392B", "#134074", "#D9E2EC"
+    fig, axs = plt.subplots(2, 2, figsize=(12, 7.2))
+
+    # 1 中屏上边框：视源专利 8 麦非均匀线阵（mm）
+    ax = axs[0, 0]
+    xs = [-165, -75, -40, -15, 15, 40, 75, 165]
+    ax.add_patch(Rectangle((-200, -12), 400, 24, color=BODY, zorder=1))
+    ax.add_patch(Rectangle((-6, -8), 12, 16, color=CAM, zorder=2))
+    ax.text(0, -22, "摄像头", ha="center", va="top", fontsize=9, color=CAM)
+    ax.scatter(xs, [0] * 8, s=36, color=MIC, zorder=3)
+    for a, b, t in [(-15, 15, "30"), (15, 40, "25"), (40, 75, "35"), (75, 165, "90")]:
+        ax.annotate("", (a, 22), (b, 22), arrowprops=dict(arrowstyle="<->", lw=0.8))
+        ax.text((a + b) / 2, 26, t, ha="center", va="bottom", fontsize=9)
+    ax.annotate("", (-165, -40), (165, -40), arrowprops=dict(arrowstyle="<->", lw=0.8))
+    ax.text(0, -44, "总孔径 330 mm（左右对称，越往外越疏）", ha="center", va="top", fontsize=9)
+    ax.set_xlim(-210, 210); ax.set_ylim(-70, 50)
+    ax.set_title("中屏上边框：8 麦非均匀线阵，摄像头夹在中心一对之间\n视源专利 WO2023066213A1，尺寸按原文（mm）",
+                 fontsize=10.5, fontweight="bold")
+
+    # 2 视频条：Poly 专利 2 全向 + 2 二阶麦（示意，角度按原文）
+    ax = axs[0, 1]
+    ax.add_patch(FancyBboxPatch((-100, -8), 200, 16, boxstyle="round,pad=2", color=BODY, zorder=1))
+    ax.add_patch(Rectangle((-8, -6), 16, 12, color=CAM, zorder=2))
+    ax.scatter([-25, 25], [0, 0], s=60, color=MIC, zorder=3)
+    for x0, sgn in [(-88, 1), (88, -1)]:
+        ax.scatter([x0], [0], s=110, marker="s", color="#7B2D26", zorder=3)
+        ang = np.deg2rad(90 - sgn * 20)
+        ax.annotate("", (x0 + 40 * np.cos(ang), 40 * np.sin(ang)), (x0, 4),
+                    arrowprops=dict(arrowstyle="->", lw=1.2, color="#7B2D26"))
+        ax.text(x0 + sgn * 18, 20, "向内 20°", ha="left" if sgn > 0 else "right", fontsize=9, color="#7B2D26")
+    ax.text(0, -18, "● 全向 MEMS（> 4 kHz）     ■ 二阶指向麦（< 4 kHz，装在约 38 mm 挡板上）",
+            ha="center", va="top", fontsize=9)
+    ax.text(0, -34, "4 麦靠指向性麦克风拉远拾音（X52 6.09 m / X70 7.62 m）", ha="center", va="top", fontsize=9)
+    ax.set_xlim(-115, 115); ax.set_ylim(-48, 50)
+    ax.set_title("视频条（Poly）：2 全向 + 2 二阶指向麦，两端向内斜 ±20°\nPoly 专利 US20210112334A1，位置为示意",
+                 fontsize=10.5, fontweight="bold")
+
+    # 3 视频条横向均匀线阵（Yealink 专利；Logitech 侧射波束【判断】）
+    ax = axs[1, 0]
+    ax.add_patch(FancyBboxPatch((-100, -8), 200, 16, boxstyle="round,pad=2", color=BODY, zorder=1))
+    ax.add_patch(Rectangle((-8, -6), 16, 12, color=CAM, zorder=2))
+    mx = [-75, -50, -25, 25, 50, 75]
+    ax.scatter(mx, [0] * 6, s=60, color=MIC, zorder=3)
+    for th in [50, 70, 90, 110, 130]:
+        r = np.deg2rad(th)
+        ax.annotate("", (60 * np.cos(r), 8 + 30 * np.sin(r)), (0, 10),
+                    arrowprops=dict(arrowstyle="->", lw=0.8, color="#2E86AB"))
+    ax.text(0, -18, "6 麦（Logitech Rally 全系）/ 8 麦（Yealink A 系列），间距未公开", ha="center", va="top", fontsize=9)
+    ax.text(0, -34, "Logitech：5 个自适应侧射波束朝前；Yealink 专利：均匀线阵逐对 GCC-PHAT", ha="center", va="top", fontsize=9)
+    ax.set_xlim(-115, 115); ax.set_ylim(-48, 50)
+    ax.set_title("视频条：横向线阵，波束朝前方扇区\n均匀线阵见 Yealink 专利 CN112363112A；Logitech 为【判断】，位置为示意",
+                 fontsize=10.5, fontweight="bold")
+
+    # 4 桌面环形（俯视，示意）
+    ax = axs[1, 1]
+    ax.add_patch(Circle((0, 0), 40, color=BODY, zorder=1))
+    ang = np.deg2rad(np.arange(8) * 45 + 22.5)
+    ax.scatter(30 * np.cos(ang), 30 * np.sin(ang), s=60, color=MIC, zorder=3)
+    ax.add_patch(Circle((0, 0), 9, color=CAM, zorder=2))
+    ax.text(0, -50, "Owl 3 环形 8 麦、思必驰 M12 12 单元、讯飞 M2 4 麦：360° 覆盖", ha="center", va="top", fontsize=9)
+    ax.text(0, -64, "放会议桌中央，离每人都近；不挂屏幕，不能直接复用到中屏", ha="center", va="top", fontsize=9)
+    ax.set_xlim(-115, 115); ax.set_ylim(-78, 50)
+    ax.set_title("桌面全向：环形阵列放桌子中间（俯视）\n位置为示意", fontsize=10.5, fontweight="bold")
+
+    for a in axs.flat:
+        a.set_aspect("equal"); a.axis("off")
+    fig.suptitle("竞品麦克风怎么摆：中屏与视频条都是横向线阵 + 摄像头居中；环形只见于桌面设备",
+                 fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "fig_meeting_mic_layouts.png"), dpi=200)
+    plt.close(fig)
+    print("layout fig saved")
+
+
 if __name__ == "__main__":
     build_xlsx()
     build_figs()
+    build_layout_fig()
