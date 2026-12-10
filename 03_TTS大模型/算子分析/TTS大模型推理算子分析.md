@@ -13,7 +13,7 @@
 | 模型 | 参数（主干 LM） | 架构类别 | 选它的理由 | 源码 / 出处 |
 |---|---|---|---|---|
 | **CosyVoice3-0.5B** | ~0.5B（另有 1.5B 档超限不选） | LLM + **flow matching(DiT)** + 因果 HiFi-GAN 声码器 | 级联 TTS 最新代表、落地广；带 flow matching 正好写公式；DiT + STFT/iSTFT 声码器给出"重算子"样本 | FunAudioLLM/CosyVoice @074ca6d；cosyvoice3.yaml；arXiv:2505.17589 |
-| **Qwen3-TTS-12Hz-0.6B-Base** | 0.6B（talker LM） | LLM talker + **MTP 码本预测器** + 因果 codec 解码器（**无 flow / 无 DiT**） | 规划 v2 第 7 页列为竞品；团队已在云道服务器用 Qwen3-TTS 生成数据，可直接实测；主打超低首包（97 ms） | QwenLM/Qwen3-TTS @022e286；arXiv:2601.15621 |
+| **Qwen3-TTS-12Hz-0.6B-Base** | 0.6B（talker LM） | LLM talker + **MTP 码本预测器** + 因果 codec 解码器（**无 flow / 无 DiT**） | 规划 v2 第 7 页列为竞品；团队已在服务器上用 Qwen3-TTS 生成过数据，可直接实测；主打超低首包（97 ms） | QwenLM/Qwen3-TTS @022e286；arXiv:2601.15621 |
 | **MOSS-TTS-Nano** | **0.1B**（LM 主干） | **纯自回归**，Global-Latent + Local Transformer（GPT-2 全局 12 层 + 局部 1 层） | 规划 v2 多处点名的 0.1B 开源参照；唯一 CPU 单核可流式、最接近"端侧 0.1B"目标 | OpenMOSS/MOSS-TTS-Nano @dc75ef9；arXiv:2603.18090 |
 
 三类做法：**flow matching + DiT（CosyVoice3）**、**多码本 RVQ + 因果 codec，无 flow（Qwen3-TTS-12Hz）**、**纯 AR 多码本（MOSS-Nano）**。核心意义：有没有 flow / DiT 这类迭代求解模块、声码器 / codec 用什么激活（Snake 类周期激活）和要不要 STFT / iSTFT，直接决定端侧算力和需要的算子种类。
@@ -85,7 +85,7 @@ CosyVoice2-0.5B（`examples/libritts/cosyvoice2/conf/cosyvoice2.yaml`）是 v3 �
 [2] Talker(Qwen3 系 LM, 自回归；层数以权重 config 为准【待核】)：
     文本 token 与码本 token 组成双轨输入；每步预测第 0 个码本，带 KV cache
   ↓
-[3] MTP 码本预测器(源码默认 5 层小 transformer)：以 talker 隐状态 + 第 0 码本为输入，
+[3] MTP 码本预测器(小 transformer，源码默认 5 层【待核】)：以 talker 隐状态 + 第 0 码本为输入，
     **在帧内自回归**逐个生成第 1~15 码本 → 每帧 16 码本, 12.5 Hz
   ↓
 [4] Code2Wav(Qwen-TTS-Tokenizer-12Hz 解码器, 纯左上下文因果流式)：
@@ -126,7 +126,7 @@ CosyVoice2-0.5B（`examples/libritts/cosyvoice2/conf/cosyvoice2.yaml`）是 v3 �
 | Qwen3-TTS-12Hz | 0(可离线) | 参考音处理(克隆时一次) | 参考音 → mel → 说话人向量;(ICL模式另需codec编码器得参考码本) | 见“参考音与前端”表 | 每个音色一次 |
 | — | 1 | 文本前端 | 文本 → 分词id | 查表(CPU) | 每句一次 |
 | — | 2 | Talker 自回归(Qwen3系) | 文本+码本双轨 → 每帧第0码本 | Embedding、Linear、RMSNorm(含QK-norm)、RoPE、注意力、SwiGLU、Add、KV cache、采样 | 12.5步 |
-| — | 3 | MTP码本预测器(小transformer,自回归) | talker隐状态+第0码本 → 第1~15码本 | 同上(5层,源码默认);每帧内逐个码本生成 | 12.5×15=187.5步 |
+| — | 3 | MTP码本预测器(小transformer,自回归) | talker隐状态+第0码本 → 第1~15码本 | 同上(源码默认5层【待核】);每帧内逐个码本生成 | 12.5×15=187.5步 |
 | — | 4 | Codec解码器(因果流式) | 16码本 → 24kHz波形 | 码本查表+求和、因果Conv1d、8层transformer(RMSNorm/SwiGLU/滑窗72注意力/LayerScale)、ConvNeXt(深度卷积/LayerNorm/GELU/Linear)、转置卷积(总×1920)、SnakeBeta、clamp | 1次前向(12.5帧→24000点);每包4帧=320ms |
 | MOSS-TTS-Nano | 0(可离线) | 参考音处理(克隆时一次) | 参考音 → 音频tokenizer编码 → 参考码本 | tokenizer编码器【待核对权重代码】 | 每个音色一次 |
 | — | 1 | 文本前端 | 文本 → 正则化 → 分词id | 规则/查表(CPU) | 每句一次 |

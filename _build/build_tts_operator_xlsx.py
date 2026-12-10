@@ -68,7 +68,7 @@ ws = wb.active
 ws.title = "模型概览"
 rows = [["模型", "参数(主干LM)", "架构", "主干结构(源码默认/配置)", "采样率", "主干AR步/秒", "每帧码本数", "码本token/秒", "迭代求解", "首包(报告自测)", "出处"],
         ["CosyVoice3-0.5B", "~0.5B(另有1.5B档超限)", "LLM + flow matching(DiT) + 因果HiFT声码器", "LLM:Qwen2系,hidden 896;DiT:dim1024×22层,16头,ff_mult2", "24kHz", "25", "1", "25", "有:Euler10步×CFG2=DiT前向20次/段", "报告未给可比端侧", "FunAudioLLM/CosyVoice cosyvoice3.yaml;arXiv:2505.17589"],
-        ["Qwen3-TTS-12Hz-0.6B-Base", "0.6B(talker;codec另计)", "LLM talker + MTP码本预测器 + 因果codec解码器", "talker:Qwen3系LM(层数待核权重);MTP:小transformer(源码默认5层);codec解码:8层transformer+ConvNeXt+SnakeBeta卷积上采样", "24kHz", "12.5", "16", "200", "无(codec一次前向出波形)", "97ms/RTF0.288(并发1,vLLM)", "QwenLM/Qwen3-TTS;arXiv:2601.15621"],
+        ["Qwen3-TTS-12Hz-0.6B-Base", "0.6B(talker;codec另计)", "LLM talker + MTP码本预测器 + 因果codec解码器", "talker:Qwen3系LM(层数待核权重);MTP:小transformer(源码默认5层【待核】);codec解码:8层transformer+ConvNeXt+SnakeBeta卷积上采样", "24kHz", "12.5", "16", "200", "无(codec一次前向出波形)", "97ms/RTF0.288(并发1,vLLM)", "QwenLM/Qwen3-TTS;arXiv:2601.15621"],
         ["MOSS-TTS-Nano", "0.1B(LM主干;tokenizer另计)", "纯自回归:全局transformer + 局部transformer + 音频tokenizer解码", "GPT-2式全局12层 + 局部1层", "48kHz*", "12.5", "16", "200", "无", "ONNX单核M4可流式(README)", "OpenMOSS/MOSS-TTS-Nano;arXiv:2603.18090"]]
 sheet(ws, rows, [24, 20, 30, 36, 9, 10, 9, 10, 24, 22, 30])
 note(ws, 5, 11, "参数口径:“参数”=主干LM/talker;音频侧(DiT/声码器/codec/tokenizer)另计、也跑端侧。"
@@ -88,7 +88,7 @@ wf = [
     ["Qwen3-TTS-12Hz", "0(可离线)", "参考音处理(克隆时一次)", "参考音 → mel → 说话人向量;(ICL模式另需codec编码器得参考码本)", "见“参考音与前端”表", "每个音色一次"],
     ["", "1", "文本前端", "文本 → 分词id", "查表(CPU)", "每句一次"],
     ["", "2", "Talker 自回归(Qwen3系)", "文本+码本双轨 → 每帧第0码本", "Embedding、Linear、RMSNorm(含QK-norm)、RoPE、注意力、SwiGLU、Add、KV cache、采样", "12.5步"],
-    ["", "3", "MTP码本预测器(小transformer,自回归)", "talker隐状态+第0码本 → 第1~15码本", "同上(5层,源码默认);每帧内逐个码本生成", "12.5×15=187.5步"],
+    ["", "3", "MTP码本预测器(小transformer,自回归)", "talker隐状态+第0码本 → 第1~15码本", "同上(源码默认5层【待核】);每帧内逐个码本生成", "12.5×15=187.5步"],
     ["", "4", "Codec解码器(因果流式)", "16码本 → 24kHz波形", "码本查表+求和、因果Conv1d、8层transformer(RMSNorm/SwiGLU/滑窗72注意力/LayerScale)、ConvNeXt(深度卷积/LayerNorm/GELU/Linear)、转置卷积(总×1920)、SnakeBeta、clamp", "1次前向(12.5帧→24000点);每包4帧=320ms"],
     ["MOSS-TTS-Nano", "0(可离线)", "参考音处理(克隆时一次)", "参考音 → 音频tokenizer编码 → 参考码本", "tokenizer编码器【待核对权重代码】", "每个音色一次"],
     ["", "1", "文本前端", "文本 → 正则化 → 分词id", "规则/查表(CPU)", "每句一次"],
