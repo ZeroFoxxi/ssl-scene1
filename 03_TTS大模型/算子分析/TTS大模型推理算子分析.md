@@ -24,7 +24,7 @@
 > - MOSS-Nano："0.1B" = GPT-2 全局主干 + 局部 1 层；另有 MOSS-Audio-Tokenizer-Nano。论文里**完整版** tokenizer 为 ~0.8B / 32 层（arXiv:2603.18090），Nano 版更小但**确切参数未在源码/论文给出【待核对权重】**。
 > 判断：比"谁总参数小"更重要的是"音频侧带不带 flow / iSTFT"——这决定端侧算力曲线。
 >
-> **按 12-10 讨论的预算（ASR + TTS 共约 1B，TTS 约 0.7B）要按总参数核**：CosyVoice3 = LM 0.5B + DiT 约 0.33B【估算：dim 1024 × 22 层，每层注意力 4d² + FFN 4d² + adaLN 6d² = 14d²】+ 声码器约 0.02B 量级，**总计约 0.85B，可能超出 0.7B**；Qwen3-TTS-12Hz = 0.6B + codec 解码器【待核】；MOSS-Nano = 0.1B + tokenizer【待核】。
+> **按 12-10 讨论的预算（ASR + TTS 共约 1B，TTS 约 0.7B）要按总参数核**：CosyVoice3 = LM 0.5B + DiT 约 0.33B【估算：dim 1024 × 22 层，每层注意力 4d² + FFN 4d² + adaLN 6d² = 14d²】+ 声码器约 0.02B 量级，**总计约 0.85B，可能超出 0.7B**；Qwen3-TTS-12Hz = 0.6B + codec 解码器约 0.19B【估算：源码默认配置，8 层 transformer + 卷积上采样】，若 0.6B 只指 talker 则总计约 0.8B；MOSS-Nano = 0.1B + tokenizer（完整版约 0.8B，Nano 版更小）【待核】。**按最坏情况，三者总参数也都 < 1B【估算】**，满足"< 1B"；但只有 MOSS-Nano 明确在 0.7B 以内。
 
 ---
 
@@ -82,7 +82,7 @@ CosyVoice2-0.5B（`examples/libritts/cosyvoice2/conf/cosyvoice2.yaml`）是 v3 �
     （ICL 克隆模式另用 codec 编码器把参考音编成参考码本）
 [1] 文本 → 分词
   ↓
-[2] Talker(Qwen3 系 LM, 源码默认 20 层 / hidden 1024 / 16 头 / KV 2 头, 自回归)：
+[2] Talker(Qwen3 系 LM, 自回归；层数以权重 config 为准【待核】)：
     文本 token 与码本 token 组成双轨输入；每步预测第 0 个码本，带 KV cache
   ↓
 [3] MTP 码本预测器(源码默认 5 层小 transformer)：以 talker 隐状态 + 第 0 码本为输入，
@@ -136,48 +136,48 @@ CosyVoice2-0.5B（`examples/libritts/cosyvoice2/conf/cosyvoice2.yaml`）是 v3 �
 
 ## 2. 算子大表（推理期，基础算子粒度）
 
-> 一行一个基础算子（add / layernorm / conv 这一级），三列写它在各模型**用在哪个模块**；空（—）= 该模型不用。CosyVoice2 的前代专属算子见 §1.2。
+> 一行一个基础算子（add / layernorm / conv 这一级），附计算公式；三列写它在各模型**用在哪个模块**；空（—）= 该模型不用。CosyVoice2 的前代专属算子见 §1.2。
 >
 > **"板端 NPU 适配"列的依据**：团队板端 INT8 部署流程——INT8 权重 × INT8 数据、INT32 累加，按固定输入尺寸离线编译；原生覆盖卷积 / 反卷积 / ReLU / 逐元素加，其他激活用 PWL 分段线性或查表近似。✅ = 流程明确覆盖；⚠️ = 覆盖但有额外开销或需特殊处理；❓ = 流程未涉及，**待目标 NPU 算子清单确认**。具体到某个算子的结论属判断。
 
 ### 2.1 推理主链路（每句都跑）
 
-| 类别 | 基础算子 | CosyVoice3 用在哪 | Qwen3-TTS-12Hz 用在哪 | MOSS-Nano 用在哪 | 板端NPU适配(✅支持/⚠️有代价/❓流程未覆盖) |
-|---|---|---|---|---|---|
-| 矩阵乘 | Linear / MatMul(激活×权重) | LLM的QKVO与FFN;DiT;输出头 | talker、MTP、codec transformer;ConvNeXt点卷积 | 全局/局部transformer;输出头 | ✅INT8×INT8→INT32累加;权重分通道量化(等价1×1卷积) |
-| — | MatMul(激活×激活:Q·Kᵀ、P·V) | LLM、DiT自注意力 | talker、MTP、codec(滑窗72)注意力 | 全局/局部注意力 | ❓两边都是激活,zp≠0时多一倍乘法;需对称量化 |
-| 卷积 | Conv1d(含因果、空洞、1×1) | PreLookahead;F0预测5层;HiFT ResBlock;conv_post | codec解码:pre_conv、残差单元(空洞1/3/9)、输出层 | tokenizer解码【待核】 | ✅板端主力算子;因果左padding值须为量化0 |
-| — | 分组/深度Conv1d | DiT位置卷积(分组) | ConvNeXt深度卷积(k=7) | — | ⚠️卷积类;分组数是否原生支持需确认 |
-| — | ConvTranspose1d(转置卷积上采样) | HiFT上采样×8,×5,×3 | codec上采样×2,×2,×8,×5,×4,×3(总×1920) | tokenizer解码【待核】 | ⚠️可真量化;stride≠kernel时累加方式不同,需逐层核对 |
-| — | Pad(零/反射) | 因果左pad;ReflectionPad1d | 因果左pad | — | ✅零pad;⚠️反射pad为数据搬移 |
-| 归一化 | RMSNorm | LLM每层2次 | talker、MTP、codec transformer;QK-norm | — | ❓平方均值+开方+除法;需查表/倒数近似或放CPU |
-| — | LayerNorm | DiT每层2次(无仿射) | ConvNeXt块 | 全局/局部transformer | ❓同RMSNorm(多一次减均值) |
-| 激活 | SiLU(x·sigmoid(x)) | LLM的SwiGLU;DiT时间嵌入与adaLN的MLP | talker/MTP/codec的SwiGLU | — | ⚠️PWL分段线性近似 |
-| — | GELU | DiT FeedForward | ConvNeXt | 全局/局部FFN | ⚠️PWL分段线性近似 |
-| — | Mish | DiT位置卷积 | — | — | ⚠️PWL分段线性近似 |
-| — | ELU | F0预测 | — | — | ⚠️PWL分段线性近似 |
-| — | LeakyReLU | Flow编码、HiFT | — | — | ✅ReLU类,两段线性 |
-| — | Snake / SnakeBeta(x+sin²(αx)/β) | HiFT ResBlock(Snake) | codec解码全程(SnakeBeta) | 【待核】 | ⚠️周期函数,PWL拟合难;或换LeakyReLU重训 |
-| — | Tanh | NSF源合成 | — | — | ⚠️PWL分段线性近似 |
-| 非线性数学 | Softmax(exp+求和+除法) | LLM、DiT注意力;采样前 | 注意力;采样前 | 注意力;采样前 | ❓需查表或放CPU,宜16bit |
-| — | Exp | HiFT输出幅度exp(·) | — | — | ⚠️查表近似 |
-| — | Sin / Cos | RoPE角表;时间嵌入;NSF正弦源;HiFT相位 | RoPE角表;SnakeBeta内的sin | RoPE角表 | ⚠️RoPE、时间嵌入可离线存表;运行时sin需查表 |
-| — | Cumsum(累加) | NSF正弦源相位累加 | — | — | ❓逐点串行;放CPU/DSP |
-| — | Abs / Clamp | F0输出abs;波形限幅clamp | 波形限幅clamp | — | ✅可由ReLU/饱和实现(判断) |
-| 逐元素 | Add(残差、偏置、码本求和) | 每层残差2次;CFG | 每层残差2次;多码本求和 | 每层残差2次 | ⚠️两路量化参数不同→反量化·浮点加·再量化 |
-| — | Mul(激活×激活:门控、调制、旋转) | SwiGLU门;adaLN x·(1+scale)、gate;RoPE | SwiGLU门;RoPE | RoPE | ❓激活×激活逐元素乘 |
-| — | Mul/Add(×常量:缩放、Euler、CFG) | Euler更新;CFG合并;注意力1/√d | LayerScale;注意力1/√d | 注意力1/√d | ✅可折进量化scale |
-| 数据搬移 | Embedding查表(gather) | 文本/语音token嵌入 | 文本/码本嵌入;codec码本反量化 | 文本/码本嵌入;tokenizer码本 | ❓查表不在板端流程内;放CPU或改写为矩阵乘 |
-| — | Concat / Split / Chunk | DiT输入拼接;adaLN拆6份;STFT实虚拼接 | 文本+码本双轨拼接 | 【待核】 | ⚠️拼接两路量化参数需对齐 |
-| — | Reshape / Transpose | 多头拆分;通道/时间转置 | 同左 | 同左 | ⚠️数据搬移,增加访存 |
-| — | Repeat(复制上采样、GQA) | token→mel ×2;GQA repeat_kv;说话人广播 | GQA repeat_kv(16/2) | — | ✅纯复制 |
-| — | KV cache读写 | LLM每步 | talker、MTP每步 | 全局/局部每步 | ❓每步变长;板端固定尺寸编译需固定窗口/分块 |
-| 频域 | STFT | HiFT对NSF源做STFT(n_fft16,hop4) | — | — | ❓无FFT;可改写为固定权重卷积(DFT基) |
-| — | iSTFT | HiFT输出(n_fft16,hop4) | — | — | ❓同上;卷积(IDFT基)+重叠相加 |
-| 控制与采样 | 采样(Top-k/Top-p、随机抽样、重复惩罚) | LLM每步(RAS) | talker、MTP每步 | 全局/局部每步 | ❓排序+随机数;放CPU |
-| — | Argmax / 比较(停止符) | LLM判停 | talker判停 | 判停 | ⚠️量化误差逐步累积,停止符易失效;主干宜QAT/16bit |
-| — | 随机数(高斯噪声) | flow初始噪声x₀;NSF噪声 | — | — | ❓放CPU生成或预存 |
-| — | 循环控制(自回归/固定步迭代) | LLM 25步/秒;Euler 10步×CFG2 | talker 12.5步/秒;MTP每帧15步 | 全局12.5步/秒;局部每帧16步 | ❓CPU调度多次NPU调用,或固定步展开编译 |
+| 类别 | 基础算子 | 计算公式 | CosyVoice3 用在哪 | Qwen3-TTS-12Hz 用在哪 | MOSS-Nano 用在哪 | 板端NPU适配(✅支持/⚠️有代价/❓流程未覆盖) |
+|---|---|---|---|---|---|---|
+| 矩阵乘 | Linear / MatMul(激活×权重) | y = W·x + b | LLM的QKVO与FFN;DiT;输出头 | talker、MTP、codec transformer;ConvNeXt点卷积 | 全局/局部transformer;输出头 | ✅INT8×INT8→INT32累加;权重分通道量化(等价1×1卷积) |
+| — | MatMul(激活×激活:Q·Kᵀ、P·V) | S = Q·Kᵀ/√d;O = softmax(S)·V | LLM、DiT自注意力 | talker、MTP、codec(滑窗72)注意力 | 全局/局部注意力 | ❓两边都是激活,zp≠0时多一倍乘法;需对称量化 |
+| 卷积 | Conv1d(含因果、空洞、1×1) | y[o,t] = Σ_c Σ_k W[o,c,k]·x[c, t·s + k·d] + b(因果:只用t及以前) | PreLookahead;F0预测5层;HiFT ResBlock;conv_post | codec解码:pre_conv、残差单元(空洞1/3/9)、输出层 | tokenizer解码【待核】 | ✅板端主力算子;因果左padding值须为量化0 |
+| — | 分组/深度Conv1d | 同Conv1d,但每个输出通道只看本组输入通道(深度卷积:每组1通道) | DiT位置卷积(分组) | ConvNeXt深度卷积(k=7) | — | ⚠️卷积类;分组数是否原生支持需确认 |
+| — | ConvTranspose1d(转置卷积上采样) | y[t·s + k] += W[k]·x[t](每个输入点乘核后按步长s错位叠加) | HiFT上采样×8,×5,×3 | codec上采样×2,×2,×8,×5,×4,×3(总×1920) | tokenizer解码【待核】 | ⚠️可真量化;stride≠kernel时累加方式不同,需逐层核对 |
+| — | Pad(零/反射) | 两端补0,或镜像复制边界样点 | 因果左pad;ReflectionPad1d | 因果左pad | — | ✅零pad;⚠️反射pad为数据搬移 |
+| 归一化 | RMSNorm | y = x / √(mean(x²) + ε) · γ | LLM每层2次 | talker、MTP、codec transformer;QK-norm | — | ❓平方均值+开方+除法;需查表/倒数近似或放CPU |
+| — | LayerNorm | y = (x − μ) / √(σ² + ε) · γ + β | DiT每层2次(无仿射) | ConvNeXt块 | 全局/局部transformer | ❓同RMSNorm(多一次减均值) |
+| 激活 | SiLU(x·sigmoid(x)) | SiLU(x) = x·σ(x),σ(x)=1/(1+e^(−x));SwiGLU = W₂·(SiLU(W₁x) ⊙ W₃x) | LLM的SwiGLU;DiT时间嵌入与adaLN的MLP | talker/MTP/codec的SwiGLU | — | ⚠️PWL分段线性近似 |
+| — | GELU | x·Φ(x) ≈ 0.5x·(1 + tanh(√(2/π)·(x + 0.044715x³))) | DiT FeedForward | ConvNeXt | 全局/局部FFN | ⚠️PWL分段线性近似 |
+| — | Mish | x·tanh(ln(1 + eˣ)) | DiT位置卷积 | — | — | ⚠️PWL分段线性近似 |
+| — | ELU | x(x>0);α·(eˣ − 1)(x≤0) | F0预测 | — | — | ⚠️PWL分段线性近似 |
+| — | LeakyReLU | max(x, a·x),a=0.1(HiFT)/0.01(Flow编码) | Flow编码、HiFT | — | — | ✅ReLU类,两段线性 |
+| — | Snake / SnakeBeta(x+sin²(αx)/β) | Snake:x + sin²(αx)/α;SnakeBeta:x + sin²(αx)/β(α、β每通道可学) | HiFT ResBlock(Snake) | codec解码全程(SnakeBeta) | 【待核】 | ⚠️周期函数,PWL拟合难;或换LeakyReLU重训 |
+| — | Tanh | (eˣ − e^(−x)) / (eˣ + e^(−x)) | NSF源合成 | — | — | ⚠️PWL分段线性近似 |
+| 非线性数学 | Softmax(exp+求和+除法) | pᵢ = e^(xᵢ − max x) / Σⱼ e^(xⱼ − max x) | LLM、DiT注意力;采样前 | 注意力;采样前 | 注意力;采样前 | ❓需查表或放CPU,宜16bit |
+| — | Exp | 幅度 = e^x | HiFT输出幅度exp(·) | — | — | ⚠️查表近似 |
+| — | Sin / Cos | RoPE:[x₁,x₂]→[x₁cosθ − x₂sinθ, x₁sinθ + x₂cosθ],θ = pos·10000^(−2i/d) | RoPE角表;时间嵌入;NSF正弦源;HiFT相位 | RoPE角表;SnakeBeta内的sin | RoPE角表 | ⚠️RoPE、时间嵌入可离线存表;运行时sin需查表 |
+| — | Cumsum(累加) | y_t = Σ_(τ≤t) x_τ;NSF相位 φ_t = 2π·Σ f0_τ / fs,源 = sin(φ_t) | NSF正弦源相位累加 | — | — | ❓逐点串行;放CPU/DSP |
+| — | Abs / Clamp | \|x\|;min(max(x, −a), a) | F0输出abs;波形限幅clamp | 波形限幅clamp | — | ✅可由ReLU/饱和实现(判断) |
+| 逐元素 | Add(残差、偏置、码本求和) | y = x₁ + x₂ | 每层残差2次;CFG | 每层残差2次;多码本求和 | 每层残差2次 | ⚠️两路量化参数不同→反量化·浮点加·再量化 |
+| — | Mul(激活×激活:门控、调制、旋转) | y = x₁ ⊙ x₂;adaLN:LN(x)·(1 + scale) + shift,输出再 ·gate | SwiGLU门;adaLN x·(1+scale)、gate;RoPE | SwiGLU门;RoPE | RoPE | ❓激活×激活逐元素乘 |
+| — | Mul/Add(×常量:缩放、Euler、CFG) | y = c·x + b(c为常数或每步固定标量) | Euler更新;CFG合并;注意力1/√d | LayerScale;注意力1/√d | 注意力1/√d | ✅可折进量化scale |
+| 数据搬移 | Embedding查表(gather) | y = E[id, :](取表中第id行) | 文本/语音token嵌入 | 文本/码本嵌入;codec码本反量化 | 文本/码本嵌入;tokenizer码本 | ❓查表不在板端流程内;放CPU或改写为矩阵乘 |
+| — | Concat / Split / Chunk | 按某一维拼接 / 切开,不做计算 | DiT输入拼接;adaLN拆6份;STFT实虚拼接 | 文本+码本双轨拼接 | 【待核】 | ⚠️拼接两路量化参数需对齐 |
+| — | Reshape / Transpose | 只改数据排布,不做计算 | 多头拆分;通道/时间转置 | 同左 | 同左 | ⚠️数据搬移,增加访存 |
+| — | Repeat(复制上采样、GQA) | y[t] = x[⌊t/r⌋](每帧复制r次) | token→mel ×2;GQA repeat_kv;说话人广播 | GQA repeat_kv(16/2) | — | ✅纯复制 |
+| — | KV cache读写 | K = [K_past; k_t],V = [V_past; v_t](每步追加一行) | LLM每步 | talker、MTP每步 | 全局/局部每步 | ❓每步变长;板端固定尺寸编译需固定窗口/分块 |
+| 频域 | STFT | X[f,m] = Σ_n x[n + mH]·w[n]·e^(−j2πfn/N),N=16,H=4 | HiFT对NSF源做STFT(n_fft16,hop4) | — | — | ❓无FFT;可改写为固定权重卷积(DFT基) |
+| — | iSTFT | x[n] = Σ_m w[n − mH]·IDFT(X[:,m])[n − mH] / Σ_m w²[n − mH] | HiFT输出(n_fft16,hop4) | — | — | ❓同上;卷积(IDFT基)+重叠相加 |
+| 控制与采样 | 采样(Top-k/Top-p、随机抽样、重复惩罚) | p = softmax(logits / T),只保留前k个或累计概率≤p的候选,再按p抽样 | LLM每步(RAS) | talker、MTP每步 | 全局/局部每步 | ❓排序+随机数;放CPU |
+| — | Argmax / 比较(停止符) | id = argmax(logits);id == EOS 则停止 | LLM判停 | talker判停 | 判停 | ⚠️量化误差逐步累积,停止符易失效;主干宜QAT/16bit |
+| — | 随机数(高斯噪声) | x₀ ~ N(0, I) | flow初始噪声x₀;NSF噪声 | — | — | ❓放CPU生成或预存 |
+| — | 循环控制(自回归/固定步迭代) | 自回归:token_(t+1) = f(token_(≤t));Euler迭代见“flow公式”表 | LLM 25步/秒;Euler 10步×CFG2 | talker 12.5步/秒;MTP每帧15步 | 全局12.5步/秒;局部每帧16步 | ❓CPU调度多次NPU调用,或固定步展开编译 |
 
 共 34 个基础算子：✅ 7 / ⚠️ 14 / ❓ 13（按每行首个标记计）。
 
@@ -275,7 +275,7 @@ v = (1+α)·v_θ(x_k,t_k,μ,spk,cond) - α·v_θ(x_k,t_k,∅,∅,∅)
 1. **算子复杂度**：MOSS-Nano（主干最小，tokenizer 待核）< Qwen3-TTS-12Hz（无 flow、无 FFT；MTP 帧内 15 步 + SnakeBeta codec）< CosyVoice3（flow 20 次 DiT + Snake / NSF / STFT / iSTFT 声码器，激活种类最多）。
 2. **板端适配**：卷积、反卷积、权重矩阵乘、ReLU、逐元素加属于板端 INT8 流程已覆盖的部分（✅）；三个模型共同的待确认项是**注意力（激活 × 激活矩阵乘、Softmax）、LayerNorm / RMSNorm、自回归循环与变长 KV cache**；Snake 类激活（CosyVoice3、Qwen3 都有）PWL 难拟合；CosyVoice3 另有 STFT / iSTFT、NSF 的 cumsum、随机噪声。
 3. **flow**：更新本身只是标量乘加（✅），代价在 estimator 跑 20 次（§3.1）。
-4. **参数预算**：按 TTS 约 0.7B 核总参数，CosyVoice3 含 DiT 后估算约 0.85B，可能超预算；Qwen3-TTS-12Hz、MOSS-Nano 需补 codec / tokenizer 参数。
+4. **参数预算**：三者总参数都 < 1B【估算】；按 TTS 约 0.7B 核，CosyVoice3 约 0.85B、Qwen3-TTS-12Hz 约 0.8B（若 0.6B 只指 talker）可能超，MOSS-Nano 在预算内。
 5. **实时性 / 全双工**：Qwen3-TTS-12Hz 首包 97 ms（报告自测）、按 4 token（320 ms）一包流式输出，最贴"先半双工、再加打断"的路线；CosyVoice3 双向流式但每段要跑 flow；固定分块输出也更适合板端固定尺寸编译。
 6. **token**：统一为"主干 AR 步 / 秒"（决定延迟）与"码本 token / 秒"（决定 codec 解码量）两列。
 

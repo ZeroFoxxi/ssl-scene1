@@ -68,12 +68,12 @@ ws = wb.active
 ws.title = "模型概览"
 rows = [["模型", "参数(主干LM)", "架构", "主干结构(源码默认/配置)", "采样率", "主干AR步/秒", "每帧码本数", "码本token/秒", "迭代求解", "首包(报告自测)", "出处"],
         ["CosyVoice3-0.5B", "~0.5B(另有1.5B档超限)", "LLM + flow matching(DiT) + 因果HiFT声码器", "LLM:Qwen2系,hidden 896;DiT:dim1024×22层,16头,ff_mult2", "24kHz", "25", "1", "25", "有:Euler10步×CFG2=DiT前向20次/段", "报告未给可比端侧", "FunAudioLLM/CosyVoice cosyvoice3.yaml;arXiv:2505.17589"],
-        ["Qwen3-TTS-12Hz-0.6B-Base", "0.6B(talker;codec另计)", "LLM talker + MTP码本预测器 + 因果codec解码器", "talker:20层,hidden1024,16头/KV2;MTP:5层;codec解码:8层transformer+卷积上采样(源码默认值)", "24kHz", "12.5", "16", "200", "无(codec一次前向出波形)", "97ms/RTF0.288(并发1,vLLM)", "QwenLM/Qwen3-TTS;arXiv:2601.15621"],
+        ["Qwen3-TTS-12Hz-0.6B-Base", "0.6B(talker;codec另计)", "LLM talker + MTP码本预测器 + 因果codec解码器", "talker:Qwen3系LM(层数待核权重);MTP:小transformer(源码默认5层);codec解码:8层transformer+ConvNeXt+SnakeBeta卷积上采样", "24kHz", "12.5", "16", "200", "无(codec一次前向出波形)", "97ms/RTF0.288(并发1,vLLM)", "QwenLM/Qwen3-TTS;arXiv:2601.15621"],
         ["MOSS-TTS-Nano", "0.1B(LM主干;tokenizer另计)", "纯自回归:全局transformer + 局部transformer + 音频tokenizer解码", "GPT-2式全局12层 + 局部1层", "48kHz*", "12.5", "16", "200", "无", "ONNX单核M4可流式(README)", "OpenMOSS/MOSS-TTS-Nano;arXiv:2603.18090"]]
 sheet(ws, rows, [24, 20, 30, 36, 9, 10, 9, 10, 24, 22, 30])
 note(ws, 5, 11, "参数口径:“参数”=主干LM/talker;音频侧(DiT/声码器/codec/tokenizer)另计、也跑端侧。"
      "按TTS预算约0.7B核总参数:CosyVoice3 = LM 0.5B + DiT约0.33B【估算:22层×14·d²,d=1024】+ 声码器约0.02B ≈ 0.85B,可能超预算;"
-     "Qwen3-TTS-12Hz、MOSS-Nano的codec/tokenizer参数【待核对权重】。层数等以源码默认配置为准【待核对权重config.json】。*MOSS-Nano采样率按README,报告通用tokenizer为24kHz。", 58)
+     "Qwen3-TTS-12Hz:codec解码器约0.19B【估算,源码默认配置】,若0.6B只指talker则总计约0.8B;MOSS-Nano:0.1B+tokenizer(完整版约0.8B,Nano版更小)【待核对权重】。三者按最坏情况总计也<1B【估算】。层数等以源码默认配置为准【待核对权重config.json】。*MOSS-Nano采样率按README,报告通用tokenizer为24kHz。", 58)
 
 # ---------------------------------------------------------------- 2 推理workflow
 ws = wb.create_sheet("推理workflow")
@@ -103,7 +103,7 @@ md_parts.append(("workflow", md_table(rows)))
 
 # ---------------------------------------------------------------- 3 算子大表
 ws = wb.create_sheet("算子大表(推理)")
-H = ["类别", "基础算子", "CosyVoice3 用在哪", "Qwen3-TTS-12Hz 用在哪", "MOSS-Nano 用在哪", "板端NPU适配(✅支持/⚠️有代价/❓流程未覆盖)"]
+H = ["类别", "基础算子", "计算公式", "CosyVoice3 用在哪", "Qwen3-TTS-12Hz 用在哪", "MOSS-Nano 用在哪", "板端NPU适配(✅支持/⚠️有代价/❓流程未覆盖)"]
 ops = [
     # 矩阵乘
     ("矩阵乘", "Linear / MatMul(激活×权重)", "LLM的QKVO与FFN;DiT;输出头", "talker、MTP、codec transformer;ConvNeXt点卷积", "全局/局部transformer;输出头", "✅INT8×INT8→INT32累加;权重分通道量化(等价1×1卷积)"),
@@ -149,10 +149,48 @@ ops = [
     ("", "随机数(高斯噪声)", "flow初始噪声x₀;NSF噪声", "", "", "❓放CPU生成或预存"),
     ("", "循环控制(自回归/固定步迭代)", "LLM 25步/秒;Euler 10步×CFG2", "talker 12.5步/秒;MTP每帧15步", "全局12.5步/秒;局部每帧16步", "❓CPU调度多次NPU调用,或固定步展开编译"),
 ]
+FORMULA = {
+    "Linear / MatMul(激活×权重)": "y = W·x + b",
+    "MatMul(激活×激活:Q·Kᵀ、P·V)": "S = Q·Kᵀ/√d;O = softmax(S)·V",
+    "Conv1d(含因果、空洞、1×1)": "y[o,t] = Σ_c Σ_k W[o,c,k]·x[c, t·s + k·d] + b(因果:只用t及以前)",
+    "分组/深度Conv1d": "同Conv1d,但每个输出通道只看本组输入通道(深度卷积:每组1通道)",
+    "ConvTranspose1d(转置卷积上采样)": "y[t·s + k] += W[k]·x[t](每个输入点乘核后按步长s错位叠加)",
+    "Pad(零/反射)": "两端补0,或镜像复制边界样点",
+    "RMSNorm": "y = x / √(mean(x²) + ε) · γ",
+    "LayerNorm": "y = (x − μ) / √(σ² + ε) · γ + β",
+    "SiLU(x·sigmoid(x))": "SiLU(x) = x·σ(x),σ(x)=1/(1+e^(−x));SwiGLU = W₂·(SiLU(W₁x) ⊙ W₃x)",
+    "GELU": "x·Φ(x) ≈ 0.5x·(1 + tanh(√(2/π)·(x + 0.044715x³)))",
+    "Mish": "x·tanh(ln(1 + eˣ))",
+    "ELU": "x(x>0);α·(eˣ − 1)(x≤0)",
+    "LeakyReLU": "max(x, a·x),a=0.1(HiFT)/0.01(Flow编码)",
+    "Snake / SnakeBeta(x+sin²(αx)/β)": "Snake:x + sin²(αx)/α;SnakeBeta:x + sin²(αx)/β(α、β每通道可学)",
+    "Tanh": "(eˣ − e^(−x)) / (eˣ + e^(−x))",
+    "Softmax(exp+求和+除法)": "pᵢ = e^(xᵢ − max x) / Σⱼ e^(xⱼ − max x)",
+    "Exp": "幅度 = e^x",
+    "Sin / Cos": "RoPE:[x₁,x₂]→[x₁cosθ − x₂sinθ, x₁sinθ + x₂cosθ],θ = pos·10000^(−2i/d)",
+    "Cumsum(累加)": "y_t = Σ_(τ≤t) x_τ;NSF相位 φ_t = 2π·Σ f0_τ / fs,源 = sin(φ_t)",
+    "Abs / Clamp": "|x|;min(max(x, −a), a)",
+    "Add(残差、偏置、码本求和)": "y = x₁ + x₂",
+    "Mul(激活×激活:门控、调制、旋转)": "y = x₁ ⊙ x₂;adaLN:LN(x)·(1 + scale) + shift,输出再 ·gate",
+    "Mul/Add(×常量:缩放、Euler、CFG)": "y = c·x + b(c为常数或每步固定标量)",
+    "Embedding查表(gather)": "y = E[id, :](取表中第id行)",
+    "Concat / Split / Chunk": "按某一维拼接 / 切开,不做计算",
+    "Reshape / Transpose": "只改数据排布,不做计算",
+    "Repeat(复制上采样、GQA)": "y[t] = x[⌊t/r⌋](每帧复制r次)",
+    "KV cache读写": "K = [K_past; k_t],V = [V_past; v_t](每步追加一行)",
+    "STFT": "X[f,m] = Σ_n x[n + mH]·w[n]·e^(−j2πfn/N),N=16,H=4",
+    "iSTFT": "x[n] = Σ_m w[n − mH]·IDFT(X[:,m])[n − mH] / Σ_m w²[n − mH]",
+    "采样(Top-k/Top-p、随机抽样、重复惩罚)": "p = softmax(logits / T),只保留前k个或累计概率≤p的候选,再按p抽样",
+    "Argmax / 比较(停止符)": "id = argmax(logits);id == EOS 则停止",
+    "随机数(高斯噪声)": "x₀ ~ N(0, I)",
+    "循环控制(自回归/固定步迭代)": "自回归:token_(t+1) = f(token_(≤t));Euler迭代见“flow公式”表",
+}
+assert set(FORMULA) == {o[1] for o in ops}, set(o[1] for o in ops) ^ set(FORMULA)
+ops = [(o[0], o[1], FORMULA[o[1]]) + tuple(o[2:]) for o in ops]
 rows = [H] + [list(o) for o in ops]
-sheet(ws, rows, [12, 30, 34, 34, 22, 40])
-cnt = {k: sum(1 for o in ops if o[5].startswith(k)) for k in ("✅", "⚠️", "❓")}
-note(ws, len(rows) + 2, 6,
+sheet(ws, rows, [11, 26, 40, 32, 32, 20, 36])
+cnt = {k: sum(1 for o in ops if o[6].startswith(k)) for k in ("✅", "⚠️", "❓")}
+note(ws, len(rows) + 2, 7,
      f"共{len(ops)}个基础算子:✅{cnt['✅']} / ⚠️{cnt['⚠️']} / ❓{cnt['❓']}(按每行首个标记计)。"
      "适配依据:团队板端INT8部署流程(INT8权重×INT8数据、INT32累加、固定尺寸离线编译;原生覆盖卷积/反卷积/ReLU/逐元素加,其他激活用PWL或查表近似)。"
      "❓=流程未覆盖,待目标NPU算子清单确认;单个算子的结论属判断。参考音/克隆侧算子见下一张表。", 44)
