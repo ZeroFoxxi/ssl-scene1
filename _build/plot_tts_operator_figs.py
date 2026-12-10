@@ -177,6 +177,8 @@ for old in ("一页图", "图"):
     if old in wb.sheetnames:
         del wb[old]
 ws = wb.create_sheet("图", 1)
+ws.sheet_properties.tabColor = "4A7FB5"
+ws.sheet_view.showGridLines = False
 row = 1
 caps = [(f"图{i + 1} {k} 逐层推理 workflow", p) for i, (k, p) in enumerate(FIG_FILES.items())]
 caps.append((f"图{len(caps) + 1} 算子 × 模型：每个模型用到哪些基础算子", f"{OUT}/算子矩阵.png"))

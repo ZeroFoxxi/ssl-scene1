@@ -138,7 +138,7 @@ OPS = [
      "RoPE"),
     ("", "Cumsum（累加）",
      r"y_t=\sum_{\tau\le t}x_\tau;\quad \text{NSF：}\ \phi_t=2\pi\sum_{\tau\le t}\frac{f_{0,\tau}}{f_s},\ e_t=\sin\phi_t",
-     "y_t = Σ_{τ≤t} x_τ;  NSF：φ_t = 2π·Σ f₀,τ / f_s,  e_t = sin φ_t",
+     "yₜ = Σ_{τ≤t} x_τ;  NSF：φₜ = 2π·Σ_{τ≤t} f₀,τ / fₛ,  eₜ = sin φₜ",
      "NSF 相位累加；top-p 采样累计概率",
      "位置编号（注意力掩码累加，预填充一次）",
      "top-p 采样累计概率"),
@@ -186,13 +186,13 @@ OPS = [
      "多头拆分；tokenizer patch 展开（×4、×2、×2、×2、×240）；双声道解交织"),
     ("", "Repeat（复制上采样、GQA）",
      r"y_t=x_{\lfloor t/r\rfloor}",
-     "y_t = x_⌊t/r⌋",
+     "yₜ = x_⌊t/r⌋",
      "token→mel ×2；F0 ×480；GQA 14/2；说话人广播",
      "GQA 16/8",
      ""),
     ("", "KV cache 读写",
      r"K_t=[\,K_{t-1}\,;\,\mathbf{k}_t\,],\quad V_t=[\,V_{t-1}\,;\,\mathbf{v}_t\,]",
-     "K_t = [K_(t−1) ; 𝐤_t],  V_t = [V_(t−1) ; 𝐯_t]",
+     "Kₜ = [Kₜ₋₁ ; 𝐤ₜ],  Vₜ = [Vₜ₋₁ ; 𝐯ₜ]",
      "LLM 每步",
      "talker、MTP 每步",
      "全局每步；tokenizer 流式解码（环形缓存）"),
@@ -228,7 +228,7 @@ OPS = [
      ""),
     ("", "循环控制（自回归 / 固定步迭代）",
      r"y_{t+1}=f_\theta(y_{\le t});\quad \mathbf{x}_{k+1}=\mathbf{x}_k+\Delta t_k\,\mathbf{v}_k",
-     "y_(t+1) = f_θ(y_≤t);  𝐱_(k+1) = 𝐱_k + Δt_k·𝐯_k",
+     "yₜ₊₁ = f_θ(y_≤t);  𝐱ₖ₊₁ = 𝐱ₖ + Δtₖ·𝐯ₖ",
      "LLM 25 步/秒；Euler 10 步 × CFG 2 路",
      "talker 12.5 步/秒；MTP 每帧 15 步",
      "全局 12.5 步/秒；局部每帧 17 次"),
@@ -239,17 +239,19 @@ USE = [sum(1 for o in OPS if o[4 + j]) for j in range(3)]
 # ------------------------------------------------------------------ flow 公式（CosyVoice3：OT-CFM + CFG）
 FLOW = [
     ("概率路径", r"\mathbf{x}_t=\big(1-(1-\sigma_{\min})\,t\big)\,\mathbf{x}_0+t\,\mathbf{x}_1",
-     "𝐱_t = (1 − (1 − σ_min)·t)·𝐱₀ + t·𝐱₁", "σ_min = 10⁻⁶；𝐱₀ ~ N(𝟎, I)；𝐱₁ 为目标 mel"),
+     "𝐱ₜ = (1 − (1 − σₘᵢₙ)·t)·𝐱₀ + t·𝐱₁", "σₘᵢₙ = 10⁻⁶；𝐱₀ ~ N(𝟎, I)；𝐱₁ 为目标 mel"),
     ("目标向量场", r"\mathbf{u}_t=\mathbf{x}_1-(1-\sigma_{\min})\,\mathbf{x}_0",
-     "𝐮_t = 𝐱₁ − (1 − σ_min)·𝐱₀", "直线路径，与 t 无关（训练目标，推理不算）"),
+     "𝐮ₜ = 𝐱₁ − (1 − σₘᵢₙ)·𝐱₀", "直线路径，与 t 无关（训练目标，推理不算）"),
     ("时间表", r"t_k=1-\cos\!\Big(\frac{\pi}{2}\cdot\frac{k}{N}\Big),\quad k=0,\dots,N",
-     "t_k = 1 − cos(π/2 · k/N),  k = 0…N", "N = 10（cosine 时间表）"),
+     "tₖ = 1 − cos(π/2 · k/N),  k = 0…N", "N = 10（cosine 时间表）"),
     ("CFG 合并", r"\mathbf{v}_k=(1+\alpha)\,\mathbf{v}_\theta(\mathbf{x}_{t_k},t_k\mid\mathbf{c})-\alpha\,\mathbf{v}_\theta(\mathbf{x}_{t_k},t_k\mid\varnothing)",
-     "𝐯_k = (1+α)·𝐯_θ(𝐱_tk, t_k | 𝐜) − α·𝐯_θ(𝐱_tk, t_k | ∅)", "α = 0.7；𝐜 = (μ, 说话人, prompt mel)，∅ 为全零条件"),
+     "𝐯ₖ = (1+α)·𝐯_θ(𝐱(tₖ), tₖ | 𝐜) − α·𝐯_θ(𝐱(tₖ), tₖ | ∅)", "α = 0.7；𝐜 = (μ, 说话人, prompt mel)，∅ 为全零条件"),
     ("Euler 更新", r"\mathbf{x}_{t_{k+1}}=\mathbf{x}_{t_k}+(t_{k+1}-t_k)\,\mathbf{v}_k",
-     "𝐱_t(k+1) = 𝐱_tk + (t_(k+1) − t_k)·𝐯_k", "10 步"),
+     "𝐱(tₖ₊₁) = 𝐱(tₖ) + (tₖ₊₁ − tₖ)·𝐯ₖ", "10 步"),
     ("estimator 前向次数", r"N\times 2=20", "N × 2 = 20", "每段 mel 20 次 DiT（22 层）前向"),
 ]
+
+FLOW_TRAIN_ONLY = {"目标向量场"}  # 训练目标，推理不算；总表（只列推理）不放
 
 # ------------------------------------------------------------------ 参数量
 PARAMS = [
