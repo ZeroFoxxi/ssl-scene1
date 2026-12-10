@@ -255,6 +255,64 @@ rows = [["环节", "CosyVoice2(前代)", "CosyVoice3(正文选用)", "算子差�
         ["CFM/token率", "Euler10步+CFG0.7,25Hz", "相同", "flow公式两版通用"]]
 sheet(ws, rows, [14, 40, 44, 40])
 
+# ---------------------------------------------------------------- 0 总表(一张表放全部内容,放第一页)
+ws = wb.create_sheet("总表", 0)
+SEC = PatternFill("solid", fgColor="C9DCEB")
+T = [["部分", "项目", "计算公式 / 说明", "CosyVoice3-0.5B", "Qwen3-TTS-12Hz-0.6B", "MOSS-TTS-Nano"]]
+secrows = []
+
+
+def section(title):
+    secrows.append(len(T))
+    T.append([title, "", "", "", "", ""])
+
+
+section("一、模型(参数均 < 1B)")
+T += [["", "主干参数", "主干LM/talker", "~0.5B", "0.6B", "0.1B"],
+      ["", "总参数(估算)", "含音频侧(DiT/声码器/codec/tokenizer)", "约0.85B(LM 0.5 + DiT约0.33 + 声码器约0.02)", "约0.8B(若0.6B只指talker;codec解码器约0.19B)", "≤0.9B(tokenizer完整版约0.8B,Nano版更小)【待核】"],
+      ["", "架构", "", "LLM + flow matching(DiT) + 因果HiFT声码器", "LLM talker + MTP码本预测器 + 因果codec解码器", "全局transformer + 局部transformer + 音频tokenizer解码"],
+      ["", "输出采样率", "", "24kHz", "24kHz", "48kHz*"]]
+section("二、推理workflow(每1秒音频的执行次数)")
+T += [["", "步骤0 参考音处理", "声音克隆时一次,固定音色可离线", "CAM++说话人向量 + speech tokenizer + prompt mel", "说话人编码器(+ICL模式codec编码)", "音频tokenizer编码"],
+      ["", "步骤1 文本前端", "", "正则化 + 分词", "分词", "正则化 + 分词"],
+      ["", "步骤2 主干自回归", "", "LLM:25步/秒(每步1个语音token)", "Talker:12.5步/秒(每步第0码本)", "全局transformer:12.5步/秒"],
+      ["", "步骤3", "", "Flow编码:token→条件μ(25→50Hz)", "MTP码本预测:每帧自回归15步=187.5步/秒", "局部transformer:每帧自回归16步=200步/秒"],
+      ["", "步骤4", "", "Flow解码:DiT前向20次/段(10步×CFG2)→mel", "Codec解码:1次前向→波形(×1920上采样)", "Tokenizer解码:1次前向→波形"],
+      ["", "步骤5", "", "HiFT声码器:1次前向→波形", "—", "—"]]
+section("三、token消耗(1秒音频)")
+T += [["", "主干自回归步/秒", "决定首包/延迟", "25", "12.5", "12.5"],
+      ["", "帧内小模型步/秒", "每帧内逐个码本生成", "无(另有flow:DiT 20次/段)", "187.5(MTP)", "200(局部层)"],
+      ["", "每帧码本数", "", "1", "16", "16"],
+      ["", "码本token/秒", "帧率 × 每帧码本数,决定codec解码量", "25", "200", "200"],
+      ["", "每帧音频时长", "", "40ms", "80ms", "80ms"]]
+section("四、flow计算公式(只有CosyVoice3有flow)")
+T += [["", "方法", "Conditional Flow Matching(OT-CFM) + CFG", "有", "无", "无"],
+      ["", "概率路径", "x_t = (1 − (1 − σ_min)·t)·x_0 + t·x_1,σ_min=1e-6,x_0~N(0,I),x_1=目标mel", "√", "", ""],
+      ["", "目标向量场", "u_t(x) = x_1 − (1 − σ_min)·x_0", "√", "", ""],
+      ["", "时间表", "t_k = 1 − cos(π/2 · k/10),k=0..10", "√", "", ""],
+      ["", "Euler更新", "x_(k+1) = x_k + Δt_k · v_θ(x_k, t_k, μ, spk, cond)", "√ 10步", "", ""],
+      ["", "CFG", "v = (1+α)·v_θ(…,cond) − α·v_θ(…,∅),α=0.7", "√ 每步2路", "", ""],
+      ["", "estimator前向次数", "10步 × 2路 = 20次/段;迭代本身只是标量乘加,算力在estimator(DiT 22层)", "20次/段", "", ""]]
+section(f"五、基础算子({len(ops)}个;各格写该模型用在哪个模块,空=不用)")
+prev = None
+for o in ops:
+    T.append([o[0] if o[0] else "", o[1], o[2], o[3] or "", o[4] or "", o[5] or ""])
+sheet(ws, T, [12, 26, 46, 36, 36, 30])
+for r in secrows:
+    for j in range(1, 7):
+        c = ws.cell(r + 1, j)
+        c.fill = SEC
+        c.font = FB
+    ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=6)
+    ws.cell(r + 1, 1).alignment = Alignment(horizontal="left", vertical="center")
+ws.page_setup.orientation = "landscape"
+ws.sheet_properties.pageSetUpPr.fitToPage = True
+ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+ws.print_title_rows = "1:1"
+note(ws, len(T) + 2, 6,
+     f"只列推理。基础算子:CosyVoice3用到{USE[0]}个、Qwen3-TTS-12Hz用到{USE[1]}个、MOSS-Nano用到{USE[2]}个(另有4个【待核】:MOSS-Nano模型代码随权重发布,待核对)。"
+     "层数/参数按源码默认配置估算【待核对权重】。*MOSS-Nano采样率按README。参考音/克隆侧算子细节、CosyVoice2前代对照见后面各页。来源:各模型GitHub源码与技术报告。", 44)
+
 wb.save(OUT_XLSX)
 with open(OUT_MD, "w", encoding="utf-8") as f:
     for name, t in md_parts:

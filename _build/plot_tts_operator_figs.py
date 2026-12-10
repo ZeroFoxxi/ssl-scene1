@@ -162,7 +162,7 @@ from openpyxl.styles import Font
 wb = openpyxl.load_workbook(XLSX)
 if "一页图" in wb.sheetnames:
     del wb["一页图"]
-ws = wb.create_sheet("一页图", 0)
+ws = wb.create_sheet("一页图", 1)
 ws["A1"] = "图1 推理流程:每1秒音频各模块执行次数与关键算子"
 ws["A1"].font = Font(name="Microsoft YaHei", size=11, bold=True)
 img = XLImage(f"{OUT}/推理流程.png"); img.width, img.height = img.width * 0.42, img.height * 0.42
