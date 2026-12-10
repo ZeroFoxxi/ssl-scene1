@@ -19,9 +19,10 @@ def sheet(ws,rows,widths):
 # Sheet 1 概览
 ws=wb.active; ws.title="模型概览"
 rows=[["模型","参数","架构类别","采样率","主干AR步/秒","每帧码本数","码本token/秒","有无flow/DiT","首包(报告自测)","源/出处"],
-["CosyVoice2-0.5B","~0.5B","LLM+flow matching+HiFi-GAN声码器","24kHz","25","1","25","有(flow,10步×2)","报告未给可比端侧首包","FunAudioLLM/CosyVoice @074ca6d；cosyvoice2.yaml"],
-["Qwen3-TTS-12Hz-0.6B-Base","0.6B","LLM backbone+MTP多码本+因果codec解码器","24kHz","12.5","16","200","无(codec一步出波形)","97ms / RTF0.288(并发1,内部vLLM)","QwenLM/Qwen3-TTS；arXiv:2601.15621"],
-["MOSS-TTS-Nano","0.1B","纯自回归 Audio Tokenizer+LLM(GPT2主干+局部1层)","48kHz*(报告tokenizer24kHz/12.5fps)","12.5","16","200","无","ONNX单核M4可流式(README)","OpenMOSS/MOSS-TTS-Nano；arXiv:2603.18090"]]
+["CosyVoice2-0.5B","~0.5B(LM;flow+声码器另计)","LLM+flow matching+HiFi-GAN声码器","24kHz","25","1","25","有(flow,10步×2)","报告未给可比端侧首包","FunAudioLLM/CosyVoice @074ca6d；cosyvoice2.yaml"],
+["Qwen3-TTS-12Hz-0.6B-Base","0.6B(talker;codec另计)","LLM backbone+MTP多码本+因果codec解码器","24kHz","12.5","16","200","无(codec一步出波形)","97ms / RTF0.288(并发1,内部vLLM)","QwenLM/Qwen3-TTS；arXiv:2601.15621"],
+["MOSS-TTS-Nano","0.1B(LM主干;tokenizer另计)","纯自回归 Global-Latent+Local(GPT2全局12层+局部1层)","48kHz*(报告tokenizer24kHz/12.5fps)","12.5","16","200","无","ONNX单核M4可流式(README)","OpenMOSS/MOSS-TTS-Nano；arXiv:2603.18090"]]
+# 参数口径：各模型"参数"=主干LM/talker;音频侧(声码器/codec/tokenizer)另计、也跑端侧。MOSS完整版tokenizer~0.8B/32层,Nano版更小[待核对]。
 sheet(ws,rows,[22,10,34,14,12,10,11,20,26,34])
 
 # Sheet 2 算子大表
@@ -37,7 +38,7 @@ mod1=[("主干LLM/Transformer","Embedding查表(文本/码本)","√","√","√
 ("","RoPE旋转位置编码","√","√","√","sin/cos+逐元素;预存角表"),
 ("","Softmax(注意力)","√","√","√","含exp+归一;注意量化溢出"),
 ("","SDPA注意力(QKᵀ,·V)","√","√","√","两次大MatMul;KV cache"),
-("","GQA(repeat_kv)","√(14/2)","√(16/2)","","省KV cache;expand/reshape"),
+("","GQA(repeat_kv)","√(14/2,公开规格)","√(16/2,源码默认)","","省KV cache;expand/reshape"),
 ("","KV Cache读写","√","√","√","concat/scatter;INT8省带宽"),
 ("","采样(top-k/p,multinomial,重复惩罚)","√(RAS)","√","√","sort+随机;通常放CPU"),
 ("","argmax/比较(EOS)","√","√","√","0.6B量化后结束符易失效(规划v2)")]
@@ -76,6 +77,18 @@ rows=[["项","公式 / 取值","说明"],
 ["CFG(α=0.7)","v=(1+α)·v_θ(…cond) - α·v_θ(…∅)","inference_cfg_rate=0.7"],
 ["每段mel的estimator前向次数","10 × 2 = 20 次","flow端侧算力/延迟主要来源"]]
 sheet(ws,rows,[26,46,40])
+
+
+# Sheet: token消耗
+ws=wb.create_sheet("token消耗")
+rows=[["模型","采样率","主干AR步/秒(决定延迟)","每帧码本数","码本token/秒(决定codec解码量)","每token对应音频","出处"],
+["CosyVoice2-0.5B","24kHz","25","1(单码本)","25","40ms(1/25)","cosyvoice2.yaml token_frame_rate=25"],
+["Qwen3-TTS-12Hz-0.6B","24kHz","12.5(主干只跑码本0,其余MTP单帧生成)","16(1语义+15声学)","200","80ms(1/12.5)","arXiv:2601.15621 §2.2"],
+["MOSS-TTS-Nano","48kHz*","12.5(主干)+局部层每帧16步","16","200","80ms(1/12.5)","arXiv:2603.18090;config.py n_vq=16"]]
+sheet(ws,rows,[22,10,30,14,28,16,30])
+ws.cell(6,1,"注：'1秒音频多少token'分两问——主干AR步/秒(决定首包与延迟)与码本token/秒(决定codec解码量),两列都给。CosyVoice2每token后还跑flow(20次U-Net)+声码器,算力不在token数上。").font=Font(name="Microsoft YaHei",size=9,italic=True)
+ws.merge_cells("A6:G6"); ws.cell(6,1).alignment=Alignment(wrap_text=True,vertical="center")
+ws.row_dimensions[6].height=42
 
 wb.save("03_TTS大模型/算子分析/TTS大模型推理算子分析.xlsx")
 print("saved")
