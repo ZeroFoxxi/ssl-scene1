@@ -103,51 +103,51 @@ md_parts.append(("workflow", md_table(rows)))
 
 # ---------------------------------------------------------------- 3 算子大表
 ws = wb.create_sheet("算子大表(推理)")
-H = ["类别", "基础算子", "计算公式", "CosyVoice3 用在哪", "Qwen3-TTS-12Hz 用在哪", "MOSS-Nano 用在哪", "板端NPU初判(按团队INT8部署流程;✅流程已覆盖/⚠️有代价/❓未覆盖)"]
+H = ["类别", "基础算子", "计算公式", "CosyVoice3 用在哪", "Qwen3-TTS-12Hz 用在哪", "MOSS-Nano 用在哪"]
 ops = [
     # 矩阵乘
-    ("矩阵乘", "Linear / MatMul(激活×权重)", "LLM的QKVO与FFN;DiT;输出头", "talker、MTP、codec transformer;ConvNeXt点卷积", "全局/局部transformer;输出头", "✅INT8×INT8→INT32累加;权重分通道量化(等价1×1卷积)"),
-    ("", "MatMul(激活×激活:Q·Kᵀ、P·V)", "LLM、DiT自注意力", "talker、MTP、codec(滑窗72)注意力", "全局/局部注意力", "❓两边都是激活,zp≠0时多一倍乘法;需对称量化"),
+    ("矩阵乘", "Linear / MatMul(激活×权重)", "LLM的QKVO与FFN;DiT;输出头", "talker、MTP、codec transformer;ConvNeXt点卷积", "全局/局部transformer;输出头"),
+    ("", "MatMul(激活×激活:Q·Kᵀ、P·V)", "LLM、DiT自注意力", "talker、MTP、codec(滑窗72)注意力", "全局/局部注意力"),
     # 卷积
-    ("卷积", "Conv1d(含因果、空洞、1×1)", "PreLookahead;F0预测5层;HiFT ResBlock;conv_post", "codec解码:pre_conv、残差单元(空洞1/3/9)、输出层", "tokenizer解码【待核】", "✅板端主力算子;因果左padding值须为量化0"),
-    ("", "分组/深度Conv1d", "DiT位置卷积(分组)", "ConvNeXt深度卷积(k=7)", "", "⚠️卷积类;分组数是否原生支持需确认"),
-    ("", "ConvTranspose1d(转置卷积上采样)", "HiFT上采样×8,×5,×3", "codec上采样×2,×2,×8,×5,×4,×3(总×1920)", "tokenizer解码【待核】", "⚠️可真量化;stride≠kernel时累加方式不同,需逐层核对"),
-    ("", "Pad(零/反射)", "因果左pad;ReflectionPad1d", "因果左pad", "", "✅零pad;⚠️反射pad为数据搬移"),
+    ("卷积", "Conv1d(含因果、空洞、1×1)", "PreLookahead;F0预测5层;HiFT ResBlock;conv_post", "codec解码:pre_conv、残差单元(空洞1/3/9)、输出层", "tokenizer解码【待核】"),
+    ("", "分组/深度Conv1d", "DiT位置卷积(分组)", "ConvNeXt深度卷积(k=7)", ""),
+    ("", "ConvTranspose1d(转置卷积上采样)", "HiFT上采样×8,×5,×3", "codec上采样×2,×2,×8,×5,×4,×3(总×1920)", "tokenizer解码【待核】"),
+    ("", "Pad(零/反射)", "因果左pad;ReflectionPad1d", "因果左pad", ""),
     # 归一化
-    ("归一化", "RMSNorm", "LLM每层2次", "talker、MTP、codec transformer;QK-norm", "", "❓平方均值+开方+除法;需查表/倒数近似或放CPU"),
-    ("", "LayerNorm", "DiT每层2次(无仿射)", "ConvNeXt块", "全局/局部transformer", "❓同RMSNorm(多一次减均值)"),
+    ("归一化", "RMSNorm", "LLM每层2次", "talker、MTP、codec transformer;QK-norm", ""),
+    ("", "LayerNorm", "DiT每层2次(无仿射)", "ConvNeXt块", "全局/局部transformer"),
     # 激活
-    ("激活", "SiLU(x·sigmoid(x))", "LLM的SwiGLU;DiT时间嵌入与adaLN的MLP", "talker/MTP/codec的SwiGLU", "", "⚠️PWL分段线性近似"),
-    ("", "GELU", "DiT FeedForward", "ConvNeXt", "全局/局部FFN", "⚠️PWL分段线性近似"),
-    ("", "Mish", "DiT位置卷积", "", "", "⚠️PWL分段线性近似"),
-    ("", "ELU", "F0预测", "", "", "⚠️PWL分段线性近似"),
-    ("", "LeakyReLU", "Flow编码、HiFT", "", "", "✅ReLU类,两段线性"),
-    ("", "Snake / SnakeBeta(x+sin²(αx)/β)", "HiFT ResBlock(Snake)", "codec解码全程(SnakeBeta)", "【待核】", "⚠️周期函数,PWL拟合难;或换LeakyReLU重训"),
-    ("", "Tanh", "NSF源合成", "", "", "⚠️PWL分段线性近似"),
+    ("激活", "SiLU(x·sigmoid(x))", "LLM的SwiGLU;DiT时间嵌入与adaLN的MLP", "talker/MTP/codec的SwiGLU", ""),
+    ("", "GELU", "DiT FeedForward", "ConvNeXt", "全局/局部FFN"),
+    ("", "Mish", "DiT位置卷积", "", ""),
+    ("", "ELU", "F0预测", "", ""),
+    ("", "LeakyReLU", "Flow编码、HiFT", "", ""),
+    ("", "Snake / SnakeBeta(x+sin²(αx)/β)", "HiFT ResBlock(Snake)", "codec解码全程(SnakeBeta)", "【待核】"),
+    ("", "Tanh", "NSF源合成", "", ""),
     # 非线性数学
-    ("非线性数学", "Softmax(exp+求和+除法)", "LLM、DiT注意力;采样前", "注意力;采样前", "注意力;采样前", "❓需查表或放CPU,宜16bit"),
-    ("", "Exp", "HiFT输出幅度exp(·)", "", "", "⚠️查表近似"),
-    ("", "Sin / Cos", "RoPE角表;时间嵌入;NSF正弦源;HiFT相位", "RoPE角表;SnakeBeta内的sin", "RoPE角表", "⚠️RoPE、时间嵌入可离线存表;运行时sin需查表"),
-    ("", "Cumsum(累加)", "NSF正弦源相位累加", "", "", "❓逐点串行;放CPU/DSP"),
-    ("", "Abs / Clamp", "F0输出abs;波形限幅clamp", "波形限幅clamp", "", "✅可由ReLU/饱和实现(判断)"),
+    ("非线性数学", "Softmax(exp+求和+除法)", "LLM、DiT注意力;采样前", "注意力;采样前", "注意力;采样前"),
+    ("", "Exp", "HiFT输出幅度exp(·)", "", ""),
+    ("", "Sin / Cos", "RoPE角表;时间嵌入;NSF正弦源;HiFT相位", "RoPE角表;SnakeBeta内的sin", "RoPE角表"),
+    ("", "Cumsum(累加)", "NSF正弦源相位累加", "", ""),
+    ("", "Abs / Clamp", "F0输出abs;波形限幅clamp", "波形限幅clamp", ""),
     # 逐元素
-    ("逐元素", "Add(残差、偏置、码本求和)", "每层残差2次;CFG", "每层残差2次;多码本求和", "每层残差2次", "⚠️两路量化参数不同→反量化·浮点加·再量化"),
-    ("", "Mul(激活×激活:门控、调制、旋转)", "SwiGLU门;adaLN x·(1+scale)、gate;RoPE", "SwiGLU门;RoPE", "RoPE", "❓激活×激活逐元素乘"),
-    ("", "Mul/Add(×常量:缩放、Euler、CFG)", "Euler更新;CFG合并;注意力1/√d", "LayerScale;注意力1/√d", "注意力1/√d", "✅可折进量化scale"),
+    ("逐元素", "Add(残差、偏置、码本求和)", "每层残差2次;CFG", "每层残差2次;多码本求和", "每层残差2次"),
+    ("", "Mul(激活×激活:门控、调制、旋转)", "SwiGLU门;adaLN x·(1+scale)、gate;RoPE", "SwiGLU门;RoPE", "RoPE"),
+    ("", "Mul/Add(×常量:缩放、Euler、CFG)", "Euler更新;CFG合并;注意力1/√d", "LayerScale;注意力1/√d", "注意力1/√d"),
     # 数据搬移
-    ("数据搬移", "Embedding查表(gather)", "文本/语音token嵌入", "文本/码本嵌入;codec码本反量化", "文本/码本嵌入;tokenizer码本", "❓查表不在板端流程内;放CPU或改写为矩阵乘"),
-    ("", "Concat / Split / Chunk", "DiT输入拼接;adaLN拆6份;STFT实虚拼接", "文本+码本双轨拼接", "【待核】", "⚠️拼接两路量化参数需对齐"),
-    ("", "Reshape / Transpose", "多头拆分;通道/时间转置", "同左", "同左", "⚠️数据搬移,增加访存"),
-    ("", "Repeat(复制上采样、GQA)", "token→mel ×2;GQA repeat_kv;说话人广播", "GQA repeat_kv(16/2)", "", "✅纯复制"),
-    ("", "KV cache读写", "LLM每步", "talker、MTP每步", "全局/局部每步", "❓每步变长;板端固定尺寸编译需固定窗口/分块"),
+    ("数据搬移", "Embedding查表(gather)", "文本/语音token嵌入", "文本/码本嵌入;codec码本反量化", "文本/码本嵌入;tokenizer码本"),
+    ("", "Concat / Split / Chunk", "DiT输入拼接;adaLN拆6份;STFT实虚拼接", "文本+码本双轨拼接", "【待核】"),
+    ("", "Reshape / Transpose", "多头拆分;通道/时间转置", "同左", "同左"),
+    ("", "Repeat(复制上采样、GQA)", "token→mel ×2;GQA repeat_kv;说话人广播", "GQA repeat_kv(16/2)", ""),
+    ("", "KV cache读写", "LLM每步", "talker、MTP每步", "全局/局部每步"),
     # 频域
-    ("频域", "STFT", "HiFT对NSF源做STFT(n_fft16,hop4)", "", "", "❓无FFT;可改写为固定权重卷积(DFT基)"),
-    ("", "iSTFT", "HiFT输出(n_fft16,hop4)", "", "", "❓同上;卷积(IDFT基)+重叠相加"),
+    ("频域", "STFT", "HiFT对NSF源做STFT(n_fft16,hop4)", "", ""),
+    ("", "iSTFT", "HiFT输出(n_fft16,hop4)", "", ""),
     # 控制/采样
-    ("控制与采样", "采样(Top-k/Top-p、随机抽样、重复惩罚)", "LLM每步(RAS)", "talker、MTP每步", "全局/局部每步", "❓排序+随机数;放CPU"),
-    ("", "Argmax / 比较(停止符)", "LLM判停", "talker判停", "判停", "⚠️量化误差逐步累积,停止符易失效;主干宜QAT/16bit"),
-    ("", "随机数(高斯噪声)", "flow初始噪声x₀;NSF噪声", "", "", "❓放CPU生成或预存"),
-    ("", "循环控制(自回归/固定步迭代)", "LLM 25步/秒;Euler 10步×CFG2", "talker 12.5步/秒;MTP每帧15步", "全局12.5步/秒;局部每帧16步", "❓CPU调度多次NPU调用,或固定步展开编译"),
+    ("控制与采样", "采样(Top-k/Top-p、随机抽样、重复惩罚)", "LLM每步(RAS)", "talker、MTP每步", "全局/局部每步"),
+    ("", "Argmax / 比较(停止符)", "LLM判停", "talker判停", "判停"),
+    ("", "随机数(高斯噪声)", "flow初始噪声x₀;NSF噪声", "", ""),
+    ("", "循环控制(自回归/固定步迭代)", "LLM 25步/秒;Euler 10步×CFG2", "talker 12.5步/秒;MTP每帧15步", "全局12.5步/秒;局部每帧16步"),
 ]
 FORMULA = {
     "Linear / MatMul(激活×权重)": "y = W·x + b",
@@ -188,35 +188,30 @@ FORMULA = {
 assert set(FORMULA) == {o[1] for o in ops}, set(o[1] for o in ops) ^ set(FORMULA)
 ops = [(o[0], o[1], FORMULA[o[1]]) + tuple(o[2:]) for o in ops]
 rows = [H] + [list(o) for o in ops]
-sheet(ws, rows, [11, 26, 40, 32, 32, 20, 36])
-TINT = {"✅": "DFF3E3", "⚠️": "FFF1CC", "❓": "E4E4F7"}
-for i, o in enumerate(ops, start=2):
-    k = next(t for t in TINT if o[6].startswith(t))
-    ws.cell(i, 7).fill = PatternFill("solid", fgColor=TINT[k])
-cnt = {k: sum(1 for o in ops if o[6].startswith(k)) for k in ("✅", "⚠️", "❓")}
-note(ws, len(rows) + 2, 7,
-     f"共{len(ops)}个基础算子:✅{cnt['✅']} / ⚠️{cnt['⚠️']} / ❓{cnt['❓']}(按每行首个标记计)。"
-     "本列为初判,不是目标NPU的实测或算子清单结论。依据:团队板端INT8部署流程(INT8权重×INT8数据、INT32累加、固定尺寸离线编译;原生覆盖卷积/反卷积/ReLU/逐元素加,其他激活用PWL或查表近似)。"
-     "流程文档直接写到的只有卷积/反卷积/ReLU/逐元素加/PWL激活/固定尺寸编译,其余各行结论为据此推断;❓=流程未覆盖。全部待目标NPU算子清单确认。参考音/克隆侧算子见下一张表。", 44)
+sheet(ws, rows, [11, 28, 46, 36, 36, 24])
+USE = [sum(1 for o in ops if (o[3 + j] or "") and "【待核" not in o[3 + j]) for j in range(3)]
+note(ws, len(rows) + 2, 6,
+     f"共{len(ops)}个基础算子,只列推理;CosyVoice3用到{USE[0]}个、Qwen3-TTS-12Hz用到{USE[1]}个、MOSS-Nano用到{USE[2]}个。"
+     "“用在哪”为空=该模型不用;【待核】=MOSS-Nano模型代码随权重发布,待拿到权重核对。参考音/克隆侧算子见“参考音与前端”表。", 36)
 md_parts.append(("ops", md_table(rows)))
-OPS_SUMMARY = (len(ops), cnt)
+OPS_SUMMARY = (len(ops), USE)
 
 # ---------------------------------------------------------------- 4 参考音与前端
 ws = wb.create_sheet("参考音与前端")
-H = ["模型", "环节", "做什么", "主要算子", "何时运行", "板端NPU初判"]
+H = ["模型", "环节", "做什么", "主要算子", "何时运行"]
 fe = [
-    ["CosyVoice3", "文本正则化", "数字/符号读法、分句(wetext或ttsfrd)", "规则匹配、查表", "每句", "CPU"],
-    ["", "说话人向量(CAM++,ONNX)", "参考音 → kaldi fbank(80维) → 192维说话人向量", "STFT/fbank;卷积网络(Conv、BN、ReLU为主)【据CAM++公开结构,待核ONNX】", "克隆新音色时一次", "❓fbank需FFT;卷积部分✅(BN可折进卷积)"],
-    ["", "参考音语音token(speech tokenizer v3,ONNX)", "参考音 → whisper log-mel(128维) → prompt token(25Hz)", "STFT、log;transformer编码器【待核ONNX】", "克隆新音色时一次", "❓FFT、log;transformer同主干"],
-    ["", "参考音mel", "参考音 → 80维mel(n_fft1920,hop480)作flow的prompt", "STFT、mel滤波矩阵乘、log", "克隆新音色时一次", "❓FFT;mel矩阵乘✅"],
-    ["Qwen3-TTS-12Hz", "说话人编码器", "参考音 → mel → 说话人向量", "STFT、sqrt;Conv1d、ReLU、Res2Net、SE(Sigmoid)、注意力统计池化(Tanh、Softmax、sqrt)", "克隆新音色时一次", "❓FFT、sqrt、Softmax;卷积✅;Sigmoid/Tanh⚠️PWL"],
-    ["", "codec编码器(ICL克隆模式)", "参考音 → 参考码本", "卷积+transformer编码(基于Mimi)【待核】", "克隆新音色时一次", "卷积✅;transformer同主干"],
-    ["MOSS-TTS-Nano", "文本正则化", "规则清洗", "规则匹配", "每句", "CPU"],
-    ["", "音频tokenizer编码", "参考音 → 参考码本", "【待核对权重代码】", "克隆新音色时一次", "【待核】"],
+    ["CosyVoice3", "文本正则化", "数字/符号读法、分句(wetext或ttsfrd)", "规则匹配、查表", "每句"],
+    ["", "说话人向量(CAM++,ONNX)", "参考音 → kaldi fbank(80维) → 192维说话人向量", "STFT/fbank;卷积网络(Conv、BN、ReLU为主)【据CAM++公开结构,待核ONNX】", "克隆新音色时一次"],
+    ["", "参考音语音token(speech tokenizer v3,ONNX)", "参考音 → whisper log-mel(128维) → prompt token(25Hz)", "STFT、log;transformer编码器【待核ONNX】", "克隆新音色时一次"],
+    ["", "参考音mel", "参考音 → 80维mel(n_fft1920,hop480)作flow的prompt", "STFT、mel滤波矩阵乘、log", "克隆新音色时一次"],
+    ["Qwen3-TTS-12Hz", "说话人编码器", "参考音 → mel → 说话人向量", "STFT、sqrt;Conv1d、ReLU、Res2Net、SE(Sigmoid)、注意力统计池化(Tanh、Softmax、sqrt)", "克隆新音色时一次"],
+    ["", "codec编码器(ICL克隆模式)", "参考音 → 参考码本", "卷积+transformer编码(基于Mimi)【待核】", "克隆新音色时一次"],
+    ["MOSS-TTS-Nano", "文本正则化", "规则清洗", "规则匹配", "每句"],
+    ["", "音频tokenizer编码", "参考音 → 参考码本", "【待核对权重代码】", "克隆新音色时一次"],
 ]
 rows = [H] + fe
-sheet(ws, rows, [16, 26, 34, 46, 16, 32])
-note(ws, len(rows) + 2, 6, "这部分只在登记新音色(声音克隆)时跑一次;固定音色可离线算好存表,板端不跑。实时克隆(12-10电话提到)则需上板,主要新增FFT类算子。", 30)
+sheet(ws, rows, [16, 30, 40, 52, 18])
+note(ws, len(rows) + 2, 5, "这部分只在登记新音色(声音克隆)时跑一次;固定音色可离线算好存起来。若要实时克隆(12-10电话提到),这部分也要在端侧跑,主要新增STFT/mel提取。", 30)
 md_parts.append(("frontend", md_table(rows)))
 
 # ---------------------------------------------------------------- 5 flow公式
@@ -231,12 +226,12 @@ rows = [["项", "公式/取值", "说明"],
         ["Euler更新", "x_{k+1}=x_k+Δt_k·v_θ(x_k,t_k,μ,spk,cond)", "μ=编码器条件,spk=说话人,cond=prompt mel"],
         ["CFG(α=0.7)", "v=(1+α)·v_θ(…cond)-α·v_θ(…∅)", "inference_cfg_rate=0.7"],
         ["每段mel estimator前向次数", "10×2=20次", "flow端侧算力/延迟主要来源"],
-        ["基础算子①Euler更新", "标量乘+逐元素加,每段10次", "✅板端基础算子"],
-        ["基础算子②CFG合并", "标量乘+逐元素减,每段10次", "✅板端基础算子"],
-        ["基础算子③时间表/时间嵌入", "只与步号k有关", "✅可离线预算存表"],
-        ["基础算子④初始噪声x_0", "高斯随机数,每段1次", "❓放CPU生成或预存"],
-        ["基础算子⑤estimator(DiT 22层)", "Linear、LayerNorm、adaLN调制(激活×激活乘)、RoPE、注意力(Softmax、激活×激活矩阵乘)、GELU、分组Conv1d+Mish,每段20次", "❓同Transformer部分,待NPU算子清单"],
-        ["结论", "flow本身不需特殊算子;难点是estimator的算子和20倍次数", "降次数:去CFG(20→10)、少步蒸馏(如MeanFlow 16→4步)"]]
+        ["基础算子①Euler更新", "标量乘+逐元素加", "每段10次"],
+        ["基础算子②CFG合并", "标量乘+逐元素减", "每段10次"],
+        ["基础算子③时间表/时间嵌入", "cos、正弦嵌入,只与步号k有关", "可离线预先算好"],
+        ["基础算子④初始噪声x_0", "高斯随机数", "每段1次"],
+        ["基础算子⑤estimator(DiT 22层)", "Linear、LayerNorm、adaLN调制(激活×激活乘)、RoPE、注意力(Softmax、激活×激活矩阵乘)、GELU、分组Conv1d+Mish", "每段20次(10步×CFG 2路)"],
+        ["结论", "flow迭代本身只是标量乘加;算力在estimator的20次前向", "降次数:去CFG(20→10)、少步蒸馏(如MeanFlow 16→4步)"]]
 sheet(ws, rows, [26, 52, 42])
 
 # ---------------------------------------------------------------- 6 token消耗
@@ -252,7 +247,7 @@ md_parts.append(("token", md_table(rows)))
 
 # ---------------------------------------------------------------- 7 前代对照
 ws = wb.create_sheet("CosyVoice2前代对照")
-rows = [["环节", "CosyVoice2(前代)", "CosyVoice3(正文选用)", "算子差异/NPU含义"],
+rows = [["环节", "CosyVoice2(前代)", "CosyVoice3(正文选用)", "算子差异"],
         ["主干LLM", "Qwen2.5-0.5B(Qwen2LM)", "Qwen2系(CosyVoice3LM),hidden 896", "同类,LLM算子一致"],
         ["Flow编码器", "UpsampleConformerEncoder(6层相对位置注意力)", "PreLookaheadLayer(因果卷积)+repeat上采样", "v3去掉Conformer,相对位置注意力消失"],
         ["Flow estimator", "Matcha 1D U-Net(Conv1d/GroupNorm/Mish/ResnetBlock1D+少量自注意力)", "DiT(22层:adaLN调制+自注意力+RoPE+GELU FF;输入端分组卷积+Mish)", "v3为transformer为主;GroupNorm消失,Mish仍在位置卷积;增adaLN调制"],
