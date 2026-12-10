@@ -41,10 +41,10 @@
 | T0 | 读 yuxin 交接材料（优先：4 个 TTS 架构对比、AI 量化与板端部署、语音大模型调研） | **已完成**：读 6 份（架构对比、LeanTTS、Qwen3TTS 训 VITS、语音相关 Agent 调研、语音大模型调研、AI 量化与板端部署；后者标注公司机密，原文不入库） | `资料/yuxin资料梳理与可借鉴点（2026-12-10）.md`，原文提取在 `资料/yuxin文档提取/` |
 | T1 | 和 mentor 确认 C1–C5，尤其规模与目标芯片；新增 Q1：<1B 模型是直接上端侧，还是作教师、端侧跑蒸馏小模型；Q6：全双工要做到"流式说"还是"边听边说、可打断、会附和" | 待开始 | 本文件第 2 节；yuxin 梳理 §4 |
 | T2 | 候选模型清单（< 1B，中文，流式；级联 TTS + 端到端两类） | 已完成（17 个候选 + 打分矩阵） | `选型调研/TTS候选模型广泛调研与选型.md` |
-| T3 | 算子分析（mentor 12-09：本周内；2–3 个 < 1B 的 TTS 模型；只列推理 workflow；列全部算子成大表；flow 写公式；列 1 秒音频的 token 数） | 12-10 完成：基础算子粒度 35 行（公式按统一记号用 LaTeX 书写，总表 PDF 用 KaTeX 排版；写明三个模型各用在哪个模块），推理 workflow 表 + 三张逐层 workflow 图（仿 mentor 11-25 框图画法，维度取自 HF config），参考音与前端、flow 公式与基础算子、token 消耗、算子矩阵图；层数 / 维度 / 参数量已按 HF config 与权重元数据核实，无待核项；**按用户 12-10 决定不做板端支持标注**（待目标芯片算子清单）；mentor 要求 12-10 下午发。正文仍是 CosyVoice3 / Qwen3-TTS / MOSS-Nano（与 T4 推荐第 3 个为 ZipVoice 不一致，待定） | `算子分析/TTS大模型推理算子分析.md` + `.xlsx` |
+| T3 | 算子分析（mentor 12-09：本周内；2–3 个 < 1B 的 TTS 模型；只列推理 workflow；列全部算子成大表；flow 写公式；列 1 秒音频的 token 数） | 12-10 完成：基础算子粒度 35 行（公式按统一记号用 LaTeX 书写，总表 PDF 用 KaTeX 排版；写明三个模型各用在哪个模块），推理 workflow 表 + 三张逐层 workflow 图（仿 mentor 11-25 框图画法，维度取自 HF config），参考音与前端、为什么只有 CosyVoice3 有 flow（token 信息量 + 每秒计算量估算：704 / 103 / 34 GFLOPs）、flow 公式与基础算子、token 消耗、算子矩阵图；md 另导出完整 PDF（公式 KaTeX 排版）；层数 / 维度 / 参数量已按 HF config 与权重元数据核实，无待核项；**按用户 12-10 决定不做板端支持标注**（待目标芯片算子清单）；mentor 要求 12-10 下午发。正文仍是 CosyVoice3 / Qwen3-TTS / MOSS-Nano（与 T4 推荐第 3 个为 ZipVoice 不一致，待定） | `算子分析/TTS大模型推理算子分析.md` / `.pdf` / `.xlsx` / `_总表.pdf` |
 | T4 | 选型结论（按 mentor 要求从大到小：场景与价值 → 竞品痛点与硬件约束 → 模型） | 初步结论（正文 3 个：CosyVoice3 / Qwen3-TTS / ZipVoice，按架构类覆盖） | `选型调研/TTS候选模型广泛调研与选型.md` §0、§3 |
 | T5 | 第 1 步 ASR + TTS demo 方案：先半双工、再加双工 adapter；板上实时；AWE 展演示 | 方向已定（12-10 电话），方案待写 | — |
-| T6 | 算子分析补 yuxin 带来的素材：MeanFlow 少步公式、声码器三路线（Vocos / HiFi-GAN / MS-iSTFT，算子细节见 yuxin 梳理 §3 #16）、"AR 串行 / NAR 并行"一行、非 token 模型"帧/s"口径、ZipVoice（Zipformer）算子 | 部分完成：板端适配列已按量化文档补（12-10）；MeanFlow、声码器三路线、ZipVoice 待正文模型定后补 | `算子分析/` |
+| T6 | 算子分析补 yuxin 带来的素材：MeanFlow 少步公式、声码器三路线（Vocos / HiFi-GAN / MS-iSTFT，算子细节见 yuxin 梳理 §3 #16）、"AR 串行 / NAR 并行"一行、非 token 模型"帧/s"口径、ZipVoice（Zipformer）算子 | 板端适配列已撤（12-10 用户决定，等目标芯片算子清单）；MeanFlow、声码器三路线、ZipVoice 待正文模型定后补 | `算子分析/` |
 | T7 | 实测补"本地部署测试效果"（yuxin 小参数量模型表此列为空）：Qwen3-TTS / CosyVoice3 首包延迟、RTF、显存 | 待排期（需服务器，Qwen3-TTS 环境现成；先问 yuxin 是否测过） | — |
 | T8 | 拿到国内同事的目标芯片算子清单后，逐项对照算子大表（支持 / 不支持 / 需替换） | 等清单 | `算子分析/` |
 | T9 | TTS 候选按**总参数 ≤ 0.7B** 核实（补 DiT / 声码器 / codec / tokenizer 参数） | 12-10 已核：CosyVoice3 ≈0.86B、Qwen3-TTS-12Hz ≈1.03B（主模型 0.91B + codec 解码器 0.11B）、MOSS-TTS-Nano ≈0.14B；“< 1B”口径待和 mentor 确认 | `算子分析/` §0 |
@@ -74,7 +74,7 @@
 ├── README.md        本文件：任务、待确认、追踪、决策记录
 ├── 资料/            mentor 与团队资料（规划文字版、yuxin 交接清单 / 文档提取 / 梳理）
 ├── 选型调研/        候选模型广泛调研（17 个）+ 打分矩阵 + 选型结论
-└── 算子分析/        入选模型算子拆解与芯片支持情况
+└── 算子分析/        入选 3 个模型的推理算子分析（md / PDF / Excel / 图）；芯片支持待算子清单
 ```
 
 代码（之后有了再加）放 `code/tts_llm/`；按周进展写进 `记录/实习工作记录.md`，标题注明"TTS"。
