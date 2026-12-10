@@ -189,6 +189,10 @@ assert set(FORMULA) == {o[1] for o in ops}, set(o[1] for o in ops) ^ set(FORMULA
 ops = [(o[0], o[1], FORMULA[o[1]]) + tuple(o[2:]) for o in ops]
 rows = [H] + [list(o) for o in ops]
 sheet(ws, rows, [11, 26, 40, 32, 32, 20, 36])
+TINT = {"✅": "DFF3E3", "⚠️": "FFF1CC", "❓": "E4E4F7"}
+for i, o in enumerate(ops, start=2):
+    k = next(t for t in TINT if o[6].startswith(t))
+    ws.cell(i, 7).fill = PatternFill("solid", fgColor=TINT[k])
 cnt = {k: sum(1 for o in ops if o[6].startswith(k)) for k in ("✅", "⚠️", "❓")}
 note(ws, len(rows) + 2, 7,
      f"共{len(ops)}个基础算子:✅{cnt['✅']} / ⚠️{cnt['⚠️']} / ❓{cnt['❓']}(按每行首个标记计)。"
