@@ -28,14 +28,15 @@ A2 = PatternFill("solid", fgColor="FFFFFF")
 F = Font(name="Microsoft YaHei", size=10)
 FB = Font(name="Microsoft YaHei", size=10, bold=True)
 FN = Font(name="Microsoft YaHei", size=9, italic=True)
-FM = Font(name="Cambria Math", size=10)
+# 公式用 Cambria（正文字体，行距正常）；Cambria Math 的行高极大，在 Excel / WPS 单元格里会把公式挤出可见区域
+FM = Font(name="Cambria", size=10.5)
 thin = Side(style="thin", color="BFC9D4")
 BORD = Border(left=thin, right=thin, top=thin, bottom=thin)
 WRAP = Alignment(wrap_text=True, vertical="center")
 CEN = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 
-def sheet(ws, rows, widths, math_cols=(), r0=1):
+def sheet(ws, rows, widths, math_cols=(), r0=1, center_cols=()):
     if widths:
         for j, w in enumerate(widths, 1):
             ws.column_dimensions[chr(64 + j)].width = w
@@ -51,7 +52,7 @@ def sheet(ws, rows, widths, math_cols=(), r0=1):
                 c.alignment = CEN
             else:
                 c.fill = A1 if i % 2 else A2
-                if isinstance(val, str) and 0 < len(val) <= 10 and j > 1:
+                if j in center_cols:
                     c.alignment = CEN
                 if j == 1:
                     c.font = FB
@@ -104,7 +105,7 @@ rows = [["模型", "参数（主干 / 总计）", "架构", "主干结构（取�
          "MOSS-Audio-Tokenizer-Nano（22M）：16 码本 × 1024 → 4 段因果 transformer（256 维，4 头，层数 4/2/2/4）+ reshape 展开，无卷积上采样",
          "48 kHz 双声道", "12.5", "16", "200", "无",
          "MOSS-TTS-Nano-100M config.json、MOSS-Audio-Tokenizer-Nano config.json；arXiv:2603.18090"]]
-sheet(ws, rows, [24, 26, 28, 42, 48, 13, 11, 11, 12, 24, 40])
+sheet(ws, rows, [24, 26, 28, 42, 48, 13, 11, 11, 12, 24, 40], center_cols=(6, 7, 8, 9))
 note(ws, 5, 11, "参数：" + "；".join(f"{m} {t}：{d}" for m, _, t, d in PARAMS) + "。CosyVoice3、MOSS-TTS-Nano 总参数 < 1B；Qwen3-TTS-12Hz 推理总量约 1.03B，略超 1B。", 70)
 
 # ---------------------------------------------------------------- 推理 workflow
@@ -129,7 +130,7 @@ wf = [
     ["", "4", "音频 tokenizer 解码（因果流式）", "16 码本 → 48 kHz 双声道波形", "码本查表、Conv1d 1×1、Add、Linear、LayerNorm、RoPE、因果注意力、GELU、LayerScale、Reshape（patch 展开 ×4×2×2×2×240、双声道解交织）", "1 次前向（12.5 帧 → 2 × 48000 点）"],
 ]
 rows = [H] + wf
-sheet(ws, rows, [18, 12, 30, 38, 64, 30])
+sheet(ws, rows, [18, 12, 30, 38, 64, 30], center_cols=(2,))
 note(ws, len(rows) + 2, 6, "只列推理。每 1 秒音频执行次数按帧率推算；首包和 RTF 需实测。CosyVoice3 流式按 25 token（1 秒）分段跑步骤 3–5。逐层结构见“图”页。", 30)
 md_parts.append(("workflow", md_table(rows)))
 
@@ -177,6 +178,8 @@ rows += [["基础算子①Euler 更新", "常量乘 + 逐元素加", "每段 10 
          ["基础算子⑤estimator（DiT 22 层）", "Concat、Linear、分组 Conv1d + Mish、LayerNorm、adaLN 调制（激活×激活乘）、RoPE、注意力（Softmax、激活×激活矩阵乘）、GELU", "每段 20 次（10 步 × CFG 2 路）"],
          ["结论", "flow 迭代本身只是常量乘加；算力在 estimator 的 20 次前向", "降次数：去 CFG（20→10）、少步蒸馏"]]
 sheet(ws, rows, [28, 56, 44], math_cols=(2,))
+for i in range(len(FLOW) + 2, len(rows) + 1):  # 公式行之后是文字说明，用正文字体
+    ws.cell(i, 2).font = F
 md_parts.append(("flow", md_table([["项", "公式", "取值 / 说明"]] + [[a, l, d] for a, l, _, d in FLOW], math_cols=(1,))))
 
 # ---------------------------------------------------------------- token 消耗
@@ -185,7 +188,7 @@ rows = [["模型", "采样率", "主干步/秒（决定首包延迟）", "帧内
         ["CosyVoice3-0.5B", "24 kHz", "25", "Flow：DiT 前向 20 次 / 段", "1", "25", "40 ms", "cosyvoice3.yaml token_frame_rate 25"],
         ["Qwen3-TTS-12Hz-0.6B", "24 kHz", "12.5", "MTP 12.5 × 15 = 187.5 步", "16（1 语义 + 15 声学）", "200", "80 ms", "speech_tokenizer config：24000 / 1920 = 12.5 Hz"],
         ["MOSS-TTS-Nano", "48 kHz 双声道", "12.5", "局部层 12.5 × 17 = 212.5 次前向", "16", "200", "80 ms", "tokenizer config：48000 / 3840 = 12.5 Hz；n_vq 16"]]
-sheet(ws, rows, [22, 14, 26, 30, 22, 28, 11, 44])
+sheet(ws, rows, [22, 14, 26, 30, 22, 28, 11, 44], center_cols=(2, 3, 5, 6, 7))
 note(ws, 6, 8, "“1 秒音频多少 token”分两问：主干步/秒（决定首包 / 延迟）与码本 token/秒（决定声学解码量）。Qwen3 的 MTP、MOSS 的局部层是每帧内的小模型循环，也要逐步跑。"
      "对比文本：中文语速约 4 字/秒，1 秒语音的码本 token 数是文本 token 的约 6–50 倍（估算）。", 42)
 md_parts.append(("token", md_table(rows)))
@@ -200,14 +203,14 @@ CAN = ["不能：只含内容与大致韵律", "能：codec 编码本身可重�
 LAST = ["声码器（mel → 波形）", "codec 解码器一次前向", "tokenizer 解码器一次前向"]
 rows = [["模型", "语音 token 形式", "token / 秒", "信息量（bit / 秒，估算）", "能否直接还原波形", "声学细节在哪生成", "最后一步"]]
 rows += [[n, form, k, f"≈{b:.0f}", c, w, l] for (n, form, k, b, w), c, l in zip(CE.TOKENS, CAN, LAST)]
-sheet(ws, rows, [18, 36, 15, 24, 30, 36, 26], r0=3)
+sheet(ws, rows, [18, 36, 15, 24, 30, 36, 26], r0=3, center_cols=(3, 4))
 ws.cell(8, 1, "代价没有消失，只是换了地方：每生成 1 秒音频的计算量（估算）").font = FB
 rows = [["模型", "模块", "GFLOPs / 秒音频", "占比"]]
 for name, parts, tot in COMP:
     for i, (k, v) in enumerate(parts):
         rows.append([name if i == 0 else "", k, f"{v:.2f}" if v < 1 else f"{v:.1f}", f"{100 * v / tot:.0f}%"])
     rows.append(["", "合计", f"{tot:.0f}", "100%"])
-sheet(ws, rows, None, r0=9)
+sheet(ws, rows, None, r0=9, center_cols=(3, 4))
 for i, row in enumerate(rows):
     if row[1] == "合计":
         for j in range(1, 5):
@@ -389,6 +392,36 @@ for n in ORDER:
 wb.active = 0
 
 
+_BOLD_MATH = {0x1D41A + i: chr(ord("a") + i) for i in range(26)}
+_BOLD_MATH.update({0x1D400 + i: chr(ord("A") + i) for i in range(26)})
+_BOLD_MATH.update({0x1D7CE + i: str(i) for i in range(10)})
+_BOLD_MATH.update({0x1D6C9: "θ"})
+
+
+def richify(wb):
+    """把数学粗体字符（如 𝐱，在 Unicode 辅助平面、部分字体缺字）换成普通字母 + 粗体富文本。"""
+    from openpyxl.cell.rich_text import CellRichText, TextBlock
+    from openpyxl.cell.text import InlineFont
+
+    for ws in wb:
+        for row in ws.iter_rows():
+            for c in row:
+                v = c.value
+                if not isinstance(v, str) or not any(ord(ch) in _BOLD_MATH for ch in v):
+                    continue
+                f = c.font
+                runs, cur, cur_b = [], "", None
+                for ch in v:
+                    b = ord(ch) in _BOLD_MATH
+                    if cur and b != cur_b:
+                        runs.append((cur, cur_b))
+                        cur = ""
+                    cur += _BOLD_MATH.get(ord(ch), ch)
+                    cur_b = b
+                runs.append((cur, cur_b))
+                c.value = CellRichText([TextBlock(InlineFont(rFont=f.name, sz=f.sz, b=bool(f.b) or b, color=f.color), t) for t, b in runs])
+
+
 def autofit_rows(wb):
     """给没设行高、含换行文字的行写入估算行高（Excel / WPS 打开时不一定自动撑高）。"""
     import math
@@ -407,20 +440,22 @@ def autofit_rows(wb):
         need = {}
         for row in ws.iter_rows():
             for c in row:
-                if not isinstance(c.value, str) or not c.alignment.wrap_text:
+                if c.value is None or isinstance(c.value, (int, float)) or not c.alignment.wrap_text:
                     continue
+                text = str(c.value)
                 width = span.get((c.row, c.column),
                                  ws.column_dimensions[get_column_letter(c.column)].width or 8.43)
                 sz = c.font.sz or 11
-                cap = max(1.0, width * 11 / sz * (1.1 if c.font.name == "Cambria Math" else 0.9))
-                lines = sum(max(1, math.ceil(disp(t) / cap)) for t in c.value.split("\n"))
-                need[c.row] = max(need.get(c.row, 20), lines * sz * 1.5 + 6)
+                cap = max(1.0, width * 11 / sz * (1.0 if c.font.name == "Cambria" else 0.9))
+                lines = sum(max(1, math.ceil(disp(t) / cap)) for t in text.split("\n"))
+                need[c.row] = max(need.get(c.row, 20), lines * sz * 1.55 + 8)
         for r, h in need.items():
             cur = ws.row_dimensions[r].height
             if cur is None or cur < h:
                 ws.row_dimensions[r].height = round(h, 1)
 
 
+richify(wb)
 autofit_rows(wb)
 wb.save(OUT_XLSX)
 with open(OUT_MD, "w", encoding="utf-8") as f:

@@ -172,7 +172,7 @@ plt.close(fig)
 # ---------------------------------------------------------------- 图放进 Excel
 from openpyxl.drawing.image import Image as XLImage  # noqa: E402
 from openpyxl.styles import Font  # noqa: E402
-wb = openpyxl.load_workbook(XLSX)
+wb = openpyxl.load_workbook(XLSX, rich_text=True)
 for old in ("一页图", "图"):
     if old in wb.sheetnames:
         del wb[old]
