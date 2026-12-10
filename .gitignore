@@ -23,3 +23,4 @@ code/earbud_ssl/cache/
 code/earbud_ssl/out/scene60_pipeline_*.log
 code/earbud_ssl/out/scene60_enhance_*.log
 code/earbud_ssl/out/scene60_demo_*.log
+_build/_out_tts_tables.md
