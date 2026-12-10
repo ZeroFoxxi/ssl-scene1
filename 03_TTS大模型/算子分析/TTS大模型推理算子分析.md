@@ -2,7 +2,7 @@
 
 > 任务：mentor 2026-12-09。本周总结；只列**推理**时的 workflow；列出全部算子（add / layernorm / conv 这类粒度）做成大表；flow 写出计算公式；列 1 秒音频消耗多少 token。模型取 < 1B、支持中文的 2–3 个。
 >
-> 内容分三类：**事实**（源码 / 论文 / 配置，带出处）、**估算**（按配置推算，标“估算”）、**判断**（标“判断”）。更新日期：2026-12-10。
+> 内容分三类：**事实**（源码 / 论文 / 配置，带出处）、**估算**（按配置推算，标“估算”）、**判断**（标“判断”）。更新日期：2026-12-10（加入板端 NPU 适配列与 flow 基础算子分析）。
 >
 > 来源：各模型 GitHub 源码、技术报告（arXiv）。模型权重在 Hugging Face / ModelScope，本环境网络未放行，**逐层参数量未逐一加和核对**，层数 / 维度以源码默认配置为准，个别项标【待核对 HF config.json】。
 
@@ -23,6 +23,8 @@
 > - Qwen3-TTS-12Hz："0.6B" = talker LM；另有说话人编码器、MTP、Code2Wav 解码器。
 > - MOSS-Nano："0.1B" = GPT-2 全局主干 + 局部 1 层；另有 MOSS-Audio-Tokenizer-Nano。论文里**完整版** tokenizer 为 ~0.8B / 32 层（arXiv:2603.18090），Nano 版更小但**确切参数未在源码/论文给出【待核对权重】**。
 > 判断：比"谁总参数小"更重要的是"音频侧带不带 flow / iSTFT"——这决定端侧算力曲线。
+>
+> **按 12-10 讨论的预算（ASR + TTS 共约 1B，TTS 约 0.7B）要按总参数核**：CosyVoice3 = LM 0.5B + DiT 约 0.3–0.4B【估算：dim 1024 × 22 层，每层约 14–18·d²】+ 声码器约 0.02B 量级，**总计约 0.8–0.9B，可能超出 0.7B**；Qwen3-TTS-12Hz = 0.6B + codec 解码器【待核】；MOSS-Nano = 0.1B + tokenizer【待核】。
 
 ---
 
@@ -105,55 +107,58 @@ CosyVoice2-0.5B（`examples/libritts/cosyvoice2/conf/cosyvoice2.yaml`）是 v3 �
 
 ## 2. 算子大表（推理期，所有算子）
 
-> √ = 该模型推理用到；空 = 不用。"NPU / 量化提示"是**判断**，针对端侧部署。CosyVoice2 的前代专属算子见 §1.2 对照表。
+> √ = 该模型推理用到；空 = 不用。CosyVoice2 的前代专属算子见 §1.2 对照表。
+>
+> **"板端 NPU 适配"列的依据**：团队板端 INT8 部署流程——INT8 权重 × INT8 数据、INT32 累加，按固定输入尺寸离线编译；原生覆盖卷积 / 反卷积 / ReLU / 逐元素加，其他激活用 PWL 分段线性或查表近似。✅ = 流程明确覆盖；⚠️ = 覆盖但有额外开销或需特殊处理；❓ = 流程未涉及，**待目标 NPU 算子清单确认**。具体到某个算子的结论属判断。
 
 ### 2.1 主干 LLM / Transformer 的算子
 
-| 算子 | CosyVoice3 | Qwen3-TTS-12Hz-0.6B | MOSS-Nano(GPT-2) | NPU / 量化提示（判断） |
+| 算子 | CosyVoice3 | Qwen3-TTS-12Hz-0.6B | MOSS-Nano(GPT-2) | 板端 NPU 适配（✅ 支持 / ⚠️ 有代价 / ❓ 流程未覆盖） |
 |---|---|---|---|---|
-| Embedding 查表（文本 / 码本） | √ | √ | √ | 查表走 DDR；码本多时 gather 多 |
-| MatMul / Linear（Q,K,V,O,FFN） | √ | √ | √ | 主算力；INT8 友好 |
-| Add（残差） | √ | √ | √ | 逐元素，友好 |
-| RMSNorm | √ | √ | — | 含 1/sqrt；NPU 需支持或拆分 |
-| LayerNorm | —（DiT 用，见 §2.2） | — | √ | 友好 |
-| SwiGLU / SiLU | √ | √ | — | SiLU=x·σ(x)；查表或近似 |
-| GELU（gelu_new） | —（DiT FF 用 GELU，见 §2.2） | — | √ | 近似 tanh；友好 |
-| RoPE 旋转位置编码 | √ | √ | √ | sin/cos+逐元素；预存角表 |
-| Softmax（注意力） | √ | √ | √ | 含 exp+归一；注意量化溢出 |
-| SDPA 注意力（QKᵀ,·V） | √ | √ | √ | 两次大 MatMul；KV cache |
-| GQA（repeat_kv） | √(Qwen2 系，头数待核) | √(16/2,源码默认) | — | 省 KV cache；expand/reshape |
-| KV Cache 读写 | √ | √ | √ | concat/scatter；INT8 省带宽 |
-| 采样（top-k/p,multinomial,重复惩罚） | √(RAS) | √ | √ | sort+随机；通常放 CPU |
-| argmax / 比较（EOS） | √ | √ | √ | 友好；0.6B 量化后结束符易失效(规划v2) |
+| Embedding 查表（文本 / 码本） | √ | √ | √ | ❓查表(gather)不在板端流程内；放CPU或改写为矩阵乘 |
+| MatMul / Linear（Q,K,V,O,FFN） | √ | √ | √ | ✅INT8×INT8→INT32累加，权重分通道量化(等价1×1卷积) |
+| Add（残差） | √ | √ | √ | ⚠️两路量化参数不同→反量化·浮点加·再量化；每层2次 |
+| RMSNorm | √ | √ | — | ❓平方均值+开方+除法；需查表/倒数近似或放CPU |
+| LayerNorm | —（DiT 用，见 §2.2） | — | √ | ❓同RMSNorm |
+| SwiGLU / SiLU | √ | √ | — | ⚠️SiLU用PWL分段线性近似；门控乘为激活×激活(❓) |
+| GELU（gelu_new） | —（DiT FF 用 GELU，见 §2.2） | — | √ | ⚠️PWL分段线性近似 |
+| RoPE 旋转位置编码 | √ | √ | √ | ⚠️sin/cos角表可离线预存；与激活逐元素乘 |
+| Softmax（注意力） | √ | √ | √ | ❓exp+求和+除法；需查表或放CPU，宜16bit |
+| SDPA 注意力（QKᵀ,·V） | √ | √ | √ | ❓激活×激活矩阵乘；两边zp≠0需对称量化或多一倍乘法 |
+| GQA（repeat_kv） | √(Qwen2 系，头数待核) | √(16/2,源码默认) | — | ⚠️纯数据复制/reshape |
+| KV Cache 读写 | √ | √ | √ | ❓每步变长；板端按固定尺寸编译，需固定窗口/分块 |
+| 采样（top-k/p,multinomial,重复惩罚） | √(RAS) | √ | √ | ❓排序+随机数；放CPU |
+| argmax / 比较（EOS） | √ | √ | √ | ⚠️自回归逐步累积量化误差；0.6B量化后结束符易失效(规划v2)，主干宜QAT/16bit |
 
 ### 2.2 声学生成 / 声码 / codec 解码的算子（差异最大）
 
-| 算子 | CosyVoice3 | Qwen3-TTS-12Hz | MOSS-Nano | NPU / 量化提示（判断） |
+| 算子 | CosyVoice3 | Qwen3-TTS-12Hz | MOSS-Nano | 板端 NPU 适配（✅ 支持 / ⚠️ 有代价 / ❓ 流程未覆盖） |
 |---|---|---|---|---|
-| Conv1d | √ | √ | √ | 友好；因果需 padding |
-| CausalConv1d | √(声码器全因果) | √ | √ | 流式必需；左 padding 缓存 |
-| ConvTranspose1d（转置卷积上采样） | √(因果 HiFT) | √(×1920) | √ | 棋盘效应；部分 NPU 需拆 upsample+conv |
-| repeat_interleave 上采样 | √(25→50Hz) | — | — | 纯复制，友好 |
-| PreLookaheadLayer（因果卷积前瞻） | √ | — | — | 轻，友好（替代前代 Conformer） |
-| DiT：AdaLayerNormZero 调制（scale/shift/gate） | √(22层) | — | — | 含 SiLU+Linear+逐元素；条件注入核心 |
-| DiT：自注意力 + RoPE + GELU FeedForward | √(22层) | — | — | 纯 transformer，NPU 若擅长 attention 反而友好 |
-| TimestepEmbedding（正弦 + SiLU MLP） | √(DiT) | — | — | 友好 |
-| LayerNorm（DiT / codec / tokenizer） | √(DiT) | √(codec8层) | √ | 友好 |
-| 滑动窗口注意力（窗=72） | — | √(codec) | — | 省算力；需 mask 支持 |
-| Snake 激活 `x+sin²(αx)/α` | √(因果 HiFT) | — | — | 声码器专用，NPU 基本无原生；展开或换激活 |
-| SineGen / NSF 正弦激励源 | √(因果 HiFT) | — | — | 含 cumsum+sin；串行难并行 |
-| F0 预测（CausalConvRNN） | √ | — | — | 含 RNN，时序串行，NPU 不友好 |
-| LeakyReLU | √(HiFT) | 可能 | 可能 | 友好 |
-| 反量化 / RVQ 码本 lookup | — | √(16码本) | √(16码本) | gather+累加；多码本多次查表 |
-| **Euler ODE 迭代（flow matching）** | √(10步×2) | — | — | 见§3；迭代×CFG，算力翻倍，延迟敏感 |
-| Classifier-Free Guidance（两路前向加权） | √ | — | — | estimator 每步前向 2 次 |
-| iSTFT（逆 STFT, n_fft16/hop4） | √(因果 HiFT) | — | — | 含 IFFT；NPU 多无原生 FFT，常落 CPU/DSP |
-| 逐元素 add / mul / scale（调制,残差,CFG） | √ | √ | √ | 友好 |
+| Conv1d | √ | √ | √ | ✅板端主力算子 |
+| CausalConv1d | √(声码器全因果) | √ | √ | ✅左padding；padding值须为量化0，与训练一致 |
+| ConvTranspose1d（转置卷积上采样） | √(因果 HiFT) | √(×1920) | √ | ⚠️可真量化；stride≠kernel时累加方式不同，需逐层核对 |
+| repeat_interleave 上采样 | √(25→50Hz) | — | — | ✅纯复制 |
+| PreLookaheadLayer（因果卷积前瞻） | √ | — | — | ✅卷积 |
+| DiT：AdaLayerNormZero 调制（scale/shift/gate） | √(22层) | — | — | ❓x·(1+scale)为激活×激活；含LayerNorm |
+| DiT：自注意力 + RoPE + GELU FeedForward | √(22层) | — | — | ❓注意力同主干；GELU用PWL |
+| TimestepEmbedding（正弦 + SiLU MLP） | √(DiT) | — | — | ✅每步仅一个标量t，可离线预算 |
+| LayerNorm（DiT / codec / tokenizer） | √(DiT) | √(codec8层) | √ | ❓同RMSNorm |
+| 滑动窗口注意力（窗=72） | — | √(codec) | — | ❓注意力同主干；固定窗口利于固定尺寸编译 |
+| Snake 激活 `x+sin²(αx)/α` | √(因果 HiFT) | — | — | ⚠️周期函数，PWL拟合难；或换LeakyReLU重训 |
+| SineGen / NSF 正弦激励源 | √(因果 HiFT) | — | — | ❓cumsum+sin，串行；放CPU/DSP |
+| F0 预测（CausalConvRNN） | √ | — | — | ❓RNN循环不在板端流程内 |
+| LeakyReLU | √(HiFT) | 可能 | 可能 | ✅ReLU类，两段PWL即可 |
+| 反量化 / RVQ 码本 lookup | — | √(16码本) | √(16码本) | ❓查表放CPU或改写为矩阵乘；累加✅ |
+| **Euler ODE 迭代（flow matching）** | √(10步×2) | — | — | ✅更新本身只是标量乘+加；代价在estimator跑20次 |
+| Classifier-Free Guidance（两路前向加权） | √ | — | — | ✅加权合并=标量乘+加；estimator前向翻倍 |
+| iSTFT（逆 STFT, n_fft16/hop4） | √(因果 HiFT) | — | — | ❓无FFT；可改写为固定权重卷积(IDFT基)+重叠相加 |
+| 逐元素 add / mul / scale（调制,残差,CFG） | √ | √ | √ | ⚠️乘常量✅；不同量化域相加需反量化 |
 
 **一句话结论（判断）**：
-- **MOSS-Nano 算子最干净**：只有 Transformer 常规算子 + 卷积 codec，无 flow、无 iSTFT、无 Snake/NSF，最容易上 NPU，最贴"端侧 0.1B"。
-- **Qwen3-TTS-12Hz** 次之：无 flow，多码本 + MTP + 因果 codec（滑窗注意力要支持）。
-- **CosyVoice3 算子最重**：flow 迭代（DiT 前向 20 次）+ CFG + Snake/NSF/iSTFT 声码器；端侧 NPU 落地要改的算子最多（相对前代 v2 的 U-Net 已略友好，见 §1.2）。
+- **三个模型共同的 ❓ 都在 Transformer 部分**：激活 × 激活矩阵乘（注意力）、Softmax、LayerNorm / RMSNorm、自回归循环与变长 KV cache。卷积、反卷积、权重矩阵乘这些主算力部分都在 ✅ 范围内。能否整体上板，取决于目标 NPU 对这几类算子的支持。
+- **MOSS-Nano 算子最干净**：Transformer 常规算子 + 卷积 codec，无 flow、无 iSTFT、无 Snake / NSF。
+- **Qwen3-TTS-12Hz** 次之：无 flow，多码本 + MTP + 因果 codec；codec 用固定窗口（72）注意力，利于固定尺寸编译。
+- **CosyVoice3 ❓ 项最多**：除共同项外，还有 DiT 的 adaLN 调制（激活 × 激活）、Snake、NSF 正弦源、RNN F0、iSTFT；flow 本身的更新只是标量乘加（✅），代价在 DiT 要跑 20 次（见 §3.1）。
 
 ---
 
@@ -185,6 +190,22 @@ v = (1+α)·v_θ(x_k,t_k,μ,spk,cond) - α·v_θ(x_k,t_k,∅,∅,∅)
 
 > 对比：Qwen3-TTS-12Hz 的 Code2Wav、MOSS-Nano 的 tokenizer 解码器都是**因果卷积 codec 一次前向出波形**，无迭代；规划 v2 里"边想边说、低首包"更契合它们。（判断）
 
+### 3.1 flow 需要哪些基础算子，板端支不支持
+
+把 §3 的公式拆成算子，flow 由两部分组成：
+
+| 部分 | 算子 | 每段 mel 执行次数 | 板端适配 |
+|---|---|---|---|
+| ① Euler 更新 `x_{k+1} = x_k + Δt_k·v` | 标量乘 + 逐元素加 | 10 次 | ✅ 基础算子 |
+| ② CFG 合并 `v = (1+α)·v_c − α·v_u` | 标量乘 + 逐元素减 | 10 次 | ✅ 基础算子 |
+| ③ 时间表 `t_k = 1 − cos(t_raw·π/2)`、时间嵌入 | 只与步号 k 有关 | 离线预算 | ✅ 可预先算好存表 |
+| ④ estimator 网络 `v_θ`（CosyVoice3 为 22 层 DiT） | Linear、LayerNorm、自注意力（Softmax、激活 × 激活）、GELU、adaLN 调制 | **20 次**（10 步 × CFG 2 路） | ❓ 同 Transformer 部分，待 NPU 算子清单 |
+
+**结论（判断）**：flow 本身**不需要特殊算子**，迭代更新只是标量乘加，NPU 都支持；真正的问题有两个：
+1. **estimator 网络的算子**：CosyVoice3 用 DiT，落在注意力 / 归一化这几类 ❓ 上；若 estimator 换成纯卷积（如前代 v2 的 U-Net 主体是 Conv1d，但含 GroupNorm / Mish），❓ 会变成 ⚠️。
+2. **次数**：每段 mel 要跑 20 次 estimator，算力和延迟按 20 倍计；固定步数的循环要么在 CPU 侧调度 20 次 NPU 调用，要么展开编进一个模型。
+   降次数的已有做法：去掉 CFG（20 → 10 次）、少步蒸馏（如 MeanFlow 把 16 步降到 4 步）。
+
 ---
 
 ## 4. Token 消耗：1 秒音频多少 token
@@ -206,17 +227,20 @@ v = (1+α)·v_θ(x_k,t_k,μ,spk,cond) - α·v_θ(x_k,t_k,∅,∅,∅)
 
 ---
 
-## 5. 给 mentor 的小结与下一步
+## 5. 小结与下一步
 
 **小结（判断）**：
-1. 算子复杂度：**MOSS-Nano（最轻，纯 AR+卷积 codec）< Qwen3-TTS-12Hz（无 flow，多码本+滑窗）< CosyVoice3（flow 20 次迭代 + Snake/NSF/iSTFT 声码器）**。CosyVoice3 相对前代 v2 对 NPU 略友好（DiT 替 U-Net、去 Conformer），但声码器负担相同（§1.2）。
-2. 端侧 NPU 最需盯的算子：**flow 的 Euler 迭代 + CFG**（仅 CosyVoice）、**DiT 的 adaLN 调制**、**iSTFT/FFT**（NPU 常无原生）、**Snake/Mish/SiLU 非线性**、**RNN F0 预测**（串行）、**转置卷积**（部分需拆）、**RMSNorm/Softmax**（需确认覆盖）。
-3. token 口径统一为"主干 AR 步/s"和"码本 token/s"两列。
+1. **算子复杂度**：MOSS-Nano（纯自回归 + 卷积 codec）< Qwen3-TTS-12Hz（无 flow，多码本 + 固定窗口注意力 codec）< CosyVoice3（flow 20 次 DiT + Snake / NSF / iSTFT 声码器）。
+2. **板端适配**：卷积、反卷积、权重矩阵乘、ReLU、逐元素加属于板端 INT8 流程已覆盖的部分（✅）；三个模型共同的待确认项是**注意力（激活 × 激活矩阵乘、Softmax）、LayerNorm / RMSNorm、自回归循环与变长 KV cache**；CosyVoice3 另有 Snake、NSF、RNN F0、iSTFT。
+3. **flow**：更新本身只是标量乘加（✅），代价在 estimator 跑 20 次（§3.1）。
+4. **参数预算**：按 TTS 约 0.7B 核总参数，CosyVoice3 含 DiT 后估算约 0.8–0.9B，可能超预算；Qwen3-TTS-12Hz、MOSS-Nano 需补 codec / tokenizer 参数。
+5. **实时性 / 全双工**：Qwen3-TTS-12Hz 首包 97 ms（报告自测）、按 4 token（320 ms）一包流式输出，最贴"先半双工、再加打断"的路线；CosyVoice3 双向流式但每段要跑 flow；固定分块输出也更适合板端固定尺寸编译。
+6. **token**：统一为"主干 AR 步 / 秒"（决定延迟）与"码本 token / 秒"（决定 codec 解码量）两列。
 
-**待确认（需 mentor / 查 HF / 查权重）**：
-- CosyVoice3-0.5B 与 Qwen3-TTS-12Hz-0.6B 的 LM 确切层数/头数（源码只给部分默认，【待核对 HF config.json】）。
-- MOSS-Nano 实际采样率/帧率；MOSS-Audio-Tokenizer-**Nano** 确切参数量【待核对权重】。
-- 三个模型音频侧（声码器/codec/tokenizer）参数量与每秒算力，未逐一加和（权重未下载）。
-- **目标芯片/NPU 型号与工具链算子清单**——有了它，"NPU 提示"列才能从判断变确定结论（这是 mentor 说"分析算子"的真正落点）。
+**待确认**：
+- 目标芯片 / 板子的 NPU 算子清单（重点：激活 × 激活矩阵乘、Softmax、LayerNorm / RMSNorm、循环 / 变长、FFT），以及敏感层能否用 16 bit。
+- CosyVoice3-0.5B 与 Qwen3-TTS-12Hz-0.6B 的 LM 确切层数 / 头数【待核对 HF config.json】。
+- 三个模型音频侧（DiT、声码器、codec、tokenizer）确切参数量，按 0.7B 预算核总量。
+- MOSS-Nano 实际采样率 / 帧率。
 
-**下一步**：拿到目标 NPU 工具链后，把 §2 的"NPU 提示"列改成"支持/不支持/需替换"；逐层加和参数量；按规划 v2"从大到小"把场景价值与竞品痛点补到选型文档（T2/T4）。
+**下一步**：拿到目标 NPU 算子清单后，把 ❓ 逐项改成"支持 / 不支持 / 需替换"；补齐各模型总参数；在服务器上实测首包延迟与 RTF。
