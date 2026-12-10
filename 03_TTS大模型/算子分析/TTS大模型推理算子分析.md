@@ -4,7 +4,7 @@
 >
 > 内容分三类：**事实**（config / 源码 / 论文，带出处）、**估算**（按配置推算，标“估算”）、**判断**（标“判断”）。更新日期：2026-12-10。
 >
-> 配套文件：Excel 第一页“总表”把模型、推理 workflow、token 消耗、flow 公式和 35 个基础算子放在一张表里；`TTS大模型推理算子分析_总表.pdf` 是它的一页排版版（公式按标准数学记号排版）。Excel 第二页“图”是三个模型的逐层 workflow 图和算子矩阵，后面各页为明细。
+> 配套文件：本文的 PDF 版为 `TTS大模型推理算子分析.pdf`（含图和公式排版，可直接阅读）。Excel 第一页“总表”把模型、推理 workflow、token 消耗、flow 公式和 35 个基础算子放在一张表里；`TTS大模型推理算子分析_总表.pdf` 是它的一页排版版（公式按标准数学记号排版）。Excel 第二页“图”是三个模型的逐层 workflow 图和算子矩阵，后面各页为明细。
 >
 > 来源：层数、维度、帧率取自各模型 Hugging Face 仓库的 config 与模型代码（已存 `03_TTS大模型/资料/模型配置/`），推理流程取自 GitHub 推理源码，参数量取自权重元数据或 model card。
 
@@ -39,7 +39,7 @@
 
 1. **LLM 自回归**（Qwen2，24 层，hidden 896，14 头 / 2 KV 头，FFN 4864）：文本 token + prompt 语音 token → 每步出 1 个语音 token（6561 类，25 Hz），RAS 采样（top-p 0.8、top-k 25），遇停止符结束。
 2. **Flow 编码**：token → Embedding（80）→ 因果卷积 80→1024→80（前瞻 3 帧，LeakyReLU）+ 残差 → 复制 ×2 到 50 Hz，得条件 μ；说话人向量（192）→ L2 归一化 → Linear（80）。
-3. **Flow matching**（见 §3）：Euler 10 步 × CFG 2 路 = DiT 前向 20 次 / 段。DiT：拼接 [x, prompt mel, μ, spk]（320）→ Linear（1024）→ 分组因果卷积位置编码（K=31，16 组，Mish）→ 22 层 DiT 块（adaLN-Zero 调制 + 自注意力 16 头 × 64 + RoPE + GELU FFN 2048）→ Linear（80）。
+3. **Flow matching**（为什么需要它见 §3.0，公式见 §3.1）：Euler 10 步 × CFG 2 路 = DiT 前向 20 次 / 段。DiT：拼接 [x, prompt mel, μ, spk]（320）→ Linear（1024）→ 分组因果卷积位置编码（K=31，16 组，Mish）→ 22 层 DiT 块（adaLN-Zero 调制 + 自注意力 16 头 × 64 + RoPE + GELU FFN 2048）→ Linear（80）。
 4. **因果 HiFT 声码器**：mel → F0 预测（5 × [Conv1d 512 + ELU] → Linear → Abs）→ 复制 ×480 → NSF 正弦源（Cumsum、Sin，9 个谐波，Linear + Tanh）→ STFT（N=16，H=4）→ 主干 Conv1d（512）→ 3 级 [LeakyReLU → 转置卷积 ×8 / ×5 / ×3 → 融合源信号 → 3 个 Snake ResBlock] → Conv1d（18）→ 幅度 Exp、相位 Sin → iSTFT → Clamp ±0.99 → 24 kHz 波形。
 
 ### 1.2 Qwen3-TTS-12Hz-0.6B-Base（talker + MTP + 因果 codec）
@@ -66,7 +66,7 @@
 | Flow 编码器 | **UpsampleConformerEncoder**（6 层相对位置注意力 Conformer） | **PreLookaheadLayer**（因果卷积）+ 复制上采样，**去掉 Conformer** |
 | Flow estimator | Matcha **1D U-Net**（Conv1d / GroupNorm / Mish / ResnetBlock1D + 少量自注意力） | **DiT**（22 层：adaLN-Zero 调制 + 自注意力 + RoPE + GELU FFN；输入端分组卷积 + Mish） |
 | 声码器 | HiFTGenerator | **CausalHiFTGenerator**（Snake / NSF / STFT / iSTFT 不变，但全因果，流式友好） |
-| CFM / token 率 | Euler 10 步 + CFG 0.7，25 Hz | **相同**（§3 的 flow 公式两版通用） |
+| CFM / token 率 | Euler 10 步 + CFG 0.7，25 Hz | **相同**（§3.1 的 flow 公式两版通用） |
 
 判断：**v3 算子更规整**——估计器从带 GroupNorm 的 U-Net 换成以 transformer 为主的 DiT，编码器从 Conformer 简化为因果卷积；但 DiT 22 层 + adaLN 调制的计算量不小，STFT / iSTFT / Snake 声码器两版相同。前代专属算子（GroupNorm、ResnetBlock1D、相对位置 Conformer）只在 v2 出现，正文算子表不再单列。
 
@@ -178,7 +178,49 @@
 
 ---
 
-## 3. Flow 的计算公式（CosyVoice3 的 flow matching；前代 v2 同此）
+## 3. Flow：为什么只有 CosyVoice3 有，以及它的计算公式
+
+### 3.0 为什么三个模型里只有 CosyVoice3 有 flow
+
+**一句话：三个模型都要把“说什么”补成“具体怎么发声”（音色、细节频谱、相位）；CosyVoice3 的语音 token 只带内容，细节交给 flow 连续生成；Qwen3-TTS-12Hz 和 MOSS-TTS-Nano 的 token 本身就是完整的声学编码，细节由帧内小模型逐个码本生成，最后 codec 一次前向就出波形，所以不需要 flow。**
+
+| 模型 | 语音 token 形式 | token / 秒 | 信息量（bit / 秒，估算） | 能否直接还原波形 | 声学细节在哪生成 | 最后一步 |
+|---|---|---|---|---|---|---|
+| CosyVoice3 | 单码本语义 token，6561 类 | 25 | ≈317 | 不能：只含内容与大致韵律 | flow matching（连续生成 mel）+ 声码器 | 声码器（mel → 波形） |
+| Qwen3-TTS-12Hz | 16 码本 RVQ 声学 token，每码本 2048 类 | 200 | ≈2200 | 能：codec 编码本身可重建波形 | MTP 帧内逐个码本自回归 | codec 解码器一次前向 |
+| MOSS-TTS-Nano | 16 码本 RLFQ 声学 token，每码本 1024 类 | 200 | ≈2000 | 能：codec 编码本身可重建波形 | 局部 transformer 帧内逐个码本自回归 | tokenizer 解码器一次前向 |
+
+- **CosyVoice3（事实 + 估算）**：LLM 输出的是单码本语义 token（25 个 / 秒，6561 类），由按语音识别等多任务监督训练的 tokenizer 得到（CosyVoice 2 / 3 报告），主要编码内容和大致韵律，信息量约 317 bit / 秒，不足以重建波形。因此在 LLM 后面接一个以 token、说话人向量、参考 mel 为条件的生成模型，从噪声生成完整 mel（80 维，50 帧 / 秒），这就是 flow matching（§3.1 公式），再由 HiFT 声码器把 mel 转成波形。
+- **Qwen3-TTS-12Hz、MOSS-TTS-Nano（事实 + 估算）**：LLM 输出的是 codec 的多码本离散编码（每帧 16 个码本，12.5 帧 / 秒），信息量约 2200 / 2000 bit / 秒（是 CosyVoice3 的约 7 倍；MOSS tokenizer 的 model card 也写 16 码本对应 2000 bps），codec 本身就能用它重建波形。声学细节在“生成这 16 个码本”时就已经决定：Qwen3 的 MTP 每帧自回归 15 步，MOSS 的局部 transformer 每帧 17 次。最后一步只是 codec 解码器做一次确定性前向，没有迭代求解。
+
+**代价没有消失，只是换了地方**——每生成 1 秒音频的计算量（估算）：
+
+| 模型 | 模块 | GFLOPs / 秒音频 | 占比 |
+|---|---|---|---|
+| CosyVoice3 | LLM 自回归（25 步） | 18.2 | 3% |
+| — | Flow 编码 | 0.03 | 0% |
+| — | Flow matching：DiT × 20 次 | 654.9 | 93% |
+| — | HiFT 声码器 | 30.4 | 4% |
+| | **合计** | **704** | |
+| Qwen3-TTS-12Hz | Talker 自回归（12.5 步） | 11.1 | 11% |
+| — | MTP 码本预测（187.5 步） | 30.3 | 29% |
+| — | Codec 解码 | 61.9 | 60% |
+| | **合计** | **103** | |
+| MOSS-TTS-Nano | 全局 transformer（12.5 步） | 2.1 | 6% |
+| — | 局部 transformer（212.5 次） | 27.7 | 82% |
+| — | 音频 tokenizer 解码 | 4.1 | 12% |
+| | **合计** | **34** | |
+
+估算口径：每个权重在每个时间位置算 1 次乘加（2 FLOPs），卷积按输出帧率计、转置卷积按输入帧率计；不含注意力随序列长度增长的部分、归一化与激活；CosyVoice3 的 DiT 每次前向还要带上参考音的 prompt mel（例如 3 秒参考音每次多算 150 帧），表中未计；MOSS 局部 transformer 按其源码不用 KV cache（每帧第 n 次前向重算 n 个位置），若加 KV cache 可降到约 1/9。脚本：`_build/tts_compute_estimate.py`。
+
+**由此得到的结论（判断）**：
+1. CosyVoice3 每秒约 704 GFLOPs，其中 flow 的 DiT 约 655 GFLOPs、占 93%，LLM 只有约 18 GFLOPs；总量约为 Qwen3-TTS-12Hz 的 7 倍。**flow 是 CosyVoice3 端侧成本的绝对大头。**
+2. 去掉 flow 不等于没有代价：Qwen3-TTS-12Hz 的 codec 解码约 62 GFLOPs、MTP 约 30 GFLOPs，都比 talker 本身大；MOSS-TTS-Nano 总共约 34 GFLOPs，其中局部 transformer 约 28 GFLOPs。
+3. 两种开销的形态不同：flow 是 20 次“整段并行”的大前向（一次处理整段 mel 帧，可批量并行计算）；帧内码本自回归是每秒约 200 次“一次一个位置”的小步串行，更受访存与调度延迟限制。端侧选型时两者要分别评估。
+4. flow 的成本有成熟的压缩办法：去掉 CFG（20 → 10 次）、少步蒸馏（10 步 → 2–4 步）、缩小 DiT；这些都不改变 §2 的算子种类，只改变执行次数。
+5. “有没有 flow”是设计选择，不是 TTS 的必然：F5-TTS、ZipVoice 是不带 LLM 的纯 flow 方案；Seed-TTS 是 LLM 后接扩散模型；本文三个模型里只有 CosyVoice3 选了 flow。
+
+### 3.1 Flow 的计算公式（CosyVoice3 的 flow matching；前代 v2 同此）
 
 CosyVoice3 用 **条件流匹配（OT-CFM）+ CFG**，推理是解一条 ODE。前代 CosyVoice2 用同一套 CFM，只是 estimator 网络不同（v2 = U-Net，v3 = DiT），公式通用。Qwen3-TTS-12Hz、MOSS-TTS-Nano **没有 flow / diffusion**。源：`cosyvoice/flow/flow_matching.py`。
 
@@ -206,7 +248,7 @@ $$\mathbf{x}_{t_{k+1}}=\mathbf{x}_{t_k}+(t_{k+1}-t_k)\,\mathbf{v}_k,\qquad k=0,\
 
 **每段 mel 的 estimator 前向次数** $=N\times 2=20$ 次（v3 跑 22 层 DiT）。这 20 次是 CosyVoice 端侧算力 / 延迟的主要来源，也是它和一次前向出波形的 Qwen3-TTS-12Hz、MOSS-TTS-Nano 最大的区别。
 
-### 3.1 flow 需要哪些基础算子
+### 3.2 flow 需要哪些基础算子
 
 | 部分 | 算子 | 每段 mel 执行次数 |
 |---|---|---|
@@ -244,7 +286,7 @@ $$\mathbf{x}_{t_{k+1}}=\mathbf{x}_{t_k}+(t_{k+1}-t_k)\,\mathbf{v}_k,\qquad k=0,\
 **小结（判断）**：
 1. **算子种类**：MOSS-TTS-Nano（18 个：纯 transformer，无卷积上采样、无 Snake / STFT）< Qwen3-TTS-12Hz（26 个：无 flow、无 STFT；MTP 帧内 15 步 + SnakeBeta codec）< CosyVoice3（35 个：flow 20 次 DiT + Snake / NSF / STFT / iSTFT 声码器）。
 2. **共有部分**：三个模型都是“transformer 自回归 + 音频解码”，transformer 那套算子三家都有；差别集中在音频侧。
-3. **flow**：迭代本身只是常量乘加，算力在 estimator 跑 20 次（§3.1）。
+3. **flow**：只有 CosyVoice3 有，因为它的语音 token 只带内容、要靠 flow 生成声学细节（§3.0）；迭代本身只是常量乘加，算力在 estimator 跑 20 次（§3.2），约占 CosyVoice3 每秒计算量的 93%（估算）。
 4. **参数**：CosyVoice3 ≈0.86B（估算）、MOSS-TTS-Nano ≈0.14B，均 < 1B；Qwen3-TTS-12Hz 主模型 0.91B（权重元数据）+ codec 解码器约 0.11B ≈1.03B，略超 1B（其中 0.31B 为文本嵌入表）。
 5. **实时性 / 全双工**：Qwen3-TTS-12Hz 首包 97 ms（报告自测）、按 4 帧（320 ms）一包流式输出，最贴“先半双工、再加打断”的路线；CosyVoice3 双向流式但每段要跑 flow；MOSS-TTS-Nano 最小、音频侧最简单。
 

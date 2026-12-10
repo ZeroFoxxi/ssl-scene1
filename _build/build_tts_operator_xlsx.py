@@ -14,6 +14,8 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
 sys.path.insert(0, os.path.dirname(__file__))
 from tts_operator_data import OPS, USE, FLOW, NOTATION, PARAMS, SHORT_NAMES  # noqa: E402
+import tts_compute_estimate as CE  # noqa: E402
+COMP = CE.rows()
 
 OUT_XLSX = "03_TTS大模型/算子分析/TTS大模型推理算子分析.xlsx"
 OUT_MD = "_build/_out_tts_tables.md"
@@ -202,10 +204,14 @@ INFO = [
     ("", "② 帧内 / 中间模块", "", ["Flow 编码 1 次", "MTP 187.5 步", "局部层 212.5 次"]),
     ("", "③ 声学解码", "", ["DiT 20 次 / 段", "Codec 解码 1 次", "Tokenizer 解码 1 次"]),
     ("", "④ 声码器", "", ["HiFT 1 次", "—", "—"]),
+    ("", "声学细节在哪生成", "", ["flow（连续生成 mel）", "MTP 帧内逐个码本", "局部层帧内逐个码本"]),
     ("token", "主干步 / 秒", "决定首包延迟", ["25", "12.5", "12.5"]),
     ("", "每帧码本数", "", ["1", "16", "16"]),
     ("", "码本 token / 秒", "帧率 × 每帧码本数", ["25", "200", "200"]),
     ("", "每帧音频", "", ["40 ms", "80 ms", "80 ms"]),
+    ("", "token 信息量", "bit / 秒（估算）", [f"≈{t[3]:.0f}" for t in CE.TOKENS]),
+    ("计算量", "每 1 秒音频", "GFLOPs（估算，只计矩阵乘与卷积）",
+     [f"≈{tot:.0f}（{max(parts, key=lambda x: x[1])[0].split('（')[0]} 占 {100 * max(v for _, v in parts) / tot:.0f}%）" for _, parts, tot in COMP]),
 ]
 TOTAL_TITLE = "TTS 大模型推理算子总表（3 个模型，只列推理）"
 TOTAL_FOOT = ("注：只列推理主链路；参考音（声音克隆）侧算子见“参考音与前端”。层数、维度取自各模型 Hugging Face config；"
@@ -267,13 +273,13 @@ ws.cell(1, 1, TOTAL_TITLE).font = Font(name="Microsoft YaHei", size=14, bold=Tru
 ws.row_dimensions[1].height = 26
 r = 2
 
-sec("一、模型、推理流程与 token 消耗")
+sec("一、模型、推理流程、token 消耗与计算量")
 head(["", "项目", "说明"] + SHORT_NAMES)
 for a, b, c, vals in INFO:
     put(r, [a, b, c] + vals, fonts=[FSB, FS, FS, FSB, FSB, FSB])
     r += 1
 
-sec("二、flow 计算公式（只有 CosyVoice3 有 flow：OT-CFM + CFG）")
+sec("二、flow 计算公式（只有 CosyVoice3 有：其语音 token 只含内容，要靠 flow 生成 mel；另两个模型的 token 是完整 codec 编码）")
 head(["", "项目", "公式", "取值", "", ""])
 ws.merge_cells(start_row=r - 1, start_column=4, end_row=r - 1, end_column=6)
 ws.cell(r - 1, 4).alignment = LEFT
@@ -303,6 +309,39 @@ ws.page_setup.orientation = "portrait"
 ws.sheet_properties.pageSetUpPr.fitToPage = True
 ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 1
 
+
+def autofit_rows(wb):
+    """给没设行高、含换行文字的行写入估算行高（Excel / WPS 打开时不一定自动撑高）。"""
+    import math
+    import unicodedata
+    from openpyxl.utils import get_column_letter
+
+    def disp(s):
+        return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in s)
+
+    for ws in wb:
+        span = {}
+        for m in ws.merged_cells.ranges:
+            span[(m.min_row, m.min_col)] = sum(
+                ws.column_dimensions[get_column_letter(c)].width or 8.43
+                for c in range(m.min_col, m.max_col + 1))
+        need = {}
+        for row in ws.iter_rows():
+            for c in row:
+                if not isinstance(c.value, str) or not c.alignment.wrap_text:
+                    continue
+                width = span.get((c.row, c.column),
+                                 ws.column_dimensions[get_column_letter(c.column)].width or 8.43)
+                sz = c.font.sz or 11
+                cap = max(1.0, width * 11 / sz * 0.92)
+                lines = sum(max(1, math.ceil(disp(t) / cap)) for t in c.value.split("\n"))
+                need[c.row] = max(need.get(c.row, 15), lines * sz * 1.4 + 4)
+        for r, h in need.items():
+            if ws.row_dimensions[r].height is None:
+                ws.row_dimensions[r].height = round(h, 1)
+
+
+autofit_rows(wb)
 wb.save(OUT_XLSX)
 with open(OUT_MD, "w", encoding="utf-8") as f:
     for name, t in md_parts:

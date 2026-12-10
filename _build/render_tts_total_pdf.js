@@ -18,11 +18,11 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let h = '';
 h += `<h1>${esc(D.title)}</h1>`;
 // 一、模型与 token
-h += `<div class="sec">一、模型、推理流程与 token 消耗</div><table><tr class="sub"><th style="width:9%"></th><th style="width:15%">项目</th><th style="width:22%">说明</th>${D.models.map(m => `<th>${esc(m)}</th>`).join('')}</tr>`;
+h += `<div class="sec">一、模型、推理流程、token 消耗与计算量</div><table><tr class="sub"><th style="width:9%"></th><th style="width:15%">项目</th><th style="width:22%">说明</th>${D.models.map(m => `<th>${esc(m)}</th>`).join('')}</tr>`;
 for (const [a, b, c, vals] of D.info) h += `<tr><td class="cat">${esc(a)}</td><td>${esc(b)}</td><td class="mute">${esc(c)}</td>${vals.map(v => `<td class="c b">${esc(v)}</td>`).join('')}</tr>`;
 h += `</table>`;
 // 二、flow
-h += `<div class="sec">二、flow 计算公式（只有 CosyVoice3 有 flow：OT-CFM + CFG）</div><table><tr class="sub"><th style="width:15%">项目</th><th style="width:52%">公式</th><th>取值 / 说明</th></tr>`;
+h += `<div class="sec">二、flow 计算公式（只有 CosyVoice3 有：其语音 token 只含内容，要靠 flow 生成 mel；另两个模型的 token 是完整 codec 编码，由帧内小模型逐码本生成）</div><table><tr class="sub"><th style="width:15%">项目</th><th style="width:52%">公式</th><th>取值 / 说明</th></tr>`;
 for (const [a, l, d] of D.flow) h += `<tr><td>${esc(a)}</td><td class="m">${tex(l)}</td><td>${esc(d)}</td></tr>`;
 h += `<tr><td class="b">结论</td><td colspan="2" class="b">flow 迭代本身只是常量乘加；算力在 estimator（DiT 22 层）的 20 次前向</td></tr></table>`;
 // 三、算子
@@ -62,10 +62,17 @@ tr.top td { border-top: 1px solid #8a9bb0; }
   const page = await browser.newPage();
   await page.goto('file://' + path.resolve(OUT + '.html'));
   await page.evaluate(() => document.fonts.ready);
-  // 缩放到一页 A4（可用高度 ≈ 297-18 mm）
-  const px = await page.evaluate(() => document.body.scrollHeight);
-  const avail = (297 - 18) / 25.4 * 96;
-  const scale = Math.min(1, avail / px * 0.985);
+  // 缩放到一页 A4：按缩放后的版心宽度重新排版、量高度，迭代到收敛
+  const pw = (210 - 18) / 25.4 * 96, avail = (297 - 18) / 25.4 * 96;
+  let scale = 1;
+  for (let i = 0; i < 8; i++) {
+    await page.setViewportSize({ width: Math.round(pw / scale), height: 1000 });
+    const px = await page.evaluate(() => document.body.scrollHeight);
+    const next = Math.min(1, avail / px);
+    if (Math.abs(next - scale) < 0.002) { scale = next; break; }
+    scale = next;
+  }
+  scale *= 0.97;
   await page.pdf({ path: OUT + '.pdf', format: 'A4', printBackground: true, scale, margin: { top: '9mm', bottom: '9mm', left: '9mm', right: '9mm' } });
   await browser.close();
   fs.unlinkSync(OUT + '.html');
