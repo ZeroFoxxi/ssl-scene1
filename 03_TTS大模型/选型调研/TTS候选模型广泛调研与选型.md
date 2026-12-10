@@ -26,18 +26,20 @@
 
 mentor 要的是**算子分析**（见 `算子分析/`）。不同 TTS 的算子差异，几乎完全由**架构类别**决定，而不是由名字决定。所以深挖对象应当覆盖主流架构类别，这样一张"算子大表"才能代表整个设计空间，而不是把三个长得差不多的模型重复算三遍。
 
+团队（yuxin《语音大模型调研》）的分类口径是**连续型**（声学模型 → Mel → 声码器，并行）与**离散型**（Codec LLM 出离散 token，自回归）。下面四类是在这个二分下再细分：C 类 = 连续型；B、D 类 = 离散型；A 类 = 离散 token + 连续 flow 的混合（yuxin 归离散型）。
+
 当前 < 1B 中文 TTS 可归为四类【判断】：
 
 | 类别 | 代表 | 核心算子特征 | 端侧含义 |
 |---|---|---|---|
-| A. LLM + 流匹配 + 声码器 | CosyVoice2/3、F5-TTS(无LLM变体) | Transformer + DiT/U-Net + iSTFT 声码器；算子种类最多 | 质量高，但算子杂（flow ODE、Snake、iSTFT），NPU 落地工作量大 |
+| A. LLM + 流匹配 + 声码器 | CosyVoice2/3 | Transformer + DiT/U-Net + iSTFT 声码器；算子种类最多 | 质量高，但算子杂（flow ODE、Snake、iSTFT），NPU 落地工作量大 |
 | B. LLM + 多码本编解码器(codec) | Qwen3-TTS、FireRedTTS2 | Transformer 为主 + 轻量因果解码器，无 flow | 首包延迟最低、最适合全双工；算子相对规整 |
-| C. 纯 NAR 流匹配(无 LLM) | ZipVoice、Matcha | 只有 encoder + flow 估计器，无自回归大模型 | 体积最小、最省算力、算子最少 → 端侧最友好 |
+| C. 纯 NAR 流匹配(无 LLM) | ZipVoice、F5-TTS、X-Voice、LeanTTS、Matcha | 只有 encoder + flow 估计器，无自回归大模型 | 体积最小、最省算力、算子最少 → 端侧最友好 |
 | D. 纯自回归 token(codec LM) | MOSS-TTS-Nano、Spark-TTS | 一个 GPT + codec 解码器，端到端 | 结构最简、最好理解，是算子分析的"最简基线" |
 
 ---
 
-## 2. 候选清单（广度：16 个，含排除项；12-10 补 LeanTTS、sanoTTS 两个小模型参照）
+## 2. 候选清单（广度：17 个，含排除项；12-10 据 yuxin 资料补 LeanTTS、sanoTTS、X-Voice）
 
 全部为【事实】（架构/参数/许可证来自论文或官方模型卡），含来源。参数口径见 `算子分析/` §0：通常只算主干 LM，声学侧另计。
 
@@ -50,7 +52,8 @@ mentor 要的是**算子分析**（见 `算子分析/`）。不同 TTS 的算子
 | sanoTTS | 开源项目 arXiv 2608.21378 | **1.55M** | VITS 蒸馏 | 中文音色未正式导出 | ✗ 单音色 | 一次前向 | GPLv3 | 极小模型参照（yuxin 已调研） |
 | **MOSS-TTS-Nano** | 复旦/OpenMOSS | <1B | D | 支持 | ✓ | 流式 | 开源 | ✓ 简化基线 |
 | CosyVoice2 | 阿里通义 | 0.5B | A | 强 | ✓ | 双向流式 150ms | Apache-2.0 | 前代对照 |
-| F5-TTS | 上海交大等 | 336M | A(无LLM) | 支持 | ✓ | NAR | 数据CC-BY-NC | 备选(许可注意) |
+| F5-TTS | 上海交大等 | 336M | C（DiT 流匹配） | 支持 | ✓ | NAR | 数据CC-BY-NC | 备选(许可注意) |
+| X-Voice | 论文 arXiv 2605.05611 | 0.4B | C（F5-TTS 扩展，IPA 统一音素） | 30 语种含中文 | ✓ 无需参考文本 | NAR | 【待确认】 | 备选（yuxin 表中列出） |
 | Spark-TTS | HKUST等 | 0.5B | D | zh+en | ✓ | — | **CC-BY-NC-SA** 非商用 | ✗ 许可证 |
 | IndexTTS2 | B站 | 【待确认】 | D(AR) | 支持 | ✓ 情感/时长可控 | 【待确认】 | 开源 | 备选 |
 | FireRedTTS-2 | 小红书 | 【待确认】 | B | 支持 | ✓ | 12.5Hz流式/对话 | 开源 | 备选(全双工对话值得看) |
