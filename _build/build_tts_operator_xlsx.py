@@ -257,9 +257,7 @@ KEY = [
     f"每秒计算量约 {COMP[0][2]:.0f} / {COMP[1][2]:.0f} / {COMP[2][2]:.0f} GFLOPs（估算）。",
 ]
 TODO = [
-    "Qwen3-TTS-12Hz 推理总参数约 1.03B（其中 0.31B 为文本嵌入表，只查表），是否算在“< 1B”内。",
-    "目标芯片的算子清单：拿到后逐项对照第三部分，标出支持 / 不支持 / 需替换。",
-    "声音克隆是否要在端侧实时做：若要，参考音处理（STFT / mel 提取与编码器，见“参考音与前端”页）也要上板。",
+    ("参数口径", "Qwen3-TTS-12Hz 推理总参数约 1.03B（主模型 0.91B + codec 解码器约 0.11B；其中 0.31B 为文本嵌入表，只查表），是否算在“< 1B”内。"),
 ]
 FLOW_T = [f for f in FLOW if f[0] not in FLOW_TRAIN_ONLY]
 TOTAL_TITLE = "TTS 大模型推理算子总表（3 个模型，只列推理）"
@@ -364,8 +362,8 @@ for o in OPS:
     r += 1
 
 sec("待确认")
-for i, t in enumerate(TODO):
-    wide(f"{i + 1}", t, TODOF)
+for lab, t in TODO:
+    wide(lab, t, TODOF)
 r += 1
 ws.cell(r, 1, TOTAL_FOOT).font = FN
 ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)

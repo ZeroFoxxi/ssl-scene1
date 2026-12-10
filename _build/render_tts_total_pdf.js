@@ -25,7 +25,7 @@ p1 += `</table>`;
 p1 += `<div class="sec">二、flow 计算公式（只有 CosyVoice3 有：其语音 token 只含内容，要靠 flow 生成 mel；另两个模型的 token 是完整 codec 编码，由帧内小模型逐码本生成）</div><table><tr class="sub"><th style="width:15%">项目</th><th style="width:52%">公式</th><th>取值 / 说明</th></tr>`;
 for (const [a, l, d] of D.flow) p1 += `<tr><td>${esc(a)}</td><td class="m">${tex(l)}</td><td>${esc(d)}</td></tr>`;
 p1 += `<tr><td class="b">结论</td><td colspan="2" class="b">flow 迭代本身只是常量乘加；算力在 estimator（DiT 22 层）的 20 次前向</td></tr></table>`;
-p1 += `<div class="sec">待确认</div><table class="todo">${D.todo.map((t, i) => `<tr><td class="lab">${i + 1}</td><td>${esc(t)}</td></tr>`).join('')}</table>`;
+p1 += `<div class="sec">待确认</div><table class="todo">${D.todo.map(([lab, t]) => `<tr><td class="lab">${esc(lab)}</td><td>${esc(t)}</td></tr>`).join('')}</table>`;
 p1 += `<div class="foot">${esc(D.foot)}</div>`;
 // 第 2 页：35 个基础算子 + 记号
 let p2 = `<h1>${esc(D.title)}（续）</h1>`;
