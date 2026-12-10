@@ -1,16 +1,23 @@
-"""画 TTS 算子分析的两张图（数据直接读算子 Excel，与表一致），并把图放进 Excel 第一页“一页图”。
+"""画 TTS 算子分析的图（数据取自 tts_operator_data.py，与表同源），并把图放进 Excel 的“图”页。
 
 运行（先跑 build_tts_operator_xlsx.py）：python _build/plot_tts_operator_figs.py
-输出：03_TTS大模型/算子分析/图/推理流程.png
+输出：03_TTS大模型/算子分析/图/推理workflow_CosyVoice3.png 等 3 张逐层 workflow 图
       03_TTS大模型/算子分析/图/算子矩阵.png
+逐层图画法参照 mentor 11-25 给的框图示例：绿色底框 = 模块，灰色小框 = 一层算子，
+黄色小标签 = 该层输出维度，橙色底框 = 重复结构（标层数），输入在下、输出在上。
 """
 import os
+import sys
+import textwrap
 import openpyxl
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.patches import Rectangle, FancyBboxPatch
+from matplotlib.patches import Rectangle
+
+sys.path.insert(0, os.path.dirname(__file__))
+from tts_operator_data import OPS, USE, SHORT_NAMES, WORKFLOW  # noqa: E402
 
 XLSX = "03_TTS大模型/算子分析/TTS大模型推理算子分析.xlsx"
 OUT = "03_TTS大模型/算子分析/图"
@@ -23,154 +30,163 @@ for name in ["Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "SimHei
 plt.rcParams["axes.unicode_minus"] = False
 
 INK, INK2, GRID, EMPTY = "#1f1f1f", "#6b6b6b", "#d9d9d9", "#f4f4f4"
-USED = "#134074"  # 与表头同色
-MODELS = ["CosyVoice3", "Qwen3-TTS-12Hz", "MOSS-Nano"]
+USED = "#134074"
+GREEN, GREEN_EDGE = "#8BC34A", "#5d8a2f"
+OP_FACE, OP_EDGE = "#D9DEE4", "#5f6b78"
+ORANGE, ORANGE_EDGE = "#E89B3C", "#b06a17"
+YELLOW = "#FFEB3B"
 
-ws = openpyxl.load_workbook(XLSX)["算子大表(推理)"]
-ops, cat = [], ""
-for r in ws.iter_rows(min_row=2, values_only=True):
-    if not r[1]:
-        break
-    cat = r[0] or cat
-    use = []
-    for v in r[3:6]:
-        v = (v or "").strip()
-        use.append("" if v in ("", "—") else ("pending" if "【待核" in v else "used"))
-    ops.append(dict(cat=cat, name=r[1], use=use))
-NAMES = {o["name"] for o in ops}
+# ---------------------------------------------------------------- 逐层 workflow 图
+OPW, DIMW, ROWH, GAPH = 3.3, 1.3, 0.40, 0.17   # 算子框宽、维度标签宽、单行高、层间距
+WRAP = 21                                         # 算子框内每行字数
+
+
+def lines_of(text):
+    if "$" in text:
+        return text.split("\n")
+    out = []
+    for part in text.split("\n"):
+        out += textwrap.wrap(part, WRAP, break_long_words=True) or [""]
+    return out
+
+
+def item_height(it):
+    if it[0] == "rep":
+        return 0.42 + sum(item_height(x) + GAPH for x in it[2]) - GAPH + 0.18
+    n = len(lines_of(it[1]))
+    return ROWH + (n - 1) * 0.22 + (0.08 if it[0] == "io" else 0)
+
+
+def draw_items(ax, items, x0, y, prev_top=None):
+    """自下而上画一列层；返回最后一层顶边 y。x0 为算子框左边。"""
+    for it in items:
+        h = item_height(it)
+        if prev_top is not None:
+            ax.annotate("", xy=(x0 + OPW / 2, y), xytext=(x0 + OPW / 2, prev_top),
+                        arrowprops=dict(arrowstyle="-|>", color="#333333", lw=0.8, shrinkA=0, shrinkB=0))
+        if it[0] == "rep":
+            ax.add_patch(Rectangle((x0 - 0.14, y), OPW + 0.22, h, facecolor=ORANGE, edgecolor=ORANGE_EDGE, lw=0.9))
+            ax.text(x0 - 0.06, y + h - 0.2, it[1], ha="left", va="center", fontsize=7.6, fontweight="bold", color="white")
+            draw_items(ax, it[2], x0, y + 0.18)
+        elif it[0] == "io":
+            ax.add_patch(Rectangle((x0 + 0.15, y), OPW - 0.3, h, facecolor=YELLOW, edgecolor="#b8a500", lw=0.8))
+            ax.text(x0 + OPW / 2, y + h / 2, "\n".join(lines_of(it[1])), ha="center", va="center",
+                    fontsize=7.4, fontweight="bold", color=INK, linespacing=1.15)
+        else:
+            ax.add_patch(Rectangle((x0, y), OPW, h, facecolor=OP_FACE, edgecolor=OP_EDGE, lw=0.7))
+            ax.text(x0 + OPW / 2, y + h / 2, "\n".join(lines_of(it[1])), ha="center", va="center",
+                    fontsize=7.1, color=INK, linespacing=1.15)
+            if it[2]:
+                ax.add_patch(Rectangle((x0 + OPW + 0.16, y + 0.06), DIMW, h - 0.12, facecolor=YELLOW, edgecolor="none"))
+                ax.text(x0 + OPW + 0.16 + DIMW / 2, y + h / 2, it[2], ha="center", va="center", fontsize=6.6 if len(it[2]) <= 9 else 5.4, color=INK)
+        prev_top = y + h
+        y = y + h + GAPH
+    return prev_top
+
+
+def draw_workflow(key, spec, path):
+    mods = spec["modules"]
+    colw = OPW + DIMW + 1.25
+    heights = [sum(item_height(it) + GAPH for it in items) - GAPH for _, items in mods]
+    H = max(heights) + 1.7
+    W = colw * len(mods) + 0.3
+    fig, ax = plt.subplots(figsize=(W * 0.62, H * 0.62))
+    ax.set_xlim(0, W)
+    ax.set_ylim(-0.25, H + 0.2)
+    ax.axis("off")
+    bases = []
+    for k, (title, items) in enumerate(mods):
+        x0 = 0.35 + k * colw + 0.25
+        gx, gy, gw, gh = x0 - 0.3, 0.0, OPW + DIMW + 0.6, heights[k] + 0.95
+        ax.add_patch(Rectangle((gx, gy), gw, gh, facecolor=GREEN, edgecolor=GREEN_EDGE, lw=1.0))
+        ax.text(gx + gw / 2, gy + gh - 0.38, title, ha="center", va="center", fontsize=8.6, fontweight="bold",
+                color=INK, linespacing=1.2)
+        draw_items(ax, items, x0, 0.18)
+        bases.append((x0, gx, gw, gh))
+    # 模块之间的连线：前一模块最上面的输出框右侧 → 模块间空隙下行 → 后一模块最下面的输入框左侧
+    for k in range(len(mods) - 1):
+        x0, gx, gw, gh = bases[k]
+        nx0 = bases[k + 1][0]
+        last = mods[k][1][-1]
+        y_out = 0.18 + heights[k] - item_height(last) / 2
+        y_in = 0.18 + item_height(mods[k + 1][1][0]) / 2
+        xg = gx + gw + 0.28
+        ax.plot([x0 + OPW - 0.15, xg, xg], [y_out, y_out, y_in], color="#333333", lw=0.9)
+        ax.annotate("", xy=(nx0 + 0.15, y_in), xytext=(xg, y_in),
+                    arrowprops=dict(arrowstyle="-|>", color="#333333", lw=0.9, shrinkA=0, shrinkB=0))
+    ax.text(0.1, H + 0.05, spec["title"], ha="left", va="top", fontsize=10.5, fontweight="bold", color=INK)
+    ax.text(0.1, H - 0.4, "绿框 = 模块；灰框 = 一层算子；黄标签 = 该层输出维度（通道数 / 特征维）；橙框 = 重复结构（标层数或级数）；自下而上执行。"
+            "维度取自模型 config 与推理源码，只画推理。", ha="left", va="top", fontsize=7, color=INK2)
+    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+FIG_FILES = {}
+for key, spec in WORKFLOW.items():
+    short = key.split("-")[0] if key.startswith("CosyVoice") else ("Qwen3-TTS" if key.startswith("Qwen3") else "MOSS-TTS-Nano")
+    p = f"{OUT}/推理workflow_{short}.png"
+    draw_workflow(key, spec, p)
+    FIG_FILES[key] = p
 
 # ---------------------------------------------------------------- 图：算子矩阵
-n = len(ops)
+n = len(OPS)
 cw, rh = 1.55, 0.42
 fig, ax = plt.subplots(figsize=(9.6, 1.9 + n * rh * 0.62))
 ax.set_xlim(-6.2, 3 * cw + 0.15)
 ax.set_ylim(n * rh + 2.3, -0.2)
 ax.axis("off")
-ax.text(-6.1, -0.05, "TTS 三模型推理用到的基础算子", ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK)
-for j, m in enumerate(MODELS):
-    used = sum(1 for o in ops if o["use"][j] == "used")
-    pend = sum(1 for o in ops if o["use"][j] == "pending")
+ax.text(-6.1, -0.05, f"TTS 三模型推理用到的基础算子（共 {n} 个）", ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK)
+for j, m in enumerate(SHORT_NAMES):
     ax.text(j * cw + cw / 2, 0.75, m, ha="center", va="bottom", fontsize=10, fontweight="bold", color=INK)
-    ax.text(j * cw + cw / 2, 0.82, f"用到 {used} 个" + (f"（另 {pend} 个待核）" if pend else ""),
-            ha="center", va="top", fontsize=7.8, color=INK2)
-top = 1.45
-prev = None
-for i, o in enumerate(ops):
+    ax.text(j * cw + cw / 2, 0.82, f"用到 {USE[j]} 个", ha="center", va="top", fontsize=7.8, color=INK2)
+top, prev, cat = 1.45, None, ""
+for i, o in enumerate(OPS):
+    cat = o[0] or cat
     y = top + i * rh
-    if o["cat"] != prev:
+    if cat != prev:
         if prev is not None:
             ax.plot([-6.1, 3 * cw + 0.1], [y - 0.02, y - 0.02], color=GRID, lw=0.8)
-        ax.text(-6.1, y + rh / 2, o["cat"], ha="left", va="center", fontsize=8.5, fontweight="bold", color=INK)
-        prev = o["cat"]
-    ax.text(-0.12, y + rh / 2, o["name"].replace("Q·Kᵀ", "Q·K转置"), ha="right", va="center", fontsize=8, color=INK)
+        ax.text(-6.1, y + rh / 2, cat, ha="left", va="center", fontsize=8.5, fontweight="bold", color=INK)
+        prev = cat
+    ax.text(-0.12, y + rh / 2, o[1], ha="right", va="center", fontsize=8, color=INK)
     for j in range(3):
-        u, x = o["use"][j], j * cw
-        if u == "used":
+        x = j * cw
+        if o[4 + j]:
             ax.add_patch(Rectangle((x + 0.04, y + 0.03), cw - 0.08, rh - 0.06, facecolor=USED, edgecolor="white", lw=1.5))
             ax.text(x + cw / 2, y + rh / 2, "√", ha="center", va="center", fontsize=9, fontweight="bold", color="white")
-        elif u == "pending":
-            ax.add_patch(Rectangle((x + 0.04, y + 0.03), cw - 0.08, rh - 0.06, facecolor="white", edgecolor="#9a9a9a", lw=0.8, hatch="////"))
-            ax.text(x + cw / 2, y + rh / 2, "待核", ha="center", va="center", fontsize=7, color=INK2,
-                    bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
         else:
             ax.add_patch(Rectangle((x + 0.04, y + 0.03), cw - 0.08, rh - 0.06, facecolor=EMPTY, edgecolor="none"))
 ly = n * rh + top + 0.12
-items = [(USED, "√", "white", "用到", None), (EMPTY, "", INK, "不用", None), ("white", "", INK2, "待核对权重代码", "////")]
 lx = -6.1
-for col, sym, tc, lab, hatch in items:
-    ax.add_patch(Rectangle((lx, ly), 0.32, 0.26, facecolor=col, edgecolor="#9a9a9a" if hatch else "none", lw=0.8, hatch=hatch))
+for col, sym, tc, lab in [(USED, "√", "white", "用到"), (EMPTY, "", INK, "不用")]:
+    ax.add_patch(Rectangle((lx, ly), 0.32, 0.26, facecolor=col, edgecolor="none"))
     if sym:
         ax.text(lx + 0.16, ly + 0.13, sym, ha="center", va="center", fontsize=7.5, fontweight="bold", color=tc)
     ax.text(lx + 0.42, ly + 0.13, lab, ha="left", va="center", fontsize=7.8, color=INK)
     lx += 1.6
-ax.text(-6.1, ly + 0.42, "只列推理；各算子在每个模型里用在哪个模块、计算公式见 Excel“算子大表(推理)”。来源：各模型 GitHub 源码与技术报告。",
+ax.text(-6.1, ly + 0.42, "只列推理主链路（每句都跑）；各算子用在哪个模块与计算公式见“算子大表”。来源：各模型 Hugging Face config 与推理源码。",
         ha="left", va="top", fontsize=7, color=INK2)
 fig.savefig(f"{OUT}/算子矩阵.png", dpi=200, bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
-# ---------------------------------------------------------------- 图：推理流程
-TF = ["Linear / MatMul(激活×权重)", "MatMul(激活×激活:Q·Kᵀ、P·V)", "Softmax(exp+求和+除法)", "Add(残差、偏置、码本求和)",
-      "Mul(激活×激活:门控、调制、旋转)", "Sin / Cos", "Reshape / Transpose"]
-AR = ["Embedding查表(gather)", "KV cache读写", "采样(Top-k/Top-p、随机抽样、重复惩罚)", "循环控制(自回归/固定步迭代)"]
-# (模块, 每秒执行, 关键算子, 该模块用到的基础算子)
-blocks = {
-    "CosyVoice3": [
-        ("LLM 自回归", "25 步/秒", "注意力 · RMSNorm · SwiGLU\nRoPE · KV cache · 采样",
-         TF + AR + ["RMSNorm", "SiLU(x·sigmoid(x))", "Repeat(复制上采样、GQA)", "Argmax / 比较(停止符)"]),
-        ("Flow 编码", "每块 1 次", "Embedding · 因果 Conv1d\nLeakyReLU · 复制上采样 ×2",
-         ["Embedding查表(gather)", "Conv1d(含因果、空洞、1×1)", "LeakyReLU", "Pad(零/反射)", "Repeat(复制上采样、GQA)", "Linear / MatMul(激活×权重)"]),
-        ("Flow 解码 (DiT)", "20 次/段", "Euler / CFG 乘加 · 注意力\nLayerNorm · adaLN · GELU · Mish",
-         TF + ["LayerNorm", "SiLU(x·sigmoid(x))", "GELU", "Mish", "分组/深度Conv1d", "Mul/Add(×常量:缩放、Euler、CFG)",
-               "Concat / Split / Chunk", "随机数(高斯噪声)", "循环控制(自回归/固定步迭代)"]),
-        ("HiFT 声码器", "1 次", "Conv1d · 转置卷积 · Snake · ELU\nNSF(cumsum/sin) · STFT/iSTFT",
-         ["Conv1d(含因果、空洞、1×1)", "ELU", "Linear / MatMul(激活×权重)", "Abs / Clamp", "Cumsum(累加)", "Sin / Cos", "Tanh", "STFT",
-          "ConvTranspose1d(转置卷积上采样)", "Snake / SnakeBeta(x+sin²(αx)/β)", "LeakyReLU", "Pad(零/反射)", "Exp", "iSTFT",
-          "Add(残差、偏置、码本求和)", "Concat / Split / Chunk", "随机数(高斯噪声)"]),
-    ],
-    "Qwen3-TTS-12Hz": [
-        ("Talker 自回归", "12.5 步/秒", "注意力 · RMSNorm · SwiGLU\nRoPE · KV cache · 采样",
-         TF + AR + ["RMSNorm", "SiLU(x·sigmoid(x))", "Repeat(复制上采样、GQA)", "Concat / Split / Chunk", "Argmax / 比较(停止符)"]),
-        ("MTP 码本预测", "187.5 步/秒", "小 transformer\n每帧自回归 15 步",
-         TF + AR + ["RMSNorm", "SiLU(x·sigmoid(x))", "Repeat(复制上采样、GQA)"]),
-        ("Codec 解码", "1 次", "transformer(滑窗 72) · ConvNeXt\n转置卷积 ×1920 · SnakeBeta",
-         TF + ["Embedding查表(gather)", "Conv1d(含因果、空洞、1×1)", "RMSNorm", "SiLU(x·sigmoid(x))", "Mul/Add(×常量:缩放、Euler、CFG)",
-               "ConvTranspose1d(转置卷积上采样)", "分组/深度Conv1d", "LayerNorm", "GELU", "Snake / SnakeBeta(x+sin²(αx)/β)",
-               "Pad(零/反射)", "Abs / Clamp"]),
-    ],
-    "MOSS-Nano": [
-        ("全局 transformer", "12.5 步/秒", "注意力 · LayerNorm · GELU\nRoPE · KV cache",
-         TF + AR + ["LayerNorm", "GELU", "Concat / Split / Chunk"]),
-        ("局部 transformer", "200 步/秒", "1 层\n每帧自回归 16 步 · 采样",
-         TF + AR + ["LayerNorm", "GELU", "Argmax / 比较(停止符)"]),
-        ("Tokenizer 解码", "1 次", "算子待核对权重代码", None),
-    ],
-}
-for bl in blocks.values():
-    for b in bl:
-        if b[3]:
-            assert not [k for k in b[3] if k not in NAMES], [k for k in b[3] if k not in NAMES]
-
-fig, ax = plt.subplots(figsize=(11.2, 5.2))
-ax.set_xlim(0, 11.9)
-ax.set_ylim(6.0, -0.15)
-ax.axis("off")
-ax.text(0.05, 0.0, "三个模型的推理流程（每 1 秒音频各模块执行次数）", ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK)
-bw, bh, gap = 2.0, 0.66, 0.42
-for i, (m, bl) in enumerate(blocks.items()):
-    y = 0.85 + i * 1.72
-    ax.text(0.05, y + bh / 2, m, ha="left", va="center", fontsize=10, fontweight="bold", color=INK)
-    ax.text(0.05, y + bh / 2 + 0.32, "文本 →", ha="left", va="center", fontsize=7.5, color=INK2)
-    for k, (name, rate, key, oplist) in enumerate(bl):
-        x = 1.75 + k * (bw + gap)
-        ax.add_patch(FancyBboxPatch((x, y), bw, bh, boxstyle="round,pad=0,rounding_size=0.06", facecolor=USED, edgecolor="none"))
-        ax.text(x + bw / 2, y + 0.23, name, ha="center", va="center", fontsize=9, fontweight="bold", color="white")
-        ax.text(x + bw / 2, y + 0.48, rate, ha="center", va="center", fontsize=8.5, color="white")
-        if k < len(bl) - 1:
-            ax.annotate("", xy=(x + bw + gap - 0.04, y + bh / 2), xytext=(x + bw + 0.04, y + bh / 2),
-                        arrowprops=dict(arrowstyle="-|>", color="#8c8c8c", lw=1))
-        sub = key if oplist is None else f"{len(set(oplist))} 个基础算子\n{key}"
-        ax.text(x + bw / 2, y + bh + 0.08, sub, ha="center", va="top", fontsize=7.4, color=INK2 if oplist is None else INK, linespacing=1.35)
-    ax.text(1.75 + len(bl) * (bw + gap) - gap + 0.08, y + bh / 2, "→ 波形", ha="left", va="center", fontsize=7.5, color=INK2)
-ax.text(0.05, 5.85, "执行次数按帧率推算；参考音处理（声音克隆时一次）未画入，见 Excel“参考音与前端”。来源：各模型 GitHub 源码与技术报告。",
-        ha="left", va="center", fontsize=7, color=INK2)
-fig.savefig(f"{OUT}/推理流程.png", dpi=200, bbox_inches="tight", facecolor="white")
-plt.close(fig)
-
-# ---------------------------------------------------------------- 图放进 Excel 第一页
-from openpyxl.drawing.image import Image as XLImage
-from openpyxl.styles import Font
+# ---------------------------------------------------------------- 图放进 Excel
+from openpyxl.drawing.image import Image as XLImage  # noqa: E402
+from openpyxl.styles import Font  # noqa: E402
 wb = openpyxl.load_workbook(XLSX)
-if "一页图" in wb.sheetnames:
-    del wb["一页图"]
-ws = wb.create_sheet("一页图", 1)
-ws["A1"] = "图1 推理流程:每1秒音频各模块执行次数与关键算子"
-ws["A1"].font = Font(name="Microsoft YaHei", size=11, bold=True)
-img = XLImage(f"{OUT}/推理流程.png"); img.width, img.height = img.width * 0.42, img.height * 0.42
-ws.add_image(img, "A2")
-r2 = 2 + int(img.height / 20) + 2
-ws.cell(r2, 1, "图2 算子×模型:每个模型用到哪些基础算子(数据同“算子大表”)").font = Font(name="Microsoft YaHei", size=11, bold=True)
-img2 = XLImage(f"{OUT}/算子矩阵.png"); img2.width, img2.height = img2.width * 0.42, img2.height * 0.42
-ws.add_image(img2, f"A{r2 + 1}")
+for old in ("一页图", "图"):
+    if old in wb.sheetnames:
+        del wb[old]
+ws = wb.create_sheet("图", 1)
+row = 1
+caps = [(f"图{i + 1} {k} 逐层推理 workflow", p) for i, (k, p) in enumerate(FIG_FILES.items())]
+caps.append((f"图{len(caps) + 1} 算子 × 模型：每个模型用到哪些基础算子", f"{OUT}/算子矩阵.png"))
+for cap, p in caps:
+    ws.cell(row, 1, cap).font = Font(name="Microsoft YaHei", size=11, bold=True)
+    img = XLImage(p)
+    s = 900 / img.width
+    img.width, img.height = img.width * s, img.height * s
+    ws.add_image(img, f"A{row + 1}")
+    row += 1 + int(img.height / 20) + 2
 wb.active = 0
 wb.save(XLSX)
-print("saved figs + embedded")
+print("saved figs + embedded:", list(FIG_FILES.values()))
