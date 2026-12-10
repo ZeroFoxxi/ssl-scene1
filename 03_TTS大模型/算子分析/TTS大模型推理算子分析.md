@@ -12,9 +12,15 @@
 |---|---|---|---|---|
 | **CosyVoice2-0.5B** | ~0.5B（LLM 0.5B + flow + 声码器） | LLM + **flow matching** + HiFi-GAN 声码器 | 级联 TTS 的代表；带 flow matching，正好写 flow 公式；yuxin 已有 VITS/Qwen3-TTS 工程，CosyVoice 是同类对照 | FunAudioLLM/CosyVoice @074ca6d |
 | **Qwen3-TTS-12Hz-0.6B-Base** | 0.6B（talker LM） | LLM backbone + **MTP** 多码本 + 因果 codec 解码器（**无 flow / 无 DiT**） | 规划 v2 第 7 页列为竞品；团队已在云道服务器用 Qwen3-TTS 生成数据，可直接实测；12Hz 版主打超低首包（97 ms） | QwenLM/Qwen3-TTS @022e286 |
-| **MOSS-TTS-Nano** | **0.1B** | **纯自回归** Audio Tokenizer + LLM（GPT-2 主干 + frame-local 小 transformer） | 规划 v2 多处点名的 0.1B 开源参照；唯一 CPU 单核可流式、最接近"端侧 0.1B"目标 | OpenMOSS/MOSS-TTS-Nano @dc75ef9 |
+| **MOSS-TTS-Nano** | **0.1B**（LM 主干；音频 tokenizer 另计） | **纯自回归**，Global-Latent + Local Transformer 变体（GPT-2 全局主干 12 层 + frame-local 1 层） | 规划 v2 多处点名的 0.1B 开源参照；唯一 CPU 单核可流式、最接近"端侧 0.1B"目标 | OpenMOSS/MOSS-TTS-Nano @dc75ef9 |
 
 三者覆盖了三类主流做法：**flow matching 声码（CosyVoice2）**、**多码本 RVQ + 因果 codec（Qwen3-TTS-12Hz）**、**纯 AR 多码本（MOSS-Nano）**。对算子分析的意义：有没有 flow / DiT 这类迭代求解模块，直接决定端侧算力和能不能用 NPU。
+
+> **参数量口径（重要）**：上表的"参数"都是**主干 LM / talker** 的量级，**音频侧（声码器 / codec 解码器 / audio tokenizer）是另算的、也要跑在端侧**。
+> - CosyVoice2："0.5B" = Qwen2.5-0.5B 文本-语音 LM；此外还有 flow matching 模型 + HiFT 声码器（论文把三者分开，见 arXiv:2412.10117 §1）。
+> - Qwen3-TTS-12Hz："0.6B" = talker LM；此外有说话人编码器、MTP、Code2Wav 解码器。
+> - MOSS-Nano："0.1B" = GPT-2 全局主干 + 局部 1 层；此外有 MOSS-Audio-Tokenizer-Nano（编解码 + RVQ）。注：论文里**完整版** MOSS-Audio-Tokenizer 是 ~0.8B、32 层编码器（arXiv:2603.18090），Nano 版更小但**确切参数未在源码/论文给出【待核对权重】**。
+> 判断：比"谁总参数小"更重要的是"音频侧带不带 flow / iSTFT"——这决定端侧算力曲线。
 
 ---
 
@@ -115,7 +121,7 @@
 | RoPE 旋转位置编码 | √ | √ | √ | sin/cos + 逐元素乘加；需预存角表 |
 | Softmax（注意力） | √ | √ | √ | 含 exp + 归一；注意数值溢出与量化 |
 | Scaled-Dot-Product Attention（QKᵀ, ·V） | √ | √ | √ | 两次大 MatMul；KV cache |
-| GQA（KV 头分组复制 repeat_kv） | √(14/2) | √(16/2) | — | 省 KV cache；expand/reshape |
+| GQA（KV 头分组复制 repeat_kv） | √(14/2，Qwen2.5-0.5B 公开规格) | √(16/2，源码默认) | — | 省 KV cache；expand/reshape |
 | KV Cache 读写（自回归） | √ | √ | √ | concat/scatter；量化到 INT8 可省带宽 |
 | 采样（top-k / top-p / multinomial / 重复惩罚） | √(RAS) | √ | √ | sort + 累加 + 随机；通常放 CPU |
 | argmax / 比较（EOS 判定） | √ | √ | √ | 友好；**0.6B 量化后结束符易失效**（规划 v2 记载） |
@@ -223,7 +229,8 @@ v = (1 + α)·v_θ(x_k, t_k, μ, spk, cond) - α·v_θ(x_k, t_k, ∅, ∅, ∅)
 
 **待确认（需 mentor / 查 HF）**：
 - Qwen3-TTS-12Hz-0.6B talker 的确切层数 / 维度（源码默认 20 层 / hidden 1024，【待核对 HF config.json】）。
-- MOSS-Nano 实际输出采样率与 tokenizer 帧率（README 48 kHz/双声道，报告通用 tokenizer 24 kHz/12.5 fps，ONNX 版以权重为准）。
+- MOSS-Nano 实际输出采样率与 tokenizer 帧率（README 48 kHz/双声道，报告通用 tokenizer 24 kHz/12.5 fps，ONNX 版以权重为准）；MOSS-Audio-Tokenizer-**Nano** 的确切参数量【待核对权重】。
+- 三个模型音频侧（声码器 / codec / tokenizer）的参数量与每秒算力，未逐一加和（权重未下载）。
 - 目标芯片 / NPU 型号与工具链算子清单——有了它，"NPU 提示"列才能从判断变成确定结论。
 - 规划 v2 的 0.1B 口径 vs 本次 < 1B（见 `03_TTS大模型/README.md` C1）。
 
