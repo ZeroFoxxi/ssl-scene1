@@ -1,4 +1,4 @@
-# TTS 大模型推理算子分析（< 1B，3 个模型）
+# TTS 大模型推理算子分析（3 个模型）
 
 > 任务：mentor 2026-12-09。本周总结；只列**推理**时的 workflow；列出全部算子（add / layernorm / conv 这类粒度）做成大表；flow 写出计算公式；列 1 秒音频消耗多少 token。模型取 < 1B、支持中文的 2–3 个。
 >
@@ -14,14 +14,14 @@
 
 | 模型 | 参数（主干 / 总计） | 架构类别 | 选它的理由 | 出处 |
 |---|---|---|---|---|
-| **CosyVoice3-0.5B** | LLM ≈0.5B / 总计 ≈0.85B（估算） | LLM + **flow matching（DiT）** + 因果 HiFT 声码器 | 级联 TTS 最新代表、落地广；带 flow matching 正好写公式；DiT + STFT / iSTFT 声码器给出“重算子”样本 | Fun-CosyVoice3-0.5B-2512；FunAudioLLM/CosyVoice；arXiv:2505.17589 |
-| **Qwen3-TTS-12Hz-0.6B-Base** | talker+MTP ≈0.74B / 总计 0.91B（权重元数据） | LLM talker + **MTP 码本预测器** + 因果 codec 解码器（无 flow / 无 DiT） | 规划 v2 第 7 页列为竞品；团队已在服务器上用 Qwen3-TTS 生成过数据，可直接实测；主打低首包（97 ms，报告自测） | Qwen/Qwen3-TTS-12Hz-0.6B-Base；arXiv:2601.15621 |
-| **MOSS-TTS-Nano** | LM 0.1B / 总计 ≈0.12B | **纯自回归**：全局 transformer（12 层）+ 局部 transformer（1 层）+ 音频 tokenizer | 规划 v2 多处点名的 0.1B 开源参照；CPU 单核可流式，最接近“端侧 0.1B”目标 | OpenMOSS-Team/MOSS-TTS-Nano-100M；arXiv:2603.18090 |
+| **CosyVoice3-0.5B** | LLM ≈0.51B / 总计 ≈0.86B（估算） | LLM + **flow matching（DiT）** + 因果 HiFT 声码器 | 级联 TTS 最新代表、落地广；带 flow matching 正好写公式；DiT + STFT / iSTFT 声码器给出“重算子”样本 | Fun-CosyVoice3-0.5B-2512；FunAudioLLM/CosyVoice；arXiv:2505.17589 |
+| **Qwen3-TTS-12Hz-0.6B-Base** | 主模型 0.91B（权重元数据）/ 加 codec 解码器 ≈1.03B（估算） | LLM talker + **MTP 码本预测器** + 因果 codec 解码器（无 flow / 无 DiT） | 规划 v2 第 7 页列为竞品；团队已在服务器上用 Qwen3-TTS 生成过数据，可直接实测；主打低首包（97 ms，报告自测） | Qwen/Qwen3-TTS-12Hz-0.6B-Base；arXiv:2601.15621 |
+| **MOSS-TTS-Nano** | LM ≈0.12B / 总计 ≈0.14B | **纯自回归**：全局 transformer（12 层）+ 局部 transformer（1 层）+ 音频 tokenizer | 规划 v2 多处点名的 0.1B 开源参照；CPU 单核可流式，最接近“端侧 0.1B”目标 | OpenMOSS-Team/MOSS-TTS-Nano-100M；arXiv:2603.18090 |
 
 参数量（事实 / 估算）：
 {{PARAMS}}
 
-三者总参数都 < 1B，满足要求。判断：比“谁总参数小”更重要的是音频侧带不带 flow / iSTFT，这决定端侧算力曲线。
+**CosyVoice3、MOSS-TTS-Nano 总参数 < 1B；Qwen3-TTS-12Hz 推理总量约 1.03B，略超 1B**（名字里的 0.6B 不含 0.31B 文本嵌入表和 codec）。其 0.31B 文本嵌入表只做查表、不参与矩阵乘，按计算量看仍是 1B 以内的量级（判断），是否算“< 1B”需和 mentor 确认。判断：比“谁总参数小”更重要的是音频侧带不带 flow / iSTFT，这决定端侧算力曲线。
 
 ---
 
@@ -168,12 +168,12 @@ $$\mathbf{x}_{t_{k+1}}=\mathbf{x}_{t_k}+(t_{k+1}-t_k)\,\mathbf{v}_k,\qquad k=0,\
 1. **算子种类**：MOSS-TTS-Nano（{{U2}} 个：纯 transformer，无卷积上采样、无 Snake / STFT）< Qwen3-TTS-12Hz（{{U1}} 个：无 flow、无 STFT；MTP 帧内 15 步 + SnakeBeta codec）< CosyVoice3（{{U0}} 个：flow 20 次 DiT + Snake / NSF / STFT / iSTFT 声码器）。
 2. **共有部分**：三个模型都是“transformer 自回归 + 音频解码”，transformer 那套算子三家都有；差别集中在音频侧。
 3. **flow**：迭代本身只是常量乘加，算力在 estimator 跑 20 次（§3.1）。
-4. **参数**：三者总参数都 < 1B：CosyVoice3 ≈0.85B（估算）、Qwen3-TTS-12Hz 0.91B（权重元数据）、MOSS-TTS-Nano ≈0.12B。
+4. **参数**：CosyVoice3 ≈0.86B（估算）、MOSS-TTS-Nano ≈0.14B，均 < 1B；Qwen3-TTS-12Hz 主模型 0.91B（权重元数据）+ codec 解码器约 0.11B ≈1.03B，略超 1B（其中 0.31B 为文本嵌入表）。
 5. **实时性 / 全双工**：Qwen3-TTS-12Hz 首包 97 ms（报告自测）、按 4 帧（320 ms）一包流式输出，最贴“先半双工、再加打断”的路线；CosyVoice3 双向流式但每段要跑 flow；MOSS-TTS-Nano 最小、音频侧最简单。
 
 **待确认**：
 - 目标芯片的算子清单，拿到后逐项对照 §2 大表。
-- TTS 参数预算（12-10 电话提到 ASR + TTS 共约 1B）：若 TTS 按约 0.7B 核，CosyVoice3、Qwen3-TTS-12Hz 总量超出，只有 MOSS-TTS-Nano 在内。
+- Qwen3-TTS-12Hz 推理总量约 1.03B：“< 1B”按总参数算还是按名义 0.6B 算；TTS 若按约 0.7B 预算（12-10 电话），CosyVoice3、Qwen3-TTS-12Hz 都超，只有 MOSS-TTS-Nano 在内。
 - CosyVoice3 的 CAM++ 与 speech tokenizer v3 为 ONNX 权重，§2.2 中这两项算子按论文结构列出，未逐层核对 ONNX 图（只影响声音克隆侧）。
 
 **下一步**：拿到目标芯片算子清单后逐项对照大表；在服务器上实测三个模型的首包延迟与 RTF。
