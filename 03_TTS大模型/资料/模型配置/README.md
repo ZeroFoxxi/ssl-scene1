@@ -12,7 +12,7 @@
 **下载**：`README.md`、`config.json`、`generation_config.json`、`preprocessor_config.json`、`tokenizer_config.json`、`merges.txt`（1.6 MB）、`speech_tokenizer/config.json`、`speech_tokenizer/configuration.json`、`speech_tokenizer/preprocessor_config.json`
 **跳过**：`vocab.json`（2 776 833 B > 2 MB）；权重 `model.safetensors`、`speech_tokenizer/model.safetensors`；`.gitattributes`
 
-**参数量（仓库 API 的 safetensors metadata）**：合计 914 643 008（BF16），即约 0.91 B（含仓库内的 speech_tokenizer 权重；该 tokenizer 单独仓库报 170 557 441 个 F32 参数）。
+**参数量（仓库 API 的 safetensors metadata）**：合计 914 643 008（BF16），即约 0.91 B。按 config 逐层累加（talker 28 层 440.5M + 文本嵌入 311.2M + 文本投影 6.3M + 码本嵌入 / 输出头 6.3M + MTP 141.6M = 905.8M，余约 9M 为说话人编码器）正好对上，说明**不含** speech_tokenizer；该 tokenizer 单独仓库报 170 557 441 个 F32 参数（换算）。
 
 架构：`Qwen3TTSForConditionalGeneration`，`model_type: qwen3_tts`，`tts_model_size: 0b6`，`tts_model_type: base`，transformers 4.57.3。
 

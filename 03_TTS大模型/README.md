@@ -47,7 +47,7 @@
 | T6 | 算子分析补 yuxin 带来的素材：MeanFlow 少步公式、声码器三路线（Vocos / HiFi-GAN / MS-iSTFT，算子细节见 yuxin 梳理 §3 #16）、"AR 串行 / NAR 并行"一行、非 token 模型"帧/s"口径、ZipVoice（Zipformer）算子 | 部分完成：板端适配列已按量化文档补（12-10）；MeanFlow、声码器三路线、ZipVoice 待正文模型定后补 | `算子分析/` |
 | T7 | 实测补"本地部署测试效果"（yuxin 小参数量模型表此列为空）：Qwen3-TTS / CosyVoice3 首包延迟、RTF、显存 | 待排期（需服务器，Qwen3-TTS 环境现成；先问 yuxin 是否测过） | — |
 | T8 | 拿到国内同事的目标芯片算子清单后，逐项对照算子大表（支持 / 不支持 / 需替换） | 等清单 | `算子分析/` |
-| T9 | TTS 候选按**总参数 ≤ 0.7B** 核实（补 DiT / 声码器 / codec / tokenizer 参数）；CosyVoice3 估算约 0.85B 可能超 | 待做 | `算子分析/` §0 |
+| T9 | TTS 候选按**总参数 ≤ 0.7B** 核实（补 DiT / 声码器 / codec / tokenizer 参数） | 12-10 已核：CosyVoice3 ≈0.86B、Qwen3-TTS-12Hz ≈1.03B（主模型 0.91B + codec 解码器 0.11B）、MOSS-TTS-Nano ≈0.14B；“< 1B”口径待和 mentor 确认 | `算子分析/` §0 |
 | T10 | ASR 候选（约 0.3B，中文，流式，端侧） | 待做 | `选型调研/` |
 | T11 | 3A 前端：先只加噪声抑制；全双工阶段必须加回声消除；和波束成形主线联动 | 待和 mentor 确认 3A 所指 | — |
 

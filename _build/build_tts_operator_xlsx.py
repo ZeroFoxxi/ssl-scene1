@@ -81,23 +81,23 @@ wb = openpyxl.Workbook()
 ws = wb.active
 ws.title = "模型概览"
 rows = [["模型", "参数（主干 / 总计）", "架构", "主干结构（取自 config）", "音频侧结构（取自 config）", "采样率", "主干步/秒", "每帧码本数", "码本 token/秒", "迭代求解", "出处"],
-        ["CosyVoice3-0.5B", "LLM ≈0.5B / 总计 ≈0.85B（估算）", "LLM + flow matching（DiT）+ 因果 HiFT 声码器",
+        ["CosyVoice3-0.5B", "LLM ≈0.51B / 总计 ≈0.86B（估算）", "LLM + flow matching（DiT）+ 因果 HiFT 声码器",
          "LLM：Qwen2，24 层，hidden 896，14 头 / 2 KV 头，FFN 4864；语音词表 6561",
          "Flow 编码：因果卷积 80→1024→80；DiT：22 层，dim 1024，16 头 × 64，FFN 2048；HiFT：512 通道，上采样 ×8×5×3，iSTFT N=16 / H=4",
          "24 kHz", "25", "1", "25", "Euler 10 步 × CFG 2 = DiT 前向 20 次 / 段",
          "Fun-CosyVoice3-0.5B-2512 cosyvoice3.yaml、CosyVoice-BlankEN/config.json；arXiv:2505.17589"],
-        ["Qwen3-TTS-12Hz-0.6B-Base", "talker+MTP ≈0.74B / 总计 0.91B（权重元数据）", "LLM talker + MTP 码本预测器 + 因果 codec 解码器",
+        ["Qwen3-TTS-12Hz-0.6B-Base", "主模型 0.91B（权重元数据）/ 加 codec 解码器总计 ≈1.03B（估算）", "LLM talker + MTP 码本预测器 + 因果 codec 解码器",
          "talker：28 层，hidden 1024，16 头 / 8 KV 头（×128），FFN 3072，mRoPE；MTP：5 层，同宽",
          "codec 解码：16 码本 × 2048 → 8 层 transformer（hidden 512，滑窗 72）→ ConvNeXt ×2 → 4 级 SnakeBeta 卷积上采样，总 ×1920",
          "24 kHz", "12.5", "16", "200", "无（codec 一次前向出波形）",
          "Qwen3-TTS-12Hz-0.6B-Base config.json、speech_tokenizer/config.json；arXiv:2601.15621"],
-        ["MOSS-TTS-Nano", "LM 0.1B / 总计 ≈0.12B", "纯自回归：全局 transformer + 局部 transformer + 音频 tokenizer 解码",
+        ["MOSS-TTS-Nano", "LM ≈0.12B / 总计 ≈0.14B", "纯自回归：全局 transformer + 局部 transformer + 音频 tokenizer 解码",
          "全局：GPT-2 式 12 层，768 维，12 头，FFN 3072，RoPE；局部：1 层，同宽",
          "MOSS-Audio-Tokenizer-Nano（22M）：16 码本 × 1024 → 4 段因果 transformer（256 维，4 头，层数 4/2/2/4）+ reshape 展开，无卷积上采样",
          "48 kHz 双声道", "12.5", "16", "200", "无",
          "MOSS-TTS-Nano-100M config.json、MOSS-Audio-Tokenizer-Nano config.json；arXiv:2603.18090"]]
 sheet(ws, rows, [22, 24, 26, 40, 46, 10, 9, 9, 10, 22, 36])
-note(ws, 5, 11, "参数：" + "；".join(f"{m} {t}：{d}" for m, _, t, d in PARAMS) + "。三者总参数均 < 1B。", 58)
+note(ws, 5, 11, "参数：" + "；".join(f"{m} {t}：{d}" for m, _, t, d in PARAMS) + "。CosyVoice3、MOSS-TTS-Nano 总参数 < 1B；Qwen3-TTS-12Hz 推理总量约 1.03B，略超 1B。", 70)
 
 # ---------------------------------------------------------------- 推理 workflow
 ws = wb.create_sheet("推理workflow")
@@ -207,9 +207,9 @@ INFO = [
     ("", "码本 token / 秒", "帧率 × 每帧码本数", ["25", "200", "200"]),
     ("", "每帧音频", "", ["40 ms", "80 ms", "80 ms"]),
 ]
-TOTAL_TITLE = "TTS 大模型推理算子总表（3 个 < 1B 模型，只列推理）"
+TOTAL_TITLE = "TTS 大模型推理算子总表（3 个模型，只列推理）"
 TOTAL_FOOT = ("注：只列推理主链路；参考音（声音克隆）侧算子见“参考音与前端”。层数、维度取自各模型 Hugging Face config；"
-              "参数总计：Qwen3 为权重元数据，MOSS 为 model card + 权重元数据，CosyVoice3 为按层估算。来源：各模型 Hugging Face 仓库、GitHub 推理源码与技术报告。")
+              "参数：Qwen3 主模型 0.91B 为权重元数据（不含 codec），总计加 codec 解码器按层估算；MOSS、CosyVoice3 按 config 逐层估算。来源：各模型 Hugging Face 仓库、GitHub 推理源码与技术报告。")
 with open(OUT_JSON, "w", encoding="utf-8") as f:
     json.dump(dict(title=TOTAL_TITLE, foot=TOTAL_FOOT, models=SHORT_NAMES, use=USE,
                    info=INFO, flow=[[a, l, d] for a, l, _, d in FLOW],
