@@ -1,0 +1,144 @@
+"""麦克风专题总结：Markdown → Word（给 mentor）。
+
+用法：python _build/build_mic_topic_docx.py
+输入：01_场景一_摄像头声源定位/麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）.md
+输出：同名 .docx（微软雅黑、zh-CN；表头 #134074 白字加粗，正文 #EAF2F8 / 白色交替，颜色逐格写死）
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "01_场景一_摄像头声源定位" / "麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）.md"
+OUT = SRC.with_suffix(".docx")
+FONT = "Microsoft YaHei"
+HEAD, ALT = "134074", "EAF2F8"
+
+
+def set_run_font(run, size=None, bold=None, color=None):
+    run.font.name = FONT
+    rpr = run._element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = OxmlElement("w:rFonts")
+        rpr.insert(0, rfonts)
+    for k in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(k), FONT)
+    for k in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+        if rfonts.get(qn(k)) is not None:
+            del rfonts.attrib[qn(k)]
+    lang = rpr.find(qn("w:lang"))
+    if lang is None:
+        lang = OxmlElement("w:lang")
+        rpr.append(lang)
+    lang.set(qn("w:val"), "zh-CN")
+    lang.set(qn("w:eastAsia"), "zh-CN")
+    if size:
+        run.font.size = Pt(size)
+    if bold is not None:
+        run.font.bold = bold
+    if color:
+        run.font.color.rgb = RGBColor.from_string(color)
+
+
+def shade(cell, hex_color):
+    tcpr = cell._element.get_or_add_tcPr()
+    for old in tcpr.findall(qn("w:shd")):
+        tcpr.remove(old)
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), hex_color)
+    tcpr.append(shd)
+
+
+def borders(table):
+    tblpr = table._element.tblPr
+    b = OxmlElement("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{side}")
+        e.set(qn("w:val"), "single")
+        e.set(qn("w:sz"), "4")
+        e.set(qn("w:color"), "BFC9D6")
+        b.append(e)
+    for old in tblpr.findall(qn("w:tblBorders")):
+        tblpr.remove(old)
+    tblpr.append(b)
+
+
+def style_styles(doc):
+    for st in doc.styles:
+        try:
+            f = st.font
+        except AttributeError:
+            continue
+        f.name = FONT
+        rpr = st.element.get_or_add_rPr()
+        rfonts = rpr.find(qn("w:rFonts"))
+        if rfonts is None:
+            rfonts = OxmlElement("w:rFonts")
+            rpr.insert(0, rfonts)
+        for k in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rfonts.set(qn(k), FONT)
+        for k in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+            if rfonts.get(qn(k)) is not None:
+                del rfonts.attrib[qn(k)]
+        if st.name.startswith("Heading") or st.name == "Title":
+            f.color.rgb = RGBColor.from_string(HEAD)
+
+
+def main():
+    tmp = OUT.with_name("_tmp_topic.docx")
+    subprocess.run(
+        ["pandoc", str(SRC), "-f", "gfm", "-t", "docx", "-o", str(tmp),
+         "--resource-path", str(SRC.parent)],
+        check=True,
+    )
+    doc = Document(str(tmp))
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
+    for m in ("left_margin", "right_margin"):
+        setattr(sec, m, Cm(1.9))
+    sec.top_margin = sec.bottom_margin = Cm(1.8)
+    usable = sec.page_width - sec.left_margin - sec.right_margin
+
+    style_styles(doc)
+    sizes = {"Title": 18, "Heading 1": 16, "Heading 2": 14, "Heading 3": 12}
+    for p in doc.paragraphs:
+        size = sizes.get(p.style.name, 10.5)
+        for r in p.runs:
+            set_run_font(r, size=size)
+    # 图片按页宽缩放
+    for shp in doc.inline_shapes:
+        ratio = shp.height / shp.width
+        shp.width = int(usable)
+        shp.height = int(usable * ratio)
+    for t in doc.tables:
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        t.style = doc.styles["Normal Table"] if "Normal Table" in [s.name for s in doc.styles] else t.style
+        borders(t)
+        for i, row in enumerate(t.rows):
+            for c in row.cells:
+                shade(c, HEAD if i == 0 else (ALT if i % 2 == 1 else "FFFFFF"))
+                for p in c.paragraphs:
+                    for r in p.runs:
+                        if i == 0:
+                            set_run_font(r, size=9, bold=True, color="FFFFFF")
+                        else:
+                            set_run_font(r, size=9)
+    doc.core_properties.title = "麦克风专题总结：摆放影响 · 2 麦 · 耳机快速 demo"
+    doc.core_properties.author = ""
+    doc.core_properties.language = "zh-CN"
+    doc.save(str(OUT))
+    tmp.unlink()
+    print(OUT)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
