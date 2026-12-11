@@ -69,12 +69,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;border:0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px}}
 @media print{nav{display:none}body{font-size:12.5px}section.doc{break-before:page}figure{break-inside:avoid}.step{break-inside:avoid}tr{break-inside:avoid}:root{color-scheme:light}}
 </style>
-<nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a><a href="#place">③b 摆放对算法的影响</a><a href="#plan">④ 算法与波束选型</a><a href="#doa">④b 典型 DOA 结构</a></div></nav>
+<nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a><a href="#place">③b 摆放对算法的影响</a><a href="#plan">④ 算法与波束选型</a><a href="#doa">④b 典型 DOA 结构</a><a href="#nbf">④c 神经网络波束</a></div></nav>
 <header><div class="wrap">
 <h1 class="top">会议室声源定位调研：从价值到选型</h1>
 <p class="lede">会议中屏按 6 麦横向线阵、误差 ±5° 来做：这是竞品中屏的主流配置，学术界同样麦数在一人说话时能做到约 2–4.4°，难点在两人同时说话、远距离和压缩量化。测向首选 IPDnet2-Tiny（能同时输出两个声源，待同条件对比确认），波束选预设波束按测向切换。</p>
 <div class="meta">2026-12-09 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
-<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦在 1° 量级。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">测向首选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数，精度与 SRP-DNN 相当而计算量低得多），用 6 麦线阵会议室数据重训；基线 GEVD-MUSIC、SRP-PHAT，备选我们的小网络。以同条件对比为准。</span></span><span class="chip">未开始</span></a><a class="step done" href="#doa" style="--w:64%"><span class="n">④b</span><span><span class="t">典型 DOA 结构</span><br><span class="c">三族八类：经典空间谱（SRP-PHAT、GEVD-MUSIC）、网络直接学方向（相位图 CNN、GCC 似然谱、Cross3D、我们的 CRNN）、网络学直达声相位差再按几何算（SRP-DNN、IPDnet 系列）；最后一族实录最好、能出两个声源、IPDnet2-Tiny 只有 0.5 M 参数。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:58%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">未开始</span></a></div>
+<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦在 1° 量级。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">测向首选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数，精度与 SRP-DNN 相当而计算量低得多），用 6 麦线阵会议室数据重训；基线 GEVD-MUSIC、SRP-PHAT，备选我们的小网络。以同条件对比为准。</span></span><span class="chip">未开始</span></a><a class="step done" href="#doa" style="--w:64%"><span class="n">④b</span><span><span class="t">典型 DOA 结构</span><br><span class="c">三族八类：经典空间谱（SRP-PHAT、GEVD-MUSIC）、网络直接学方向（相位图 CNN、GCC 似然谱、Cross3D、我们的 CRNN）、网络学直达声相位差再按几何算（SRP-DNN、IPDnet 系列）；最后一族实录最好、能出两个声源、IPDnet2-Tiny 只有 0.5 M 参数。</span></span><span class="chip">已完成</span></a><a class="step done" href="#nbf" style="--w:58%"><span class="n">④c</span><span><span class="t">神经网络波束</span><br><span class="c">五种接法：掩码 + MVDR、网络估权重、端到端、方向引导可转向、经典波束 + 单通道小网络。公开多通道模型 1–4 M 参数、4–15 G 乘加/s，比端侧目标大；端侧量级的只有单通道小网络（GTCRN 4.8 万参数）。首选：测向 → 经典波束 → 小网络后置。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:52%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">未开始</span></a></div>
 <div class="side">
 <div class="panel"><h3>公开资料查不到的，我们自己怎么做</h3><ul><li>±5° / ±10° 的测试条件公开查不到：按自定测试（1–5 m、安静和噪声）报平均误差和 5° / 10° 内比例</li><li>典型算法论文自己选：IPDnet、GCC-PHAT + 小网络，基线 SRP-PHAT</li><li>量化位宽查不到：用我们的 CRNN 自己测 8 比特和 4 比特（算法层）</li><li>量产孔位：在浏览器查视频条的 FCC 内部照片；不影响阵列结论</li><li>人脸仰角：用人脸框像素位置和摄像头视场角自己算，与视觉同事对齐坐标系</li></ul></div>
 <div class="panel"><h3>结论主要依据的三篇论文</h3><ul><li><a href="https://arxiv.org/abs/2405.07021">IPDnet</a>（IEEE/ACM TASLP 2024）：看表 III、表 V。4 / 6 麦、线阵 / 环形的误差对比；算法层首选候选</li><li><a href="https://arxiv.org/abs/2406.19959">RealMAN</a>（NeurIPS 2024）：看第 4.2 节表 5。只用仿真训练，实录 5° 内准确率 89.2% → 60.4%</li><li><a href="https://arxiv.org/abs/1711.11565">SSLR</a>（ICRA 2018）：看表 III。4 麦实录：一人约 4°，两人同时约 9°；方法简单</li></ul></div>
@@ -3103,5 +3103,523 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>Wang, Yang, Li. IPDnet2: an efficient and improved inter-channel phase difference estimation network for sound source localization. arXiv 2509.21900, 2025（表 1）：https://arxiv.org/abs/2509.21900</li>
 <li>Adavanne, Politis, Nikunen, Virtanen. Sound Event Localization and Detection of Overlapping Sources Using Convolutional Recurrent Neural Networks. IEEE JSTSP 2019（CRNN 主干的出处）：https://arxiv.org/abs/1807.00129</li>
 <li>代码：FN-SSL / IPDnet / IPDnet2 https://github.com/Audio-WestlakeU/FN-SSL（MIT）</li>
+</ol></details></div></section><section class="doc" id="nbf"><div class="wrap"><div class="dochead"><span class="badge">④c</span><h2 class="dt">神经网络波束与多通道增强（代表性论文）</h2></div>
+<p>更新：2026-12-11　　标注：<span class="tag t-p">论文</span>原文表格或正文；<span class="tag t-j">代码</span>官方代码说明；<span class="tag t-j">估算</span>按论文数字换算；<span class="tag t-s">仿真</span>我们的结果；<span class="tag t-j">判断</span>我们的分析</p>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>神经网络做"波束"有五种接法，区别在于网络替代了经典波束的哪一部分：</strong></p>
+<ul>
+<li><strong>① 网络估掩码，波束仍按公式算（掩码 + MVDR）</strong>：会议评测 CHiME-8 前三名的前端都是这一思路（GSS）。</li>
+<li><strong>② 网络直接估波束权重</strong>：EaBNet、FaSNet、ADL-MVDR；2.8–3.8 M 参数、约 7.5 G 乘加/s（EaBNet、FaSNet + TAC）。</li>
+<li><strong>③ 端到端多通道网络</strong>：McNet、SpatialNet / oSpatialNet；同条件下效果最好，但 1.2–1.9 M 参数、9–15 G 乘加/s（折算）。</li>
+<li><strong>④ 按方向引导、可转向</strong>：输入目标方向，网络只保留该方向的声音；Tesch &amp; Gerkmann 3 麦时还能顺带多人定位（两人 2.17°，SRP-PHAT 17.74°）。</li>
+<li><strong>⑤ 经典波束 + 单通道小网络后置</strong>：GTCRN 只有 4.8 万参数、0.033 G 乘加/s，与我们阶段一的经典 5 波束同一量级。</li>
+</ul>
+<p><strong>关键事实</strong>：②③④ 的公开模型比端侧目标（几百 K 参数）大，计算量是 IPDnet2-Tiny（测向）的 40–150 倍、我们阶段一经典波束的 150–570 倍<span class="tag t-j">估算</span>；论文都没有报告 8 比特量化或裁剪后的结果。</p>
+<p><strong>对会议中屏<span class="tag t-j">判断</span></strong>：三条候选路线，按端侧可行性排序：</p>
+<ul>
+<li><strong>A（最接近落地）</strong>：IPDnet2-Tiny 测向 → 经典波束（预设 5 波束 / 稳健 MVDR）→ 单通道小网络后置（GTCRN 量级）。</li>
+<li><strong>B（一网两用）</strong>：方向引导的可转向小网络（④ 压缩后），测向给方向、网络做提取，还可复核多人方位。</li>
+<li><strong>C（效果上限）</strong>：端到端 oSpatialNet 类，作对照；与 IPDnet2 同一主干，可考虑测向与增强共用。</li>
+</ul>
+<hr/>
+</div><h2>1 怎么选的</h2>
+<ul>
+<li><strong>范围</strong>：多麦克风、以语音增强 / 目标人声提取为目标、能实时或因果运行的神经网络方法。离线会议转写（CHiME-8）只作背景，详见 <code>竞品调研/学术界_麦克风阵列与波束主流方法.md</code> 第 5 节。</li>
+<li><strong>选法</strong>：每类取"首篇代表作 + 有同条件对比表的一篇"；参数量、计算量、结果全部从论文原表或官方代码说明抄录。</li>
+<li><strong>会议场景专门的评测</strong>：ConferencingSpeech 2021（真实会议室录音、单阵列实时赛道），作为"会议中屏用什么前端"的参照。</li>
+<li><strong>没有覆盖的</strong>：纯单通道增强只取端侧代表 GTCRN；双耳 / 助听器方法放到耳机摄像头的调研里。</li>
+</ul>
+<h2>2 总览</h2>
+<figure><img alt="规模与计算量" loading="lazy" src="figures/fig_nbf_compute.png"/><figcaption>规模与计算量</figcaption></figure>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>类别</th>
+<th>代表作</th>
+<th>输入 → 输出</th>
+<th>论文阵列</th>
+<th>参数</th>
+<th>每秒计算</th>
+<th>因果</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="#">①</td>
+<td data-l="类别">掩码 + MVDR</td>
+<td data-l="代表作">Heymann 等 2016；Erdogan 等 2016；CHiME-8 GSS</td>
+<td data-l="输入 → 输出">网络估时频掩码 → 算空间协方差 → MVDR</td>
+<td data-l="论文阵列">任意</td>
+<td data-l="参数">取决于掩码网络</td>
+<td data-l="每秒计算">MVDR 每帧矩阵求逆</td>
+<td data-l="因果">视实现</td>
+<td data-l="代码">多个开源</td>
+</tr>
+<tr>
+<td data-l="#">②</td>
+<td data-l="类别">网络估权重</td>
+<td data-l="代表作">EaBNet（ICASSP 2022）</td>
+<td data-l="输入 → 输出">多通道 STFT → 每频点波束权重 → 滤波求和</td>
+<td data-l="论文阵列">9 麦线阵，间距 4 cm</td>
+<td data-l="参数">2.84 M</td>
+<td data-l="每秒计算">7.38 G 乘加</td>
+<td data-l="因果">是</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">②</td>
+<td data-l="类别">网络估权重</td>
+<td data-l="代表作">FaSNet（ASRU 2019）+ TAC（ICASSP 2020）</td>
+<td data-l="输入 → 输出">时域多通道 → 每麦时域滤波器 → 求和</td>
+<td data-l="论文阵列">最多 4 麦圆阵 10 cm（原文）；EaBNet 文中在 9 麦线阵上复现</td>
+<td data-l="参数">3.82 M</td>
+<td data-l="每秒计算">7.56 G 乘加</td>
+<td data-l="因果">是</td>
+<td data-l="代码">公开</td>
+</tr>
+<tr>
+<td data-l="#">②</td>
+<td data-l="类别">网络估权重 + 摄像头方向</td>
+<td data-l="代表作">ADL-MVDR（腾讯，2020）</td>
+<td data-l="输入 → 输出">15 麦 + 180° 摄像头：人脸给方向 → 方向特征 → RNN 代替 MVDR 的求逆</td>
+<td data-l="论文阵列">15 麦</td>
+<td data-l="参数">论文未给</td>
+<td data-l="每秒计算">论文未给</td>
+<td data-l="因果">未说明</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">③</td>
+<td data-l="类别">端到端</td>
+<td data-l="代表作">McNet（2022，投 ICASSP 2023）</td>
+<td data-l="输入 → 输出">多通道 STFT → 四个模块（全带空间、窄带空间、子带频谱、全带频谱）→ 目标语音</td>
+<td data-l="论文阵列">6 麦（CHiME-3）</td>
+<td data-l="参数">1.9 M</td>
+<td data-l="每秒计算">29.7 G FLOPs</td>
+<td data-l="因果">是</td>
+<td data-l="代码">公开</td>
+</tr>
+<tr>
+<td data-l="#">③</td>
+<td data-l="类别">端到端</td>
+<td data-l="代表作">SpatialNet（TASLP 2024）/ oSpatialNet（IEEE SPL 2024）</td>
+<td data-l="输入 → 输出">多通道 STFT → 窄带块 + 跨频带块交替 → 目标语音</td>
+<td data-l="论文阵列">6 麦（CHiME-3）等</td>
+<td data-l="参数">1.2–1.4 M</td>
+<td data-l="每秒计算">18.4–23.1 G FLOPs</td>
+<td data-l="因果">离线 / 在线</td>
+<td data-l="代码">公开</td>
+</tr>
+<tr>
+<td data-l="#">④</td>
+<td data-l="类别">方向引导</td>
+<td data-l="代表作">Tesch &amp; Gerkmann（ICASSP 2023）</td>
+<td data-l="输入 → 输出">多通道 STFT + 目标方向（2° 一格）→ 复数掩码</td>
+<td data-l="论文阵列">3 麦圆阵 10 cm</td>
+<td data-l="参数">论文未给（2 层 BiLSTM + 1 层线性）</td>
+<td data-l="每秒计算">论文未给</td>
+<td data-l="因果">否（时间方向双向）</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">④</td>
+<td data-l="类别">方向引导</td>
+<td data-l="代表作">NDF（JASA 2026）</td>
+<td data-l="输入 → 输出">多通道 STFT + 目标方向（FiLM）→ 复数掩码，输出"虚拟指向麦"</td>
+<td data-l="论文阵列">4 麦（3 麦圆 + 圆心），直径 3 cm</td>
+<td data-l="参数">0.948 M</td>
+<td data-l="每秒计算">14.1 G 乘加</td>
+<td data-l="因果">是</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">⑤</td>
+<td data-l="类别">后置小网络</td>
+<td data-l="代表作">GTCRN（ICASSP 2024）</td>
+<td data-l="输入 → 输出">单通道 STFT → 复数掩码</td>
+<td data-l="论文阵列">单麦</td>
+<td data-l="参数">4.82 万</td>
+<td data-l="每秒计算">0.033 G 乘加</td>
+<td data-l="因果">是</td>
+<td data-l="代码">公开（含流式版）</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>3 逐类说明</h2>
+<h3>① 掩码 + MVDR：网络只估"哪些时频点是目标"</h3>
+<ul>
+<li><strong>做法</strong><span class="tag t-p">论文</span>：网络对每个时频点估计目标 / 噪声的掩码，用掩码加权算目标和噪声的空间协方差，再按 MVDR 公式求波束权重。波束本身仍是线性的、无失真的。</li>
+<li><strong>在会议评测里</strong><span class="tag t-p">论文</span>：CHiME-8 / NOTSOFAR-1 前三名都以 GSS（按说话人分段估掩码，再做 MVDR）为核心；但这是离线转写，可用整段录音。</li>
+<li><strong>问题</strong><span class="tag t-p">论文</span>：EaBNet 文中，用理想掩码算的 MVDR（非因果）PESQ 3.10，低于因果的 EaBNet 3.52；ADL-MVDR 指出 MVDR 的矩阵求逆在与网络联合训练时数值不稳定。</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：与我们阶段二"稳健 MVDR + 语音 / 双讲检测"同一思路，网络只替代"检测"这一步，最省算力；难点是 MVDR 的定点化（矩阵求逆）。</li>
+</ul>
+<h3>② 网络直接估波束权重：EaBNet、FaSNet、ADL-MVDR</h3>
+<p><strong>EaBNet（Li 等，ICASSP 2022）</strong></p>
+<ul>
+<li><strong>结构</strong>：嵌入模块（不显式算协方差，学一个包含空间和频谱信息的三维张量）→ 波束模块（网络直接给出每个频点的权重，做滤波求和）→ 可选后处理网络。</li>
+<li><strong>条件</strong><span class="tag t-p">论文</span>：9 麦均匀线阵、间距 4 cm；16 kHz；DNS 语音 + 仿真房间；测试信噪比 −5～2 dB。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>（同表，PESQ 平均）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方法</th>
+<th>参数 M</th>
+<th>乘加 G/s</th>
+<th>实时率</th>
+<th>因果</th>
+<th>PESQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">MIMO-UNet</td>
+<td data-l="参数 M">1.97</td>
+<td data-l="乘加 G/s">4.09</td>
+<td data-l="实时率">0.16</td>
+<td data-l="因果">是</td>
+<td data-l="PESQ">2.65</td>
+</tr>
+<tr>
+<td data-l="方法">MC-ConvTasNet</td>
+<td data-l="参数 M">6.56</td>
+<td data-l="乘加 G/s">5.28</td>
+<td data-l="实时率">0.43</td>
+<td data-l="因果">是</td>
+<td data-l="PESQ">2.55</td>
+</tr>
+<tr>
+<td data-l="方法">FaSNet + TAC</td>
+<td data-l="参数 M">3.82</td>
+<td data-l="乘加 G/s">7.56</td>
+<td data-l="实时率">0.67</td>
+<td data-l="因果">是</td>
+<td data-l="PESQ">2.67</td>
+</tr>
+<tr>
+<td data-l="方法">理想掩码 MVDR</td>
+<td data-l="参数 M">—</td>
+<td data-l="乘加 G/s">—</td>
+<td data-l="实时率">—</td>
+<td data-l="因果">否</td>
+<td data-l="PESQ">3.10</td>
+</tr>
+<tr>
+<td data-l="方法"><strong>EaBNet</strong></td>
+<td data-l="参数 M">2.84</td>
+<td data-l="乘加 G/s">7.38</td>
+<td data-l="实时率">0.59</td>
+<td data-l="因果">是</td>
+<td data-l="PESQ"><strong>3.52</strong></td>
+</tr>
+<tr>
+<td data-l="方法">EaBNet + 后处理</td>
+<td data-l="参数 M">8.78</td>
+<td data-l="乘加 G/s">9.04</td>
+<td data-l="实时率">0.83</td>
+<td data-l="因果">是</td>
+<td data-l="PESQ">3.63</td>
+</tr>
+</tbody>
+</table></div>
+<p>实时率在 Intel i5-4300（1.9 GHz）CPU 上测。</p>
+<p><strong>FaSNet（Luo 等，ASRU 2019）/ FaSNet + TAC（ICASSP 2020）</strong></p>
+<ul>
+<li><strong>结构</strong>：时域"滤波求和"：先估参考麦的滤波器，再用参考麦结果估其余各麦的滤波器；TAC 让网络与麦克风顺序、数目无关。</li>
+<li><strong>延迟</strong><span class="tag t-p">论文</span>：系统延迟为 2 倍帧长，可以做到很低。</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：FaSNet 原文实验中，麦数越多，频域波束比时域波束好得越多；会议中屏 6 麦优先频域方法。</li>
+</ul>
+<p><strong>ADL-MVDR（Zhang 等，腾讯 AI Lab，2020）</strong></p>
+<ul>
+<li><strong>和我们最像的一篇</strong>：15 麦阵列配 180° 摄像头，<strong>用人脸在画面中的位置给出目标方向</strong>，生成方向特征，与相位差、频谱一起输入；再用两个 RNN 代替 MVDR 里的矩阵求逆和特征分解，逐帧输出波束权重。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>（多说话人 + 噪声）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方法</th>
+<th>PESQ 平均</th>
+<th>SI-SNR（dB）</th>
+<th>识别错误率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">混合信号</td>
+<td data-l="PESQ 平均">2.16</td>
+<td data-l="SI-SNR（dB）">3.39</td>
+<td data-l="识别错误率">55.14%</td>
+</tr>
+<tr>
+<td data-l="方法">网络直接输出（cRF）</td>
+<td data-l="PESQ 平均">3.10</td>
+<td data-l="SI-SNR（dB）">12.50</td>
+<td data-l="识别错误率">22.07%</td>
+</tr>
+<tr>
+<td data-l="方法">掩码 + MVDR（cRF）</td>
+<td data-l="PESQ 平均">2.92</td>
+<td data-l="SI-SNR（dB）">11.31</td>
+<td data-l="识别错误率">15.91%</td>
+</tr>
+<tr>
+<td data-l="方法"><strong>ADL-MVDR</strong></td>
+<td data-l="PESQ 平均"><strong>3.42</strong></td>
+<td data-l="SI-SNR（dB）"><strong>14.80</strong></td>
+<td data-l="识别错误率"><strong>12.73%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>启示</strong>：网络直接输出的语音音质分高但识别错误率高（非线性失真）；保留"波束"形式的方法失真小。会议中屏若要给远端识别 / 转写，这一点重要。</li>
+</ul>
+<h3>③ 端到端多通道：McNet、SpatialNet / oSpatialNet</h3>
+<ul>
+<li><strong>SpatialNet（Quan &amp; Li，西湖大学，TASLP 2024）</strong>：窄带块（每个频点单独处理、所有频点共享参数，用自注意力和时间卷积学"同一方向的帧聚在一起"）与跨频带块（每帧单独处理，学频率之间的关系）交替；离线。<ul>
+<li>计算量主要在窄带块：自注意力 11.0 G/s、时间卷积 10.1 G/s；跨频带块合计 1.8 G/s<span class="tag t-p">论文</span>。</li>
+</ul>
+</li>
+<li><strong>oSpatialNet（IEEE SPL 2024）</strong>：把自注意力换成可在线的模块（带掩码的自注意力、Retention、Mamba），支持长时间流式和移动说话人。</li>
+<li><strong>McNet（2022，投 ICASSP 2023）</strong>：四个模块依次利用全带空间、窄带空间、子带频谱、全带频谱信息。</li>
+<li><strong>同条件对比</strong><span class="tag t-p">论文</span>（oSpatialNet 表 I：6 麦 CHiME-3 阵列拓扑仿真，8 kHz，RT60 0.1–1.0 s，CHiME-3 实录噪声，信噪比 −5～10 dB；任务为去噪 + 去混响）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方法</th>
+<th>参数 M</th>
+<th>FLOPs G/s</th>
+<th>因果</th>
+<th>静止说话人 SI-SDR（dB）</th>
+<th>移动说话人 SI-SDR（dB）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">混合信号</td>
+<td data-l="参数 M">—</td>
+<td data-l="FLOPs G/s">—</td>
+<td data-l="因果">—</td>
+<td data-l="静止说话人 SI-SDR（dB）">−8.2</td>
+<td data-l="移动说话人 SI-SDR（dB）">−8.4</td>
+</tr>
+<tr>
+<td data-l="方法">EaBNet</td>
+<td data-l="参数 M">2.4</td>
+<td data-l="FLOPs G/s">4.4</td>
+<td data-l="因果">是</td>
+<td data-l="静止说话人 SI-SDR（dB）">5.4</td>
+<td data-l="移动说话人 SI-SDR（dB）">4.7</td>
+</tr>
+<tr>
+<td data-l="方法">McNet</td>
+<td data-l="参数 M">1.9</td>
+<td data-l="FLOPs G/s">29.7</td>
+<td data-l="因果">是</td>
+<td data-l="静止说话人 SI-SDR（dB）">7.2</td>
+<td data-l="移动说话人 SI-SDR（dB）">5.4</td>
+</tr>
+<tr>
+<td data-l="方法">SpatialNet（离线）</td>
+<td data-l="参数 M">1.2</td>
+<td data-l="FLOPs G/s">23.1</td>
+<td data-l="因果">否</td>
+<td data-l="静止说话人 SI-SDR（dB）">15.2</td>
+<td data-l="移动说话人 SI-SDR（dB）">11.4</td>
+</tr>
+<tr>
+<td data-l="方法">oSpatialNet-Mamba</td>
+<td data-l="参数 M">1.4</td>
+<td data-l="FLOPs G/s">18.4</td>
+<td data-l="因果">是</td>
+<td data-l="静止说话人 SI-SDR（dB）"><strong>13.7</strong></td>
+<td data-l="移动说话人 SI-SDR（dB）"><strong>10.7</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：<ul>
+<li>效果最好的一族，因果版仍比 EaBNet 高 6–8 dB SI-SDR（移动 / 静止说话人）；</li>
+<li><strong>IPDnet2（测向首选）用的就是 oSpatialNet 主干</strong>，测向和增强有可能共用前几层；</li>
+<li>算力是端侧主要障碍（9 G 乘加/s 量级，折算），且依赖 Mamba / 自注意力，量化和芯片算子支持都待查。</li>
+</ul>
+</li>
+</ul>
+<h3>④ 方向引导、可转向：Tesch &amp; Gerkmann、NDF</h3>
+<p><strong>Tesch &amp; Gerkmann（汉堡大学，ICASSP 2023）</strong></p>
+<ul>
+<li><strong>做法</strong>：把目标方向（2° 一格的独热编码）映射成 LSTM 的初始状态，同一个网络可以指向任意方向；只有 3 层（2 层 BiLSTM + 1 层线性）。</li>
+<li><strong>条件</strong><span class="tag t-p">论文</span>：3 麦圆阵、直径 10 cm；16 kHz；目标 0.8–1.2 m，5 个干扰源，混响房间。</li>
+<li><strong>提取</strong><span class="tag t-p">论文</span>：可转向版 POLQA 提升 1.35–1.39，与"每个方向单独训练"的固定版（1.34–1.39）相当；同条件 EaBNet（固定方向）1.15–1.20。</li>
+<li><strong>还能定位</strong><span class="tag t-p">论文</span>：把网络依次指向各方向，按输出能量找峰，多人平均误差：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>人数</th>
+<th>本方法</th>
+<th>Cone of Silence</th>
+<th>SRP-PHAT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="人数">2</td>
+<td data-l="本方法">2.17°</td>
+<td data-l="Cone of Silence">3.72°</td>
+<td data-l="SRP-PHAT">17.74°</td>
+</tr>
+<tr>
+<td data-l="人数">3</td>
+<td data-l="本方法">2.47°</td>
+<td data-l="Cone of Silence">3.72°</td>
+<td data-l="SRP-PHAT">20.47°</td>
+</tr>
+<tr>
+<td data-l="人数">5</td>
+<td data-l="本方法">3.50°</td>
+<td data-l="Cone of Silence">5.85°</td>
+<td data-l="SRP-PHAT">25.62°</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>限制</strong>：时间方向用了双向 LSTM，原文版本不能实时；按方向扫描定位时要跑很多次网络。</li>
+</ul>
+<p><strong>NDF：神经方向滤波（Huang 等，Fraunhofer / AudioLabs，JASA 2026）</strong></p>
+<ul>
+<li><strong>做法</strong>：输入目标方向（FiLM 调制），输出一个复数掩码乘到参考麦上，效果等价于"指向目标方向的虚拟指向麦"；可做到 4 麦、直径 3 cm 下 6 阶的指向图，超过假方向频率仍保持指向性。</li>
+<li><strong>规模</strong><span class="tag t-p">论文</span>：FiLM-JNF 94.8 万参数、3.62 MB、14.1 G 乘加/s；Apple M2 上 ONNX 实时率 0.74。时间方向单向，因果。</li>
+</ul>
+<p><strong>对我们</strong><span class="tag t-j">判断</span>：这一类正好对应"测向 → 波束对准"的接口：测向（或摄像头人脸）给方向，网络负责只保留该方向。规模比端侧目标大 10–30 倍，需要压缩；Tesch 的结果说明这类网络还能在两人同时说时给出比 SRP-PHAT 准得多的方位。</p>
+<h3>⑤ 经典波束 + 单通道小网络后置：GTCRN</h3>
+<ul>
+<li><strong>做法</strong>：波束保持经典（预设 5 波束或 MVDR），输出一路后接单通道降噪小网络。ConferencingSpeech 2021 参赛方案 SRIB-LEAP 也是"波束 + 单通道增强"两级<span class="tag t-p">论文，摘要</span>；EaBNet 加后处理网络也是这一思路。</li>
+<li><strong>GTCRN（ICASSP 2024）</strong><span class="tag t-j">代码</span>：4.82 万参数（论文 2.37 万，不含 ERB 映射）、0.033 G 乘加/s；VCTK-DEMAND 上 PESQ 2.87，RNNoise（6 万参数、0.04 G）2.29，DeepFilterNet（180 万、0.35 G）2.81；流式版在 i5-12400 上实时率 0.07；已被 sherpa-onnx 支持。</li>
+<li><strong>双通道版</strong><span class="tag t-j">代码</span>：H-GTCRN（Interspeech 2025）在 GTCRN 前加经典的去混响（WPE）和盲分离（AuxIVA），面向低信噪比双麦。</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：这是唯一已经在端侧量级的神经网络方案；空间分离仍靠经典波束，所以两人相隔近、同时说时的分离能力受经典波束限制（我们 12-04 仿真：固定波束对另一人只压 0.5–2.9 dB）。</li>
+</ul>
+<hr/>
+<h2>4 会议场景的公开评测：ConferencingSpeech 2021</h2>
+<ul>
+<li><strong>数据</strong><span class="tag t-p">论文</span>：真实会议室录音；阵列包括 8 麦非均匀线阵、16 麦圆阵、8 麦均匀线阵（间距 1.1 cm）。</li>
+<li><strong>实时赛道要求</strong><span class="tag t-p">论文</span>：单阵列；不能用未来帧；在 Intel i5（2.4 GHz）单线程上实时率 ≤ 1。</li>
+<li><strong>基线</strong><span class="tag t-p">论文</span>：复数比值掩码网络；实时率 0.0425（Xeon 2.5 GHz）。</li>
+<li><strong>意义</strong><span class="tag t-j">判断</span>：这是唯一面向"视频会议、单阵列、实时"的多通道增强评测，可作为我们方案的测试参照；参赛方案的规模和结果需进一步读全文<span class="tag t-j">待补</span>。</li>
+</ul>
+<h2>5 定位和波束怎么接<span class="tag t-j">判断</span></h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>接法</th>
+<th>测向给什么</th>
+<th>波束 / 增强</th>
+<th>代表</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="接法">串联：测向 → 经典波束 → 后置小网络</td>
+<td data-l="测向给什么">方位 + 置信度</td>
+<td data-l="波束 / 增强">预设波束或 MVDR；单通道网络降噪</td>
+<td data-l="代表">我们现方案 + GTCRN</td>
+<td data-l="优点">算力最低；各模块可单独验证、定点化</td>
+<td data-l="风险">两人同时说时分离能力有限</td>
+</tr>
+<tr>
+<td data-l="接法">串联：测向 → 方向引导网络</td>
+<td data-l="测向给什么">方位</td>
+<td data-l="波束 / 增强">可转向网络只保留该方向</td>
+<td data-l="代表">Tesch、NDF；ADL-MVDR（人脸给方向）</td>
+<td data-l="优点">一个网络对准任意方向；可复核多人方位</td>
+<td data-l="风险">规模大，需压缩；测向错则跟错</td>
+</tr>
+<tr>
+<td data-l="接法">共享主干</td>
+<td data-l="测向给什么">测向头和增强头共用前几层</td>
+<td data-l="波束 / 增强">端到端</td>
+<td data-l="代表">IPDnet2 与 oSpatialNet 同主干</td>
+<td data-l="优点">两项任务共用计算</td>
+<td data-l="风险">训练复杂；算力最大</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6 端侧与落地</h2>
+<ul>
+<li><strong>规模</strong><span class="tag t-j">估算</span>：② ③ ④ 的公开模型 0.95–3.8 M 参数、4–15 G 乘加/s（③ 按 FLOPs 折半），是 IPDnet2-Tiny（约 0.1 G 乘加/s，折算）的 40–150 倍，是我们阶段一经典 5 波束（约 0.026 G 乘加/s）的 150–570 倍。</li>
+<li><strong>量化 / 裁剪</strong>：以上论文都没有报告 8 比特量化或裁剪后的结果<span class="tag t-p">论文</span>；这一块需要单独调研（落地实证）。</li>
+<li><strong>算子</strong><span class="tag t-j">判断</span>：<ul>
+<li>卷积、GRU / LSTM：常规，易量化；</li>
+<li>自注意力、Mamba：芯片支持和量化都要确认（与 IPDnet2 的风险相同）；</li>
+<li>MVDR 的矩阵求逆：定点化最难（ADL-MVDR 正是为此改用 RNN）。</li>
+</ul>
+</li>
+</ul>
+<h2>7 对会议中屏的意义与下一步<span class="tag t-j">判断</span></h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>路线</th>
+<th>测向</th>
+<th>波束 / 增强</th>
+<th>预计规模</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="路线"><strong>A</strong></td>
+<td data-l="测向">IPDnet2-Tiny（或我们的 CRNN）</td>
+<td data-l="波束 / 增强">预设 5 波束 / 稳健 MVDR + GTCRN 量级后置</td>
+<td data-l="预计规模">测向 0.5 M + 后置约 0.05 M</td>
+<td data-l="作用">首选落地路线</td>
+</tr>
+<tr>
+<td data-l="路线"><strong>B</strong></td>
+<td data-l="测向">同上</td>
+<td data-l="波束 / 增强">方向引导可转向网络（压缩到几百 K）</td>
+<td data-l="预计规模">待压缩实验</td>
+<td data-l="作用">两人同时说时的升级项</td>
+</tr>
+<tr>
+<td data-l="路线"><strong>C</strong></td>
+<td data-l="测向">与增强共用 oSpatialNet 主干</td>
+<td data-l="波束 / 增强">端到端</td>
+<td data-l="预计规模">1–2 M，约 10 G/s</td>
+<td data-l="作用">效果上限、对照</td>
+</tr>
+</tbody>
+</table></div>
+<p>下一步（调研）：</p>
+<ol>
+<li>读 ConferencingSpeech 2021 实时赛道前几名的全文，记下规模和主观分。</li>
+<li>查语音增强 / 测向模型的量化、裁剪公开结果（落地实证）。</li>
+<li>查可转向网络的小型化版本（如 Tesch 后续工作、NDBF 双麦版）。</li>
+</ol>
+<hr/>
+<details><summary>来源</summary>
+<ol>
+<li>Heymann, Drude, Haeb-Umbach. Neural Network Based Spectral Mask Estimation for Acoustic Beamforming. ICASSP 2016<span class="tag t-j">教材</span></li>
+<li>Erdogan 等. Improved MVDR Beamforming Using Single-Channel Mask Prediction Networks. Interspeech 2016<span class="tag t-j">教材</span></li>
+<li>Li, Liu, Zheng, Li. Embedding and Beamforming: All-neural Causal Beamformer for Multichannel Speech Enhancement. ICASSP 2022（表 2）：https://arxiv.org/abs/2109.00265</li>
+<li>Luo, Ceolini, Han, Liu. FaSNet: Low-latency Adaptive Beamforming for Multi-microphone Audio Processing. ASRU 2019：https://arxiv.org/abs/1909.13387</li>
+<li>Luo, Chen, Mesgarani, Yoshioka. End-to-end Microphone Permutation and Number Invariant Multi-channel Speech Separation（TAC）. ICASSP 2020：https://arxiv.org/abs/1910.14104</li>
+<li>Zhang, Xu, Yu, Zhang 等. ADL-MVDR: All Deep Learning MVDR Beamformer for Target Speech Separation. ICASSP 2021（表 1）：https://arxiv.org/abs/2008.06994</li>
+<li>Yang, Quan, Li. McNet: Fuse Multiple Cues for Multichannel Speech Enhancement. arXiv 2022（投 ICASSP 2023）：https://arxiv.org/abs/2211.08872</li>
+<li>Quan, Li. SpatialNet: Extensively Learning Spatial Information for Multichannel Joint Speech Separation, Denoising and Dereverberation. IEEE/ACM TASLP 2024（表 I）：https://arxiv.org/abs/2307.16516</li>
+<li>Quan, Li. Multichannel Long-Term Streaming Neural Speech Enhancement for Static and Moving Speakers（oSpatialNet）. IEEE SPL 2024（表 I）：https://arxiv.org/abs/2403.07675；代码：https://github.com/Audio-WestlakeU/NBSS</li>
+<li>Tesch, Gerkmann. Spatially Selective Deep Non-linear Filters for Speaker Extraction. ICASSP 2023（表 1、表 2）：https://arxiv.org/abs/2211.02420</li>
+<li>Tesch, Gerkmann. Insights Into Deep Non-linear Filters for Improved Multi-channel Speech Enhancement. IEEE/ACM TASLP 2023：https://arxiv.org/abs/2206.13310</li>
+<li>Huang, Chetupalli, Halimeh, Thiergart, Habets. Neural Directional Filtering Using a Compact Microphone Array. JASA 2026（表 II）：https://arxiv.org/abs/2511.07185</li>
+<li>Rao 等. INTERSPEECH 2021 ConferencingSpeech Challenge: Towards Far-field Multi-Channel Speech Enhancement for Video Conferencing：https://arxiv.org/abs/2104.00960</li>
+<li>SRIB-LEAP submission to Far-field Multi-Channel Speech Enhancement Challenge for Video Conferencing. Interspeech 2021（摘要）：https://arxiv.org/abs/2106.12763</li>
+<li>Rong 等. GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources. ICASSP 2024；代码与复杂度说明：https://github.com/Xiaobin-Rong/gtcrn</li>
+<li>H-GTCRN: A Lightweight Hybrid Dual Channel Speech Enhancement System under Low-SNR Conditions. Interspeech 2025；代码：https://github.com/Max1Wz/H-GTCRN</li>
+<li>Wang 等. TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation. IEEE/ACM TASLP 2023（离线高性能参照，未展开）：https://arxiv.org/abs/2211.12433</li>
 </ol></details></div></section>
 <footer><div class="wrap">标注：<span class="tag t-p">论文</span>已发表论文的数字；<span class="tag t-s">仿真</span>我们的房间仿真；<span class="tag t-j">判断</span>我们的推断；<span class="tag t-q">待确认</span>需要确认的问题。</div></footer>
