@@ -69,12 +69,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;border:0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px}}
 @media print{nav{display:none}body{font-size:12.5px}section.doc{break-before:page}figure{break-inside:avoid}.step{break-inside:avoid}tr{break-inside:avoid}:root{color-scheme:light}}
 </style>
-<nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a><a href="#place">③b 摆放对算法的影响</a><a href="#plan">④ 算法与波束选型</a></div></nav>
+<nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a><a href="#place">③b 摆放对算法的影响</a><a href="#plan">④ 算法与波束选型</a><a href="#doa">④b 典型 DOA 结构</a></div></nav>
 <header><div class="wrap">
 <h1 class="top">会议室声源定位调研：从价值到选型</h1>
 <p class="lede">会议中屏按 6 麦横向线阵、误差 ±5° 来做：这是竞品中屏的主流配置，学术界同样麦数在一人说话时能做到约 2–4.4°，难点在两人同时说话、远距离和压缩量化。测向首选 IPDnet2-Tiny（能同时输出两个声源，待同条件对比确认），波束选预设波束按测向切换。</p>
 <div class="meta">2026-12-09 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
-<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦在 1° 量级。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">测向首选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数，精度与 SRP-DNN 相当而计算量低得多），用 6 麦线阵会议室数据重训；基线 GEVD-MUSIC、SRP-PHAT，备选我们的小网络。以同条件对比为准。</span></span><span class="chip">未开始</span></a><a class="step todo" href="#plan" style="--w:64%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">未开始</span></a></div>
+<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦在 1° 量级。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">测向首选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数，精度与 SRP-DNN 相当而计算量低得多），用 6 麦线阵会议室数据重训；基线 GEVD-MUSIC、SRP-PHAT，备选我们的小网络。以同条件对比为准。</span></span><span class="chip">未开始</span></a><a class="step done" href="#doa" style="--w:64%"><span class="n">④b</span><span><span class="t">典型 DOA 结构</span><br><span class="c">三族八类：经典空间谱（SRP-PHAT、GEVD-MUSIC）、网络直接学方向（相位图 CNN、GCC 似然谱、Cross3D、我们的 CRNN）、网络学直达声相位差再按几何算（SRP-DNN、IPDnet 系列）；最后一族实录最好、能出两个声源、IPDnet2-Tiny 只有 0.5 M 参数。</span></span><span class="chip">已完成</span></a><a class="step todo" href="#plan" style="--w:58%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">未开始</span></a></div>
 <div class="side">
 <div class="panel"><h3>公开资料查不到的，我们自己怎么做</h3><ul><li>±5° / ±10° 的测试条件公开查不到：按自定测试（1–5 m、安静和噪声）报平均误差和 5° / 10° 内比例</li><li>典型算法论文自己选：IPDnet、GCC-PHAT + 小网络，基线 SRP-PHAT</li><li>量化位宽查不到：用我们的 CRNN 自己测 8 比特和 4 比特（算法层）</li><li>量产孔位：在浏览器查视频条的 FCC 内部照片；不影响阵列结论</li><li>人脸仰角：用人脸框像素位置和摄像头视场角自己算，与视觉同事对齐坐标系</li></ul></div>
 <div class="panel"><h3>结论主要依据的三篇论文</h3><ul><li><a href="https://arxiv.org/abs/2405.07021">IPDnet</a>（IEEE/ACM TASLP 2024）：看表 III、表 V。4 / 6 麦、线阵 / 环形的误差对比；算法层首选候选</li><li><a href="https://arxiv.org/abs/2406.19959">RealMAN</a>（NeurIPS 2024）：看第 4.2 节表 5。只用仿真训练，实录 5° 内准确率 89.2% → 60.4%</li><li><a href="https://arxiv.org/abs/1711.11565">SSLR</a>（ICRA 2018）：看表 III。4 麦实录：一人约 4°，两人同时约 9°；方法简单</li></ul></div>
@@ -2467,5 +2467,641 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
         - <code>记录/阶段小结/2026-12-02_会议中屏波束怎么转（研究A）.md</code>；
         - <code>2026-12-03_会议中屏方案复核（研究G）.md</code>；
         - <code>2026-12-04_会议中屏补充仿真（研究H）.md</code>。</li>
+</ol></details></div></section><section class="doc" id="doa"><div class="wrap"><div class="dochead"><span class="badge">④b</span><h2 class="dt">典型 DOA 结构（代表性论文）</h2></div>
+<p>更新：2026-12-11　　标注：<span class="tag t-p">论文</span>原文表格或正文；<span class="tag t-j">教材</span>经典方法的标准做法；<span class="tag t-j">估算</span>按论文给的层配置计算；<span class="tag t-s">仿真</span><span class="tag t-j">实录</span>我们的结果；<span class="tag t-j">判断</span>我们的分析</p>
+<div class="key"><div class="keylab">一句话</div>
+<p><strong>DOA（到达方向估计）的结构可以归成三族、八类，区别在于网络学的是什么：</strong></p>
+<ul>
+<li><strong>经典方法</strong>（①②）：没有训练，按公式算空间谱、取峰值。</li>
+<li><strong>网络直接学"特征 → 方向"</strong>（③④⑤⑧）：输出方向类别、似然谱或坐标；阵列一换就要重训。</li>
+<li><strong>网络学直达声相位差，再按几何换算方向</strong>（⑥⑦）：去掉混响和噪声的工作交给网络，方向仍按阵列几何算。这是 2022 年以来实录结果最好、也最接近端侧规模的一族（IPDnet2-Tiny 0.5 M 参数、0.2 G FLOPs/s）。</li>
+</ul>
+<p><strong>对 6 麦会议中屏<span class="tag t-j">判断</span>：</strong></p>
+<ul>
+<li>基线用 ②（GEVD-MUSIC，已实现）；</li>
+<li>主候选用 ⑦（IPDnet2-Tiny，代码开源）；</li>
+<li>芯片不支持 Mamba 层时用 ⑥（SRP-DNN，只有卷积和 GRU）或 ⑧（我们的 CRNN，8 比特已验证）。</li>
+</ul>
+<hr/>
+</div><h2>1 怎么选的</h2>
+<ul>
+<li><strong>选结构</strong>：每类选"从 0 到 1"的首篇代表作，再加一篇最新或端侧版本。网络层配置和结果都从论文原文（arXiv 全文）的图表抄录；经典方法 ①② 按教材写。</li>
+<li><strong>限定</strong>：优先 4 / 6 麦的实验。⑤⑥ 的实录结果用的是 12 麦机器人头（LOCATA），表中单独注明。</li>
+<li><strong>不选</strong>：声音事件检测与定位（SELD）的结构不单列。它的 CRNN 主干与 ⑧ 相同，只是多了事件类别输出（mentor 11-16：不做 SELD）。</li>
+<li><strong>维度</strong>：统一按我们的 6 麦线阵、16 kHz、512 点 FFT（257 个频点）写，便于对照。</li>
+</ul>
+<h2>2 总览</h2>
+<figure><img alt="典型 DOA 结构" loading="lazy" src="figures/fig_doa_structures.png"/><figcaption>典型 DOA 结构</figcaption></figure>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>#</th>
+<th>结构</th>
+<th>代表作</th>
+<th>输入</th>
+<th>主体</th>
+<th>输出</th>
+<th>论文阵列</th>
+<th>规模</th>
+<th>代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="#">①</td>
+<td data-l="结构">时延 / 波束扫描</td>
+<td data-l="代表作">GCC-PHAT（Knapp &amp; Carter 1976）；SRP-PHAT（DiBiase 等 2001）</td>
+<td data-l="输入">麦对 PHAT 互谱</td>
+<td data-l="主体">按方向补偿时延求和</td>
+<td data-l="输出">空间谱 → 峰</td>
+<td data-l="论文阵列">任意</td>
+<td data-l="规模">无参数</td>
+<td data-l="代码">通用</td>
+</tr>
+<tr>
+<td data-l="#">②</td>
+<td data-l="结构">子空间</td>
+<td data-l="代表作">MUSIC（Schmidt 1986）；GEVD-MUSIC（Nakamura 等 2009）</td>
+<td data-l="输入">空间协方差</td>
+<td data-l="主体">特征分解</td>
+<td data-l="输出">伪谱 → 峰</td>
+<td data-l="论文阵列">任意</td>
+<td data-l="规模">无参数</td>
+<td data-l="代码">我们已实现</td>
+</tr>
+<tr>
+<td data-l="#">③</td>
+<td data-l="结构">相位图 + CNN 分类</td>
+<td data-l="代表作">Chakrabarty &amp; Habets（2017 / 2019）</td>
+<td data-l="输入">各麦 STFT 相位</td>
+<td data-l="主体">M−1 层 2×1 卷积 + 2 层全连接</td>
+<td data-l="输出">37 类（5°）</td>
+<td data-l="论文阵列">4 麦线阵 8 cm</td>
+<td data-l="规模">约 8.7 M<span class="tag t-j">估算</span></td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">④</td>
+<td data-l="结构">互相关特征 + 似然谱</td>
+<td data-l="代表作">He 等（ICRA 2018，SSLR）</td>
+<td data-l="输入">GCC-PHAT（或分频带 GCC）</td>
+<td data-l="主体">MLP 或 4 层 CNN</td>
+<td data-l="输出">360 维似然谱</td>
+<td data-l="论文阵列">Pepper 4 麦</td>
+<td data-l="规模">约 2.7 M（MLP）<span class="tag t-j">估算</span></td>
+<td data-l="代码">数据集公开</td>
+</tr>
+<tr>
+<td data-l="#">⑤</td>
+<td data-l="结构">SRP 空间谱图 + 3D CNN</td>
+<td data-l="代表作">Cross3D（TASLP 2021）；Cross3D-Edge（ACM TECS 2023）</td>
+<td data-l="输入">SRP-PHAT 图序列</td>
+<td data-l="主体">3D 卷积 + 1D 因果卷积</td>
+<td data-l="输出">(x, y, z) 回归</td>
+<td data-l="论文阵列">12 麦机器人头</td>
+<td data-l="规模">0.5–1.7 M</td>
+<td data-l="代码">Cross3D 公开</td>
+</tr>
+<tr>
+<td data-l="#">⑥</td>
+<td data-l="结构">学直达声相位差 + 空间谱</td>
+<td data-l="代表作">SRP-DNN（ICASSP 2022）</td>
+<td data-l="输入">每个麦对的幅度 + 相位</td>
+<td data-l="主体">10 层因果卷积 + GRU</td>
+<td data-l="输出">加权直达声相位差 → 空间谱</td>
+<td data-l="论文阵列">12 麦机器人头</td>
+<td data-l="规模">0.8 M，7.7 G FLOPs/s</td>
+<td data-l="代码">公开</td>
+</tr>
+<tr>
+<td data-l="#">⑦</td>
+<td data-l="结构">全频带 / 窄带交替</td>
+<td data-l="代表作">FN-SSL（Interspeech 2023）→ IPDnet（TASLP 2024）→ IPDnet2（2025）</td>
+<td data-l="输入">各麦 STFT 实部 + 虚部</td>
+<td data-l="主体">沿频率层、沿时间层交替</td>
+<td data-l="输出">每麦对直达声相位差（最多 2 条轨迹）</td>
+<td data-l="论文阵列">2 麦 / 4–6 麦 / 5 麦</td>
+<td data-l="规模">Tiny 0.5 M，0.2 G FLOPs/s</td>
+<td data-l="代码">公开（MIT）</td>
+</tr>
+<tr>
+<td data-l="#">⑧</td>
+<td data-l="结构">CRNN 端到端分类</td>
+<td data-l="代表作">我们的小网络（11-18）</td>
+<td data-l="输入">相对参考麦的 PHAT 相位差 + 能量</td>
+<td data-l="主体">3 个卷积块 + 双向 GRU</td>
+<td data-l="输出">91 类（2°）</td>
+<td data-l="论文阵列">6 麦线阵 17.5 cm</td>
+<td data-l="规模">0.28 M</td>
+<td data-l="代码">我们的</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>3 逐个结构</h2>
+<h3>① 时延 / 波束扫描：GCC-PHAT、SRP-PHAT（经典）</h3>
+<ul>
+<li><strong>原理</strong><span class="tag t-j">教材</span>：<ul>
+<li>两麦互谱除以幅度（PHAT 加权，只留相位），反变换得到互相关，峰值位置就是时间差。</li>
+<li>SRP-PHAT 把所有麦对的互相关，按每个候选方向应有的时间差取值后相加，得到空间谱，取最大值。</li>
+</ul>
+</li>
+<li><strong>输入 → 输出</strong>（6 麦）：STFT 6 × 257 × T → 15 个麦对的 PHAT 互谱 → 181 个候选方向（1° 一格）的空间谱 → 峰值。</li>
+<li><strong>计算量</strong>：与"麦对数 × 频点数 × 候选方向数"成正比，没有参数。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>：<ul>
+<li>SSLR 4 麦实录：真人一人说话时平均误差 2.62°（比网络还准）；扬声器播放一人时 19.0°（机器人风扇噪声影响大）；两人同时说 20.9°（真人）/ 37.0°（扬声器）。</li>
+<li>Chakrabarty 实测房间脉冲响应，两人同时说、RT60 0.36 s、2 m：19.8°，5° 内 49.2%。</li>
+</ul>
+</li>
+<li><strong>优点</strong>：简单、无训练、换阵列只改坐标。<strong>缺点</strong>：混响、噪声、多人时峰会变平或变多。</li>
+<li><strong>我们的结果</strong>：会议室测试集 53%<span class="tag t-s">仿真</span>，RealMAN 62%<span class="tag t-j">实录</span>。</li>
+</ul>
+<h3>② 子空间：MUSIC、GEVD-MUSIC（经典）</h3>
+<ul>
+<li><strong>原理</strong><span class="tag t-j">教材</span>：<ul>
+<li>每个频点算 6 × 6 空间协方差，特征分解。最大的特征向量张成信号子空间，其余是噪声子空间（1 个声源时 5 维）。</li>
+<li>真实方向的导向向量与噪声子空间正交，伪谱 1 / ‖投影‖² 在该方向出现尖峰。</li>
+<li>GEVD-MUSIC 先用背景噪声协方差把噪声"白化"，再做 MUSIC，对有方向的噪声（电视、空调、远端扬声器）更稳。</li>
+</ul>
+</li>
+<li><strong>输入 → 输出</strong>：STFT → 协方差（背景段另算一个）→ 广义特征分解 → 181 方向伪谱 → 峰值。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>：SSLR 4 麦实录真人一人 3.62°，两人同时说 22.2°。</li>
+<li><strong>我们的结果</strong>：<ul>
+<li>会议室测试集 84%（固定背景段）<span class="tag t-s">仿真</span>，RealMAN 70%<span class="tag t-j">实录</span>。</li>
+<li>耳机两耳 2+1 嘈杂 2 m 98.7%<span class="tag t-s">仿真</span>。</li>
+<li>难点在背景段怎么选：我们用自适应背景、唇动门控。</li>
+</ul>
+</li>
+</ul>
+<h3>③ 相位图 + CNN 分类：Chakrabarty &amp; Habets（2017 / 2019）</h3>
+<p><strong>这是"网络直接从原始相位学方向"的首篇代表作。</strong></p>
+<ul>
+<li><strong>输入</strong>：每帧各麦 STFT 的相位，排成 M × K 的"相位图"（论文 4 × 257；我们 6 × 257）。不用幅度。</li>
+<li><strong>主体</strong>：<ul>
+<li>M − 1 层卷积，卷积核 2 × 1、64 个，只在相邻麦之间、每个频点单独卷。</li>
+<li>每过一层，麦克风维减 1；M − 1 层后正好把所有麦对的信息合到一起（作者用 4 / 6 / 8 麦实验验证需要 M − 1 层）。</li>
+<li>然后两层 512 的全连接。每层之后 dropout 0.5。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：37 个 sigmoid（0–180°，5° 一类），多标签：每类独立判断"这个方向有没有人"。一段语音（0.8 s）内多帧平均后取前 L 个峰。</li>
+<li><strong>训练</strong>：用合成的噪声信号（不是语音）在仿真房间训练，约 1240 万帧。</li>
+<li><strong>规模</strong><span class="tag t-j">估算</span>：按层配置计算约 8.7 M 参数，其中 97% 在第一层全连接（257 × 64 → 512）。卷积部分只有 1.7 万（4 麦）/ 3.3 万（6 麦）。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>（4 麦线阵 8 cm，实测房间脉冲响应 + 语音，两人同时说；准确率 = 两人误差都 ≤ 5°）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>RT60 / 距离</th>
+<th>本方法 平均误差 / 准确率</th>
+<th>MUSIC</th>
+<th>SRP-PHAT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="RT60 / 距离">0.16 s / 1 m</td>
+<td data-l="本方法 平均误差 / 准确率">1.9° / 89.7%</td>
+<td data-l="MUSIC">4.9° / 87.0%</td>
+<td data-l="SRP-PHAT">12.8° / 75.0%</td>
+</tr>
+<tr>
+<td data-l="RT60 / 距离">0.36 s / 2 m</td>
+<td data-l="本方法 平均误差 / 准确率">4.35° / 79.9%</td>
+<td data-l="MUSIC">15.2° / 54.2%</td>
+<td data-l="SRP-PHAT">19.8° / 49.2%</td>
+</tr>
+<tr>
+<td data-l="RT60 / 距离">0.61 s / 2 m</td>
+<td data-l="本方法 平均误差 / 准确率">4.43° / 80.2%</td>
+<td data-l="MUSIC">18.5° / 47.3%</td>
+<td data-l="SRP-PHAT">21.5° / 42.9%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>优点</strong>：结构最简单，"M − 1 层"把麦数和网络深度直接对应起来。</li>
+<li><strong>缺点</strong>：<ul>
+<li>阵列几何"写死"在权重里；</li>
+<li>只用单帧相位，不利用时间连续性；</li>
+<li>全连接层参数大。</li>
+</ul>
+</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：端侧版要把全连接换成按频率的池化，参数才能降到几十 K。</li>
+</ul>
+<h3>④ 互相关特征 + 似然谱：He、Motlicek、Odobez（ICRA 2018，SSLR）</h3>
+<p><strong>这一篇首次提出"似然谱"输出，不需要预先知道有几个人。</strong></p>
+<ul>
+<li><strong>输入</strong>：<ul>
+<li>MLP 版：所有麦对 GCC-PHAT 中间 51 个时延（4 麦 6 对，51 × 6）。</li>
+<li>CNN 版：分 40 个梅尔频带分别算 GCC-PHAT（51 × 40 × 6）。</li>
+</ul>
+</li>
+<li><strong>主体</strong>：<ul>
+<li>MLP：3 个 1000 节点的隐层。</li>
+<li>CNN：4 层 5 × 5 卷积，步长 2，通道 12 / 24 / 48 / 96。不用池化，作者认为时延和频率的位置本身就是线索。</li>
+<li>还有两段式网络（TSNN）：先每个频带估方向，再合并。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：360 维（1° 一格）"似然谱"。训练标签是以真实方向为中心的高斯形曲线（σ = 8°）。推断时取超过门限的局部峰。</li>
+<li><strong>数据</strong>：Pepper 机器人头顶 4 麦（5.8 × 6.9 cm 矩形），48 kHz，每帧 170 ms。公开了扬声器录音和真人录音两套数据。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>（真人实录，已知人数，准确率按 ≤ 5°）：</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>一人：平均误差 / 准确率</th>
+<th>两人同时：平均误差 / 准确率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">MLP-GCC</td>
+<td data-l="一人：平均误差 / 准确率">4.44° / 94%</td>
+<td data-l="两人同时：平均误差 / 准确率">8.06° / 84%</td>
+</tr>
+<tr>
+<td data-l="方法">CNN-GCCFB</td>
+<td data-l="一人：平均误差 / 准确率">4.19° / 96%</td>
+<td data-l="两人同时：平均误差 / 准确率">8.34° / 77%</td>
+</tr>
+<tr>
+<td data-l="方法">TSNN-GCCFB</td>
+<td data-l="一人：平均误差 / 准确率">3.84° / 96%</td>
+<td data-l="两人同时：平均误差 / 准确率">5.84° / 90%</td>
+</tr>
+<tr>
+<td data-l="方法">SRP-PHAT</td>
+<td data-l="一人：平均误差 / 准确率">2.62° / 93%</td>
+<td data-l="两人同时：平均误差 / 准确率">20.90° / 56%</td>
+</tr>
+<tr>
+<td data-l="方法">GEVD-MUSIC</td>
+<td data-l="一人：平均误差 / 准确率">3.62° / 85%</td>
+<td data-l="两人同时：平均误差 / 准确率">22.24° / 63%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>启示</strong>：一人说话时经典方法不输网络；两人同时说话时，网络把误差从 20° 以上降到 6–8°。这和我们 RealMAN 实录上"剩余错误集中在抢话"一致。</li>
+<li><strong>规模</strong><span class="tag t-j">估算</span>：MLP 版 4 麦约 2.7 M 参数，6 麦（15 对）约 3.1 M。</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：似然谱输出（高斯形标签）我们 ⑧ 已采用（σ = 4°）。</li>
+</ul>
+<h3>⑤ SRP 空间谱图 + 3D CNN：Cross3D（TASLP 2021）、Cross3D-Edge（ACM TECS 2023）</h3>
+<p><strong>做法是先用经典方法算空间谱，再让网络"看图"并跟踪。</strong></p>
+<ul>
+<li><strong>输入</strong>：连续多帧的 SRP-PHAT 图（仰角 × 方位，如 16 × 32），另加每张图最大值的位置。帧长 4096 点（256 ms）。</li>
+<li><strong>主体</strong>：<ul>
+<li>两路互相垂直的分支，各 4 层 3D 卷积（32 个 5 × 3 × 3），分别沿仰角、方位池化；</li>
+<li>合并后接 1D 因果卷积（128 个、长 5），再接 1D 因果卷积（3 个、长 5，tanh）。</li>
+<li>全部因果，可实时。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：每帧一个单位向量 (x, y, z)，回归，只能跟一个声源。</li>
+<li><strong>规模</strong><span class="tag t-p">论文</span>：参数量随图分辨率变化，4 × 8 为 52.6 万，8 × 16 为 94.6 万，16 × 32 为 169.4 万。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>：LOCATA 实录（12 麦 NAO 机器人头，麦间距 1.3–12.1 cm）任务 1 / 3 / 5 平均 RMSAE，8 × 16 为 12.86°，16 × 32 为 9.83°，32 × 64 为 8.31°（含静音帧）。</li>
+<li><strong>端侧版 Cross3D-Edge</strong><span class="tag t-p">论文</span>：<ul>
+<li>改结构、降分辨率后，每秒 127.1 MFLOPS，片上内存共 0.821 MB；</li>
+<li>在 LOCATA 上比原版好 11.8–54.3%；树莓派 4B 每帧 8.59 ms；</li>
+<li>32 位浮点，没做量化。</li>
+</ul>
+</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：适合"跟踪一个人"；会议室抢话时只能输出一个方向。计算主要在 SRP 图本身，与麦对数成正比。</li>
+</ul>
+<h3>⑥ 学直达声相位差 + 空间谱：SRP-DNN（ICASSP 2022）</h3>
+<p><strong>做法是用网络把每个麦对的相位"洗干净"，空间谱仍按几何算。</strong></p>
+<ul>
+<li><strong>输入</strong>：对每个麦对单独处理，两个通道的对数幅度谱 + 相位谱（F × N × 4）。</li>
+<li><strong>主体</strong>：<ul>
+<li>10 层因果卷积（3 × 3，64 个），每两层后池化；</li>
+<li>单向 GRU（256）；</li>
+<li>全连接，输出乘以最多声源数的 tanh。</li>
+<li>输出帧率压缩 12 倍，约每秒 5 次。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：加权的直达声相位差向量（每频点 cos、sin，共 2F 维）。权重代表声源是否在说，多个声源时是各声源向量之和。</li>
+<li><strong>后处理</strong>：用预测的相位差和各候选方向的模板算空间谱 → 检出最强的声源 → 把它的贡献减掉 → 再找下一个（逐个检出）。这样两人的峰不会合并。</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>：</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>LOCATA 实录（12 麦机器人头）</th>
+<th>单声源：漏检 / 平均误差（方位）</th>
+<th>两个移动声源：漏检 / 虚警 / 平均误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="LOCATA 实录（12 麦机器人头）">SRP-PHAT</td>
+<td data-l="单声源：漏检 / 平均误差（方位）">0.8% / 2.5°</td>
+<td data-l="两个移动声源：漏检 / 虚警 / 平均误差">25.5% / 12.1% / 2.3°</td>
+</tr>
+<tr>
+<td data-l="LOCATA 实录（12 麦机器人头）">SRP-DNN（逐个检出）</td>
+<td data-l="单声源：漏检 / 平均误差（方位）">0.1% / 2.5°</td>
+<td data-l="两个移动声源：漏检 / 虚警 / 平均误差">7.4% / 4.0% / 2.8°</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一 RealMAN 两声源测试中（IPDnet2 论文表 1），漏检 18.6%、平均误差 1.6°，0.8 M 参数，7.7 G FLOPs/s。</p>
+<ul>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：只用卷积和 GRU，芯片算子最常规；换阵列时网络按麦对工作，比 ③④⑧ 更容易迁移。</li>
+</ul>
+<h3>⑦ 全频带 / 窄带交替：FN-SSL → IPDnet → IPDnet2（西湖大学，2023–2025）</h3>
+<p><strong>FN-SSL、IPDnet、IPDnet2 是同一系列，2024–2025 年在实录上结果最好。</strong></p>
+<ul>
+<li><strong>思路</strong>：直达声相位差有两个规律。<ul>
+<li>沿频率：所有频点由同一个时间差决定，呈线性关系，适合"全频带层"沿频率轴建模。</li>
+<li>沿时间：每个频点内，直达声先到、声源慢慢移动，适合"窄带层"沿时间轴、每个频点单独建模。</li>
+</ul>
+</li>
+<li><strong>FN-SSL（2 麦）</strong>：<ul>
+<li>输入：各麦 STFT 实部 + 虚部（2M 通道；我们 6 麦为 12 × 257 × T）。帧长 32 ms，帧移 16 ms。</li>
+<li>主体：全频带 BLSTM（沿频率，每帧单独处理、所有帧共享参数）与窄带 LSTM（沿时间，每频点单独处理、所有频点共享参数）交替，组成 3 块，隐层 256，块间有跳连。</li>
+<li>之后时间平均池化（298 帧 → 24 帧），全连接 tanh。</li>
+<li>输出：每个麦对的直达声相位差（每频点 cos、sin）。与各候选方向的模板匹配得到方位。</li>
+<li>结果<span class="tag t-p">论文</span>：<ul>
+<li>2 麦（8 cm）仿真训练，直接测 LOCATA 实录（任务 3、5），在线版平均误差 2.6°，10° 内 96.6%；</li>
+<li>同表 SRP-DNN 4.3° / 92.5%，Cross3D 3.9° / 93.6%；</li>
+<li>作者发现所有方法都有约 4° 的一致偏差，归因于标注偏差，统一减去 4° 后报告。</li>
+<li>参数 0.6 M（1 块）/ 1.6 M（2 块）/ 2.5 M（3 块）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>IPDnet（TASLP 2024）</strong>：<ul>
+<li>输出改为"多轨迹直达声相位差"：最多同时输出 2 个声源，各占一条轨迹。</li>
+<li>增加"阵列可变"版本：一个网络适配不同麦数和间距。</li>
+<li>结果<span class="tag t-p">论文</span>：4 / 6 麦线阵仿真两声源（10° 容限、在线版）平均误差 1.4° / 1.2°，同表 SRP-DNN 1.9° / 1.8°；19.4–62.8 G FLOPs/s。</li>
+</ul>
+</li>
+<li><strong>IPDnet2（2025）</strong>：<ul>
+<li>主干换成 oSpatialNet：窄带层用 2 层 Mamba，跨频带层是"频率卷积 → 跨频率线性层 → 频率卷积"。</li>
+<li>第一个跨频带层后把频率压缩 16 倍。</li>
+<li>Tiny / Small / Large 三档，隐层 48 / 96 / 256，都是 8 层。</li>
+</ul>
+</li>
+<li><strong>结果</strong><span class="tag t-p">论文</span>（RealMAN，5 麦：半径 3 cm 圆周 4 麦 + 中心 1 麦；两段单人实录相加成两声源；5° 容限）：</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方法</th>
+<th>计算量 G FLOPs/s</th>
+<th>参数 M</th>
+<th>漏检</th>
+<th>虚警</th>
+<th>平均误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">SRP-DNN</td>
+<td data-l="计算量 G FLOPs/s">7.7</td>
+<td data-l="参数 M">0.8</td>
+<td data-l="漏检">18.6%</td>
+<td data-l="虚警">10.8%</td>
+<td data-l="平均误差">1.6°</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet</td>
+<td data-l="计算量 G FLOPs/s">54.4</td>
+<td data-l="参数 M">2.1</td>
+<td data-l="漏检">13.8%</td>
+<td data-l="虚警">10.0%</td>
+<td data-l="平均误差">1.4°</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet2-Tiny</td>
+<td data-l="计算量 G FLOPs/s"><strong>0.2</strong></td>
+<td data-l="参数 M"><strong>0.5</strong></td>
+<td data-l="漏检">17.4%</td>
+<td data-l="虚警">11.8%</td>
+<td data-l="平均误差">1.6°</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet2-Small</td>
+<td data-l="计算量 G FLOPs/s">0.9</td>
+<td data-l="参数 M">1.3</td>
+<td data-l="漏检">13.5%</td>
+<td data-l="虚警">9.5%</td>
+<td data-l="平均误差">1.4°</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet2-Large</td>
+<td data-l="计算量 G FLOPs/s">13.9</td>
+<td data-l="参数 M">7.8</td>
+<td data-l="漏检">10.5%</td>
+<td data-l="虚警">6.6%</td>
+<td data-l="平均误差">1.2°</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：<ul>
+<li>Tiny 的精度与 SRP-DNN 相当，计算量是它的 1/38，是唯一同时满足"实录两声源、端侧量级、代码开源"的结构。</li>
+<li>风险：Mamba 层芯片是否支持。</li>
+<li>预训练模型直接用在贴墙会议室只有 13–29%<span class="tag t-s">仿真</span>，必须用我们的阵列和安装方式重训。</li>
+</ul>
+</li>
+</ul>
+<h3>⑧ CRNN 端到端分类：我们的小网络（11-18）</h3>
+<ul>
+<li><strong>输入</strong>：频率 31–4000 Hz（128 个频点），各麦相对参考麦的 PHAT 相位差 cos、sin（2 × 5 = 10 通道）+ 参考麦对数能量（1 通道），共 11 × 128 × T。</li>
+<li><strong>主体</strong>：<ul>
+<li>3 个卷积块（3 × 3，32 / 64 / 64 通道，频率方向逐级池化）；</li>
+<li>每帧线性映射到 128 维；</li>
+<li>双向 GRU（64）+ 注意力时间池化。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：−90°～90°，2° 一类，91 类。训练用高斯平滑标签（σ = 4°）。推断时峰值抛物线插值；置信度取峰值 ±6° 内的概率和。</li>
+<li><strong>规模</strong>：0.28 M 参数，每次判决 2.7 亿次乘加；8 比特模拟量化准确率不变（95.0%）。</li>
+<li><strong>结果</strong>：<ul>
+<li>会议室测试集 95%<span class="tag t-s">仿真</span>；</li>
+<li>RealMAN 81% → 实录微调后 87%<span class="tag t-j">实录</span>；</li>
+<li>抢话 81.7%，是剩余错误的主要来源。</li>
+</ul>
+</li>
+<li><strong>与 ③④ 的关系</strong>：输入属于 ③ 的相位类特征，输出属于 ④ 的似然谱，主体是 SELD 常用的 CRNN。缺点是只输出一个方向，抢话时做不到 ⑥⑦ 的两声源输出。</li>
+</ul>
+<hr/>
+<h2>4 横向比较</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>① SRP-PHAT</th>
+<th>② GEVD-MUSIC</th>
+<th>③ 相位图 CNN</th>
+<th>④ GCC + 似然谱</th>
+<th>⑤ Cross3D</th>
+<th>⑥ SRP-DNN</th>
+<th>⑦ IPDnet2-Tiny</th>
+<th>⑧ 我们的 CRNN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="">要训练</td>
+<td data-l="① SRP-PHAT">否</td>
+<td data-l="② GEVD-MUSIC">否</td>
+<td data-l="③ 相位图 CNN">是</td>
+<td data-l="④ GCC + 似然谱">是</td>
+<td data-l="⑤ Cross3D">是</td>
+<td data-l="⑥ SRP-DNN">是</td>
+<td data-l="⑦ IPDnet2-Tiny">是</td>
+<td data-l="⑧ 我们的 CRNN">是</td>
+</tr>
+<tr>
+<td data-l="">两人同时说</td>
+<td data-l="① SRP-PHAT">峰合并、易错（SSLR 实录 20.9°）</td>
+<td data-l="② GEVD-MUSIC">理论上可分 M−1 个，实录两人 22.2°（SSLR）</td>
+<td data-l="③ 相位图 CNN">多标签，可以</td>
+<td data-l="④ GCC + 似然谱">似然谱，可以</td>
+<td data-l="⑤ Cross3D">只能一个</td>
+<td data-l="⑥ SRP-DNN">逐个检出</td>
+<td data-l="⑦ IPDnet2-Tiny">最多 2 条轨迹</td>
+<td data-l="⑧ 我们的 CRNN">只能一个</td>
+</tr>
+<tr>
+<td data-l="">换阵列</td>
+<td data-l="① SRP-PHAT">改坐标即可</td>
+<td data-l="② GEVD-MUSIC">改坐标即可</td>
+<td data-l="③ 相位图 CNN">重训</td>
+<td data-l="④ GCC + 似然谱">重训</td>
+<td data-l="⑤ Cross3D">重训</td>
+<td data-l="⑥ SRP-DNN">按麦对，较易</td>
+<td data-l="⑦ IPDnet2-Tiny">有阵列可变版</td>
+<td data-l="⑧ 我们的 CRNN">重训</td>
+</tr>
+<tr>
+<td data-l="">实时 / 因果</td>
+<td data-l="① SRP-PHAT">是</td>
+<td data-l="② GEVD-MUSIC">是</td>
+<td data-l="③ 相位图 CNN">是（单帧）</td>
+<td data-l="④ GCC + 似然谱">是（单帧）</td>
+<td data-l="⑤ Cross3D">是</td>
+<td data-l="⑥ SRP-DNN">是</td>
+<td data-l="⑦ IPDnet2-Tiny">是</td>
+<td data-l="⑧ 我们的 CRNN">是（1.5 s 窗）</td>
+</tr>
+<tr>
+<td data-l="">算子</td>
+<td data-l="① SRP-PHAT">FFT、乘加</td>
+<td data-l="② GEVD-MUSIC">特征分解</td>
+<td data-l="③ 相位图 CNN">卷积、全连接</td>
+<td data-l="④ GCC + 似然谱">全连接 / 卷积</td>
+<td data-l="⑤ Cross3D">3D 卷积</td>
+<td data-l="⑥ SRP-DNN">卷积、GRU</td>
+<td data-l="⑦ IPDnet2-Tiny">Mamba、卷积</td>
+<td data-l="⑧ 我们的 CRNN">卷积、GRU</td>
+</tr>
+<tr>
+<td data-l="">端侧规模</td>
+<td data-l="① SRP-PHAT">最小</td>
+<td data-l="② GEVD-MUSIC">小（特征分解）</td>
+<td data-l="③ 相位图 CNN">全连接大</td>
+<td data-l="④ GCC + 似然谱">中</td>
+<td data-l="⑤ Cross3D">0.13 G FLOPs/s（Edge 版）</td>
+<td data-l="⑥ SRP-DNN">7.7 G FLOPs/s</td>
+<td data-l="⑦ IPDnet2-Tiny">0.2 G FLOPs/s</td>
+<td data-l="⑧ 我们的 CRNN">0.28 M 参数</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>演进主线</strong><span class="tag t-j">判断</span>：从"人工特征 + 规则"（①②），到"网络学全部映射"（③④⑤⑧），再到"网络只学去混响、方向按几何算"（⑥⑦）。最后一族的好处是：</p>
+<ul>
+<li>输出有物理意义，可以和经典方法混用；</li>
+<li>能同时输出两个声源；</li>
+<li>换阵列只需改模板。</li>
+</ul>
+<h2>5 对 6 麦会议中屏和耳机的意义<span class="tag t-j">判断</span></h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>结构</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="用途">基线（已有）</td>
+<td data-l="结构">② GEVD-MUSIC，① SRP-PHAT</td>
+<td data-l="理由">无训练；我们仿真和实录都有结果</td>
+</tr>
+<tr>
+<td data-l="用途">主候选</td>
+<td data-l="结构">⑦ IPDnet2-Tiny</td>
+<td data-l="理由">实录两声源、端侧量级、MIT 代码；需用 6 麦线阵会议室数据重训</td>
+</tr>
+<tr>
+<td data-l="用途">芯片不支持 Mamba 时</td>
+<td data-l="结构">⑥ SRP-DNN，或 ⑧ 我们的 CRNN</td>
+<td data-l="理由">只用卷积和 GRU；⑧ 8 比特已验证，⑥ 能输出两声源</td>
+</tr>
+<tr>
+<td data-l="用途">耳机（两耳 2+1）</td>
+<td data-l="结构">② GEVD-MUSIC + 头部模板（11-18 已选定）</td>
+<td data-l="理由">无训练数据、算力约 12 MFLOPS；⑥⑦ 要按耳机形态生成双耳训练数据</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6 复现要点</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>结构</th>
+<th>代码与数据</th>
+<th>关键超参数（原文）</th>
+<th>我们复现时要改的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="结构">② GEVD-MUSIC</td>
+<td data-l="代码与数据">已实现（<code>code/ssl_baseline/</code>）</td>
+<td data-l="关键超参数（原文）">背景段 ≥ 0.5 s，1–5° 网格</td>
+<td data-l="我们复现时要改的">—</td>
+</tr>
+<tr>
+<td data-l="结构">⑥ SRP-DNN</td>
+<td data-l="代码与数据">作者开源；训练用仿真 + LOCATA</td>
+<td data-l="关键超参数（原文）">STFT 帧率约 60 帧 / 秒，输出压缩 12 倍；GRU 256</td>
+<td data-l="我们复现时要改的">麦对改为 6 麦线阵的 15 对；模板按线阵算</td>
+</tr>
+<tr>
+<td data-l="结构">⑦ IPDnet2-Tiny</td>
+<td data-l="代码与数据">MIT 代码与 Small 预训练模型；RealMAN 数据</td>
+<td data-l="关键超参数（原文）">隐层 48，8 层，频率压缩 16 倍；Tiny 在第一个窄带层后做时间池化</td>
+<td data-l="我们复现时要改的">官方 Mamba 依赖 GPU 库，我们已写纯 PyTorch 替代（11-16）；用会议室数据重训</td>
+</tr>
+<tr>
+<td data-l="结构">⑧ 我们的 CRNN</td>
+<td data-l="代码与数据">已实现</td>
+<td data-l="关键超参数（原文）">见上</td>
+<td data-l="我们复现时要改的">输出改为两条轨迹可借鉴 ⑦</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<details><summary>来源</summary>
+<ol>
+<li>Knapp, Carter. The Generalized Correlation Method for Estimation of Time Delay. IEEE TASSP 24(4), 1976<span class="tag t-j">教材</span></li>
+<li>DiBiase, Silverman, Brandstein. Robust Localization in Reverberant Rooms. In: Microphone Arrays, Springer, 2001<span class="tag t-j">教材</span></li>
+<li>Schmidt. Multiple Emitter Location and Signal Parameter Estimation. IEEE TAP 34(3), 1986<span class="tag t-j">教材</span></li>
+<li>Nakamura, Nakadai, Asano, Hasegawa, Tsujino. Intelligent Sound Source Localization for Dynamic Environments. IROS 2009（GEVD-MUSIC；SSLR 论文的对照方法）</li>
+<li>Chakrabarty, Habets. Broadband DOA Estimation Using Convolutional Neural Networks Trained with Noise Signals. WASPAA 2017：https://arxiv.org/abs/1705.00919</li>
+<li>Chakrabarty, Habets. Multi-Speaker DOA Estimation Using Deep Convolutional Networks Trained with Noise Signals. IEEE JSTSP 2019（图 2、表 V）：https://arxiv.org/abs/1807.11722</li>
+<li>He, Motlicek, Odobez. Deep Neural Networks for Multiple Speaker Detection and Localization. ICRA 2018（图 4、表 III）：https://arxiv.org/abs/1711.11565</li>
+<li>Diaz-Guerra, Miguel, Beltran. Robust Sound Source Tracking Using SRP-PHAT and 3D Convolutional Neural Networks. IEEE/ACM TASLP 2021（表 I、II）：https://arxiv.org/abs/2006.09006</li>
+<li>Yin, Verhelst. CNN-based Robust Sound Source Localization with SRP-PHAT for the Extreme Edge. ACM TECS 22(3), 2023：https://arxiv.org/abs/2503.02046</li>
+<li>Yang, Liu, Li. SRP-DNN: Learning Direct-Path Phase Difference for Multiple Moving Sound Source Localization. ICASSP 2022（图 1、表 1）：https://arxiv.org/abs/2202.07859</li>
+<li>Wang, Yang, Li. FN-SSL: Full-Band and Narrow-Band Fusion for Sound Source Localization. Interspeech 2023（表 1、3）：https://arxiv.org/abs/2305.19610</li>
+<li>Wang, Yang, Li. IPDnet: A Universal Direct-Path IPD Estimation Network for Sound Source Localization. IEEE/ACM TASLP 2024：https://arxiv.org/abs/2405.07021</li>
+<li>Wang, Yang, Li. IPDnet2: an efficient and improved inter-channel phase difference estimation network for sound source localization. arXiv 2509.21900, 2025（表 1）：https://arxiv.org/abs/2509.21900</li>
+<li>Adavanne, Politis, Nikunen, Virtanen. Sound Event Localization and Detection of Overlapping Sources Using Convolutional Recurrent Neural Networks. IEEE JSTSP 2019（CRNN 主干的出处）：https://arxiv.org/abs/1807.00129</li>
+<li>代码：FN-SSL / IPDnet / IPDnet2 https://github.com/Audio-WestlakeU/FN-SSL（MIT）</li>
 </ol></details></div></section>
 <footer><div class="wrap">标注：<span class="tag t-p">论文</span>已发表论文的数字；<span class="tag t-s">仿真</span>我们的房间仿真；<span class="tag t-j">判断</span>我们的推断；<span class="tag t-q">待确认</span>需要确认的问题。</div></footer>
