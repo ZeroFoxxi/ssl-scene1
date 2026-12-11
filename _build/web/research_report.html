@@ -1540,7 +1540,8 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 <h2>5 前墙反射：线阵测向受影响，但摆放上躲不开</h2>
 <ul>
-<li><strong><span class="tag t-p">论文</span></strong> EUSIPCO 2018《Acoustic Beamforming in Front of a Reflective Plane》：实测 8 麦 2 × 4 网格，放在墙前 12 / 20 cm；把墙面反射建进模型后，波束指向性提高 0.5–1.5 dB。这项研究讲的是波束，不是定位。专门研究"挂墙阵列测向"的论文没有找到。</li>
+<li><strong><span class="tag t-p">论文</span></strong> EUSIPCO 2018《Acoustic Beamforming in Front of a Reflective Plane》：实测 8 麦 2 × 4 网格，放在墙前 12 / 20 cm；把墙面反射建进模型后，波束指向性提高 0.5–1.5 dB。这项研究讲的是波束，不是定位。</li>
+<li><strong><span class="tag t-p">论文</span></strong> 挂墙测向：Stefanakis &amp; Mouchtaris（EUSIPCO 2016）4 麦圆阵（半径 4.9 cm）贴墙，真实办公室实录，单人平均误差：自由场模型 9.1–9.3°，计入墙面反射后 1.2–1.5°；越偏离正前方，自由场模型错得越多。6 麦线阵装在屏幕边框上的测向论文没有找到。</li>
 <li><strong><span class="tag t-s">仿真</span></strong>（研究 H2，同一批房间只把前墙改成吸声作对照）：<ul>
 <li>下边框 6 麦线阵：测向 85.3% → 96.1%，+10.8 个点，区间 [7, 15]；</li>
 <li>6 麦环形：84.6% → 83.1%，不显著。</li>
@@ -1674,7 +1675,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="摆放因素">④ 安装位置：高度、贴墙</td>
-<td data-l="对误差的影响（代表性论文，≤ 6 麦）">大：上边框不补偿时 60° 方向偏 5–10°（几何）；前墙反射使线阵测向少约 10 个点（仿真）</td>
+<td data-l="对误差的影响（代表性论文，≤ 6 麦）">大：上边框不补偿时 60° 方向偏 5–10°（几何）；贴墙 4 麦圆阵实录，自由场模型 9.1–9.3°，计入墙面反射后 1.2–1.5°（论文）；前墙反射使线阵测向少约 10 个点（仿真）</td>
 <td data-l="对算法的影响">线阵把仰角当成方位；墙面镜像让自由场模型失配</td>
 <td data-l="我们的做法">下边框；上边框需人脸仰角补偿</td>
 </tr>
@@ -1795,12 +1796,20 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="用来说明">⑥ 换阵列</td>
 </tr>
 <tr>
+<td data-l="#">11</td>
+<td data-l="论文">Stefanakis &amp; Mouchtaris（EUSIPCO 2016）</td>
+<td data-l="麦数与摆法">4 麦圆阵，半径 4.9 cm，贴墙</td>
+<td data-l="数据">实录</td>
+<td data-l="方法">测向</td>
+<td data-l="用来说明">④ 贴墙测向</td>
+</tr>
+<tr>
 <td data-l="#">参照</td>
 <td data-l="论文">EUSIPCO 2018 靠墙波束（8 麦，超出范围）</td>
 <td data-l="麦数与摆法">2 × 4 网格，离墙 12 / 20 cm</td>
 <td data-l="数据">实测</td>
 <td data-l="方法">波束</td>
-<td data-l="用来说明">④ 贴墙：唯一的实测依据</td>
+<td data-l="用来说明">④ 贴墙波束</td>
 </tr>
 </tbody>
 </table></div>
@@ -1931,7 +1940,13 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>把墙面镜像写进模型后，波束指向性提高 0.5–1.5 dB。</li>
 </ul>
 </li>
-<li>6 麦以内、专门研究"贴墙阵列测向"的论文没有找到。这一项目前靠我们的仿真。</li>
+<li>Stefanakis &amp; Mouchtaris（EUSIPCO 2016；4 麦圆阵，半径 4.9 cm，贴墙；真实办公室 RT60 0.3 s，6 人、±75° 内 17 个方向、1.25 m）：<ul>
+<li>单人平均误差：自由场模型 9.34° / 9.12°（两种方法），计入墙面反射的模型 1.50° / 1.24°；两人 10.9–13.8° vs 2.3–4.1°；三人 13.0–14.6° vs 4.5–6.2°；</li>
+<li>原文：自由场模型"fail systematically in localizing the source, which becomes more and more prominent as the sources are located further away from 0°"。</li>
+</ul>
+</li>
+<li>旁证：VoLoc（MobiCom 2020，6 麦圆阵离墙 0.2–0.8 m）、Symphony（IEEE TMC 2022）利用墙面反射估计说话人位置；VoLoc 在仿真中指出 MUSIC、延迟求和在相干的墙面反射下效果差。</li>
+<li>6 麦线阵装在屏幕边框上的测向论文仍没有找到，这一项靠我们的仿真。</li>
 </ul>
 <p><strong>对算法的影响</strong></p>
 <ul>
@@ -2034,6 +2049,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>Schwartz, Hadad, Gannot, Chazan. Array Configuration Mismatch in Deep DOA Estimation: Towards Robust Training. WASPAA 2023（摘要）</li>
 <li>Grinstein 等. Steered Response Power for Sound Source Localization: A Tutorial Review. 2024：https://arxiv.org/abs/2405.02991</li>
 <li>Acoustic Beamforming in Front of a Reflective Plane. EUSIPCO 2018（8 麦，参照）</li>
+<li>Stefanakis, Mouchtaris. DOA Estimation in Front of a Reflective Plane Using a Circular Microphone Array. EUSIPCO 2016（表 I）：https://www.eurasip.org/Proceedings/Eusipco/Eusipco2016/papers/1570252193.pdf</li>
+<li>Shen 等. VoLoc: Voice Localization Using Nearby Wall Reflections. MobiCom 2020：https://synrg.csl.illinois.edu/papers/voloc_mobicom20.pdf</li>
+<li>Wang, Li, He, Liu. Localizing Multiple Acoustic Sources with a Single Microphone Array（Symphony）. IEEE TMC 2022：https://tns.thss.tsinghua.edu.cn/sun/publications/symphony_tmc_2022.pdf</li>
 <li>Van Trees. Optimum Array Processing. Wiley, 2002</li>
 <li>我们的仿真：
         - <code>记录/阶段小结/2026-11-16_会议室测向仿真小结.md</code>（孔径、麦数）；

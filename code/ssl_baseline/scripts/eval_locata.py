@@ -2,7 +2,7 @@
 """在真实录音测试集上比较：SRP-PHAT、GEVD-MUSIC（固定背景段）、小网络（仿真训练）。
 默认 LOCATA（build_locata_test.py 生成，5 麦）；--data/--array 可换成 RealMAN（build_realman_test.py 生成，6 麦 3 cm）。
 判决：开口后 0.5 s；指标：误差 ≤10°、≤20° 的比例与平均误差，按样本类型统计。
-运行：python scripts/eval_locata.py --ckpt work/models/crnn_general_lin5.pt
+运行：python scripts/eval_locata.py --ckpt work/models/crnn_general_lin5.pt　（--ch 选通道子集，如 2 麦）
 输出：out/locata_eval.json
 """
 import argparse, json, os, sys
@@ -28,9 +28,12 @@ def main():
     ap.add_argument("--array", default="lin5_4cm")
     ap.add_argument("--out", default="locata_eval")
     ap.add_argument("--mic-x", type=float, nargs="*", default=None, help="自有线阵：各麦克风沿阵列的坐标（米），顺序与通道一致；给出时代替 --array")
+    ap.add_argument("--ch", type=int, nargs="*", default=None, help="只用其中几个通道（0 起，按测试集通道顺序），如 LOCATA 5 麦里取 2 麦：--ch 1 3（间距 8 cm）")
     a = ap.parse_args()
     d = dict(np.load(os.path.join(ROOT, a.data)))
     xy = np.stack([np.zeros(len(a.mic_x)), np.array(a.mic_x)], 0) if a.mic_x else ARRAYS[a.array]; on = int(d["onset"]); names = list(d["cond_names"])
+    if a.ch:
+        xy = xy[:, a.ch]; d["x"] = d["x"][:, a.ch]
     srp_cfg = SRPConfig(fmax=min(4000.0, 0.95 * aliasing_frequency(xy)))
     srp = WakeDOA(xy, FS, WakeDOAConfig(method="srp_sub", bg_subtract=False, pad_post=0.0, exclude=FRONT, srp=srp_cfg))
     gev = {}

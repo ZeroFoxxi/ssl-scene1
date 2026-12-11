@@ -13,7 +13,8 @@ for part in ["dev", "eval"]:
     url = f"https://zenodo.org/records/3630471/files/{part}.zip?download=1"
     t0 = time.time()
     with RemoteZip(url) as z:
-        names = [n for n in z.namelist() if "/dicit/" in n and not n.endswith("/") and n.split("/")[1] in ("task1", "task2", "task3")]
+        # DICIT（会议中屏对照）+ 助听器样机（耳机对照：每耳 2 麦，可取 1+1 / 2+1 / 2+2 子集）
+        names = [n for n in z.namelist() if ("/dicit/" in n or "/hearing" in n) and not n.endswith("/") and n.split("/")[1] in ("task1", "task2", "task3")]
         for i, n in enumerate(names):
             if not os.path.exists(os.path.join(OUT, n)):
                 z.extract(n, OUT)
