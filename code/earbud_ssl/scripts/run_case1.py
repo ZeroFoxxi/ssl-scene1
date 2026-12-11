@@ -16,7 +16,7 @@
   算法对比（开口时刻由唇动给，只用声音）：SRP-PHAT、MUSIC、GEVD-MUSIC
   系统（GEVD-MUSIC）：不开摄像头（声学检测开口）、低帧率档（+ 人脸位置）、高帧率档（+ 人脸 + 唇动）、仅视觉
 
-用法：python scripts/run_case1.py [--trials 150] [--seed 51]
+用法：python scripts/run_case1.py [--trials 150] [--seed 51] [--with-1p1]
 """
 import argparse, json, os, sys, time
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -38,6 +38,7 @@ RT60, D_REF = 0.5, 1.5
 DISTS = [0.5, 1.0, 2.0, 3.0, 4.0]
 ENVS = {"嘈杂（1.5 m 处 SNR 10 dB）": 10.0, "安静（1.5 m 处 SNR 25 dB）": 25.0}
 ARRAYS = {"2+1（两耳）": [0, 1, 2], "单耳 2 麦": [0, 1]}
+EXTRA_ARRAYS = {"两耳各 1 麦（1+1）": [0, 2]}   # 左耳前麦 + 右耳前麦（--with-1p1 时加入，样本相同）
 THRESH = 3.5
 ALGOS = ["SRP-PHAT", "MUSIC", "GEVD-MUSIC"]
 SYSTEM = ["不开摄像头", "低帧率档", "高帧率档"]
@@ -82,7 +83,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=150)
     ap.add_argument("--seed", type=int, default=51)
+    ap.add_argument("--with-1p1", action="store_true", help="加入两耳各 1 麦，结果写 out/case1_1p1.json")
     a = ap.parse_args()
+    if a.with_1p1:
+        ARRAYS.update(EXTRA_ARRAYS)
     mics = earbud_mic_set("2+1"); freqs = np.fft.rfftfreq(NFFT, 1 / FS); grid = np.arange(-180, 180, 5.0)
     fm = (freqs >= 200) & (freqs <= 7000)
     speech = RA.load_speech()
@@ -150,7 +154,7 @@ def main():
                      "template_distance_m": D_REF, "rt60": RT60, "drr_at_1p5m_db": 0.0,
                      "vision_assumption": "≤2 m 检出 95% 判反 10%；3 m 90% / 20%；4 m 85% / 30%；方位误差 2°",
                      "trials": a.trials, "seed": a.seed}, "results": res, "elapsed_s": time.time() - t0}
-    with open(os.path.join(ROOT, "out", "case1.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "out", "case1_1p1.json" if a.with_1p1 else "case1.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
 
 
