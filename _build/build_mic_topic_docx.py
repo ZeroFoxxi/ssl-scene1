@@ -93,11 +93,13 @@ def style_styles(doc):
             f.color.rgb = RGBColor.from_string(HEAD)
 
 
-def main():
-    tmp = OUT.with_name("_tmp_topic.docx")
+def convert(src, out, title, page_break_h1=False):
+    """Markdown → 按本仓库规范排版的 Word。page_break_h1：每个一级标题（第一个除外）前分页。"""
+    src, out = Path(src), Path(out)
+    tmp = out.with_name("_tmp_" + out.stem + ".docx")
     subprocess.run(
-        ["pandoc", str(SRC), "-f", "gfm", "-t", "docx", "-o", str(tmp),
-         "--resource-path", str(SRC.parent)],
+        ["pandoc", str(src), "-f", "gfm", "-t", "docx", "-o", str(tmp),
+         "--resource-path", str(src.parent)],
         check=True,
     )
     doc = Document(str(tmp))
@@ -132,12 +134,20 @@ def main():
                             set_run_font(r, size=9, bold=True, color="FFFFFF")
                         else:
                             set_run_font(r, size=9)
-    doc.core_properties.title = "麦克风专题总结：摆放影响 · 2 麦 · 耳机快速 demo"
+    if page_break_h1:
+        h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
+        for p in h1[1:]:
+            p.paragraph_format.page_break_before = True
+    doc.core_properties.title = title
     doc.core_properties.author = ""
     doc.core_properties.language = "zh-CN"
-    doc.save(str(OUT))
+    doc.save(str(out))
     tmp.unlink()
-    print(OUT)
+    print(out)
+
+
+def main():
+    convert(SRC, OUT, "麦克风专题总结：摆放影响 · 2 麦 · 耳机快速 demo")
 
 
 if __name__ == "__main__":
