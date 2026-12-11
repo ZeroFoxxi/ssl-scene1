@@ -3104,17 +3104,30 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>Adavanne, Politis, Nikunen, Virtanen. Sound Event Localization and Detection of Overlapping Sources Using Convolutional Recurrent Neural Networks. IEEE JSTSP 2019（CRNN 主干的出处）：https://arxiv.org/abs/1807.00129</li>
 <li>代码：FN-SSL / IPDnet / IPDnet2 https://github.com/Audio-WestlakeU/FN-SSL（MIT）</li>
 </ol></details></div></section><section class="doc" id="nbf"><div class="wrap"><div class="dochead"><span class="badge">④c</span><h2 class="dt">神经网络波束与多通道增强（代表性论文）</h2></div>
-<p>更新：2026-12-11　　标注：<span class="tag t-p">论文</span>原文表格或正文；<span class="tag t-j">代码</span>官方代码说明；<span class="tag t-j">估算</span>按论文数字换算；<span class="tag t-s">仿真</span>我们的结果；<span class="tag t-j">判断</span>我们的分析</p>
+<p>更新：2026-12-11（第二版：补竞品芯片、量化 / 剪枝实证、ConferencingSpeech 2021 参赛结果、可转向小网络）
+标注：<span class="tag t-p">论文</span>原文表格或正文；<span class="tag t-j">代码</span>官方代码说明；<span class="tag t-c">竞品</span>厂商官网 / 产品说明；<span class="tag t-j">估算</span>按公开数字换算；<span class="tag t-s">仿真</span>我们的结果；<span class="tag t-j">判断</span>我们的分析</p>
 <div class="key"><div class="keylab">一句话</div>
 <p><strong>神经网络做"波束"有五种接法，区别在于网络替代了经典波束的哪一部分：</strong></p>
 <ul>
 <li><strong>① 网络估掩码，波束仍按公式算（掩码 + MVDR）</strong>：会议评测 CHiME-8 前三名的前端都是这一思路（GSS）。</li>
 <li><strong>② 网络直接估波束权重</strong>：EaBNet、FaSNet、ADL-MVDR；2.8–3.8 M 参数、约 7.5 G 乘加/s（EaBNet、FaSNet + TAC）。</li>
 <li><strong>③ 端到端多通道网络</strong>：McNet、SpatialNet / oSpatialNet；同条件下效果最好，但 1.2–1.9 M 参数、9–15 G 乘加/s（折算）。</li>
-<li><strong>④ 按方向引导、可转向</strong>：输入目标方向，网络只保留该方向的声音；Tesch &amp; Gerkmann 3 麦时还能顺带多人定位（两人 2.17°，SRP-PHAT 17.74°）。</li>
+<li><strong>④ 按方向引导、可转向</strong>：输入目标方向，网络只保留该方向的声音；Tesch &amp; Gerkmann 3 麦时还能顺带多人定位（两人 2.17°，SRP-PHAT 17.74°）。已有几百 K 以内的版本：DFSNet 0.55 M（6 麦 1.38 G 乘加/s，延迟 4.5 ms），CDUNet 7.4 万（双麦）。</li>
 <li><strong>⑤ 经典波束 + 单通道小网络后置</strong>：GTCRN 只有 4.8 万参数、0.033 G 乘加/s，与我们阶段一的经典 5 波束同一量级。</li>
 </ul>
-<p><strong>关键事实</strong>：②③④ 的公开模型比端侧目标（几百 K 参数）大，计算量是 IPDnet2-Tiny（测向）的 40–150 倍、我们阶段一经典波束的 150–570 倍<span class="tag t-j">估算</span>；论文都没有报告 8 比特量化或裁剪后的结果。</p>
+<p><strong>关键事实</strong>：</p>
+<ul>
+<li><strong>规模</strong>：②③ 的公开模型 1.2–3.8 M 参数，计算量是 IPDnet2-Tiny（测向）的 40–150 倍、我们阶段一经典波束的 150–570 倍<span class="tag t-j">估算</span>；④ 已有 0.07–0.55 M 的版本<span class="tag t-p">论文</span>。</li>
+<li><strong>会议实时评测</strong>：ConferencingSpeech 2021 单阵列实时赛道，EaBNet 原文称快手 MIMO-UNet（1.97 M 参数，网络估多通道掩码后做"乘加求和"式波束）排名第一，主观分 4.02，官方基线 3.43、原始录音 2.56<span class="tag t-p">论文</span>。</li>
+<li><strong>8 比特与剪枝有公开实证（语音增强）</strong>：<ul>
+<li>只做 8 比特量化训练：SDR 只降 0.04 dB；</li>
+<li>剪枝 + 8 比特，参数 0.97 M → 0.09 M（约 11 倍）：SDR 降 0.49 dB；</li>
+<li>训练后直接整体量化到 8 比特：PESQ 平均降 0.3；只把循环层量化到 8 比特、其余保留 16 位浮点：PESQ 平均降 0.06<span class="tag t-p">论文</span>。</li>
+<li>测向网络没有找到公开的 8 比特前后角度误差对比，需要用我们的模型自己测。</li>
+</ul>
+</li>
+<li><strong>竞品</strong>：Logitech、Poly、Yealink 都宣称"AI 降噪 / AI 波束选择"，没有一家公开网络结构；公开了芯片的视频条用高通 QCS8550（48 TOPS，Yealink A50）/ QCS8250（15 TOPS，AVer VB370A），Logitech Rally Bar 2 也用高通（型号未公开）<span class="tag t-c">竞品</span>。在这类主控上算力不是瓶颈，约束在功耗、存储和算子<span class="tag t-j">判断</span>。</li>
+</ul>
 <p><strong>对会议中屏<span class="tag t-j">判断</span></strong>：三条候选路线，按端侧可行性排序：</p>
 <ul>
 <li><strong>A（最接近落地）</strong>：IPDnet2-Tiny 测向 → 经典波束（预设 5 波束 / 稳健 MVDR）→ 单通道小网络后置（GTCRN 量级）。</li>
@@ -3127,7 +3140,8 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li><strong>范围</strong>：多麦克风、以语音增强 / 目标人声提取为目标、能实时或因果运行的神经网络方法。离线会议转写（CHiME-8）只作背景，详见 <code>竞品调研/学术界_麦克风阵列与波束主流方法.md</code> 第 5 节。</li>
 <li><strong>选法</strong>：每类取"首篇代表作 + 有同条件对比表的一篇"；参数量、计算量、结果全部从论文原表或官方代码说明抄录。</li>
 <li><strong>会议场景专门的评测</strong>：ConferencingSpeech 2021（真实会议室录音、单阵列实时赛道），作为"会议中屏用什么前端"的参照。</li>
-<li><strong>没有覆盖的</strong>：纯单通道增强只取端侧代表 GTCRN；双耳 / 助听器方法放到耳机摄像头的调研里。</li>
+<li><strong>落地相关</strong>：竞品的 AI 降噪 / 波束宣称与芯片（第 5 节）；语音增强和测向模型的 8 比特量化、剪枝公开结果（第 7 节）。</li>
+<li><strong>没有覆盖的</strong>：纯单通道增强只取端侧代表 GTCRN；双耳 / 助听器方法放到耳机摄像头的调研里（<code>02_耳机声源定位/调研报告（从大往小）/03_阵列…md</code>）。</li>
 </ul>
 <h2>2 总览</h2>
 <figure><img alt="规模与计算量" loading="lazy" src="figures/fig_nbf_compute.png"/><figcaption>规模与计算量</figcaption></figure>
@@ -3235,6 +3249,28 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="代码">未查到</td>
 </tr>
 <tr>
+<td data-l="#">④</td>
+<td data-l="类别">方向引导</td>
+<td data-l="代表作">DFSNet（arXiv 2023）</td>
+<td data-l="输入 → 输出">各麦先按目标方向时延对齐 → 每麦掩码 → 滤波求和</td>
+<td data-l="论文阵列">任意阵型，测 2 / 4 / 6 麦</td>
+<td data-l="参数">0.55 M</td>
+<td data-l="每秒计算">0.50 / 0.94 / 1.38 G 乘加</td>
+<td data-l="因果">是（4.5 ms）</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
+<td data-l="#">④</td>
+<td data-l="类别">方向引导</td>
+<td data-l="代表作">CDUNet（arXiv 2024）</td>
+<td data-l="输入 → 输出">双麦波形 + 目标方向 + 保留角宽 → 三组导向矢量 → U-Net</td>
+<td data-l="论文阵列">双麦，间距 3 cm</td>
+<td data-l="参数">7.44 万</td>
+<td data-l="每秒计算">论文未给</td>
+<td data-l="因果">是</td>
+<td data-l="代码">未查到</td>
+</tr>
+<tr>
 <td data-l="#">⑤</td>
 <td data-l="类别">后置小网络</td>
 <td data-l="代表作">GTCRN（ICASSP 2024）</td>
@@ -3276,7 +3312,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </thead>
 <tbody>
 <tr>
-<td data-l="方法">MIMO-UNet</td>
+<td data-l="方法">MIMO-UNet（快手，见第 4 节）</td>
 <td data-l="参数 M">1.97</td>
 <td data-l="乘加 G/s">4.09</td>
 <td data-l="实时率">0.16</td>
@@ -3448,7 +3484,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 </li>
 </ul>
-<h3>④ 方向引导、可转向：Tesch &amp; Gerkmann、NDF</h3>
+<h3>④ 方向引导、可转向：Tesch &amp; Gerkmann、NDF、DFSNet、CDUNet</h3>
 <p><strong>Tesch &amp; Gerkmann（汉堡大学，ICASSP 2023）</strong></p>
 <ul>
 <li><strong>做法</strong>：把目标方向（2° 一格的独热编码）映射成 LSTM 的初始状态，同一个网络可以指向任意方向；只有 3 层（2 层 BiLSTM + 1 层线性）。</li>
@@ -3492,12 +3528,31 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <p><strong>NDF：神经方向滤波（Huang 等，Fraunhofer / AudioLabs，JASA 2026）</strong></p>
 <ul>
 <li><strong>做法</strong>：输入目标方向（FiLM 调制），输出一个复数掩码乘到参考麦上，效果等价于"指向目标方向的虚拟指向麦"；可做到 4 麦、直径 3 cm 下 6 阶的指向图，超过假方向频率仍保持指向性。</li>
-<li><strong>规模</strong><span class="tag t-p">论文</span>：FiLM-JNF 94.8 万参数、3.62 MB、14.1 G 乘加/s；Apple M2 上 ONNX 实时率 0.74。时间方向单向，因果。</li>
+<li><strong>规模</strong><span class="tag t-p">论文</span>：FiLM-JNF 94.8 万参数、3.62 MB、14.1 G 乘加/s；Apple M2 上 ONNX 实时率 0.74。时间方向单向，因果；帧长 32 ms，算法延迟 32 ms。</li>
 </ul>
-<p><strong>对我们</strong><span class="tag t-j">判断</span>：这一类正好对应"测向 → 波束对准"的接口：测向（或摄像头人脸）给方向，网络负责只保留该方向。规模比端侧目标大 10–30 倍，需要压缩；Tesch 的结果说明这类网络还能在两人同时说时给出比 SRP-PHAT 准得多的方位。</p>
+<p><strong>小型化版本（几百 K 以内）</strong></p>
+<p><strong>DFSNet（Kovalyov 等，UT Dallas，arXiv 2023）</strong></p>
+<ul>
+<li><strong>做法</strong>：先按目标方向把各麦信号做时延对齐（"先转向"），网络只需估每麦掩码，再滤波求和；与麦数、阵型无关。</li>
+<li><strong>规模与结果</strong><span class="tag t-p">论文，表 1</span>：0.55 M 参数；2 / 4 / 6 麦分别 0.50 / 0.94 / 1.38 G 乘加/s；因果，延迟 4.5 ms。<ul>
+<li>以"延时求和后的干净混响语音"为参考：SI-SDR 12.29 / 13.87 / 14.29 dB（2 / 4 / 6 麦）；</li>
+<li>非因果的 FaSNet + TAC（2.76 M、5.29–14.56 G 乘加/s）为 12.87 / 13.91 / 14.22 dB。</li>
+<li>结论：4 / 6 麦时与 FaSNet + TAC 持平，参数约为其 1/5，计算约为其 1/10。</li>
+</ul>
+</li>
+<li><strong>对我们</strong><span class="tag t-j">判断</span>：输入就是"目标方向"，正好接测向输出；6 麦 1.38 G 乘加/s，仍是 GTCRN 的约 40 倍。</li>
+</ul>
+<p><strong>CDUNet（Wen 等，上海交大，arXiv 2024）</strong></p>
+<ul>
+<li><strong>做法</strong>：输入双麦波形、目标方向和"保留多宽的角度"，生成三组导向矢量引导 U-Net；同一个模型可指向 180 个方向。</li>
+<li><strong>条件</strong><span class="tag t-p">论文</span>：双麦、间距 30 mm；仿真房间；目标与干扰至少相隔 15°；评测信噪比 0 / 5 dB。</li>
+<li><strong>结果</strong><span class="tag t-p">论文，表 III，0 dB，目标方向 0–90°</span>：7.44 万参数，PESQ 平均 2.52；JNF（约 100 万参数）2.09，波束 + U-Net 2.06，原始带噪 2.08。论文未给计算量。</li>
+</ul>
+<p><strong>最新的双耳版本</strong>：Uphaus 等（arXiv 2026，助听器）FiLM 引导，70 万参数、总延迟 10 ms，已整理在耳机阵列文档第 5、9 节。</p>
+<p><strong>对我们</strong><span class="tag t-j">判断</span>：这一类正好对应"测向 → 波束对准"的接口：测向（或摄像头人脸）给方向，网络负责只保留该方向。NDF 等大模型比端侧目标大 10–30 倍；DFSNet（0.55 M）和 CDUNet（7.4 万）说明几百 K 以内可以做，但两者都只有仿真结果、没有量化结果。Tesch 的结果说明这类网络还能在两人同时说时给出比 SRP-PHAT 准得多的方位。</p>
 <h3>⑤ 经典波束 + 单通道小网络后置：GTCRN</h3>
 <ul>
-<li><strong>做法</strong>：波束保持经典（预设 5 波束或 MVDR），输出一路后接单通道降噪小网络。ConferencingSpeech 2021 参赛方案 SRIB-LEAP 也是"波束 + 单通道增强"两级<span class="tag t-p">论文，摘要</span>；EaBNet 加后处理网络也是这一思路。</li>
+<li><strong>做法</strong>：波束保持经典（预设 5 波束或 MVDR），输出一路后接单通道降噪小网络。ConferencingSpeech 2021 参赛方案中，阿里是"经典差分波束 + 掩码网络"（MOS 3.56），三星印度是"神经网络波束（FaSNet）+ 单通道增强"两级（3.45）<span class="tag t-p">论文，见第 4 节</span>；EaBNet 加后处理网络也是这一思路。</li>
 <li><strong>GTCRN（ICASSP 2024）</strong><span class="tag t-j">代码</span>：4.82 万参数（论文 2.37 万，不含 ERB 映射）、0.033 G 乘加/s；VCTK-DEMAND 上 PESQ 2.87，RNNoise（6 万参数、0.04 G）2.29，DeepFilterNet（180 万、0.35 G）2.81；流式版在 i5-12400 上实时率 0.07；已被 sherpa-onnx 支持。</li>
 <li><strong>双通道版</strong><span class="tag t-j">代码</span>：H-GTCRN（Interspeech 2025）在 GTCRN 前加经典的去混响（WPE）和盲分离（AuxIVA），面向低信噪比双麦。</li>
 <li><strong>对我们</strong><span class="tag t-j">判断</span>：这是唯一已经在端侧量级的神经网络方案；空间分离仍靠经典波束，所以两人相隔近、同时说时的分离能力受经典波束限制（我们 12-04 仿真：固定波束对另一人只压 0.5–2.9 dB）。</li>
@@ -3508,9 +3563,198 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li><strong>数据</strong><span class="tag t-p">论文</span>：真实会议室录音；阵列包括 8 麦非均匀线阵、16 麦圆阵、8 麦均匀线阵（间距 1.1 cm）。</li>
 <li><strong>实时赛道要求</strong><span class="tag t-p">论文</span>：单阵列；不能用未来帧；在 Intel i5（2.4 GHz）单线程上实时率 ≤ 1。</li>
 <li><strong>基线</strong><span class="tag t-p">论文</span>：复数比值掩码网络；实时率 0.0425（Xeon 2.5 GHz）。</li>
-<li><strong>意义</strong><span class="tag t-j">判断</span>：这是唯一面向"视频会议、单阵列、实时"的多通道增强评测，可作为我们方案的测试参照；参赛方案的规模和结果需进一步读全文<span class="tag t-j">待补</span>。</li>
+<li><strong>排名方式</strong><span class="tag t-p">论文</span>：按主办方听测打分（ACR，得到 MOS、语音 MOS、噪声 MOS），不按 PESQ 等客观指标。</li>
 </ul>
-<h2>5 定位和波束怎么接<span class="tag t-j">判断</span></h2>
+<p><strong>参赛结果</strong>（Interspeech 2021 该专题全部论文 + arXiv 上的参赛论文；都是主办方在实录评测集上的听测分，各文"原始录音"一行都是 2.56 / 2.93 / 3.03，可横向比）：</p>
+<figure><img alt="量化剪枝与 ConferencingSpeech" loading="lazy" src="figures/fig_nbf_quant.png"/><figcaption>量化剪枝与 ConferencingSpeech</figcaption></figure>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>团队</th>
+<th>方法</th>
+<th>类别</th>
+<th>参数</th>
+<th>速度</th>
+<th>MOS</th>
+<th>语音 / 噪声 MOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="团队">原始录音</td>
+<td data-l="方法">—</td>
+<td data-l="类别">—</td>
+<td data-l="参数">—</td>
+<td data-l="速度">—</td>
+<td data-l="MOS">2.56</td>
+<td data-l="语音 / 噪声 MOS">2.93 / 3.03</td>
+</tr>
+<tr>
+<td data-l="团队">官方基线</td>
+<td data-l="方法">3 层 LSTM 估复数比值掩码（输入第 1 麦频谱 + 相位差，掩码作用于第 1 麦）</td>
+<td data-l="类别">掩码</td>
+<td data-l="参数">8.68 M（华为俄研论文表 3）</td>
+<td data-l="速度">实时率 0.0425</td>
+<td data-l="MOS">3.43</td>
+<td data-l="语音 / 噪声 MOS">3.55 / 3.55（三星一文为 3.55 / 3.48）</td>
+</tr>
+<tr>
+<td data-l="团队"><strong>快手</strong></td>
+<td data-l="方法">MIMO-UNet：因果 U-Net 估每麦复数掩码 → 各麦相乘求和（波束）→ 经典后置滤波（最小值跟踪）</td>
+<td data-l="类别">②</td>
+<td data-l="参数">1.97 M</td>
+<td data-l="速度">实时率 0.25（i7 2.6 GHz）</td>
+<td data-l="MOS"><strong>4.02</strong></td>
+<td data-l="语音 / 噪声 MOS">3.87 / 3.87</td>
+</tr>
+<tr>
+<td data-l="团队">阿里</td>
+<td data-l="方法">差分波束输出 + 复数注意力掩码网络（网络输入多通道）</td>
+<td data-l="类别">⑤ 变体</td>
+<td data-l="参数">2.9 M</td>
+<td data-l="速度">实时率 0.421（i5 1.6 GHz 单线程）</td>
+<td data-l="MOS">3.56</td>
+<td data-l="语音 / 噪声 MOS">3.59 / 3.63</td>
+</tr>
+<tr>
+<td data-l="团队">三星印度 + 印度科学院</td>
+<td data-l="方法">注意力 FaSNet 波束 + 单通道残差网络两级</td>
+<td data-l="类别">② + ⑤</td>
+<td data-l="参数">7.76 M</td>
+<td data-l="速度">GPU 上约百倍实时</td>
+<td data-l="MOS">3.45</td>
+<td data-l="语音 / 噪声 MOS">3.38 / 3.36</td>
+</tr>
+<tr>
+<td data-l="团队">华为俄研</td>
+<td data-l="方法">流式 Wave-U-Net（时域卷积 + 缓存）</td>
+<td data-l="类别">③</td>
+<td data-l="参数">8.31 M</td>
+<td data-l="速度">实时率 0.37（i5 2.4 GHz，ONNX）</td>
+<td data-l="MOS">2.90</td>
+<td data-l="语音 / 噪声 MOS">3.05 / 3.05</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>名次</strong><span class="tag t-p">论文</span>：EaBNet 原文写"MIMO-UNet ranked first in the Far-field Multi-Channel Speech Enhancement Challenge for Video Conferencing"（未写哪个赛道；快手两个赛道都参加，实时赛道 4.02、非实时赛道 4.14）。官方排名页无法打开，其余名次<span class="tag t-q">待确认</span>。三星印度一文未写明赛道，其"原始录音"分与实时赛道相同。</li>
+<li><strong>同专题未给评测集 MOS 的论文</strong>：内蒙古大学双麦 Inplace GCRN（用自建仿真数据，未报评测集 MOS）、腾讯目标说话人提取、两篇回声消除 / 盲分离（与本赛道无关）。</li>
+<li><strong>结论</strong><span class="tag t-j">判断</span>：<ol>
+<li>第一名是 ② 类"网络估每麦权重 + 求和"，不是端到端直接出语音；与 ADL-MVDR 的结论一致：保留波束形式，失真小。</li>
+<li>参数和分数不成正比：1.97 M 的 MIMO-UNet 比 8 M 级的方案高 0.6–1.1 分。</li>
+<li>第一名 1.97 M、约 4.09 G 乘加/s（EaBNet 文中复测），仍比端侧目标大约 5–10 倍；落到几百 K 要再压缩，压缩后的分数没有公开结果。</li>
+</ol>
+</li>
+<li><strong>对我们</strong>：评测集是真实会议室录音，阵列含 8 麦线阵和 16 麦圆阵，可截取其中 4 / 6 麦做我们方案的测试集<span class="tag t-j">判断</span>；数据下载地址和授权<span class="tag t-q">待确认</span>。</li>
+</ul>
+<h2>5 竞品：AI 降噪 / 波束宣称与芯片</h2>
+<p><strong>一句话：会议竞品都宣称"AI 降噪、AI 选波束"，但没有一家公开网络结构；已公开的主控是高通 15–48 TOPS 级芯片，音频专用芯片（XMOS xcore.ai）约 40 G 乘加/s、1 MB 片上内存。</strong></p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>产品</th>
+<th>音频 AI 宣称<span class="tag t-c">竞品</span></th>
+<th>麦克风<span class="tag t-c">竞品</span></th>
+<th>芯片<span class="tag t-c">竞品</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="产品">Logitech Rally Bar 2（2026-10，4,299 美元）</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">RightSound：AI 语音增强（去瞬态和稳态噪声）、AI 波束选择、AI 语音检测、AI 说话方向、回声消除 + 残余回声抑制</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">6 MEMS（Rally 系列，见竞品详表）</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">高通"最新处理器"，型号未公开；宣称边缘 AI 性能为"其他视频条"的 4 倍（未写对比对象）</td>
+</tr>
+<tr>
+<td data-l="产品">Logitech Rally（上一代）</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">5 个自适应侧射波束</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">6 MEMS</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">未公开</td>
+</tr>
+<tr>
+<td data-l="产品">Poly Studio X52 / X70</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">NoiseBlockAI（AI 降噪）+ Acoustic Fence（只收指定区域内的声音）</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">2 MEMS + 2 二阶麦</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">未公开</td>
+</tr>
+<tr>
+<td data-l="产品">Yealink MeetingBar A50</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">AI 降噪等</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>"><span class="tag t-q">待确认</span></td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">高通 8550（QCS8550），Android 13；宣称 CPU 性能 +50%、AI 算力 10 倍以上（未写对比对象）</td>
+</tr>
+<tr>
+<td data-l="产品">Yealink MeetingBar A40</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">AI 降噪</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">8 MEMS</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">未查到</td>
+</tr>
+<tr>
+<td data-l="产品">AVer VB370A</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">—</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">—</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">高通 QCS8250（高通设备目录）</td>
+</tr>
+<tr>
+<td data-l="产品">Jabra PanaCast 50</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">波束成形</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">8 个波束成形麦</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">未查到；视频条系统带 Android 计算单元</td>
+</tr>
+<tr>
+<td data-l="产品">XMOS XVF3800（语音前端芯片，家电 / IoT）</td>
+<td data-l="音频 AI 宣称<span class="tag t-c">竞品</span>">1 个扫描波束 + 2 个跟踪波束，主机可读方位；典型功耗约 400 mW（mentor 调研 PPT）</td>
+<td data-l="麦克风<span class="tag t-c">竞品</span>">4 麦（线阵 33 mm / 方阵 66 mm）</td>
+<td data-l="芯片<span class="tag t-c">竞品</span>">所属 xcore.ai 系列<span class="tag t-j">待确认是否同一芯片</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>芯片能力</strong><span class="tag t-c">竞品，厂商资料</span>：</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>芯片</th>
+<th>AI 算力</th>
+<th>数据格式</th>
+<th>存储</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="芯片">高通 QCS8550</td>
+<td data-l="AI 算力">48 TOPS（稠密）</td>
+<td data-l="数据格式">INT8、A16W8、FP16，第 8 代 AI 引擎另支持 INT4</td>
+<td data-l="存储">—</td>
+<td data-l="定位">视频会议主控（Yealink A50 等）</td>
+</tr>
+<tr>
+<td data-l="芯片">高通 QCS8250</td>
+<td data-l="AI 算力">15 TOPS（第 5 代 AI 引擎）</td>
+<td data-l="数据格式">—</td>
+<td data-l="存储">—</td>
+<td data-l="定位">视频会议主控（AVer VB370A 等）</td>
+</tr>
+<tr>
+<td data-l="芯片">XMOS xcore.ai</td>
+<td data-l="AI 算力">标称 100 GOPS（int8）；手册持续 40.96 G 乘加/s（800 MHz）</td>
+<td data-l="数据格式">int32 / 16 / 8 / 二值向量</td>
+<td data-l="存储">1 MB 片上 SRAM（张量约 800 kB）</td>
+<td data-l="定位">音频前端（16 逻辑核，支持 PyTorch / TensorFlow 模型部署）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>华为会议中屏的芯片与 NPU 规格</strong>：不公开，不在本文推测<span class="tag t-q">待确认</span>。</li>
+<li><strong>对我们</strong><span class="tag t-j">判断，按标称峰值估算，未计实际效率</span>：<ul>
+<li>若跑在 QCS8550 级主控上：② ③ 类 4–15 G 乘加/s 不到其峰值的千分之一，<strong>算力不是瓶颈</strong>，约束在功耗、延迟、和视觉任务抢算力、算子支持；</li>
+<li>若跑在 xcore.ai 级音频芯片上：② ③ 类约占峰值 10–37%；IPDnet2-Tiny（0.1 G）、GTCRN（0.033 G）不到 1%；</li>
+<li>存储：几百 K 参数 8 比特约 0.1–0.5 MB，放得进 1 MB 片上内存；M 级模型 8 比特后 1–4 MB，需要外部存储。</li>
+<li>竞品宣称的功能（AI 降噪、从预设波束中选、语音检测、说话方向）与我们路线 A（测向 → 预设波束 / MVDR → 小网络后置）一一对应；没有竞品宣称"网络直接生成波束"。</li>
+</ul>
+</li>
+</ul>
+<h2>6 定位和波束怎么接<span class="tag t-j">判断</span></h2>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
@@ -3535,9 +3779,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="接法">串联：测向 → 方向引导网络</td>
 <td data-l="测向给什么">方位</td>
 <td data-l="波束 / 增强">可转向网络只保留该方向</td>
-<td data-l="代表">Tesch、NDF；ADL-MVDR（人脸给方向）</td>
+<td data-l="代表">Tesch、NDF、DFSNet、CDUNet；ADL-MVDR（人脸给方向）</td>
 <td data-l="优点">一个网络对准任意方向；可复核多人方位</td>
-<td data-l="风险">规模大，需压缩；测向错则跟错</td>
+<td data-l="风险">大模型需压缩（已有 0.07–0.55 M 版本，但无量化结果）；测向错则跟错</td>
 </tr>
 <tr>
 <td data-l="接法">共享主干</td>
@@ -3549,10 +3793,10 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 </tbody>
 </table></div>
-<h2>6 端侧与落地</h2>
+<h2>7 端侧与落地</h2>
 <ul>
-<li><strong>规模</strong><span class="tag t-j">估算</span>：② ③ ④ 的公开模型 0.95–3.8 M 参数、4–15 G 乘加/s（③ 按 FLOPs 折半），是 IPDnet2-Tiny（约 0.1 G 乘加/s，折算）的 40–150 倍，是我们阶段一经典 5 波束（约 0.026 G 乘加/s）的 150–570 倍。</li>
-<li><strong>量化 / 裁剪</strong>：以上论文都没有报告 8 比特量化或裁剪后的结果<span class="tag t-p">论文</span>；这一块需要单独调研（落地实证）。</li>
+<li><strong>规模</strong><span class="tag t-j">估算</span>：② ③ 和 NDF 的公开模型 0.95–3.8 M 参数、4–15 G 乘加/s（③ 按 FLOPs 折半），是 IPDnet2-Tiny（约 0.1 G 乘加/s，折算）的 40–150 倍，是我们阶段一经典 5 波束（约 0.026 G 乘加/s）的 150–570 倍；④ 的小型版本 DFSNet 6 麦 1.38 G 乘加/s，约为经典 5 波束的 53 倍。</li>
+<li><strong>量化 / 剪枝</strong>：第 3 节的多通道波束论文都没有报告 8 比特或剪枝后的结果<span class="tag t-p">论文</span>；语音增强（单通道、助听器）有公开实证，见下文第 7.1 节。</li>
 <li><strong>算子</strong><span class="tag t-j">判断</span>：<ul>
 <li>卷积、GRU / LSTM：常规，易量化；</li>
 <li>自注意力、Mamba：芯片支持和量化都要确认（与 IPDnet2 的风险相同）；</li>
@@ -3560,7 +3804,91 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 </li>
 </ul>
-<h2>7 对会议中屏的意义与下一步<span class="tag t-j">判断</span></h2>
+<h3>7.1 公开的 8 比特量化与剪枝结果</h3>
+<p><strong>一句话：语音增强网络做 8 比特量化训练几乎不掉分；参数压缩约 11 倍再加 8 比特，SDR 约降 0.5 dB；训练后直接全量化掉分明显（PESQ −0.3），敏感层留 16 位可收回大部分。测向网络没有找到公开对比。</strong></p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>工作</th>
+<th>模型与芯片</th>
+<th>做法</th>
+<th>压缩前 → 后</th>
+<th>质量变化<span class="tag t-p">论文</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="工作">TinyLSTMs（Arm / Bose，Interspeech 2020）</td>
+<td data-l="模型与芯片">2 层 LSTM-256 + 全连接，单通道掩码；STM32F746（Cortex-M7 216 MHz，512 KB 闪存，320 KB 内存）</td>
+<td data-l="做法">结构化剪枝（剪枝阈值随训练学）+ 8 比特量化训练（权重、激活、输入 8 比特，掩码 16 比特）</td>
+<td data-l="压缩前 → 后">0.97 M / 3.70 MB → 0.33 M / 0.31 MB；每帧 4.26 ms（加跳帧 RNN 2.39 ms）</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">SI-SDR 11.99 → 11.47 dB；SDR 降 0.55 dB；听测偏好无统计差异</td>
+</tr>
+<tr>
+<td data-l="工作">Stamenovic 等（Bose，2021）</td>
+<td data-l="模型与芯片">同上网络，面向带 NPU 的微控制器</td>
+<td data-l="做法">只做 8 比特量化训练</td>
+<td data-l="压缩前 → 后">3.70 → 1.04 MB</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">SDR 14.08 → 14.04 dB；PESQ 2.85 → 2.81</td>
+</tr>
+<tr>
+<td data-l="工作">同上</td>
+<td data-l="模型与芯片">同上</td>
+<td data-l="做法">权重剪枝 + 8 比特</td>
+<td data-l="压缩前 → 后">0.97 → 0.09 M 参数，3.70 MB → 87 kB（42 倍）</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">SDR 14.08 → 13.59 dB；PESQ 2.85 → 2.69；但提速只有 1.84 倍</td>
+</tr>
+<tr>
+<td data-l="工作">同上</td>
+<td data-l="模型与芯片">同上</td>
+<td data-l="做法">块剪枝 + 8 比特</td>
+<td data-l="压缩前 → 后">0.97 → 0.09 M</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">SDR 14.08 → 13.11 dB；<strong>提速 6.7 倍</strong></td>
+</tr>
+<tr>
+<td data-l="工作">Rusci 等（Greenwaves，2022）</td>
+<td data-l="模型与芯片">LSTM / GRU 去噪，0.41–1.24 M；GAP9（1 + 8 核 RISC-V）</td>
+<td data-l="做法">训练后量化，不重新训练</td>
+<td data-l="压缩前 → 后">GRU256：3.76 MB → 0.93 MB（整体 8 比特）/ 1.13 MB（混合）</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">整体 8 比特：PESQ 平均降 0.3、STOI 降 0.015；循环层 8 比特 + 其余 16 位浮点：PESQ 平均降 0.06、STOI 降 0.007</td>
+</tr>
+<tr>
+<td data-l="工作">同上表 3 引用</td>
+<td data-l="模型与芯片">RNNoise 0.21 M；STM32L476</td>
+<td data-l="做法">8 比特（量化训练）</td>
+<td data-l="压缩前 → 后">—</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">每帧 3.28 ms</td>
+</tr>
+<tr>
+<td data-l="工作">Westhausen 等（2024，双耳助听器）</td>
+<td data-l="模型与芯片">13.5 / 16.8 万权重；算法延迟 2 ms</td>
+<td data-l="做法">8 比特量化训练</td>
+<td data-l="压缩前 → 后">—</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">20 名听障者听测，比双侧固定指向好 1.3 dB（详见耳机阵列文档第 5 节）</td>
+</tr>
+<tr>
+<td data-l="工作">Bompani 等（arXiv 2026，6 麦）</td>
+<td data-l="模型与芯片">CNN → MVDR → Transformer；GAP9</td>
+<td data-l="做法">混合精度：CNN 8 比特、Transformer 16 位浮点、MVDR 32 位浮点</td>
+<td data-l="压缩前 → 后">—</td>
+<td data-l="质量变化<span class="tag t-p">论文</span>">平均 45.9 mW、每帧 15 ms（详见耳机阵列文档第 9 节）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>测向网络</strong><span class="tag t-p">论文 / 检索结果</span>：</p>
+<ul>
+<li>Cross3D-Edge（KU Leuven，arXiv 2025，基于 SRP-PHAT 图的 CNN 测向，12 麦 LOCATA 机器人头阵列）：只做结构精简，权重减少 59.77–94.66%、计算减少 10.32–73.71%；树莓派 4B 上每帧 8.59 ms。<strong>没有做 8 比特</strong>。</li>
+<li>没有找到公开的"测向网络 32 位浮点 vs 8 比特"角度误差对比（检索 arXiv 与常见期刊）。</li>
+</ul>
+<p><strong>对我们</strong><span class="tag t-j">判断</span>：</p>
+<ol>
+<li><strong>8 比特量化要从训练阶段就加（量化训练）</strong>，不要训练完再直接量化：Bose 的量化训练只降 0.04 dB；Greenwaves 训练后整体 8 比特降 0.3 PESQ。用 torch 训练时直接带量化训练。</li>
+<li><strong>敏感部分留 16 位</strong>：输入特征、掩码输出、循环层状态、MVDR 求逆；Greenwaves 的混合精度和 Bompani 的"MVDR 留浮点"都是这一做法。</li>
+<li><strong>剪枝选结构化（块 / 单元）</strong>：权重剪枝内存省 42 倍但只提速 1.84 倍；块剪枝提速 6.7 倍。我们的芯片若算力紧，用结构化剪枝。</li>
+<li><strong>"开发版放大约 10 倍再压缩 + 8 比特"的做法有直接先例</strong>：Bose 从 0.97 M 压到 0.09 M（约 11 倍）+ 8 比特，SDR 降约 0.5 dB。</li>
+<li><strong>测向的 8 比特影响要自己测</strong>：用我们的 CRNN / IPDnet2-Tiny 做 8 比特和 4 比特模拟量化，看角度误差和 ±5° 命中率；这是算法层第一个要补的实验。</li>
+</ol>
+<h2>8 对会议中屏的意义与下一步<span class="tag t-j">判断</span></h2>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
@@ -3582,8 +3910,8 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <tr>
 <td data-l="路线"><strong>B</strong></td>
 <td data-l="测向">同上</td>
-<td data-l="波束 / 增强">方向引导可转向网络（压缩到几百 K）</td>
-<td data-l="预计规模">待压缩实验</td>
+<td data-l="波束 / 增强">方向引导可转向网络（参照 DFSNet 0.55 M / CDUNet 7.4 万）</td>
+<td data-l="预计规模">公开版本 0.07–0.55 M；DFSNet 6 麦 1.38 G 乘加/s</td>
 <td data-l="作用">两人同时说时的升级项</td>
 </tr>
 <tr>
@@ -3595,11 +3923,16 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 </tbody>
 </table></div>
-<p>下一步（调研）：</p>
+<ul>
+<li><strong>路线 A 的依据</strong>：竞品宣称的功能与它一一对应（第 5 节）；会议实时评测第一名也是"保留波束形式"（第 4 节）；后置小网络和 8 比特量化都有公开实证（第 7.1 节）。</li>
+<li><strong>路线 B 的依据</strong>：DFSNet、CDUNet 说明可转向网络能做到几百 K 以内；但两者只有仿真、没有量化和实录结果。</li>
+</ul>
+<p>下一步：</p>
 <ol>
-<li>读 ConferencingSpeech 2021 实时赛道前几名的全文，记下规模和主观分。</li>
-<li>查语音增强 / 测向模型的量化、裁剪公开结果（落地实证）。</li>
-<li>查可转向网络的小型化版本（如 Tesch 后续工作、NDBF 双麦版）。</li>
+<li>与 mentor 讨论选路线（A 为主、B 为升级项）和测向模型（IPDnet2-Tiny 或我们的 CRNN）。</li>
+<li>测向模型的 8 比特影响：公开结果缺失，用我们的模型做 8 / 4 比特模拟量化（torch 量化训练），看角度误差和 ±5° 命中率。</li>
+<li>测试数据：确认 ConferencingSpeech 2021 实录评测集能否下载使用，截取 4 / 6 麦做会议中屏的测试集<span class="tag t-q">待确认</span>。</li>
+<li>芯片：会议中屏目标芯片的 NPU 算子支持（自注意力、GRU）、8 / 16 比特混合精度、片上内存<span class="tag t-q">待确认</span>。</li>
 </ol>
 <hr/>
 <details><summary>来源</summary>
@@ -3617,9 +3950,27 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>Tesch, Gerkmann. Insights Into Deep Non-linear Filters for Improved Multi-channel Speech Enhancement. IEEE/ACM TASLP 2023：https://arxiv.org/abs/2206.13310</li>
 <li>Huang, Chetupalli, Halimeh, Thiergart, Habets. Neural Directional Filtering Using a Compact Microphone Array. JASA 2026（表 II）：https://arxiv.org/abs/2511.07185</li>
 <li>Rao 等. INTERSPEECH 2021 ConferencingSpeech Challenge: Towards Far-field Multi-Channel Speech Enhancement for Video Conferencing：https://arxiv.org/abs/2104.00960</li>
-<li>SRIB-LEAP submission to Far-field Multi-Channel Speech Enhancement Challenge for Video Conferencing. Interspeech 2021（摘要）：https://arxiv.org/abs/2106.12763</li>
+<li>Raj 等（三星印度 / 印度科学院）. SRIB-LEAP Submission to Far-field Multi-Channel Speech Enhancement Challenge for Video Conferencing. Interspeech 2021（表 2、3.5 节）：https://www.isca-archive.org/interspeech_2021/raj21_interspeech.html ；arXiv：https://arxiv.org/abs/2106.12763</li>
 <li>Rong 等. GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources. ICASSP 2024；代码与复杂度说明：https://github.com/Xiaobin-Rong/gtcrn</li>
 <li>H-GTCRN: A Lightweight Hybrid Dual Channel Speech Enhancement System under Low-SNR Conditions. Interspeech 2025；代码：https://github.com/Max1Wz/H-GTCRN</li>
 <li>Wang 等. TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation. IEEE/ACM TASLP 2023（离线高性能参照，未展开）：https://arxiv.org/abs/2211.12433</li>
+<li>Ren, Zhang, Chen 等（快手）. A Causal U-Net Based Neural Beamforming Network for Real-Time Multi-Channel Speech Enhancement. Interspeech 2021（表 4，评测集 MOS）：https://www.isca-archive.org/interspeech_2021/ren21_interspeech.html</li>
+<li>Xue, Huang, Chen, Feng（阿里）. Real-Time Multi-Channel Speech Enhancement Based on Neural Network Masking with Attention Model. Interspeech 2021（表 2）：https://www.isca-archive.org/interspeech_2021/xue21_interspeech.html</li>
+<li>Kuzmin, Kravchenko, Sokolov, Geng（华为俄研 / 南研）. Real-time Streaming Wave-U-Net with Temporal Convolutions for Multichannel Speech Enhancement. arXiv 2021（表 1、表 3）：https://arxiv.org/abs/2104.01923</li>
+<li>Interspeech 2021 ConferencingSpeech 专题论文目录：https://www.isca-archive.org/interspeech_2021/index.html</li>
+<li>Kovalyov, Patel, Panahi. DFSNet: A Steerable Neural Beamformer Invariant to Microphone Array Configuration for Real-Time, Low-Latency Speech Enhancement. arXiv 2023（表 1、表 2）：https://arxiv.org/abs/2302.13407</li>
+<li>Wen, Zhou, Xi, Li, Gong, Yu. Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario（CDUNet）. arXiv 2024（表 III）：https://arxiv.org/abs/2412.18141</li>
+<li>Fedorov, Stamenovic, Jensen 等（Arm / Bose）. TinyLSTMs: Efficient Neural Speech Enhancement for Hearing Aids. Interspeech 2020（表 1、表 2）：https://arxiv.org/abs/2005.11138</li>
+<li>Stamenovic, Westhausen 等（Bose）. Weight, Block or Unit? Exploring Sparsity Tradeoffs for Speech Enhancement on Tiny Neural Accelerators. arXiv 2021（表 1）：https://arxiv.org/abs/2111.02351</li>
+<li>Rusci, Fariselli, Croome, Paci, Flamand（Bologna / Greenwaves）. Accelerating RNN-based Speech Enhancement on a Multi-Core MCU with Mixed FP16-INT8 Post-Training Quantization. arXiv 2022（表 2、表 3）：https://arxiv.org/abs/2210.07692</li>
+<li>Yin, Verhelst（KU Leuven）. CNN-based Robust Sound Source Localization with SRP-PHAT for the Extreme Edge. arXiv 2025：https://arxiv.org/abs/2503.02046</li>
+<li>Westhausen 等（2024，双耳助听器，8 比特）与 Bompani 等（2026，GAP9 混合精度）：见 <code>02_耳机声源定位/调研报告（从大往小）/03_阵列（每耳几麦 · 怎么摆 · 两耳组阵与转向）.md</code> 来源列表</li>
+<li>Logitech Rally Bar 2 产品页与规格：https://www.logitech.com/en-my/products/video-conferencing/room-solutions/rally-bar-2.960-001795.html ；数据表：https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf ；发布报道（高通处理器、4 倍边缘 AI）：https://www.techpowerup.com/353521/logitech-unveils-its-biggest-enterprise-launch-ever ，https://itbrief.com.au/story/logitech-makes-largest-b2b-move-yet-with-rally-bar-2 ；Logitech 设备 AI 说明：https://hub.sync.logitech.com/learn/post/all-about-ai-on-logitech-devices-OX720pT8Zxtitym</li>
+<li>Poly Studio X52 / X70（NoiseBlockAI、Acoustic Fence）：https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html ，https://www.hp.com/sg-en/poly/video-conferencing/all-in-one/studio-x70.html</li>
+<li>Yealink MeetingBar A50（高通 8550）：https://www.yealink.com/en/onepage/P2-introducing-yealink-meetingbar-a50 ，https://www.yealink.com/en/blog/yealink-and-qualcomm-strengthen-ai-capability-and-security-for-video-conferencing-solutions</li>
+<li>高通 QCS8550（48 TOPS，INT8 / A16W8 / FP16）：https://www.qualcomm.com/internet-of-things/products/q8-series/qcs8550 ，产品简介：https://docs.qualcomm.com/doc/87-61717-1/87-61717-1_REV_A_Qualcomm_QCS8550_QCM8550_Processors_Product_Brief.pdf ；INT4：https://www.qualcomm.com/news/onq/2023/04/qualcomm-qcm8550-and-qcs8550-processors-for-compute-intensive-apps</li>
+<li>高通 QCS8250（15 TOPS）：https://www.qualcomm.com/internet-of-things/products/q8-series/qcs8250 ；AVer VB370A：https://www.qualcomm.com/internet-of-things/device-finder/aver-information-inc-vb370a</li>
+<li>XMOS xcore.ai（100 GOPS int8、40.96 G 乘加/s、1 MB SRAM）：https://www.xmos.com/wp-content/uploads/2020/06/XMOS-Xcore.ai-Adds-Vector-Unit.pdf ，https://www.allaboutcircuits.com/news/uk-based-xmos-introduces-ai-processor-designed-specifically-for-aiot-applications/</li>
+<li>Jabra PanaCast 50 规格：https://www.jabra.com/en-ie/business/video-conferencing/jabra-PanaCast-50</li>
 </ol></details></div></section>
 <footer><div class="wrap">标注：<span class="tag t-p">论文</span>已发表论文的数字；<span class="tag t-s">仿真</span>我们的房间仿真；<span class="tag t-j">判断</span>我们的推断；<span class="tag t-q">待确认</span>需要确认的问题。</div></footer>
