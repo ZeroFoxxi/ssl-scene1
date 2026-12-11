@@ -1,4 +1,4 @@
-"""周报合集：记录/周报/第NN周*.md → 一个 Word（每周一页起）。
+"""周报合集：记录/周报/第NN周*.md → 一个 Word（每周一页起）。文件名含"进行中"的周不收入。
 
 用法：python _build/build_weekly_docx.py
 输出：记录/周报/周报合集（第1–N周）.docx
@@ -16,7 +16,7 @@ DIR = ROOT / "记录" / "周报"
 
 
 def main():
-    weeks = sorted(DIR.glob("第[0-9][0-9]周*.md"))
+    weeks = sorted(w for w in DIR.glob("第[0-9][0-9]周*.md") if "进行中" not in w.name)
     n = int(re.match(r"第(\d+)周", weeks[-1].name).group(1))
     parts = []
     for w in weeks:
