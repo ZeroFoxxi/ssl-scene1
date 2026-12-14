@@ -139,6 +139,11 @@
   - 在 LOCATA 上比原版好 11.8–54.3%；树莓派 4B 每帧 8.59 ms；
   - 32 位浮点，没做量化。
 - **对我们**【判断】：适合"跟踪一个人"；会议室抢话时只能输出一个方向。计算主要在 SRP 图本身，与麦对数成正比。
+- **更小的同类做法：PHAT 互谱直接回归（Salvati 等，IWAENC 2026）**【论文】：
+  - 不算 SRP 图，把 6 个麦对的 PHAT 互谱实部 / 虚部当 12 个通道，深度可分离卷积只沿频率走，直接回归方位和仰角（4 麦四面体，半径 4.2 cm，300–3000 Hz）。
+  - 网络每秒约 1.8 M 次乘加，参数约 7 千【估算，按原文表 1】；比 1° 网格的频域 SRP-PHAT 扫描少约 495 倍。
+  - TAU-NIGENS 2020 单声源：平均误差 20.3° vs 频域 SRP-PHAT 22.2°，5° 内 38.8% vs 26.7%，20° 内 80.0% vs 81.8%。
+  - **对我们**【判断】：输入与我们的 CRNN 相同（逐频点 PHAT 互谱），可作为"最小网络"的参照；只能出一个方向，没有和其他网络比，数据也不是会议语音。
 
 ### ⑥ 学直达声相位差 + 空间谱：SRP-DNN（ICASSP 2022）
 
@@ -273,3 +278,4 @@
 13. Wang, Yang, Li. IPDnet2: an efficient and improved inter-channel phase difference estimation network for sound source localization. arXiv 2509.21900, 2025（表 1）：https://arxiv.org/abs/2509.21900
 14. Adavanne, Politis, Nikunen, Virtanen. Sound Event Localization and Detection of Overlapping Sources Using Convolutional Recurrent Neural Networks. IEEE JSTSP 2019（CRNN 主干的出处）：https://arxiv.org/abs/1807.00129
 15. 代码：FN-SSL / IPDnet / IPDnet2 https://github.com/Audio-WestlakeU/FN-SSL（MIT）
+16. Salvati, Toma, Drioli, Foresti. Efficient Grid-Free DOA Regression from PHAT Cross-Spectra via a Lightweight Depthwise-Separable CNN. IWAENC 2026（表 1–4）。DOI 10.1109/IWAENC71538.2026.11798086

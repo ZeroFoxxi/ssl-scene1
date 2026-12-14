@@ -78,9 +78,9 @@
 | 5 | Chakrabarty & Habets（arXiv 1705.00919） | 4 麦线阵，3 cm | 仿真 | ⑤ |
 | 6 | Kowalk、Doclo、Bitzer（arXiv 2212.04788） | 5 麦弧形 | 仿真 | ⑤ ⑥ |
 | 7 | RealMAN（NeurIPS 2024） | 5 麦线阵 | 实录 | ⑥ |
-| 8 | Swartling & Grbić（Signal Processing 2011） | 均匀线阵 | —（摘要） | ⑤ 端点麦最敏感 |
-| 9 | Dmochowski 等（IEEE TSP 2009） | 理论 | —（摘要） | ③ 宽带信号的假方向 |
-| 10 | Schwartz 等（WASPAA 2023） | 训练、测试阵列不同 | 仿真（摘要） | ⑥ |
+| 8 | Swartling & Grbić（Signal Processing 2011） | 3–6 麦均匀线阵，4 cm | 仿真 | ⑤ 端点麦最敏感 |
+| 9 | Dmochowski 等（IEEE TSP 2009） | 理论 + 5 麦线阵，34 cm | 仿真 | ③ 宽带信号的假方向 |
+| 10 | Schwartz 等（WASPAA 2023） | 4 麦线阵，训练 8 cm、测试 4 / 8 / 4 cm | 仿真训练 + 实测冲激响应 | ⑥ |
 | 11 | Stefanakis & Mouchtaris（EUSIPCO 2016） | 4 麦圆阵，半径 4.9 cm，贴墙 | 实录 | ④ 贴墙测向 |
 | 12 | Wen 等（Interspeech 2026） | 4 麦线阵，3.5 cm，离墙 0.2 m | 实录 | ① 线阵两端 ⑤ 端点麦 |
 | 13 | Jin 等，GAMF（arXiv 2609.34216，2026） | LOCATA 机器人头 6 / 8 麦 | 实录 | ② ⑥ |
@@ -89,7 +89,7 @@
 | 参照 | EUSIPCO 2018 靠墙波束（8 麦） | 离墙 12 / 20 cm | 实测 | ④ 贴墙波束 |
 | 旁证 | VoLoc（MobiCom 2020）、Symphony（IEEE TMC 2022） | 6 麦圆阵 / 4 麦线阵，离墙 0.2–0.8 m | 实录 | ④ 墙面反射可利用 |
 
-- 第 8–10 篇没有开放全文（出版社付费；12-14 再查：第 8 篇唯一开放副本所在的 BTH 机构库连接被重置，第 9 篇作者页已失效，第 10 篇所在 Bar-Ilan 页面有反爬验证），只用摘要中的结论；同一结论用 2026 年有开放全文的第 12–14 篇核对：⑤ 端点麦最敏感见第 12 篇式 (5)，⑥ 见第 13、14 篇。
+- 第 8–10 篇为出版社付费论文，12-14 用学校账号读到全文，结论与摘要一致并补上了数字（见 1.2 节与第 ④ 项）；2026 年开放论文第 12–14 篇给出相同结论：⑤ 端点麦最敏感见第 12 篇式 (5)，⑥ 见第 13、14 篇。
 - 贴墙 / 近墙测向找到 2 篇实录（第 11 篇贴墙 4 麦圆阵；第 12 篇离墙 0.2 m 的 4 麦线阵）；6 麦线阵装在屏幕边框上的测向论文仍没有找到，这一项靠我们的仿真。
 - VoLoc、Symphony 研究的是智能音箱利用旁边墙面反射估计说话人位置（位置中位误差 0.44 / 0.66 m），作者在仿真中指出 MUSIC、延迟求和在相干的墙面反射下效果差，只作旁证。
 
@@ -100,7 +100,7 @@
 **① 孔径与间距：决定分辨率和假方向**
 - 角度误差 ≈ c · Δτ / (d · cos θ)：间距 d 越大，同样的时间差误差 Δτ 换算出的角度误差越小；偏离正前方越远越差，60° 处是正前方的 2 倍。
 - 16 kHz 下 1 个采样点（62.5 µs）在正前方对应的角度：3.5 cm 麦对 37.8°，17.5 cm 麦对 7.0°。所以单靠相邻的 3.5 cm 麦对测不准，6 麦线阵的精度主要来自两端相距 17.5 cm 的长麦对【判断】。
-- 假方向的起始频率 f = c / (2d)：3.5 cm → 4.9 kHz，17.5 cm → 1.0 kHz。均匀线阵里短麦对没有假方向、负责"不认错"，长麦对负责"测得准"，所以 6 麦、等间距 3.5 cm 同时满足两者【判断】。语音是宽带信号，长麦对单独出现的假方向在多频点、多麦对合并后影响小（Dmochowski 等，摘要）。
+- 假方向的起始频率 f = c / (2d)：3.5 cm → 4.9 kHz，17.5 cm → 1.0 kHz。均匀线阵里短麦对没有假方向、负责"不认错"，长麦对负责"测得准"，所以 6 麦、等间距 3.5 cm 同时满足两者【判断】。语音是宽带信号，长麦对单独出现的假方向在多频点、多麦对合并后影响小（Dmochowski 等：34 cm 间距、窄带 500 Hz 起就有假方向，但消声仿真里语音的 SRP 没有假峰；只有强谐波信号才出现）。
 
 **② 安装高度：线阵把仰角混进方位**
 - 线阵只测得与轴线的夹角：sin(测得角) = sin(方位) · cos(仰角)。阵列比嘴高或低时，测得的方位被拉向正前方，方位越偏越明显。
@@ -119,12 +119,13 @@
 
 - 60° 方向上以上数字都翻倍。
 - 这解释了论文结果：Chakrabarty & Habets 只挪中间两麦 3–5 mm（3 cm 间距的短麦对），SRP-PHAT 就掉 3–7 个点。
-- Swartling & Grbić 指出端点麦的误差影响最大（摘要）。我们的解释是：SRP-PHAT 的峰位置主要由最长的麦对决定，而端点麦参与了所有长麦对【判断】。
+- Swartling & Grbić（原文推导 + 仿真）：内侧麦的误差在相邻两对麦里方向相反，SRP-PHAT 平均后抵消；端点麦没有抵消，两端间距差 Δd 时 sin θ̂ = (1 + Δd / d) · sin θ，按此式 4 cm 间距差 1 mm 在 60° 方向偏约 2.6°【估算】。内侧麦偏出超过 0.66 个采样点（8 kHz 时约 2.8 cm）后 SRP-PHAT 失效。
 - 设计要求【判断】：6 麦线阵的麦克风孔位公差控制在 1 mm 内，相邻麦对的角度误差 ≤ 1.6°，两端麦对 ≤ 0.3°；端点两麦优先保证。
 
 **④ 换阵列、换安装：神经网络学的是固定几何**
 - 网络学到的是"这组麦对在各方向上的相位差图样"。间距变化 1 cm，对 3.5 cm 麦对相当于时间差整体变了约 29%，相当于换了一个阵列。
 - 所以神经网络对毫米级误差不敏感（论文中 ±1.6 个点内），但对厘米级改动和安装环境（贴墙反射）要重新训练。
+- Schwartz 等（第 10 篇，实测冲激响应）：4 麦线阵按 8 cm 等距训练，测试时换成 4 / 8 / 4 cm，输入为相对传递函数的网络 5° 内准确率从 79–87% 跌到 19–31%；输入改成逐频点 SRP-PHAT 空间图后换阵列仍有 85–89%，但网络约 1800 万参数。说明换阵列不重训可以做到，代价是输入要按几何算好、网络大。
 
 ### 1.3 耳机：麦克风位置基本固定，摆放问题变成"两耳怎么组合"
 
@@ -442,7 +443,7 @@
 - OpenAlex（覆盖 IEEE、Elsevier、ISCA、Springer 等出版社的题录）10 组，每组取前 40 条，共约 400 条；其中 2 组中文关键词（"麦克风阵列 声源定位 会议""线阵 端射"）没有找到相关中文文献；
 - ISCA Archive（Interspeech 2026）：找到第 12 篇；
 - 专利：视源 WO2023066213A1 原文（Google Patents 扫描件，逐段核对）；
-- 未能检索：IEEE Xplore 全文、知网 / 万方（需机构账号）【待确认】。
+- IEEE Xplore / Elsevier / JASA：12-14 用学校账号补读 7 篇全文（Swartling、Dmochowski、Schwartz、Durin、Denk、IWAENC 2026 两篇）；知网 / 万方未检索【待确认】。
 - 检索记录：`_build/web/evidence/search_log_20261214.json`。
 
 **这一轮改变或加强了哪些结论**
@@ -459,7 +460,7 @@
 | "换阵列不重训"没有可靠证据（12-14） | GAMF：跨阵列网络 6.97° vs 解析 5.03°；Heikkinen：坐标输入网络复现 9.8°（原文 1.47°） | 论文，实录 + 仿真 |
 | 2 通道（双耳 / 立体声）前后混淆严重（12-14） | Wilkins 等 DCASE 2023：同一批实录 4 通道 FOA 16.9°、双耳 30.1°、立体声 42.9°；前方被判成后方 0% / 22% / 48%（2 通道由 FOA 转换得到） | 论文，实录 |
 
-**没有开放全文的论文**（只用摘要中的结论）：Swartling & Grbić 2011（Signal Processing）、Dmochowski 等 2009（IEEE TSP）、Schwartz 等 2023（WASPAA）、DeepEar 2022（INFOCOM，代码公开）。
+**没有开放全文的论文**（只用摘要中的结论）：DeepEar 2022（INFOCOM，代码公开）。Swartling & Grbić 2011、Dmochowski 等 2009、Schwartz 等 2023 已于 12-14 读到全文并更新。
 
 **竞品定位精度**：再查一轮后，会议中屏厂商仍没有公开测向误差和测试条件；新查到 MAXHUB V5（6 麦，拾音 180°、8 m）。12-14 两轮补查中屏竞品 23 款（国外 Cisco Board Pro、Neat Board Pro、DTEN D7X AI、Google Board 65、Sharp PN-CD701、Barco X-Display 65；国内海信、Newline / 鸿合、联想、皓丽、海康、科达、小鱼易连、华为 Board 3、MAXHUB 新品、中兴、TCL、JAV），中屏增至 35 款、4–24 麦、中位 8；均未公开测向误差。视频条小米音视频会议扬声器包装参数写"主机线阵 6 麦"（拆解，C 级）。海信 MR6 系列（"8 阵列环形"）只见于一篇经销商推广文（C 级），按 C 级计入；Newline TC65A 媒体稿写明"8 通道线性麦克风阵列"（C 级）。
 
@@ -478,9 +479,9 @@
 5. Chakrabarty, Habets. Broadband DOA Estimation Using Convolutional Neural Networks Trained with Noise Signals（表 4）：https://arxiv.org/abs/1705.00919
 6. Kowalk, Doclo, Bitzer. Geometry-aware DoA Estimation using a Deep Neural Network with mixed-data input features：https://arxiv.org/abs/2212.04788
 7. Yang 等. RealMAN. NeurIPS 2024：https://arxiv.org/abs/2406.19959
-8. Swartling, Grbić. Calibration Errors of Uniform Linear Sensor Arrays for DOA Estimation: an Analysis with SRP-PHAT. Signal Processing 2011（摘要）
-9. Dmochowski, Benesty, Affès. On Spatial Aliasing in Microphone Arrays. IEEE TSP 2009（摘要）
-10. Schwartz, Hadad, Gannot, Chazan. Array Configuration Mismatch in Deep DOA Estimation: Towards Robust Training. WASPAA 2023（摘要）
+8. Swartling, Grbić. Calibration Errors of Uniform Linear Sensor Arrays for DOA Estimation: an Analysis with SRP-PHAT. Signal Processing 91(4), 2011（式 8、10，图 3）
+9. Dmochowski, Benesty, Affès. On Spatial Aliasing in Microphone Arrays. IEEE TSP 57(4), 2009（第 V 节）
+10. Schwartz, Hadad, Gannot, Chazan. Array Configuration Mismatch in Deep DOA Estimation: Towards Robust Training. WASPAA 2023（表 1）
 11. Acoustic Beamforming in Front of a Reflective Plane. EUSIPCO 2018（8 麦，参照）
 
 **2 麦（第 2 节）**
