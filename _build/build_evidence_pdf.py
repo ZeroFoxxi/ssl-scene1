@@ -45,6 +45,7 @@ URL = {
     "ipdnet2": "https://arxiv.org/abs/2509.21900",
     "realman": "https://arxiv.org/abs/2406.19959",
     "logi": "https://www.logitech.com/content/dam/logitech/en_in/video-collaboration/pdf/rallybar.pdf",
+    "iflytek": "https://cdn.iflyos.cn/public/C4203-N02C%E5%8F%8C%E9%BA%A6%E9%99%8D%E5%99%AA%E8%8A%AF%E7%89%87%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%B9%A6V1.1_Brief.pdf",
     "hub3": "https://learn.microsoft.com/en-us/surface-hub/surface-hub-3-techspecs",
     "yealink": "https://patents.google.com/patent/CN112363112A/zh",
     "cvte": "https://patents.google.com/patent/WO2023066213A1/zh",
@@ -128,7 +129,7 @@ def fig_method():
 
 
 # ---------------- 页面零件 ----------------
-TAG = {"lr": ("论文 · 真实录音", "#1f7a6e"), "ls": ("论文 · 仿真", "#2f6db5"), "our": ("我们测 · 公开实录", "#6a3fa0"),
+TAG = {"lr": ("论文 · 真实录音", "#1f7a6e"), "ls": ("论文作者的仿真", "#2f6db5"), "our": ("我们在公开实录上测", "#6a3fa0"),
        "sim": ("我们的仿真", "#4a6a8a"), "comp": ("竞品 / 专利", ORANGE)}
 STANCE = {"ok": ("✔ 支持", "#1f7a6e", "#e3f1ec"), "mid": ("◐ 部分支持", "#8a6400", "#fff3d6"),
           "bad": ("✖ 反例 / 削弱", RED, "#f8e1e1")}
@@ -227,7 +228,7 @@ def build():
    <div>{lv(1)} 只有竞品做法或我们的判断</div></div>
   <div class="bx"><div class="bh">证据卡怎么读</div>
    <div><span class="st" style="color:#1f7a6e;background:#e3f1ec">✔ 支持</span> <span class="st" style="color:#8a6400;background:#fff3d6">◐ 部分支持</span> <span class="st" style="color:{RED};background:#f8e1e1">✖ 反例 / 削弱</span>　卡片右上角</div>
-   <div><span class="tag" style="background:#1f7a6e">论文 · 真实录音</span> <span class="tag" style="background:#2f6db5">论文 · 仿真</span> <span class="tag" style="background:#6a3fa0">我们测 · 公开实录</span> <span class="tag" style="background:#4a6a8a">我们的仿真</span> <span class="tag" style="background:{ORANGE}">竞品 / 专利</span></div>
+   <div><span class="tag" style="background:#1f7a6e">论文 · 真实录音</span> <span class="tag" style="background:#2f6db5">论文作者的仿真</span> <span class="tag" style="background:#6a3fa0">我们在公开实录上测</span> <span class="tag" style="background:#4a6a8a">我们的仿真</span> <span class="tag" style="background:{ORANGE}">竞品 / 专利</span></div>
    <div>每张卡顺序：<b>一句话结论</b> → 出处（页码、表号、链接）→ 原文截图 → 译文 → 条件 / 局限</div>
    <div><span class="hl">黄色</span> 原文关键句　<span class="rb">红框</span> 原文表格关键行　链接可点击；PDF 左侧有书签</div></div>
  </div>
@@ -279,7 +280,9 @@ def build():
                   "", "结果文件：code/ssl_baseline/out/locata_sub_*.json",
                   f"2 麦间距 8 cm 时 <b>{lo2[1]:.0f}%</b>，与 5 麦 <b>{lo5:.0f}%</b> 接近；但间距放到 16 cm 只有 {lo2[2]:.0f}%。多麦的优势大小随房间变化。",
                   img("c_lo_mics.png", "我们的评测：0.5 s 判决，经典方法不训练；灰色为 2 麦", "62%"),
-                  cond="1 个房间、39 条录音；实录单声源 80、实录多声源 55、叠加换人 / 抢话各 158 条。",
+                  cond="LOCATA 是声源定位与跟踪挑战赛（IEEE-AASP）公开的真实录音，全部录于柏林洪堡大学同一间实验室（7.1 × 9.8 × 3 m，混响时间 0.55 s，见 IPDnet 论文 A 节）；"
+                       "我们用其中 39 条录音，实录单声源 80、实录多声源 55、叠加换人 / 抢话各 158 条。"
+                       "DICIT 阵列水平方向是嵌套线阵（0、±4、±8、±16、±32、±64、±96 cm），等间距 4 cm 的只有中间 5 麦，所以取 5 麦；取 6 麦只能不等间距，未做。",
                   lim="只有一个房间，样本相关性强（单声源 80 条的 95% 置信区间约 ±10 个点）；结论 1 以 RealMAN（5 个房间）为主要依据。"))
 
     # ---- 结论 2 ----
@@ -311,13 +314,15 @@ def build():
         ("视源专利 WO2023066213A1", "会议大屏 8 麦非均匀线阵：中心一对相隔 30 mm、留给摄像头；向两侧 25、35、90 mm；总孔径 330 mm", "✔ 线阵（原文写明）【待确认】", URL["cvte"]),
         ("Logitech Rally Bar 规格书", "“Six omnidirectional digital MEMS microphones forming five adaptive acoustic broadside beams”（截图见下）", "◐ 线阵【判断】：broadside（侧射）是线阵术语", URL["logi"]),
         ("华为 IdeaHub S3 规格书", "24 麦；官方渲染图上边框一排孔，在摄像头处断开", "◐ 线阵【判断】：看图", URL["s3"]),
+        ("思必驰（mentor《SSL 声源定位技术洞察》第 14 页转述）", "“思必驰宣称：线阵约 ±5°、六麦环形约 ±10°”", "◐ 线阵更准（厂商宣称，麦数与测试条件未公开）", ""),
+        ("讯飞 双麦芯片规格书 / 机器人方案", "双麦芯片：声源定位精度 ±10°（官方规格书）；机器人方案：线性 2 麦到环形 6 麦都有（报告转载）", "— 两种形状都有，没有同条件对比", URL["iflytek"]),
         ("Surface Hub 3 规格页", "“Full band 8-element MEMS microphone array … up to 3.5 meters away”（85 英寸）", "— 未写形状，不计入", URL["hub3"]),
         ("海信 MR6C 经销商文", "推广文称 8 麦环形", "✖ 环形【待确认】：非官方", URL["hisense"]),
     ]
-    tr = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td><a href='{u}'>链接</a></td></tr>" for a, b, c, u in comp_rows)
+    tr = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{f'<a href={chr(39)}{u}{chr(39)}>链接</a>' if u else '内部资料'}</td></tr>" for a, b, c, u in comp_rows)
     S.append(card("E7", "comp", "ok", "竞品与专利：原文怎么写阵列形状",
-                  "官方规格书、专利全文（Google Patents）、经销商文", "", "逐条见表中链接",
-                  "原文写明线阵的 2 份（都是会议设备专利），看术语 / 渲染图判断为线阵的 2 款，环形 1 款（非官方来源）；中屏量产机的孔位都未公开。",
+                  "官方规格书、专利全文（Google Patents）、mentor 调研 PPT、经销商文", "", "逐条见表中链接",
+                  "原文写明线阵的 2 份（都是会议设备专利），看术语 / 渲染图判断为线阵的 2 款，环形 1 款（非官方来源）；唯一给出“线阵 vs 环形”精度的是思必驰的宣称（±5° vs ±10°），条件未公开。中屏量产机的孔位都未公开。",
                   f'<table class="ct"><colgroup><col style="width:21%"><col style="width:47%"><col style="width:24%"><col style="width:8%"></colgroup><tr><th>来源</th><th>原文（摘录）</th><th>形状</th><th>出处</th></tr>{tr}</table>'
                   + img("q_logi.png", "Logitech Rally Bar 规格书第 3 页原文", "52%"),
                   lim="这是“别人怎么做”，不是精度证据。",
