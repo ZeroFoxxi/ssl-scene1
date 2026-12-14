@@ -33,139 +33,75 @@ IC = {
 }
 
 MEET = dict(
-    title="会议中屏：每一步选什么、把握多大",
-    key="能落地的原型已有：6 麦线阵 + 小网络测向 + 置信度转向，在公开实录上 2 s 内对准约 85%。把握最弱的三处：装哪边（取决于开孔与扬声器）、IPDnet2 能否胜过小网络（还没在我们阵列上跑过）、波束在双讲时只有约 1 dB。",
+    title="会议中屏",
+    key="原型已能跑：公开实录上 2 s 内对准 85%",
     steps=[
-        dict(icon="array", name="① 阵列", pick="6 麦横向线阵", sub="孔径 17.5 cm · 间距 3.5 cm", conf=2,
-             ev={"ps", "cp", "ge", "os", "or"},
-             num="同孔径单人：线阵 ≈ 环形；两人同时说：线阵小约 5°（Liu，仿真）。实录 RealMAN：6 麦比 2 麦高 26–45 个点",
-             gap="屏幕安装下线阵 vs 环形无公开对比；装上 / 下边框取决于开孔与扬声器【待确认】"),
-        dict(icon="doa", name="② 测向", pick="当前：我们的小网络", sub="主候选 IPDnet2-Tiny（重训后对比）", conf=2,
-             ev={"pr", "ps", "or", "os"},
-             num="RealMAN 实录 600 条，≤ 10°：小网络 87% · GEVD-MUSIC 70% · SRP-PHAT 62%",
-             gap="IPDnet2 在我们阵列上无结果（预训练直接用 13–29%）；RealMAN 说话人是音箱"),
-        dict(icon="track", name="③ 跟踪 · 转向", pick="置信度门限 + 卡尔曼", sub="远端说话时冻结测向", conf=2,
-             ev={"cp", "or", "os"},
-             num="RealMAN 50 段 × 60 s 会议回放：2 s 内对准 84–85%，每分钟误转 2.3–3.5 次",
-             gap="真人、真实会议室录音未测"),
-        dict(icon="beam", name="④ 波束", pick="5 个预设波束按测向切换", sub="升级：稳健 MVDR", conf=1,
-             ev={"cp", "os"},
-             num="仿真双讲：预设波束 +1.0 dB，稳健 MVDR +5.6 dB；横向线阵压不住屏下扬声器回声，靠回声消除",
-             gap="只有仿真；回声消除后残留要样机实测"),
-        dict(icon="chip", name="⑤ 落地", pick="小网络 0.28 M 参数", sub="8 比特 · 约 270 KB", conf=1,
-             ev={"os"},
-             num="模拟 8 比特（W8A8）准确率 95.0% 不变；IPDnet2 含 Mamba 层",
-             gap="公开资料无测向网络 8 比特对比；芯片算子支持、耗时未测【待确认】"),
+        dict(icon="array", name="阵列", pick="6 麦横向线阵", conf=2, big="17.5 cm", cap="孔径", basis="竞品 + 论文", todo="装上边框还是下边框"),
+        dict(icon="doa", name="测向", pick="小网络", conf=2, big="87%", cap="实录，误差 ≤ 10°", basis="公开实录", todo="IPDnet2 重训后对比"),
+        dict(icon="track", name="转向", pick="置信度 + 跟踪", conf=2, big="85%", cap="2 s 内对准（实录回放）", basis="公开实录", todo="真人录音"),
+        dict(icon="beam", name="波束", pick="5 个预设波束", conf=1, big="+1 dB", cap="双讲时提升（仿真）", basis="仿真", todo="回声靠回声消除"),
+        dict(icon="chip", name="落地", pick="8 比特小模型", conf=1, big="270 KB", cap="模型大小", basis="仿真", todo="芯片未定"),
     ],
-    ask=["屏幕上哪里能开孔、扬声器在哪（决定上 / 下边框）", "是否按 6 麦线阵重训 IPDnet2-Tiny 做同条件对比（需 GPU）", "目标芯片与算子支持（Mamba 层）"],
+    ask=["屏幕哪里能开孔、扬声器在哪", "是否重训 IPDnet2（需 GPU）", "目标芯片"],
 )
 
 EAR = dict(
-    title="耳机摄像头：每一步选什么、把握多大",
-    key="硬件形态有竞品和论文支撑（每耳 2 麦、两耳组阵）；算法部分全部只有仿真。最大的未知是耳间音频链路的时延，以及“跟谁”依赖的视觉指标。",
+    title="耳机摄像头",
+    key="硬件形态有依据，算法只有仿真",
     steps=[
-        dict(icon="head", name="① 阵列", pick="每耳 2 外置麦，两耳组阵", sub="间距 1.2–1.5 cm · 两耳孔径约 17 cm", conf=2,
-             ev={"pr", "ps", "cp", "ge", "os"},
-             num="助听器主流就是每耳 2 麦、两耳组阵（Phonak、ReSound）；KEMAR 人工头实录可把波束转到 45° / 90°（Chatlani）",
-             gap="需毫秒级耳间音频链路；我们芯片有没有【待确认】"),
-        dict(icon="doa", name="② 测向", pick="GEVD-MUSIC（2+1）", sub="刚性球头部模板 · 约 12 MFLOPS", conf=1,
-             ev={"pr", "os"},
-             num="仿真 3 人嘈杂，单次判决 ≤ 10°：1 m 99%、2 m 99%、4 m 83%；公开实录双耳 4–11°",
-             gap="没有实录结果；换头型不重训时公开结果 11° → 33°"),
-        dict(icon="who", name="③ 跟谁", pick="对话组 + 唇动", sub="加“脸是否朝向佩戴者”", conf=1,
-             ev={"pr", "os"},
-             num="60 s 仿真：轮流说话 68–79%；另两人互相说 71% → 89%（朝向判错 15%）；UW 2025 实测找对话对象 80–92%",
-             gap="视觉判错率是假设值【问视觉同事】"),
-        dict(icon="enh", name="④ 增强", pick="两耳 MVDR", sub="一样响的多人：要提取网络", conf=2,
-             ev={"pr", "ps", "os"},
-             num="多人场景两耳 MVDR 只有 3.5–5 dB（不是 8 dB）；右耳晚 16 ms 不等待就退回单耳水平",
-             gap="提取网络 0.5–2 M 参数，未见耳机芯片实测"),
-        dict(icon="chip", name="⑤ 落地", pick="全系统约 19 MFLOPS", sub="约 0.5 MB · 测向本身约 12 MFLOPS", conf=1,
-             ev={"os"},
-             num="经典测向不需训练；增强网络端侧已跑通的为 2 万–33 万参数",
-             gap="耳机 NPU 算力、链路功耗【待确认】"),
+        dict(icon="head", name="阵列", pick="每耳 2 麦，两耳组阵", conf=2, big="4 麦", cap="两耳合计", basis="竞品 + 论文", todo="耳间音频链路"),
+        dict(icon="doa", name="测向", pick="GEVD-MUSIC", conf=1, big="99%", cap="2 m 内误差 ≤ 10°（仿真）", basis="仿真", todo="实录验证"),
+        dict(icon="who", name="跟谁", pick="对话组 + 唇动", conf=1, big="89%", cap="加“脸朝向”后（仿真）", basis="仿真", todo="视觉判错率"),
+        dict(icon="enh", name="增强", pick="两耳 MVDR", conf=2, big="3.5–5 dB", cap="多人时提升（仿真）", basis="仿真 + 论文", todo="提取网络"),
+        dict(icon="chip", name="落地", pick="经典方法为主", conf=1, big="19 M", cap="每秒浮点运算（估算）", basis="估算", todo="耳机算力"),
     ],
-    ask=["耳机有没有毫秒级的耳间音频链路", "视觉能否给出“脸是否朝向佩戴者”、判错率多少", "能否拿到实测头部传递函数，或先用公开实录做离线验证"],
+    ask=["有没有毫秒级耳间链路", "视觉能否判断“脸朝向”", "实测头部数据"],
 )
 
-FIX = [
-    ("形状、4 → 6 麦“只差 1° 量级”", "只在单人、仿真时成立；两人同时说时形状差约 5°，实录上多麦提升约 10 个点"),
-    ("测向“首选 IPDnet2-Tiny”", "改为主候选：它在我们阵列上还没有结果；当前原型用已有实录 87% 的小网络"),
-    ("“装下边框最好”", "只就测向而言；装哪边还取决于扬声器位置和开孔"),
-    ("耳机“定位用经典方法就够”", "仿真里够用，实录未验证"),
-]
-
 CSS = """
-@page{size:A4 landscape;margin:9mm}
-body{font:12px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#14202e;margin:0}
-.pg{break-after:page}.pg:last-child{break-after:auto}
-h1{font-size:21px;margin:0 0 2px;color:#134074}
-.key{font-size:14px;margin:2px 0 10px;color:#14202e}
-.key b{color:#134074}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative}
-.card{border:1.5px solid #c9d6e3;border-radius:10px;padding:8px 10px 8px;position:relative;background:#fff;display:flex;flex-direction:column}
-.card:not(:last-child)::after{content:"";position:absolute;right:-13px;top:44px;border:6px solid transparent;border-left:9px solid #134074}
-.hd{display:flex;align-items:center;gap:6px;color:#134074}
-.hd svg{width:34px;height:24px}
-.hd .n{font-weight:700;font-size:14px}
-.pick{font-size:17px;font-weight:700;margin:6px 0 0;line-height:1.3}
-.sub{font-size:11px;color:#5a6675;margin-bottom:6px}
-.meter{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:11px}
-.meter .bars{display:flex;gap:3px}
-.meter .bars i{display:block;width:22px;height:8px;border-radius:2px;background:#e3e8ee}
-.meter b{font-size:13px}
-.ev{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
-.ev span{font-size:10.5px;border-radius:8px;padding:0 6px;border:1px solid #134074;color:#134074;white-space:nowrap}
-.ev span.on{background:#134074;color:#fff}
-.ev span.off{border-color:#d0d6de;color:#b3bcc7}
-.num{font-size:12.3px;background:#eaf2f8;border-radius:6px;padding:5px 7px;margin-bottom:6px;flex:1}
-.gap{font-size:11.8px;color:#8a2b2b;border-top:1px dashed #e0b4b4;padding-top:4px}
-.gap::before{content:"还差 ";font-weight:700}
-.bottom{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:12px}
-.box{border-radius:8px;padding:8px 12px;font-size:12.8px}
-.ask{background:#fff1e0;border-left:4px solid #b85c00}
-.fix{background:#f1f3f6;border-left:4px solid #5a6675}
-.box h3{margin:0 0 4px;font-size:13px}
-.box ol{margin:0;padding-left:18px}
-.fix table{border-collapse:collapse;width:100%;font-size:12px}
-.fix td{padding:2px 4px;vertical-align:top;border-bottom:1px solid #dde3ea}
-.fix td:first-child{color:#5a6675;text-decoration:line-through;width:42%}
-.legend{font-size:10.5px;color:#5a6675;margin:8px 0 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.legend .ev{margin:0}
+@page{size:A4 landscape;margin:12mm}
+body{font:14px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#14202e;margin:0}
+.row{margin-bottom:12px}
+h1{font-size:24px;margin:0 0 8px;color:#134074}\nh2{font-size:19px;margin:0;color:#134074;display:inline}
+.key{font-size:15px;margin:0 0 8px 12px;color:#3a4756;display:inline}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.card{border-radius:12px;background:#f4f7fa;padding:8px 10px 8px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card:not(:last-child)::after{content:"";position:absolute;right:-19px;top:30px;border:7px solid transparent;border-left:11px solid #9fb3c8}
+.card svg{width:40px;height:28px;color:#134074}
+.nm{font-size:13px;color:#5a6675;margin-top:4px}
+.pick{font-size:16px;font-weight:700;margin:0 0 4px;line-height:1.25;min-height:40px;display:flex;align-items:center}
+.bars{display:flex;gap:4px;margin-bottom:6px;align-items:center;font-size:13px;font-weight:700}
+.bars i{display:block;width:26px;height:9px;border-radius:3px}
+.big{font-size:28px;font-weight:700;color:#134074;line-height:1.1}
+.cap{font-size:11.5px;color:#5a6675;margin:0 0 6px}
+.basis{font-size:11px;color:#134074;border:1px solid #134074;border-radius:10px;padding:0 8px;margin-bottom:6px}
+.todo{font-size:12px;color:#a33;border-top:1px dashed #d9b3b3;padding-top:4px;width:100%}
+.ask{margin-top:8px;background:#fff1e0;border-radius:10px;padding:6px 14px;display:flex;gap:24px;align-items:center;font-size:13px}
+.ask b{color:#b85c00;white-space:nowrap}
+.ask span::before{content:"● ";color:#b85c00}
+.lg{font-size:12px;color:#5a6675;margin-top:8px}
 """
 
 
-def meter(c):
+def bars(c):
     label, color = CONF[c]
-    bars = "".join(f'<i style="background:{color if k < c else "#e3e8ee"}"></i>' for k in range(3))
-    return f'<div class="meter"><span>把握</span><span class="bars">{bars}</span><b style="color:{color}">{label}</b></div>'
+    return '<div class="bars">' + "".join(f'<i style="background:{color if k < c else "#dfe5ec"}"></i>' for k in range(3)) + f'<span style="color:{color}">&nbsp;把握{label}</span></div>'
 
 
-def evs(have):
-    return '<div class="ev">' + "".join(f'<span class="{"on" if k in have else "off"}">{n}</span>' for k, n in EV) + "</div>"
-
-
-def page(P, with_fix):
+def row(P):
     cards = "".join(
-        f'<div class="card"><div class="hd">{IC[s["icon"]]}<span class="n">{s["name"]}</span></div>'
-        f'<div class="pick">{html.escape(s["pick"])}</div><div class="sub">{html.escape(s["sub"])}</div>'
-        f'{meter(s["conf"])}{evs(s["ev"])}<div class="num">{html.escape(s["num"])}</div><div class="gap">{html.escape(s["gap"])}</div></div>'
+        f'<div class="card">{IC[s["icon"]]}<div class="nm">{s["name"]}</div><div class="pick">{html.escape(s["pick"])}</div>'
+        f'{bars(s["conf"])}<div class="big">{html.escape(s["big"])}</div><div class="cap">{html.escape(s["cap"])}</div>'
+        f'<div class="basis">依据：{html.escape(s["basis"])}</div><div class="todo">待定：{html.escape(s["todo"])}</div></div>'
         for s in P["steps"])
-    ask = "".join(f"<li>{html.escape(a)}</li>" for a in P["ask"])
-    right = ""
-    if with_fix:
-        rows = "".join(f"<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td></tr>" for a, b in FIX)
-        right = f'<div class="box fix"><h3>12-14 复核后更正的结论</h3><table>{rows}</table></div>'
-    else:
-        right = '<div class="box fix"><h3>怎么读这张图</h3>把握：<b>高</b> = 有论文实录或多类证据一致；<b>中</b> = 有论文仿真 / 竞品 / 我们在公开实录上的结果，但缺同条件对比；<b>低</b> = 只有我们的仿真或推断。证据标签实心 = 有这类证据，空心 = 没有。</div>'
-    legend = '<div class="legend"><span>证据（从强到弱）：</span>' + evs({k for k, _ in EV}) + '<span>实心 = 有，空心 = 无</span><span>2026-12-14</span></div>'
-    return (f'<div class="pg"><h1>{P["title"]}</h1><div class="key"><b>一句话：</b>{html.escape(P["key"])}</div>'
-            f'<div class="flow">{cards}</div>'
-            f'<div class="bottom"><div class="box ask"><h3>请 mentor 决定 / 确认</h3><ol>{ask}</ol></div>{right}</div>{legend}</div>')
+    ask = "".join(f"<span>{html.escape(a)}</span>" for a in P["ask"])
+    return (f'<div class="row"><h2>{P["title"]}</h2><div class="key">{html.escape(P["key"])}</div>'
+            f'<div class="flow">{cards}</div><div class="ask"><b>请 mentor 定</b>{ask}</div></div>')
 
 
 def build():
-    body = page(MEET, True) + page(EAR, False)
+    body = ('<h1>两个方案选型一览</h1>' + row(MEET) + row(EAR) +
+            '<div class="lg">把握：高 = 有论文实录　中 = 有公开实录或论文、竞品　低 = 只有仿真或估算　·　2026-12-14</div>')
     return f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>"
 
 
