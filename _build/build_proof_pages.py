@@ -78,8 +78,8 @@ def fig_shape():
     a.spines["left"].set_visible(False)
     a.legend(frameon=False, loc="upper left")
     a.set_ylim(0, 19)
-    b.barh(["环形", "线阵"], [1, 4], color=[ORANGE, NAVY], height=0.55)
-    for y, v, t in [(0, 1, "1 款　海信 MR6C（经销商文）"), (1, 4, "4 款\n视源专利、Yealink 专利\nLogitech、华为 S3（判断）")]:
+    b.barh(["环形", "线阵"], [0, 4], color=[ORANGE, NAVY], height=0.55)
+    for y, v, t in [(0, 0, "0 款（海信 MR6C 经销商文已失效，不计入）"), (1, 4, "4 款\n视源专利、Yealink 专利\nLogitech、华为 S3（判断）")]:
         b.text(v + 0.1, y, t, va="center", fontsize=12)
     b.set_xlim(0, 9.5)
     b.set_xticks([])
@@ -118,7 +118,7 @@ PAGES = [
     dict(no="2", claim="倾向线阵：一人时与环形相当，两人时更准，竞品也多用线阵",
          sub="同孔径对比只有 1 篇论文（仿真）；屏幕安装条件下两者没有公开对比。",
          fig=fig_shape, level=2,
-         ev=["论文仿真 · Liu 等（arXiv 2210.10265）", "竞品 / 专利 · 4 款线阵、1 款环形"],
+         ev=["论文仿真 · Liu 等（arXiv 2210.10265）", "竞品 / 专利 · 4 款线阵、0 款环形"],
          lim="中屏量产机孔位都未公开；装上边框时线阵须用人脸高度补偿仰角"),
     dict(no="3", claim="测向用神经网络：真实录音上比经典方法高 11–25 个点",
          sub="当前原型用我们的小网络（87%）；主候选 IPDnet2-Tiny 计算量是同类的 1/38–1/270，需在我们的阵列上重训后对比。",
