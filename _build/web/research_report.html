@@ -72,9 +72,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <nav><div class="wrap"><b>声源定位调研</b><a href="#value">① 价值</a><a href="#comp">② 竞品</a><a href="#acad">②b 学术对照</a><a href="#array">③ 阵列</a><a href="#place">③b 摆放对算法的影响</a><a href="#plan">④ 算法与波束选型</a><a href="#doa">④b 典型 DOA 结构</a><a href="#nbf">④c 神经网络波束</a></div></nav>
 <header><div class="wrap">
 <h1 class="top">会议室声源定位调研：从价值到选型</h1>
-<p class="lede">会议中屏按 6 麦横向线阵、误差 ±5° 来做：这是竞品中屏的主流配置，学术界同样麦数在一人说话时能做到约 2–4.4°，难点在两人同时说话、远距离和压缩量化。测向首选 IPDnet2-Tiny（能同时输出两个声源，待同条件对比确认），波束选预设波束按测向切换。</p>
-<div class="meta">2026-12-11 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
-<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦横向线阵（中位数 8），摄像头居中；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm），尽量装下边框；装上边框要用摄像头给的人脸高度补偿仰角。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦在 1° 量级。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step done" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">测向首选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数，精度与 SRP-DNN 相当而计算量低得多），用 6 麦线阵会议室数据重训；基线 GEVD-MUSIC、SRP-PHAT，备选我们的小网络。以同条件对比为准。</span></span><span class="chip">已完成</span></a><a class="step done" href="#doa" style="--w:64%"><span class="n">④b</span><span><span class="t">典型 DOA 结构</span><br><span class="c">三族八类：经典空间谱（SRP-PHAT、GEVD-MUSIC）、网络直接学方向（相位图 CNN、GCC 似然谱、Cross3D、我们的 CRNN）、网络学直达声相位差再按几何算（SRP-DNN、IPDnet 系列）；最后一族实录最好、能出两个声源、IPDnet2-Tiny 只有 0.5 M 参数。</span></span><span class="chip">已完成</span></a><a class="step done" href="#nbf" style="--w:58%"><span class="n">④c</span><span><span class="t">神经网络波束</span><br><span class="c">五种接法：掩码 + MVDR、网络估权重、端到端、方向引导可转向、经典波束 + 单通道小网络。公开多通道模型 1–4 M 参数、4–15 G 乘加/s，比端侧目标大；端侧量级的只有单通道小网络（GTCRN 4.8 万参数）。首选：测向 → 经典波束 → 小网络后置。</span></span><span class="chip">已完成</span></a><a class="step done" href="#plan" style="--w:52%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">已完成</span></a></div>
+<p class="lede">会议中屏倾向 6 麦横向线阵、误差 ±5°：能看出摆法的带屏竞品多为横向线阵，学术界同样麦数在一人说话时能做到约 2–4.4°，难点在两人同时说话、远距离和压缩量化。测向当前原型用我们的小网络，主候选 IPDnet2-Tiny（能同时输出两个声源）重训后同条件对比再定；波束选预设波束按测向切换。</p>
+<div class="meta">2026-12-14 · 按 mentor 12-08 的顺序：价值 → 竞品 → 阵列 → 算法</div>
+<div class="ladder"><a class="step done" href="#value" style="--w:100%"><span class="n">①</span><span><span class="t">为什么做</span><br><span class="c">远端看不清谁在说话；听声找人、摄像头对准，已是同类会议产品的常见卖点。指标：误差 ±5°，换人后 1 s 内给出新方向。</span></span><span class="chip">已完成</span></a><a class="step done" href="#comp" style="--w:94%"><span class="n">②</span><span><span class="t">竞品</span><br><span class="c">会议中屏用 6–24 麦（中位数 8），能看出摆法的多为横向线阵、摄像头居中（量产机孔位未公开）；跟人靠“声音给方向 + 视觉取景”；公开精度只有思必驰 ±5°、讯飞 ±10°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#acad" style="--w:88%"><span class="n">②b</span><span><span class="t">学术对照</span><br><span class="c">同样 4–6 麦、一人说话：学术界实录约 2–4.4°、仿真 1–2°，与 ±5° 同量级或更好；两人同时说、只用仿真训练时升到约 8–15°。</span></span><span class="chip">已完成</span></a><a class="step done" href="#array" style="--w:82%"><span class="n">③</span><span><span class="t">阵列</span><br><span class="c">倾向 6 麦横向线阵（证据中等），孔径约 17.5 cm（间距 3.5 cm）；测向上下边框皆可，上边框要用人脸高度补偿仰角；装哪边还取决于扬声器位置【待确认】。</span></span><span class="chip">已完成</span></a><a class="step done" href="#place" style="--w:76%"><span class="n">③b</span><span><span class="t">摆放对算法</span><br><span class="c">孔径、安装高度（仰角）、麦克风坐标准确度影响最大；形状和 4 → 6 麦单人时在 1° 量级，两人同时说和实录上影响明显。经典方法怕坐标误差，神经网络怕换阵列 / 换安装。</span></span><span class="chip">已完成</span></a><a class="step done" href="#plan" style="--w:70%"><span class="n">④</span><span><span class="t">算法选型</span><br><span class="c">当前原型用我们的小网络（RealMAN 实录 87%）；主候选 IPDnet2-Tiny（同时输出两个声源，0.5 M 参数）按 6 麦线阵重训后同条件对比再定；基线 GEVD-MUSIC、SRP-PHAT。</span></span><span class="chip">已完成</span></a><a class="step done" href="#doa" style="--w:64%"><span class="n">④b</span><span><span class="t">典型 DOA 结构</span><br><span class="c">三族八类：经典空间谱（SRP-PHAT、GEVD-MUSIC）、网络直接学方向（相位图 CNN、GCC 似然谱、Cross3D、我们的 CRNN）、网络学直达声相位差再按几何算（SRP-DNN、IPDnet 系列）；最后一族实录最好、能出两个声源、IPDnet2-Tiny 只有 0.5 M 参数。</span></span><span class="chip">已完成</span></a><a class="step done" href="#nbf" style="--w:58%"><span class="n">④c</span><span><span class="t">神经网络波束</span><br><span class="c">五种接法：掩码 + MVDR、网络估权重、端到端、方向引导可转向、经典波束 + 单通道小网络。公开多通道模型 1–4 M 参数、4–15 G 乘加/s，比端侧目标大；端侧量级的只有单通道小网络（GTCRN 4.8 万参数）。首选：测向 → 经典波束 → 小网络后置。</span></span><span class="chip">已完成</span></a><a class="step done" href="#plan" style="--w:52%"><span class="n">⑤</span><span><span class="t">波束选型</span><br><span class="c">5 个预设波束按测向切换（可转向），升级加稳健 MVDR；与测向共用 6 麦线阵，回声残留大时再加环形拾音。</span></span><span class="chip">已完成</span></a></div>
 <div class="side">
 <div class="panel"><h3>公开资料查不到的，我们自己怎么做</h3><ul><li>±5° / ±10° 的测试条件公开查不到：按自定测试（1–5 m、安静和噪声）报平均误差和 5° / 10° 内比例</li><li>典型算法论文自己选：IPDnet、GCC-PHAT + 小网络，基线 SRP-PHAT</li><li>量化位宽查不到：用我们的 CRNN 自己测 8 比特和 4 比特（算法层）</li><li>量产孔位：在浏览器查视频条的 FCC 内部照片；不影响阵列结论</li><li>人脸仰角：用人脸框像素位置和摄像头视场角自己算，与视觉同事对齐坐标系</li></ul></div>
 <div class="panel"><h3>结论主要依据的三篇论文</h3><ul><li><a href="https://arxiv.org/abs/2405.07021">IPDnet</a>（IEEE/ACM TASLP 2024）：看表 III、表 V。4 / 6 麦、线阵 / 环形的误差对比；算法层首选候选</li><li><a href="https://arxiv.org/abs/2406.19959">RealMAN</a>（NeurIPS 2024）：看第 4.2 节表 5。只用仿真训练，实录 5° 内准确率 89.2% → 60.4%</li><li><a href="https://arxiv.org/abs/1711.11565">SSLR</a>（ICRA 2018）：看表 III。4 麦实录：一人约 4°，两人同时约 9°；方法简单</li></ul></div>
@@ -1222,11 +1222,11 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 <p>配图脚本：<code>_build/build_array_figs.py</code>。</p>
 <div class="key"><div class="keylab">一句话</div>
-<p><strong>倾向定位用 6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm）。尽量装在屏幕下边框；如果装在上边框（和摄像头在一起，竞品多这样做），必须用摄像头给出的人脸高度补偿仰角。</strong></p>
+<p><strong>倾向定位用 6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm）。只看测向，下边框最好；装在上边框（和摄像头在一起，竞品多这样做）时，必须用摄像头给出的人脸高度补偿仰角。装哪边还取决于扬声器位置：横向线阵在空间上几乎压不住屏下扬声器的回声，下边框离扬声器又最近<span class="tag t-q">待确认：开孔与扬声器位置</span>。</strong></p>
 <ul>
 <li>线阵还是环形：同孔径、单人时两者定位相当（1 篇论文，仿真）；没有论文在屏幕安装条件下直接比较两者<span class="tag t-j">文献缺口</span>。倾向线阵的主要理由是与多数竞品同形态，证据强度中等。</li>
 <li>孔径比麦数重要（LOCATA 挑战赛的结论、我们的仿真）。</li>
-<li>6 麦比 4 麦只小幅提升（2 篇论文）。</li>
+<li>6 麦比 4 麦：仿真论文里只小 0.2–1.4°；实录和 ±5° 严格口径下提升明显（LOCATA 4 → 8 麦，5° 漏检 37% → 25%）。</li>
 </ul>
 </div><figure><img alt="论文与仿真证据" loading="lazy" src="figures/fig_array_evidence.png"/><figcaption>论文与仿真证据</figcaption></figure>
 <h2>结论汇总</h2>
@@ -1647,7 +1647,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
         - <code>code/ssl_baseline/out/array_study2_log.txt</code>（脚本 <code>scripts/run_array_study2.py</code>）</li>
 </ol></details></div></section><section class="doc" id="place"><div class="wrap"><div class="dochead"><span class="badge">③b</span><h2 class="dt">麦克风摆放对定位算法的影响（6 麦以内代表性论文）</h2></div>
 <div class="key"><div class="keylab">一句话</div>
-<p><strong>摆放影响定位的六个方面里，对 6 麦会议中屏影响最大的是三项：孔径、安装高度（仰角）、麦克风坐标的准确度。形状（线阵 / 环形）和 4 → 6 麦的影响都在 1° 量级。经典方法（SRP-PHAT、MUSIC）对坐标误差敏感；神经网络对小误差不敏感，但换阵列或换安装方式必须重新训练。</strong></p>
+<p><strong>摆放影响定位的六个方面里，对 6 麦会议中屏影响最大的是三项：孔径、安装高度（仰角）、麦克风坐标的准确度。形状和 4 → 6 麦：单人、10° 口径下差别小（论文仿真 0.2–1.4°）；但两人同时说时形状可差约 5°（Liu 等，线阵更好），在 ±5° 严格口径和实录上多麦收益明显（LOCATA 实录 4 → 8 麦，5° 漏检 37% → 25%；RealMAN 实录同孔径 3 → 5 麦 +11 个点）。经典方法（SRP-PHAT、MUSIC）对坐标误差敏感；神经网络对小误差不敏感，但换阵列或换安装方式必须重新训练。</strong></p>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
@@ -1660,13 +1660,13 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <tbody>
 <tr>
 <td data-l="摆放因素">① 形状：线阵 / 环形</td>
-<td data-l="对误差的影响（代表性论文，≤ 6 麦）">小：同孔径、单人时相当，两人同时说时线阵小约 5°（Liu 等）；IPDnet 差 0.4° 但两种阵列孔径不同</td>
+<td data-l="对误差的影响（代表性论文，≤ 6 麦）">单人小：同孔径时相当；两人同时说时线阵小约 5°（Liu 等）；IPDnet 差 0.4° 但两种阵列孔径不同</td>
 <td data-l="对算法的影响">线阵只能测与轴线的夹角，偏离正前方精度按约 1 / cosθ 变差</td>
 <td data-l="我们的做法">6 麦横向线阵</td>
 </tr>
 <tr>
 <td data-l="摆放因素">② 麦数：2 / 4 / 6</td>
-<td data-l="对误差的影响（代表性论文，≤ 6 麦）">2 → 4 麦大，4 → 6 麦小（1.4° → 1.2°）</td>
+<td data-l="对误差的影响（代表性论文，≤ 6 麦）">2 → 4 麦大；4 → 6 麦仿真小（1.4° → 1.2°），实录和 ±5° 口径下明显（LOCATA 4 → 8 麦 5° 漏检 37% → 25%）</td>
 <td data-l="对算法的影响">经典方法计算量按麦对数增长（4 麦 6 对，6 麦 15 对）</td>
 <td data-l="我们的做法">6 麦；4 麦作低成本版</td>
 </tr>
@@ -1863,7 +1863,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <p><strong>对算法的影响</strong></p>
 <ul>
 <li>经典方法和神经网络都受"线阵前后、上下分不开"的限制。贴墙、只看前方 180° 时，前后问题不存在；上下问题见第 5 节。</li>
-<li>形状本身带来的误差差别在 1° 量级，小于孔径和安装位置的影响。</li>
+<li>单人时形状带来的差别在 1° 量级；两人同时说时可差约 5°（Liu 等，仅 1 篇仿真）。</li>
 </ul>
 <h2>3 麦数：2 / 4 / 6</h2>
 <p><strong><span class="tag t-p">论文</span></strong></p>
@@ -2029,7 +2029,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 <h2>8 对我们 6 麦会议中屏的结论<span class="tag t-j">判断</span></h2>
 <ol>
-<li><strong>形状和麦数</strong>：6 麦横向线阵。形状、4 → 6 麦带来的差别在 1° 量级，次于孔径和安装位置。</li>
+<li><strong>形状和麦数</strong>：6 麦横向线阵。单人时形状、4 → 6 麦的差别在 1° 量级；两人同时说、±5° 严格口径和实录上，形状（约 5°）和麦数（约 10 个点）都有明显影响。</li>
 <li><strong>孔径</strong>：17.5 cm、间距 3.5 cm（4.9 kHz 以下无假方向）。这是摆放里收益最大的一项。</li>
 <li><strong>安装位置</strong>：
    - 下边框优先；
@@ -2063,9 +2063,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
         - <code>记录/实习工作记录.md</code> 11-16（IPDnet2 预训练模型对比）。</li>
 </ol></details></div></section><section class="doc" id="plan"><div class="wrap"><div class="dochead"><span class="badge">④</span><h2 class="dt">算法与波束选型（选哪个、为什么）</h2></div>
 <div class="key"><div class="keylab">一句话</div>
-<p><strong>测向首选 IPDnet2-Tiny（估计直达声相位差，可同时输出两个声源），用我们的 6 麦线阵会议室数据重新训练；对照基线用 GEVD-MUSIC 和 SRP-PHAT，我们自己的小网络作备选。这是按公开论文和已有结果做的判断，最终以同条件对比（第 3.4 节）为准。波束选 5 个预设波束按测向切换（可转向），升级时加稳健 MVDR。</strong></p>
+<p><strong>测向分两条线：当前原型用我们的小网络（RealMAN 实录 87%，模拟 8 比特不掉点），基线 GEVD-MUSIC、SRP-PHAT；主候选 IPDnet2-Tiny（可同时输出两个声源，0.5 M 参数，代码公开），按 6 麦线阵会议室数据重训后同条件对比，不低于小网络才替换（第 3.4 节）。IPDnet2-Tiny 在我们的阵列上还没有结果，预训练模型直接用只有 13–29%。波束选 5 个预设波束按测向切换，升级时加稳健 MVDR；横向线阵在空间上几乎压不住屏下扬声器的回声（仿真：双讲 +0.6 dB），回声主要靠回声消除。</strong></p>
 <ul>
-<li>测向首选它的理由：<ul>
+<li>IPDnet2-Tiny 作主候选的理由：<ul>
 <li>候选中唯一同时满足"有实录多声源结果、算力进端侧、代码公开"的。精度与 SRP-DNN 相当、略差于 IPDnet，计算量只有它们的 1/38 和 1/270；</li>
 <li>两人同时说话是我们实录上最大的误差来源，它能同时输出两个声源；</li>
 <li>0.5 M 参数、0.2 G FLOPs/s，在端侧可接受范围内；</li>
@@ -2314,7 +2314,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </li>
 </ul>
 <h2>3 测向选型结论</h2>
-<h3>3.1 首选 IPDnet2-Tiny<span class="tag t-j">判断</span></h3>
+<h3>3.1 主候选 IPDnet2-Tiny<span class="tag t-j">判断</span></h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -3580,7 +3580,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <ul>
 <li><strong>对我们</strong><span class="tag t-j">判断</span>：<ul>
 <li>效果最好的一族，因果版仍比 EaBNet 高 6–8 dB SI-SDR（移动 / 静止说话人）；</li>
-<li><strong>IPDnet2（测向首选）用的就是 oSpatialNet 主干</strong>，测向和增强有可能共用前几层；</li>
+<li><strong>IPDnet2（测向主候选）用的就是 oSpatialNet 主干</strong>，测向和增强有可能共用前几层；</li>
 <li>算力是端侧主要障碍（9 G 乘加/s 量级，折算），且依赖 Mamba / 自注意力，量化和芯片算子支持都待查。</li>
 </ul>
 </li>
