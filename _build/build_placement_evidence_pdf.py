@@ -245,7 +245,7 @@ def build():
         ("EUSIPCO 2018 贴墙阵列", "安装位置", "8 麦，超出 6 麦范围"),
         ("Staub 等，arXiv 2610.05055", "训练仿真复杂度对实录测向的影响", "32 麦 Eigenmike，超出 6 麦范围"),
         ("García-Barrios 等，arXiv 2402.06586", "SRP-PHAT 带宽与间距、分辨率的关系", "阵列边长 0.5 / 3 m，不是紧凑阵列"),
-        ("海信 MR6C 经销商推广文", "“8 麦环形”", "原网页已 404，海信官网未公开参数，不作证据"),
+        ("海信 MR6 系列经销商推广文", "“8 阵列环形”", "C 级（经销商推广文），只作竞品统计，不作摆放效果证据"),
     ]
     sr = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in SEARCH)
     er = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in excl)

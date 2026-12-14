@@ -50,7 +50,8 @@ URL = {
     "yealink": "https://patents.google.com/patent/CN112363112A/zh",
     "cvte": "https://patents.google.com/patent/WO2023066213A1/zh",
     "s3": "https://download.discomp.cz//Huawei/Datasheets/Huawei%20Ideahub%20S3%20Datasheet.pdf",
-    "hisense": "https://m.tech.china.com/articles/20260717/202607171920052.html",
+    "hisense": "https://tech.china.com/articles/20260717/202607171920052.html",
+    "newline": "https://news.mydrivers.com/1/827/827504.htm",
 }
 
 
@@ -316,12 +317,14 @@ def build():
         ("华为 IdeaHub S3 规格书", "24 麦；官方渲染图上边框一排孔，在摄像头处断开", "◐ 线阵【判断】：看图", URL["s3"]),
         ("思必驰（mentor《SSL 声源定位技术洞察》第 14 页转述）", "“思必驰宣称：线阵约 ±5°、六麦环形约 ±10°”", "◐ 线阵更准（厂商宣称，麦数与测试条件未公开）", ""),
         ("讯飞 双麦芯片规格书 / 机器人方案", "双麦芯片：声源定位精度 ±10°（官方规格书）；机器人方案：线性 2 麦到环形 6 麦都有（报告转载）", "— 两种形状都有，没有同条件对比", URL["iflytek"]),
+        ("Newline TC65A（鸿合）媒体稿", "“全新升级8通道线性麦克风阵列，还可支持12米超远距离拾音”（快科技，2022-04）", "✔ 线阵（原文写明；媒体刊发的厂商稿，C 级）", URL["newline"]),
+        ("海信 MR6 系列经销商推广文", "MR6E “8 阵列环形麦克风”、最远 14 m（中华网，2026-07；只见检索摘要，网页云端打不开）", "✖ 环形（经销商推广文，C 级）", URL["hisense"]),
         ("Surface Hub 3 规格页", "“Full band 8-element MEMS microphone array … up to 3.5 meters away”（85 英寸）", "— 未写形状，不计入", URL["hub3"]),
     ]
     tr = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{f'<a href={chr(39)}{u}{chr(39)}>链接</a>' if u else '内部资料'}</td></tr>" for a, b, c, u in comp_rows)
     S.append(card("E7", "comp", "ok", "竞品与专利：原文怎么写阵列形状",
-                  "官方规格书、专利全文（Google Patents）、mentor 调研 PPT", "", "逐条见表中链接",
-                  "原文写明线阵的 2 份（都是会议设备专利），看术语 / 渲染图判断为线阵的 2 款，没有原文写明环形的带屏产品（海信 MR6C 曾见经销商文称 8 麦环形，该网页已失效、官网未公开，不计入）；唯一给出“线阵 vs 环形”精度的是思必驰的宣称（±5° vs ±10°），条件未公开。中屏量产机的孔位都未公开。",
+                  "官方规格书、专利全文（Google Patents）、mentor 调研 PPT、媒体稿 / 推广文（C 级）", "", "逐条见表中链接",
+                  "原文写明线阵的 2 份专利 + 1 篇媒体稿（Newline TC65A“8 通道线性”，C 级），看术语 / 渲染图判断为线阵的 2 款；写明环形的带屏产品只有 1 篇经销商推广文（海信 MR6 系列“8 阵列环形”，C 级）；唯一给出“线阵 vs 环形”精度的是思必驰的宣称（±5° vs ±10°），条件未公开。中屏量产机的孔位都未公开。",
                   f'<table class="ct"><colgroup><col style="width:21%"><col style="width:47%"><col style="width:24%"><col style="width:8%"></colgroup><tr><th>来源</th><th>原文（摘录）</th><th>形状</th><th>出处</th></tr>{tr}</table>'
                   + img("q_logi.png", "Logitech Rally Bar 规格书第 3 页原文", "52%"),
                   lim="这是“别人怎么做”，不是精度证据。",
