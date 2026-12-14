@@ -645,16 +645,16 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 | 16 | 微软工程博客：智能摄像头深度解读（结合面部与语音信号；仅见检索摘要） | https://techcommunity.microsoft.com/t5/microsoft-teams-blog/a-deep-dive-into-intelligent-cameras-multi-stream-and-cloud/ba-p/3915387 |
 | 17 | Zoom 智能导播（专为中大型会议室；仅见检索摘要） | https://www.zoom.com/en/products/meeting-rooms/features/intelligent-director/ |</p>
 <p>各产品摄像头视角来自各自数据表：Logitech Rally Bar / Rally Bar Mini、Poly Studio X30 / X52 / X70、Yealink MeetingBar A40 / MeetingBoard / MeetingBoard Pro、Neat Bar 2、Jabra PanaCast 50、Microsoft Surface Hub 3（链接见竞品详表"来源"页）。</p>
-<p>图：<code>figures/fig_value_error_vs_seat.png</code>、<code>fig_value_switch_time.png</code>、<code>fig_value_camera_fov.png</code>，由 <code>_build/build_value_figs.py</code> 生成。横向偏差 = 距离 × tan(误差角)。</p></details></div></section><section class="doc" id="comp"><div class="wrap"><div class="dochead"><span class="badge">②</span><h2 class="dt">竞品：业界怎么做（2026-12-09；12-14 补中屏 18 款）</h2></div>
-<p>详细数据见 <code>01_场景一_摄像头声源定位/竞品调研/会议产品竞品详表（麦数·距离·痛点）.md</code> 和同名 xlsx。xlsx 共收 58 款：会议产品 53 款，模组 / 芯片 5 款。</p>
+<p>图：<code>figures/fig_value_error_vs_seat.png</code>、<code>fig_value_switch_time.png</code>、<code>fig_value_camera_fov.png</code>，由 <code>_build/build_value_figs.py</code> 生成。横向偏差 = 距离 × tan(误差角)。</p></details></div></section><section class="doc" id="comp"><div class="wrap"><div class="dochead"><span class="badge">②</span><h2 class="dt">竞品：业界怎么做（2026-12-09；12-14 两轮补中屏 23 款）</h2></div>
+<p>详细数据见 <code>01_场景一_摄像头声源定位/竞品调研/会议产品竞品详表（麦数·距离·痛点）.md</code> 和同名 xlsx。xlsx 共收 65 款：会议产品 60 款，模组 / 芯片 5 款。</p>
 <div class="key"><div class="keylab">一句话</div>
 <p><strong>竞品做法有三个共同点：</strong></p>
 <ul>
-<li>会议中屏用 4–24 麦（30 款，中位 8），能看出摆法的多为横向线阵，摄像头在中间。</li>
+<li>会议中屏用 4–24 麦（35 款，中位 8），能看出摆法的多为横向线阵，摄像头在中间。</li>
 <li>跟人靠"声音给方向 + 视觉取景"。</li>
 <li>公开的定位精度只有思必驰 ±5° 和讯飞 ±10°。</li>
 </ul>
-<p>我们按 6 麦线阵、±5° 做：6 麦在中屏区间内（华为 S2 / B2 同数），但中屏最常见的是 8 麦（10 款）<span class="tag t-j">判断</span>。</p>
+<p>我们按 6 麦线阵、±5° 做：6 麦在中屏区间内（华为 S2 / B2 同数），但中屏最常见的是 8 麦（11 款）<span class="tag t-j">判断</span>。6 麦线阵的量产先例在视频条上：Logitech Rally 全系 6 麦侧射波束、小米音视频会议扬声器"主机线阵 6 麦"（拆解：6 颗 MEMS 在摄像头旁的小板上，C 级）。</p>
 </div><figure><img alt="会议产品麦克风数量" loading="lazy" src="figures/fig_meeting_mic_count.png"/><figcaption>会议产品麦克风数量</figcaption></figure>
 <figure><img alt="带屏设备的麦克风摆放" loading="lazy" src="figures/fig_meeting_mic_layouts.png"/><figcaption>带屏设备的麦克风摆放</figcaption></figure>
 <h2>按 mentor 12-08 的要求逐条回答</h2>
@@ -670,19 +670,19 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <tbody>
 <tr>
 <td data-l="mentor 要求">几麦</td>
-<td data-l="结论">视频条 4–8 麦（Poly 4、Logitech 6、Yealink 8）；中屏 4–24 麦，中位数 8（30 款，27 款公开麦数；8 麦最多，10 款）；华为 IdeaHub 三代：S1 12 麦 → S2 6 麦 → S3 24 麦</td>
+<td data-l="结论">视频条 4–8 麦（Poly 4、Logitech 6、Yealink 8）；中屏 4–24 麦，中位数 8（35 款，32 款公开麦数；8 麦最多，11 款；其次 16 麦，7 款）；华为 IdeaHub 三代：S1 12 麦 → S2 6 麦 → S3 24 麦</td>
 <td data-l="证据等级与来源">官方数据表 / 产品页（A / B）</td>
 <td data-l="还缺什么">—</td>
 </tr>
 <tr>
 <td data-l="mentor 要求">怎么摆（线形 / 环形）</td>
-<td data-l="结论">能看出摆法的带屏设备多为横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；Surface Hub 3 只写“8 元 MEMS 阵列”，未写形状；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>；Newline TC65A 媒体稿写明“8 通道线性”（C）。环形主要用在桌面设备上；带屏的反例只有海信 MR6 系列经销商推广文称“8 阵列环形”（C）</td>
+<td data-l="结论">能看出摆法的带屏设备多为横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；Surface Hub 3 只写“8 元 MEMS 阵列”，未写形状；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>；Newline TC65A 媒体稿写明“8 通道线性”（C）；视频条小米音视频会议扬声器包装参数写“主机线阵 6 麦”，拆解见 6 颗 MEMS 在摄像头旁小板上（C）。环形主要用在桌面设备上；带屏的反例只有海信 MR6 系列经销商推广文称“8 阵列环形”（C）</td>
 <td data-l="证据等级与来源">专利原文（A）；渲染图为判断；媒体稿 / 推广文（C）</td>
 <td data-l="还缺什么">量产产品的孔位和间距：需要拆机或看 FCC 内部照片（云端打不开，需在浏览器看）</td>
 </tr>
 <tr>
 <td data-l="mentor 要求">中屏 / 大屏 / 小屏</td>
-<td data-l="结论">中屏 30 款（12-14 补 18 款：国外 Cisco Board Pro、Neat Board Pro、DTEN D7X AI、Google Board 65、Sharp PN-CD701；国内 13 款见下），资料最全；小屏 2 款（Neat Board 50、Surface Hub 3 50"）；大屏 1 款（大华 98"，只见检索摘要）</td>
+<td data-l="结论">中屏 35 款（12-14 两轮补 23 款：国外 Cisco Board Pro、Neat Board Pro、DTEN D7X AI、Google Board 65、Sharp PN-CD701、Barco X-Display 65；国内 17 款见下），资料最全；小屏 2 款（Neat Board 50、Surface Hub 3 50"）；大屏 1 款（大华 98"，只见检索摘要）</td>
 <td data-l="证据等级与来源">中屏、小屏 A / B；大屏 C</td>
 <td data-l="还缺什么">大屏资料少；判断大屏会议室多用吊顶麦或桌面麦，不靠屏上阵列<span class="tag t-j">判断</span></td>
 </tr>
@@ -694,19 +694,19 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="mentor 要求">拾音距离</td>
-<td data-l="结论">视频条 4.6–7.6 m，中屏 3.5–15 m；口径不统一（实验室理论值、全双工距离、Teams 认证距离）</td>
+<td data-l="结论">视频条 3–7.6 m，中屏 3.5–16 m；口径不统一（实验室理论值、全双工距离、Teams 认证距离）</td>
 <td data-l="证据等级与来源">A / B</td>
 <td data-l="还缺什么">—</td>
 </tr>
 <tr>
 <td data-l="mentor 要求">降噪 / 自适应波束（如走廊噪声）</td>
-<td data-l="结论">6 款写了区域外人声抑制（华为、MAXHUB 的智能音幕，Poly 的 Acoustic Fence）；6 款写明自适应、多波束或把拾音指向发言人（Logitech、Neat、Sharp）。各家都没有公开原理</td>
-<td data-l="证据等级与来源">B；原理只有 Poly 2015 年技术公告的摘要（C）</td>
-<td data-l="还缺什么">音幕原理没有公开，到算法层看论文</td>
+<td data-l="结论">7 款写了区域外人声抑制（华为、MAXHUB 的智能音幕，Poly 的 Acoustic Fence，Barco 的 AI 音幕）；6 款写明自适应、多波束或把拾音指向发言人（Logitech、Neat、Sharp）。算法都没有公开；公开的划区方式有两种：Poly 主麦外再接麦、按以主麦为中心的半径划区（灵敏度 0–10）；Barco 单阵列按 30° / 60° / 90° / 180° 四档角度划区</td>
+<td data-l="证据等级与来源">B（Poly 管理员手册、Barco 规格书）</td>
+<td data-l="还缺什么">音幕算法没有公开，到算法层看论文</td>
 </tr>
 <tr>
 <td data-l="mentor 要求">靠声音还是摄像头跟人</td>
-<td data-l="结论">53 款会议产品中，13 款写明"声音 + 视觉"，4 款只写人形 / 自动取景，14 款写了跟踪但没写依据。两人相邻坐时角度差小于定位误差，要靠视觉分开</td>
+<td data-l="结论">60 款会议产品中，14 款写明"声音 + 视觉"，4 款只写人形 / 自动取景，15 款写了跟踪但没写依据。两人相邻坐时角度差小于定位误差，要靠视觉分开</td>
 <td data-l="证据等级与来源">B</td>
 <td data-l="还缺什么">—</td>
 </tr>
@@ -718,9 +718,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="mentor 要求">国内会议平板（补充）</td>
-<td data-l="结论">华为 S1 / S2 / S3 / B2 / 智能协同大屏、MAXHUB 四款、腾讯天籁模组（12 m）；12-14 补：海信 XW5F（8 麦 12 m）、海信 MR6 系列（8 阵列环形 14 m）、Newline NCM3（16 麦 15 m）/ TC65A（8 通道线性 12 m）、鸿合 HD-75CE（4 麦 12 m）、联想 T86pro（12 麦 8 m）/ P65+（8 麦）、皓丽 M6A Pro（8 麦 12 m）、海康 WonderHub（8 麦 8 m）、科达、小鱼易连、华为 Board 3（后三款未写麦数）</td>
-<td data-l="证据等级与来源">B / C（国内新增多为媒体稿 / 检索摘要，C）</td>
-<td data-l="还缺什么">厂商官网与太平洋电脑网参数库拒绝云端访问；希沃、宇视、中兴、创维、TCL、康佳、长虹、小米、大华 65–86 英寸仍查不到麦数</td>
+<td data-l="结论">华为 S1 / S2 / S3 / B2 / 智能协同大屏、MAXHUB 四款、腾讯天籁模组（12 m）；12-14 补：海信 XW5F（8 麦 12 m）、海信 MR6 系列（8 阵列环形 14 m）、Newline NCM3（16 麦 15 m）/ TC65A（8 通道线性 12 m）、鸿合 HD-75CE（4 麦 12 m）、联想 T86pro（12 麦 8 m）/ P65+（8 麦）、皓丽 M6A Pro（8 麦 12 m）、海康 WonderHub（8 麦 8 m）、科达、小鱼易连、华为 Board 3（后三款未写麦数）；第二轮补：中兴 TCS510 PRO（16 麦 16 m）、TCL 会议平板（8 麦）/ 会议电视（4 麦 8 m）、JAV H289（12 麦，检索摘要）、小米音视频会议扬声器（视频条，线阵 6 麦 5 m）、小米会议宝 mini（4 麦 10 m）</td>
+<td data-l="证据等级与来源">B / C（国内新增多为媒体稿 / 拆解 / 检索摘要，C）</td>
+<td data-l="还缺什么">厂商官网与太平洋电脑网参数库拒绝云端访问；康佳、长虹、大华 65–86 英寸仍查不到麦数。希沃是视源的教育品牌（会议用 MAXHUB）；创维 MT、TCL V50E 为无摄像头入门款；宇视只有全向麦，均不属对标</td>
 </tr>
 <tr>
 <td data-l="mentor 要求">对照学术界（同样 4 / 6 麦）</td>
@@ -894,7 +894,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="来源">芯片规格书（B）</td>
 </tr>
 <tr>
-<td data-l="厂商">其余会议产品（53 款）</td>
+<td data-l="厂商">其余会议产品（60 款）</td>
 <td data-l="麦数">4–24 麦</td>
 <td data-l="误差角">均未公开</td>
 <td data-l="测试条件">—</td>
@@ -1245,7 +1245,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="问题">线形还是环形</td>
 <td data-l="结论"><strong>倾向线阵</strong>（证据中等）。只看前方 180° 时，线阵"分不清前后"的缺点不存在；屏幕安装条件下两者的直接对比，公开文献没有</td>
 <td data-l="论文">Liu 等（同孔径 8 cm，仿真）：单人时相当，两人同时说时线阵小约 5°。IPDnet 线阵误差更小（6 麦 1.2° vs 1.6°），但两种阵列孔径不同（原文图 4：线阵间距 4 cm，6 麦孔径 20 cm；环形标注 4 cm，直径约 8 cm），线阵误差小可能来自孔径更大，不能单独归因于形状</td>
-<td data-l="竞品">能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状；Newline TC65A 媒体稿写明“8 通道线性麦克风阵列”，C 级）；中屏量产机孔位都未公开；反例：海信 MR6 系列称“8 阵列环形”（经销商推广文，C 级）</td>
+<td data-l="竞品">能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状；Newline TC65A 媒体稿写明“8 通道线性麦克风阵列”，C 级；视频条小米音视频会议扬声器包装参数写“主机线阵 6 麦”，拆解见 6 颗 MEMS 集中在摄像头旁的小板上，C 级）；中屏量产机孔位都未公开；反例：海信 MR6 系列称“8 阵列环形”（经销商推广文，C 级）</td>
 <td data-l="我们的仿真（补充）">屏下 6 麦线阵 84% vs 摄像头模组 6 麦环形 75%（位置也不同）；都在上方时环形 80%、未补偿仰角的线阵 67%</td>
 </tr>
 <tr>
@@ -1336,7 +1336,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>阵列挂在墙上、只看前方 180° 时，"前后分不开"不成问题，"上下分不开"见第 4 节。</li>
 <li>线阵的测角精度随偏离正前方按约 1 / cosθ 变差：60° 处约为正前方的 2 倍（Van Trees《Optimum Array Processing》，2002）。这与价值层"精度考核区 ±60°"一致。</li>
 </ul>
-<p><strong><span class="tag t-c">竞品</span></strong> 能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状；Newline TC65A 媒体稿写明“8 通道线性麦克风阵列”，C 级）；中屏量产机孔位都未公开；反例：海信 MR6 系列称“8 阵列环形”（经销商推广文，C 级）。环形主要用在桌面 360° 设备上（竞品层第一节、摆放图）。</p>
+<p><strong><span class="tag t-c">竞品</span></strong> 能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状；Newline TC65A 媒体稿写明“8 通道线性麦克风阵列”，C 级；视频条小米音视频会议扬声器包装参数写“主机线阵 6 麦”，拆解见 6 颗 MEMS 集中在摄像头旁的小板上，C 级）；中屏量产机孔位都未公开；反例：海信 MR6 系列称“8 阵列环形”（经销商推广文，C 级）。环形主要用在桌面 360° 设备上（竞品层第一节、摆放图）。</p>
 <p><strong><span class="tag t-s">仿真</span></strong></p>
 <ul>
 <li>方案复核（120 间会议室，SRP-PHAT 0.5 s）：<ul>
@@ -3205,7 +3205,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>Adavanne, Politis, Nikunen, Virtanen. Sound Event Localization and Detection of Overlapping Sources Using Convolutional Recurrent Neural Networks. IEEE JSTSP 2019（CRNN 主干的出处）：https://arxiv.org/abs/1807.00129</li>
 <li>代码：FN-SSL / IPDnet / IPDnet2 https://github.com/Audio-WestlakeU/FN-SSL（MIT）</li>
 </ol></details></div></section><section class="doc" id="nbf"><div class="wrap"><div class="dochead"><span class="badge">④c</span><h2 class="dt">神经网络波束与多通道增强（代表性论文）</h2></div>
-<p>更新：2026-12-11（第二版：补竞品芯片、量化 / 剪枝实证、ConferencingSpeech 2021 参赛结果、可转向小网络）
+<p>更新：2026-12-14（第三版：ConferencingSpeech 2021 名次改用官方排名表，补数据授权）
 标注：<span class="tag t-p">论文</span>原文表格或正文；<span class="tag t-j">代码</span>官方代码说明；<span class="tag t-c">竞品</span>厂商官网 / 产品说明；<span class="tag t-j">估算</span>按公开数字换算；<span class="tag t-s">仿真</span>我们的结果；<span class="tag t-j">判断</span>我们的分析</p>
 <div class="key"><div class="keylab">一句话</div>
 <p><strong>神经网络做"波束"有五种接法，区别在于网络替代了经典波束的哪一部分：</strong></p>
@@ -3219,7 +3219,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <p><strong>关键事实</strong>：</p>
 <ul>
 <li><strong>规模</strong>：②③ 的公开模型 1.2–3.8 M 参数，计算量是 IPDnet2-Tiny（测向）的 40–150 倍、我们阶段一经典波束的 150–570 倍<span class="tag t-j">估算</span>；④ 已有 0.07–0.55 M 的版本<span class="tag t-p">论文</span>。</li>
-<li><strong>会议实时评测</strong>：ConferencingSpeech 2021 单阵列实时赛道，EaBNet 原文称快手 MIMO-UNet（1.97 M 参数，网络估多通道掩码后做"乘加求和"式波束）排名第一，主观分 4.02，官方基线 3.43、原始录音 2.56<span class="tag t-p">论文</span>。</li>
+<li><strong>会议实时评测</strong>：ConferencingSpeech 2021 单阵列实时赛道（任务 1，15 队），官方排名第一是快手 MIMO-UNet（1.97 M 参数，网络估多通道掩码后做"乘加求和"式波束），主观分 4.02，第二名 3.86，官方基线 3.43、原始录音 2.56<span class="tag t-j">官方排名</span>。</li>
 <li><strong>8 比特与剪枝有公开实证（语音增强）</strong>：<ul>
 <li>只做 8 比特量化训练：SDR 只降 0.04 dB；</li>
 <li>剪枝 + 8 比特，参数 0.97 M → 0.09 M（约 11 倍）：SDR 降 0.49 dB；</li>
@@ -3653,7 +3653,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <p><strong>对我们</strong><span class="tag t-j">判断</span>：这一类正好对应"测向 → 波束对准"的接口：测向（或摄像头人脸）给方向，网络负责只保留该方向。NDF 等大模型比端侧目标大 10–30 倍；DFSNet（0.55 M）和 CDUNet（7.4 万）说明几百 K 以内可以做，但两者都只有仿真结果、没有量化结果。Tesch 的结果说明这类网络还能在两人同时说时给出比 SRP-PHAT 准得多的方位。</p>
 <h3>⑤ 经典波束 + 单通道小网络后置：GTCRN</h3>
 <ul>
-<li><strong>做法</strong>：波束保持经典（预设 5 波束或 MVDR），输出一路后接单通道降噪小网络。ConferencingSpeech 2021 参赛方案中，阿里是"经典差分波束 + 掩码网络"（MOS 3.56），三星印度是"神经网络波束（FaSNet）+ 单通道增强"两级（3.45）<span class="tag t-p">论文，见第 4 节</span>；EaBNet 加后处理网络也是这一思路。</li>
+<li><strong>做法</strong>：波束保持经典（预设 5 波束或 MVDR），输出一路后接单通道降噪小网络。ConferencingSpeech 2021 参赛方案中，阿里是"经典差分波束 + 掩码网络"（MOS 3.56，第 5 名），三星印度是"神经网络波束（FaSNet）+ 单通道增强"两级（3.45，第 6 名）<span class="tag t-p">论文 + 官方排名，见第 4 节</span>；EaBNet 加后处理网络也是这一思路。</li>
 <li><strong>GTCRN（ICASSP 2024）</strong><span class="tag t-j">代码</span>：4.82 万参数（论文 2.37 万，不含 ERB 映射）、0.033 G 乘加/s；VCTK-DEMAND 上 PESQ 2.87，RNNoise（6 万参数、0.04 G）2.29，DeepFilterNet（180 万、0.35 G）2.81；流式版在 i5-12400 上实时率 0.07；已被 sherpa-onnx 支持。</li>
 <li><strong>双通道版</strong><span class="tag t-j">代码</span>：H-GTCRN（Interspeech 2025）在 GTCRN 前加经典的去混响（WPE）和盲分离（AuxIVA），面向低信噪比双麦。</li>
 <li><strong>对我们</strong><span class="tag t-j">判断</span>：这是唯一已经在端侧量级的神经网络方案；空间分离仍靠经典波束，所以两人相隔近、同时说时的分离能力受经典波束限制（我们 12-04 仿真：固定波束对另一人只压 0.5–2.9 dB）。</li>
@@ -3666,11 +3666,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li><strong>基线</strong><span class="tag t-p">论文</span>：复数比值掩码网络；实时率 0.0425（Xeon 2.5 GHz）。</li>
 <li><strong>排名方式</strong><span class="tag t-p">论文</span>：按主办方听测打分（ACR，得到 MOS、语音 MOS、噪声 MOS），不按 PESQ 等客观指标。</li>
 </ul>
-<p><strong>参赛结果</strong>（Interspeech 2021 该专题全部论文 + arXiv 上的参赛论文；都是主办方在实录评测集上的听测分，各文"原始录音"一行都是 2.56 / 2.93 / 3.03，可横向比）：</p>
+<p><strong>参赛结果</strong>（主办方官方排名表 + Interspeech 2021 该专题论文；都是主办方在实录评测集上的听测分，可横向比。官方表只列队名，论文与队名按三项分数逐一对应）：</p>
 <figure><img alt="量化剪枝与 ConferencingSpeech" loading="lazy" src="figures/fig_nbf_quant.png"/><figcaption>量化剪枝与 ConferencingSpeech</figcaption></figure>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
+<th>名次</th>
 <th>团队</th>
 <th>方法</th>
 <th>类别</th>
@@ -3682,6 +3683,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </thead>
 <tbody>
 <tr>
+<td data-l="名次">—</td>
 <td data-l="团队">原始录音</td>
 <td data-l="方法">—</td>
 <td data-l="类别">—</td>
@@ -3691,15 +3693,17 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="语音 / 噪声 MOS">2.93 / 3.03</td>
 </tr>
 <tr>
-<td data-l="团队">官方基线</td>
+<td data-l="名次">—</td>
+<td data-l="团队">官方基线（排在第 7、8 名之间）</td>
 <td data-l="方法">3 层 LSTM 估复数比值掩码（输入第 1 麦频谱 + 相位差，掩码作用于第 1 麦）</td>
 <td data-l="类别">掩码</td>
 <td data-l="参数">8.68 M（华为俄研论文表 3）</td>
 <td data-l="速度">实时率 0.0425</td>
 <td data-l="MOS">3.43</td>
-<td data-l="语音 / 噪声 MOS">3.55 / 3.55（三星一文为 3.55 / 3.48）</td>
+<td data-l="语音 / 噪声 MOS">3.55 / 3.55</td>
 </tr>
 <tr>
+<td data-l="名次"><strong>1</strong></td>
 <td data-l="团队"><strong>快手</strong></td>
 <td data-l="方法">MIMO-UNet：因果 U-Net 估每麦复数掩码 → 各麦相乘求和（波束）→ 经典后置滤波（最小值跟踪）</td>
 <td data-l="类别">②</td>
@@ -3709,6 +3713,27 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="语音 / 噪声 MOS">3.87 / 3.87</td>
 </tr>
 <tr>
+<td data-l="名次">2</td>
+<td data-l="团队">HKBAT（未找到对应论文）</td>
+<td data-l="方法">—</td>
+<td data-l="类别">—</td>
+<td data-l="参数">—</td>
+<td data-l="速度">—</td>
+<td data-l="MOS">3.86</td>
+<td data-l="语音 / 噪声 MOS">3.78 / 3.80</td>
+</tr>
+<tr>
+<td data-l="名次">3</td>
+<td data-l="团队">WavingBrother（未找到对应论文）</td>
+<td data-l="方法">—</td>
+<td data-l="类别">—</td>
+<td data-l="参数">—</td>
+<td data-l="速度">—</td>
+<td data-l="MOS">3.57</td>
+<td data-l="语音 / 噪声 MOS">3.62 / 3.64</td>
+</tr>
+<tr>
+<td data-l="名次">5</td>
 <td data-l="团队">阿里</td>
 <td data-l="方法">差分波束输出 + 复数注意力掩码网络（网络输入多通道）</td>
 <td data-l="类别">⑤ 变体</td>
@@ -3718,6 +3743,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="语音 / 噪声 MOS">3.59 / 3.63</td>
 </tr>
 <tr>
+<td data-l="名次">6</td>
 <td data-l="团队">三星印度 + 印度科学院</td>
 <td data-l="方法">注意力 FaSNet 波束 + 单通道残差网络两级</td>
 <td data-l="类别">② + ⑤</td>
@@ -3727,6 +3753,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="语音 / 噪声 MOS">3.38 / 3.36</td>
 </tr>
 <tr>
+<td data-l="名次">14</td>
 <td data-l="团队">华为俄研</td>
 <td data-l="方法">流式 Wave-U-Net（时域卷积 + 缓存）</td>
 <td data-l="类别">③</td>
@@ -3738,7 +3765,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tbody>
 </table></div>
 <ul>
-<li><strong>名次</strong><span class="tag t-p">论文</span>：EaBNet 原文写"MIMO-UNet ranked first in the Far-field Multi-Channel Speech Enhancement Challenge for Video Conferencing"（未写哪个赛道；快手两个赛道都参加，实时赛道 4.02、非实时赛道 4.14）。官方排名页无法打开，其余名次<span class="tag t-q">待确认</span>。三星印度一文未写明赛道，其"原始录音"分与实时赛道相同。</li>
+<li><strong>名次</strong><span class="tag t-j">官方排名</span>：任务 1（单阵列实时）15 队，快手 4.02 第一、HKBAT 3.86 第二、WavingBrother 3.57 第三，只有 7 队超过官方基线 3.43；任务 2（多阵列、不限帧长）5 队，快手 4.14 第一、HungarianDance 3.60、WavingBrother 3.54，基线 3.32。每条评测音频由 20 人以上打分，95% 置信区间 ±0.02–0.05。阿里、三星印度、华为俄研三篇论文的三项分数分别与官方表第 5（HNT）、第 6（SRIB_IISC）、第 14（SLADKIE）名完全一致，据此对应。</li>
 <li><strong>同专题未给评测集 MOS 的论文</strong>：内蒙古大学双麦 Inplace GCRN（用自建仿真数据，未报评测集 MOS）、腾讯目标说话人提取、两篇回声消除 / 盲分离（与本赛道无关）。</li>
 <li><strong>结论</strong><span class="tag t-j">判断</span>：<ol>
 <li>第一名是 ② 类"网络估每麦权重 + 求和"，不是端到端直接出语音；与 ADL-MVDR 的结论一致：保留波束形式，失真小。</li>
@@ -3746,7 +3773,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>第一名 1.97 M、约 4.09 G 乘加/s（EaBNet 文中复测），仍比端侧目标大约 5–10 倍；落到几百 K 要再压缩，压缩后的分数没有公开结果。</li>
 </ol>
 </li>
-<li><strong>对我们</strong>：评测集是真实会议室录音，阵列含 8 麦线阵和 16 麦圆阵，可截取其中 4 / 6 麦做我们方案的测试集<span class="tag t-j">判断</span>；数据下载地址和授权<span class="tag t-q">待确认</span>。</li>
+<li><strong>对我们</strong>：评测集是真实会议室录音，阵列含 8 麦线阵和 16 麦圆阵，可截取其中 4 / 6 麦做我们方案的测试集<span class="tag t-j">判断</span>。授权<span class="tag t-j">主办方 FAQ</span>：挑战赛数据只许用于学术（非商业）研究；数据经腾讯微云分发，超过 10 GB 需用注册邮箱向主办方申请下载方式；仓库代码为 Apache 2.0。公司内部用于产品研发是否算"非商业研究"<span class="tag t-q">待确认，需问法务 / mentor</span>。</li>
 </ul>
 <h2>5 竞品：AI 降噪 / 波束宣称与芯片</h2>
 <p><strong>一句话：会议竞品都宣称"AI 降噪、AI 选波束"，但没有一家公开网络结构；已公开的主控是高通 15–48 TOPS 级芯片，音频专用芯片（XMOS xcore.ai）约 40 G 乘加/s、1 MB 片上内存。</strong></p>
@@ -4032,7 +4059,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <ol>
 <li>与 mentor 讨论选路线（A 为主、B 为升级项）和测向模型（IPDnet2-Tiny 或我们的 CRNN）。</li>
 <li>测向模型的 8 比特影响：公开结果缺失，用我们的模型做 8 / 4 比特模拟量化（torch 量化训练），看角度误差和 ±5° 命中率。</li>
-<li>测试数据：确认 ConferencingSpeech 2021 实录评测集能否下载使用，截取 4 / 6 麦做会议中屏的测试集<span class="tag t-q">待确认</span>。</li>
+<li>测试数据：ConferencingSpeech 2021 数据只许学术非商用；公司内部能否用作测试集先问 mentor / 法务<span class="tag t-q">待确认</span>，可以的话截取 4 / 6 麦做会议中屏的测试集。</li>
 <li>芯片：会议中屏目标芯片的 NPU 算子支持（自注意力、GRU）、8 / 16 比特混合精度、片上内存<span class="tag t-q">待确认</span>。</li>
 </ol>
 <hr/>
@@ -4073,5 +4100,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>高通 QCS8250（15 TOPS）：https://www.qualcomm.com/internet-of-things/products/q8-series/qcs8250 ；AVer VB370A：https://www.qualcomm.com/internet-of-things/device-finder/aver-information-inc-vb370a</li>
 <li>XMOS xcore.ai（100 GOPS int8、40.96 G 乘加/s、1 MB SRAM）：https://www.xmos.com/wp-content/uploads/2020/06/XMOS-Xcore.ai-Adds-Vector-Unit.pdf ，https://www.allaboutcircuits.com/news/uk-based-xmos-introduces-ai-processor-designed-specifically-for-aiot-applications/</li>
 <li>Jabra PanaCast 50 规格：https://www.jabra.com/en-ie/business/video-conferencing/jabra-PanaCast-50</li>
+<li>ConferencingSpeech 2021 官方排名（任务 1 / 任务 2）：https://source.tea-lab.qq.com/cs2021/challenge_rankings.pdf</li>
+<li>ConferencingSpeech 2021 数据与代码仓库（FAQ 第 6 条：数据只许学术非商用；代码 Apache 2.0）：https://github.com/ConferencingSpeech/ConferencingSpeech2021</li>
 </ol></details></div></section>
 <footer><div class="wrap">标注：<span class="tag t-p">论文</span>已发表论文的数字；<span class="tag t-s">仿真</span>我们的房间仿真；<span class="tag t-j">判断</span>我们的推断；<span class="tag t-q">待确认</span>需要确认的问题。</div></footer>

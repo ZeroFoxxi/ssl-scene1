@@ -102,11 +102,11 @@ for s_ in ["top", "right", "left"]:
 
 # ② ConferencingSpeech 2021 实时赛道：主办方主观 MOS vs 参数量
 CS = [
-    ("快手 MIMO-UNet\n（EaBNet 文中称第一）", 1.97, 4.02, "#3E9B6E", (8, -6)),
-    ("阿里 差分波束 + 掩码网络", 2.9, 3.56, "#E08A3C", (8, 4)),
-    ("三星印度 FaSNet + 单通道\n（赛道未写明）", 7.76, 3.45, "#5B7DB1", (-150, -34)),
+    ("快手 MIMO-UNet（第 1 名）", 1.97, 4.02, "#3E9B6E", (8, -6)),
+    ("阿里 差分波束 + 掩码网络（第 5）", 2.9, 3.56, "#E08A3C", (8, 4)),
+    ("三星印度 FaSNet + 单通道（第 6）", 7.76, 3.45, "#5B7DB1", (-160, -20)),
     ("官方基线", 8.68, 3.43, "#555555", (6, -16)),
-    ("华为俄研 TC Wave-U-Net", 8.31, 2.90, "#8E5BB1", (-150, -4)),
+    ("华为俄研 TC Wave-U-Net（第 14）", 8.31, 2.90, "#8E5BB1", (-160, -3)),
 ]
 for n, p_, m, c, off in CS:
     a2.scatter(p_, m, s=60, color=c, edgecolor="white", zorder=3)
@@ -115,12 +115,12 @@ a2.axhline(2.56, color="#999999", ls="--", lw=1)
 a2.text(1.05, 2.60, "带噪原始录音 2.56", fontsize=8, color="#666666")
 a2.set_xlim(1, 11); a2.set_ylim(2.4, 4.3)
 a2.set_xlabel("参数量（M）"); a2.set_ylabel("主办方听测 MOS（实录评测集，5 分制）")
-a2.set_title("② ConferencingSpeech 2021 实时赛道（各参赛论文原表）", fontsize=10.5, loc="left")
+a2.set_title("② ConferencingSpeech 2021 实时赛道（15 队，官方排名 + 参赛论文）", fontsize=10.5, loc="left")
 a2.grid(True, color="#DDDDDD", lw=0.6)
 for s_ in ["top", "right"]:
     a2.spines[s_].set_visible(False)
 fig.text(0.01, -0.02, "① 数据：TinyLSTMs（Interspeech 2020）、Stamenovic 等（Bose，2021）、Rusci 等（GAP9，2022），各自数据集不同，只看同一行前后变化。"
-         "② 官方基线参数量取自华为俄研论文表 3；同一评测集（带噪分在各文中一致），官方排名页未能打开。",
+         "② 官方基线参数量取自华为俄研论文表 3；名次取自主办方官方排名表（论文与队名按三项分数对应）。",
          fontsize=7.8, color="#666666")
 fig.tight_layout()
 fig.savefig(OUT2, bbox_inches="tight")
