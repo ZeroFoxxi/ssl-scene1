@@ -676,7 +676,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="mentor 要求">怎么摆（线形 / 环形）</td>
-<td data-l="结论">能看出摆法的带屏设备多为横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；Surface Hub 3 为 8 元线阵；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面设备上</td>
+<td data-l="结论">能看出摆法的带屏设备多为横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；Surface Hub 3 只写“8 元 MEMS 阵列”，未写形状；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面设备上</td>
 <td data-l="证据等级与来源">专利原文（A）；渲染图为判断</td>
 <td data-l="还缺什么">量产产品的孔位和间距：需要拆机或看 FCC 内部照片（云端打不开，需在浏览器看）</td>
 </tr>
@@ -1245,7 +1245,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="问题">线形还是环形</td>
 <td data-l="结论"><strong>倾向线阵</strong>（证据中等）。只看前方 180° 时，线阵"分不清前后"的缺点不存在；屏幕安装条件下两者的直接对比，公开文献没有</td>
 <td data-l="论文">Liu 等（同孔径 8 cm，仿真）：单人时相当，两人同时说时线阵小约 5°。IPDnet 线阵误差更小（6 麦 1.2° vs 1.6°），但两种阵列孔径不同（原文图 4：线阵间距 4 cm，6 麦孔径 20 cm；环形标注 4 cm，直径约 8 cm），线阵误差小可能来自孔径更大，不能单独归因于形状</td>
-<td data-l="竞品">能看出摆法的带屏设备多为横向线阵（视源专利、Yealink 专利、Surface Hub 3、Logitech；华为 S3 为渲染图判断）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）</td>
+<td data-l="竞品">能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）</td>
 <td data-l="我们的仿真（补充）">屏下 6 麦线阵 84% vs 摄像头模组 6 麦环形 75%（位置也不同）；都在上方时环形 80%、未补偿仰角的线阵 67%</td>
 </tr>
 <tr>
@@ -1336,7 +1336,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>阵列挂在墙上、只看前方 180° 时，"前后分不开"不成问题，"上下分不开"见第 4 节。</li>
 <li>线阵的测角精度随偏离正前方按约 1 / cosθ 变差：60° 处约为正前方的 2 倍（Van Trees《Optimum Array Processing》，2002）。这与价值层"精度考核区 ±60°"一致。</li>
 </ul>
-<p><strong><span class="tag t-c">竞品</span></strong> 能看出摆法的带屏设备多为横向线阵（视源专利、Yealink 专利、Surface Hub 3、Logitech；华为 S3 为渲染图判断）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面 360° 设备上（竞品层第一节、摆放图）。</p>
+<p><strong><span class="tag t-c">竞品</span></strong> 能看出摆法的带屏设备多为横向线阵（视源、Yealink 两份专利原文写明线阵；Logitech 写“侧射波束”、华为 S3 看渲染图，为判断；Surface Hub 3 只写“8 元阵列”，未写形状）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面 360° 设备上（竞品层第一节、摆放图）。</p>
 <p><strong><span class="tag t-s">仿真</span></strong></p>
 <ul>
 <li>方案复核（120 间会议室，SRP-PHAT 0.5 s）：<ul>
@@ -1647,7 +1647,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
         - <code>code/ssl_baseline/out/array_study2_log.txt</code>（脚本 <code>scripts/run_array_study2.py</code>）</li>
 </ol></details></div></section><section class="doc" id="place"><div class="wrap"><div class="dochead"><span class="badge">③b</span><h2 class="dt">麦克风摆放对定位算法的影响（6 麦以内代表性论文）</h2></div>
 <div class="key"><div class="keylab">一句话</div>
-<p><strong>摆放影响定位的六个方面里，对 6 麦会议中屏影响最大的是三项：孔径、安装高度（仰角）、麦克风坐标的准确度。形状和 4 → 6 麦：单人、10° 口径下差别小（论文仿真 0.2–1.4°）；但两人同时说时形状可差约 5°（Liu 等，线阵更好），在 ±5° 严格口径和实录上多麦收益明显（LOCATA 实录 4 → 8 麦，5° 漏检 37% → 25%；RealMAN 实录同孔径 3 → 5 麦 +11 个点）。经典方法（SRP-PHAT、MUSIC）对坐标误差敏感；神经网络对小误差不敏感，但换阵列或换安装方式必须重新训练。</strong></p>
+<p><strong>摆放影响定位的六个方面里，对 6 麦会议中屏影响最大的是三项：孔径、安装高度（仰角）、麦克风坐标的准确度。形状和 4 → 6 麦：单人、10° 口径下差别小（论文仿真 0.2–1.4°）；但两人同时说时形状可差约 5°（Liu 等，线阵更好），在 ±5° 严格口径和实录上多麦收益明显（LOCATA 实录 4 → 8 麦，5° 漏检 37% → 25%；RealMAN 实录同孔径 3 → 5 麦 +11–13 个点）。经典方法（SRP-PHAT、MUSIC）对坐标误差敏感；神经网络对小误差不敏感，但换阵列或换安装方式必须重新训练。</strong></p>
 <div class="scroll"><table class="stack">
 <thead>
 <tr>
