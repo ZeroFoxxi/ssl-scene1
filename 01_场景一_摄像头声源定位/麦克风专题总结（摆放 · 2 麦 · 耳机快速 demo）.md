@@ -375,7 +375,11 @@
 - Ma、May、Brown（TASLP 2017，表 IV）：两耳互相关 + 电平差输入 DNN，全 360°；房间 B 单人 97.2%，加转头 99.8%；两人 93.7% → 96.1%；三人 86.7% → 86.9%。原文：单人时的错误"几乎全部来自前后混淆"。
 - BL3SS（arXiv 2612.03887，2026）：1+1，2.1 M 参数，同时估方位、距离、前后；真实房间脉冲响应单声源平均误差 11.1°、前后混淆 6.5%（同表基线 17.7° / 12.7%）；换头部传递函数不重训时误差升到 33.4°，作者写明对头型失配敏感。
 - WS Audiology（arXiv 2509.21382，2025）：2+1，CRNN，用实测头部传递函数合成训练、真实餐厅录音测试，多声源 F1 0.63（侧向 0.32）。
-- DeepEar（INFOCOM 2022）：带人耳外形的 2 麦，多声源按扇区输出；GitHub 上有代码；论文没有开放全文（作者页面已失效）。
+- DeepEar（INFOCOM 2022，香港理工；12-14 读到全文）：带人工耳廓的 2 麦（miniDSP EARS），多声源按 8 个 45° 扇区输出（每扇区：有无声源 + 方位 + 距离），最多 3 个声源；GitHub 上有代码。
+  - 输入：每耳 100 维 Gammatone 滤波器组（100 ms 窗、50 ms 步进），GRU 变分自编码器压成特征，再接各扇区子网络。
+  - 训练与测试：用 TU Berlin 的 KEMAR 实测房间冲激响应合成，16 kHz。消声室：声源检出 93.3%，方位平均误差 7.4°（单声源 2.3°）；直接用到小会议室检出跌到 65.6%，用该房间 10% 数据微调后回到 91.9%、误差 8.8°；大教室微调后 89.4%。
+  - 实录小实验（会议室，8 个方向，1 层 LSTM）：去掉人工耳廓 58.6%（前后混淆），装上 92%。
+  - 局限：换房间必须微调；只有人工头 / 人工耳，没有真人佩戴；没给参数量和算力【判断】。
 - DP-RTF 学习（Yang、Liu、Li，2022）：一个网络适配多种双耳阵列，减少换阵列后的重训。
 - 难点：要按我们的耳机形态和佩戴方式生成训练数据。
 
@@ -460,7 +464,7 @@
 | "换阵列不重训"没有可靠证据（12-14） | GAMF：跨阵列网络 6.97° vs 解析 5.03°；Heikkinen：坐标输入网络复现 9.8°（原文 1.47°） | 论文，实录 + 仿真 |
 | 2 通道（双耳 / 立体声）前后混淆严重（12-14） | Wilkins 等 DCASE 2023：同一批实录 4 通道 FOA 16.9°、双耳 30.1°、立体声 42.9°；前方被判成后方 0% / 22% / 48%（2 通道由 FOA 转换得到） | 论文，实录 |
 
-**没有开放全文的论文**（只用摘要中的结论）：DeepEar 2022（INFOCOM，代码公开）。Swartling & Grbić 2011、Dmochowski 等 2009、Schwartz 等 2023 已于 12-14 读到全文并更新。
+**付费论文**：Swartling & Grbić 2011、Dmochowski 等 2009、Schwartz 等 2023、DeepEar 2022 已于 12-14 用学校账号读到全文并更新，目前没有只靠摘要的论文。
 
 **竞品定位精度**：再查一轮后，会议中屏厂商仍没有公开测向误差和测试条件；新查到 MAXHUB V5（6 麦，拾音 180°、8 m）。12-14 两轮补查中屏竞品 23 款（国外 Cisco Board Pro、Neat Board Pro、DTEN D7X AI、Google Board 65、Sharp PN-CD701、Barco X-Display 65；国内海信、Newline / 鸿合、联想、皓丽、海康、科达、小鱼易连、华为 Board 3、MAXHUB 新品、中兴、TCL、JAV），中屏增至 35 款、4–24 麦、中位 8；均未公开测向误差。视频条小米音视频会议扬声器包装参数写"主机线阵 6 麦"（拆解，C 级）。海信 MR6 系列（"8 阵列环形"）只见于一篇经销商推广文（C 级），按 C 级计入；Newline TC65A 媒体稿写明"8 通道线性麦克风阵列"（C 级）。
 
@@ -496,7 +500,7 @@
 
 17. Mosgaard 等（Widex）. Circular Statistics-based Low Complexity DOA Estimation for Hearing Aid Application. LOCATA Workshop 2018：https://arxiv.org/abs/1812.06697
 18. Wang, Zhang, Wang. Robust Speaker Localization Guided by Deep Learning-Based Time-Frequency Masking. IEEE/ACM TASLP 2019（表 II–IV）
-19. Yang, Zheng. DeepEar: Sound Localization with Binaural Microphones. IEEE INFOCOM 2022（代码：https://github.com/Qiangest/DeepEar）
+19. Yang, Zheng. DeepEar: Sound Localization with Binaural Microphones. IEEE INFOCOM 2022（图 11–15；DOI 10.1109/INFOCOM48880.2022.9796850；代码：https://github.com/Qiangest/DeepEar）
 20. Yang, Liu, Li. Learning Deep Direct-Path Relative Transfer Function for Binaural Sound Source Localization：https://arxiv.org/abs/2202.07841
 21. Chen, Wang, He, Gollakota. Spatial Speech Translation: Translating Across Space With Binaural Hearables. 2025（第 3.1、5.2 节）：https://arxiv.org/abs/2504.18715
 22. Veluri, Itani, Chen, Yoshioka, Gollakota. Look Once to Hear: Target Speech Hearing with Noisy Examples. CHI 2024：https://arxiv.org/abs/2405.06289（代码：https://github.com/vb000/LookOnceToHear）
