@@ -2248,6 +2248,71 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>"我们已有的结果"一列都是误差 ≤ 10° 的比例，开口后 0.5 s 判决。</li>
 <li>论文的 FLOPs 与乘加按原文；FLOPs 约为乘加的 2 倍。</li>
 </ul>
+<h3>2.1 定点化与量化（mentor 12-11：落地要量化、裁剪、定点化）</h3>
+<p><strong>一句话：测向网络的 8 比特量化，公开文献里没有找到"浮点 vs 8 比特"的角度误差对比；我们自己的 CRNN 模拟 8 比特后准确率不变。经典方法里 SRP-PHAT 最容易定点化，GEVD-MUSIC 的特征分解最难。</strong></p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>方法</th>
+<th>主要算子</th>
+<th>定点化难度<span class="tag t-j">判断</span></th>
+<th>公开或已有的量化结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="方法">SRP-PHAT</td>
+<td data-l="主要算子">FFT、互相关、按方向查表求和；PHAT 归一化要除法 / 开方</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">易：16 位定点 + 归一化查表</td>
+<td data-l="公开或已有的量化结果">—</td>
+</tr>
+<tr>
+<td data-l="方法">GEVD-MUSIC</td>
+<td data-l="主要算子">6 × 6 复矩阵的 Cholesky 与特征分解</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">难：动态范围大，要 32 位或块浮点；可改用幂迭代只求最大特征向量</td>
+<td data-l="公开或已有的量化结果">检索到 FPGA 上实现 MUSIC 特征分解的工作（检索摘要，未读到原文，C）</td>
+</tr>
+<tr>
+<td data-l="方法">我们的小网络（CRNN）</td>
+<td data-l="主要算子">卷积、GRU</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">易–中：常规算子；输入 PHAT 特征建议 16 位</td>
+<td data-l="公开或已有的量化结果"><span class="tag t-s">仿真</span>模拟 8 比特（W8 / W8A8）后准确率 95.0% 不变，权重约 270 KB（11-18）</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet / FN-SSL</td>
+<td data-l="主要算子">LSTM、全连接</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">中：LSTM 状态对位宽敏感，参照增强网络"循环层 8 比特、其余 16 位"的混合精度</td>
+<td data-l="公开或已有的量化结果">无公开量化结果</td>
+</tr>
+<tr>
+<td data-l="方法">IPDnet2-Tiny</td>
+<td data-l="主要算子">Mamba（选择性扫描）、卷积</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">中–难：Mamba 的扫描算子要确认芯片和量化工具是否支持</td>
+<td data-l="公开或已有的量化结果">无公开量化结果</td>
+</tr>
+<tr>
+<td data-l="方法">SRP-DNN</td>
+<td data-l="主要算子">卷积、GRU</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">易–中</td>
+<td data-l="公开或已有的量化结果">无公开量化结果</td>
+</tr>
+<tr>
+<td data-l="方法">Cross3D-Edge</td>
+<td data-l="主要算子">3D 卷积</td>
+<td data-l="定点化难度<span class="tag t-j">判断</span>">易–中</td>
+<td data-l="公开或已有的量化结果">只做结构精简（权重减 59.8–94.7%），32 位浮点，未做 8 比特<span class="tag t-p">论文</span></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>增强网络有公开实证（会议 06 §7.1）：8 比特量化训练几乎不掉分；训练后直接全 8 比特，PESQ 约降 0.3，敏感层留 16 位可收回大部分。</li>
+<li>对测向的含义<span class="tag t-j">判断</span>：<ul>
+<li>网络用量化训练，不要训练完再直接量化；</li>
+<li>输入特征和循环层状态优先留 16 位；</li>
+<li>IPDnet2-Tiny 是首选，但 Mamba 算子能否在目标芯片上量化，是选型的第一个风险点，要和芯片同事确认<span class="tag t-q">待确认</span>。</li>
+</ul>
+</li>
+</ul>
 <h2>3 测向选型结论</h2>
 <h3>3.1 首选 IPDnet2-Tiny<span class="tag t-j">判断</span></h3>
 <div class="scroll"><table>
@@ -3032,6 +3097,17 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <td data-l="⑥ SRP-DNN">7.7 G FLOPs/s</td>
 <td data-l="⑦ IPDnet2-Tiny">0.2 G FLOPs/s</td>
 <td data-l="⑧ 我们的 CRNN">0.28 M 参数</td>
+</tr>
+<tr>
+<td data-l="">定点化难度<span class="tag t-j">判断</span></td>
+<td data-l="① SRP-PHAT">易</td>
+<td data-l="② GEVD-MUSIC">难（特征分解要高位宽）</td>
+<td data-l="③ 相位图 CNN">易–中</td>
+<td data-l="④ GCC + 似然谱">易–中</td>
+<td data-l="⑤ Cross3D">易–中</td>
+<td data-l="⑥ SRP-DNN">易–中</td>
+<td data-l="⑦ IPDnet2-Tiny">中–难（Mamba 算子）</td>
+<td data-l="⑧ 我们的 CRNN">易–中（模拟 8 比特不掉点）</td>
 </tr>
 </tbody>
 </table></div>
