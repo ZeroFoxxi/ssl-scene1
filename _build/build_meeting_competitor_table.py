@@ -566,7 +566,7 @@ def build_layout_fig():
 
     for a in axs.flat:
         a.set_aspect("equal"); a.axis("off")
-    fig.suptitle("竞品麦克风怎么摆：中屏与视频条都是横向线阵 + 摄像头居中；环形只见于桌面设备",
+    fig.suptitle("竞品麦克风怎么摆：能看出摆法的中屏与视频条多为横向线阵 + 摄像头居中；环形主要见于桌面设备",
                  fontsize=13, fontweight="bold")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "fig_meeting_mic_layouts.png"), dpi=200)

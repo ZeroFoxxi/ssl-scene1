@@ -676,7 +676,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="mentor 要求">怎么摆（线形 / 环形）</td>
-<td data-l="结论">带屏设备都是横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。环形只用在桌面设备上</td>
+<td data-l="结论">能看出摆法的带屏设备多为横向线阵，摄像头居中：视源专利是 8 麦非均匀线阵，孔径 330 mm；Surface Hub 3 为 8 元线阵；华为 S3 渲染图上边框有一排孔<span class="tag t-j">判断</span>。反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面设备上</td>
 <td data-l="证据等级与来源">专利原文（A）；渲染图为判断</td>
 <td data-l="还缺什么">量产产品的孔位和间距：需要拆机或看 FCC 内部照片（云端打不开，需在浏览器看）</td>
 </tr>
@@ -852,7 +852,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </table></div>
 <h2>对下一层（阵列）的输入<span class="tag t-j">判断</span></h2>
 <ol>
-<li><strong>形态</strong>：带屏设备的竞品全部是横向线阵。阵列层要回答的问题：6 麦线阵放在上边框还是摄像头模组里，孔径多大，等间距还是非均匀。</li>
+<li><strong>形态</strong>：能看出摆法的带屏竞品多为横向线阵（中屏量产机孔位都未公开，有一个"环形"的推广文说法）。阵列层要回答的问题：6 麦线阵放在上边框还是摄像头模组里，孔径多大，等间距还是非均匀。</li>
 <li><strong>麦数</strong>：6 麦是 S2、Logitech 的配置；4 麦是 Poly 的配置，Poly 靠二阶指向麦补足拾音距离。阵列层要比较 6 麦和 4 麦在精度上差多少。</li>
 <li><strong>指标</strong>：精度按 ±5° 做，同时报 Acc@5° 和 Acc@10°，便于与思必驰、讯飞对比。</li>
 <li><strong>功能</strong>：定位输出要能判断"声源在不在扇区内"，供音幕或波束使用。</li>
@@ -1222,9 +1222,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 <p>配图脚本：<code>_build/build_array_figs.py</code>。</p>
 <div class="key"><div class="keylab">一句话</div>
-<p><strong>定位用 6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm）。尽量装在屏幕下边框；如果装在上边框（和摄像头在一起，竞品多这样做），必须用摄像头给出的人脸高度补偿仰角。</strong></p>
+<p><strong>倾向定位用 6 麦横向线阵，孔径约 17.5 cm（间距 3.5 cm）。尽量装在屏幕下边框；如果装在上边框（和摄像头在一起，竞品多这样做），必须用摄像头给出的人脸高度补偿仰角。</strong></p>
 <ul>
-<li>线阵的定位误差不比环形大（2 篇论文、我们的仿真）。</li>
+<li>线阵还是环形：同孔径、单人时两者定位相当（1 篇论文，仿真）；没有论文在屏幕安装条件下直接比较两者<span class="tag t-j">文献缺口</span>。倾向线阵的主要理由是与多数竞品同形态，证据强度中等。</li>
 <li>孔径比麦数重要（LOCATA 挑战赛的结论、我们的仿真）。</li>
 <li>6 麦比 4 麦只小幅提升（2 篇论文）。</li>
 </ul>
@@ -1243,10 +1243,10 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <tbody>
 <tr>
 <td data-l="问题">线形还是环形</td>
-<td data-l="结论"><strong>线阵</strong>。只看前方 180° 时，线阵"分不清前后"的缺点不存在</td>
-<td data-l="论文">IPDnet：同麦数下线阵平均误差更小（4 麦 1.4° vs 1.8°，6 麦 1.2° vs 1.6°；漏检率环形略低）；Liu 等：单人时相当，两人同时说时线阵小 5°</td>
-<td data-l="竞品">带屏设备全部是横向线阵</td>
-<td data-l="我们的仿真（补充）">屏下 6 麦线阵 84% vs 摄像头模组 6 麦环形 75%</td>
+<td data-l="结论"><strong>倾向线阵</strong>（证据中等）。只看前方 180° 时，线阵"分不清前后"的缺点不存在；屏幕安装条件下两者的直接对比，公开文献没有</td>
+<td data-l="论文">Liu 等（同孔径 8 cm，仿真）：单人时相当，两人同时说时线阵小约 5°。IPDnet 线阵误差更小（6 麦 1.2° vs 1.6°），但两种阵列孔径不同（原文图 4：线阵间距 4 cm，6 麦孔径 20 cm；环形标注 4 cm，直径约 8 cm），线阵误差小可能来自孔径更大，不能单独归因于形状</td>
+<td data-l="竞品">能看出摆法的带屏设备多为横向线阵（视源专利、Yealink 专利、Surface Hub 3、Logitech；华为 S3 为渲染图判断）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）</td>
+<td data-l="我们的仿真（补充）">屏下 6 麦线阵 84% vs 摄像头模组 6 麦环形 75%（位置也不同）；都在上方时环形 80%、未补偿仰角的线阵 67%</td>
 </tr>
 <tr>
 <td data-l="问题">6 麦还是 4 麦</td>
@@ -1279,7 +1279,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tbody>
 </table></div>
 <p>百分比均为误差 ≤ 10° 的比例。</p>
-<h2>1 线形还是环形：定位看，线阵不吃亏</h2>
+<h2>1 线形还是环形：同孔径单人定位相当，倾向线阵</h2>
 <p><strong><span class="tag t-p">论文</span></strong></p>
 <ul>
 <li>
@@ -1316,7 +1316,8 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </table></div>
 <ul>
 <li>离线模型同样是线阵更小：4 麦 1.1° vs 1.3°，6 麦 0.9° vs 1.2°。</li>
-<li>漏检率环形略低（4 麦 5.4% vs 4.7%，6 麦 4.7% vs 3.5%），虚警率互有高低。阵列间距见原文图 4，正文没有给出。</li>
+<li>漏检率环形更低（4 麦 5.4% vs 4.7%，6 麦 4.7% vs 3.5%），虚警率互有高低。</li>
+<li><strong>局限</strong>：两种阵列孔径不同（原文图 4：线阵间距 4 cm，6 麦孔径 20 cm；环形标注 4 cm，直径约 8 cm），线阵误差小可能来自孔径更大，不能单独归因于形状。</li>
 <li><strong>Liu 等</strong>，Deep Learning Based Stage-wise Two-dimensional Speaker Localization with Large Ad-hoc Microphone Arrays（arXiv 2210.10265，2024 修订版）：</li>
 <li>阵列：4 麦环形 vs 4 麦线阵，孔径都是 8 cm。</li>
 <li>实验条件：仿真，RT60 0.2–1.0 s。</li>
@@ -1335,7 +1336,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <li>阵列挂在墙上、只看前方 180° 时，"前后分不开"不成问题，"上下分不开"见第 4 节。</li>
 <li>线阵的测角精度随偏离正前方按约 1 / cosθ 变差：60° 处约为正前方的 2 倍（Van Trees《Optimum Array Processing》，2002）。这与价值层"精度考核区 ±60°"一致。</li>
 </ul>
-<p><strong><span class="tag t-c">竞品</span></strong> 带屏设备的竞品全部是横向线阵，环形只见于桌面设备（竞品层第一节、摆放图）。</p>
+<p><strong><span class="tag t-c">竞品</span></strong> 能看出摆法的带屏设备多为横向线阵（视源专利、Yealink 专利、Surface Hub 3、Logitech；华为 S3 为渲染图判断）；中屏量产机孔位都未公开；反例：海信 MR6C 称"8 麦环形"（经销商推广文，C）。环形主要用在桌面 360° 设备上（竞品层第一节、摆放图）。</p>
 <p><strong><span class="tag t-s">仿真</span></strong></p>
 <ul>
 <li>方案复核（120 间会议室，SRP-PHAT 0.5 s）：<ul>
@@ -1347,7 +1348,9 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </ul>
 <p><strong>结论<span class="tag t-j">判断</span></strong></p>
 <ul>
-<li>只看定位，横向线阵不比环形差，而且与竞品同一形态，可以直接和竞品在同硬件下对比算法（mentor 12-08 的要求）。</li>
+<li>同孔径、单人时两者定位相当（Liu 等，仿真）；没有论文在屏幕安装条件下直接比较两者。</li>
+<li>倾向线阵，主要理由是与多数竞品同形态，可以直接和竞品在同硬件下对比算法（mentor 12-08 的要求）。证据强度中等。</li>
+<li>上面的仿真对比中，线阵在下边框、环形在上方摄像头模组，位置也不同。两者都在上方时，环形 80%、未做仰角补偿的线阵 67%（远端安静）<span class="tag t-s">仿真</span>。所以线阵装上边框时，仰角补偿是必要条件。</li>
 <li>环形的优势在拾音：能压住来自屏幕下方的扬声器回声，双讲时环形 +6.8 dB、屏下线阵 +0.6 dB<span class="tag t-s">仿真</span>。这属于波束成形的问题，见第 6 节。</li>
 </ul>
 <h2>2 6 麦还是 4 麦：6 麦小幅更好，差在严格口径和多人</h2>
@@ -1566,12 +1569,12 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
  - 乐鑫 ESP32 语音方案：官方定位示例用半径 5 cm 的 4 麦圆阵；
  - 思必驰：6 麦环形开发套件（检索摘要，C）；
  - 讯飞：机器人麦克风阵列，从线性 2 麦到环形 6 麦（报告转载，C）。</li>
-<li>当时还没有系统查过带屏竞品的麦克风摆法。12-09 查完发现，带屏设备全部是横向线阵，环形只出现在 360° 桌面设备上。</li>
+<li>当时还没有系统查过带屏竞品的麦克风摆法。12-09 查完发现，能看出摆法的带屏设备多为横向线阵，环形主要出现在 360° 桌面设备上（中屏有一个"8 麦环形"的推广文说法）。</li>
 </ol>
 </li>
 <li><strong>这次改为定位用线阵，依据有三条</strong>：<ol>
-<li>两篇论文（IPDnet、Liu 等）在同麦数下比较，线阵的测向误差不大于环形；</li>
-<li>竞品带屏设备全部是横向线阵，按 mentor 12-08 "和业界在同样硬件下比算法"的要求，线阵才能直接对比；</li>
+<li>同孔径比较的论文（Liu 等）中，单人时两者相当、两人同时说时线阵更好；IPDnet 两种阵列孔径不同，只作旁证；</li>
+<li>能看出摆法的带屏竞品多为横向线阵，按 mentor 12-08 "和业界在同样硬件下比算法"的要求，线阵才能直接对比；</li>
 <li>我们自己的仿真里，屏下线阵的测向一直好于环形（84–95% vs 75–88%）；上边框线阵不补偿仰角时（70–82%）与环形相当。之前选环形是用测向换拾音。</li>
 </ol>
 </li>
@@ -1657,7 +1660,7 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 <tbody>
 <tr>
 <td data-l="摆放因素">① 形状：线阵 / 环形</td>
-<td data-l="对误差的影响（代表性论文，≤ 6 麦）">小：同麦数下平均误差差 0.4°；两人同时说时线阵小约 5°</td>
+<td data-l="对误差的影响（代表性论文，≤ 6 麦）">小：同孔径、单人时相当，两人同时说时线阵小约 5°（Liu 等）；IPDnet 差 0.4° 但两种阵列孔径不同</td>
 <td data-l="对算法的影响">线阵只能测与轴线的夹角，偏离正前方精度按约 1 / cosθ 变差</td>
 <td data-l="我们的做法">6 麦横向线阵</td>
 </tr>
@@ -2435,14 +2438,14 @@ footer{color:var(--mut);font-size:13px;padding-block:24px 40px;border-top:1px so
 </tr>
 <tr>
 <td data-l="">竞品<span class="tag t-p">事实</span></td>
-<td data-l="屏下 6 麦线阵">带屏设备全部是横向线阵</td>
-<td data-l="摄像头模组 6 麦环形">只出现在 360° 桌面设备</td>
+<td data-l="屏下 6 麦线阵">能看出摆法的带屏设备多为横向线阵</td>
+<td data-l="摄像头模组 6 麦环形">主要出现在 360° 桌面设备（中屏有一个推广文说法）</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>选型<span class="tag t-j">判断</span></strong>：测向和波束共用同一组 6 麦线阵。</p>
 <ul>
-<li>理由一：竞品带屏设备都用一组横向线阵同时拾音。</li>
+<li>理由一：能看出摆法的带屏竞品多用一组横向线阵同时拾音。</li>
 <li>理由二：按"回声消除后只剩 50 ms 后尾巴"的仿真假设，环形的优势缩小到约 2 dB（实际残留要样机测）。</li>
 </ul>
 <p><strong>退路</strong>：如果样机实测回声残留大，再加摄像头模组环形专门拾音。</p>

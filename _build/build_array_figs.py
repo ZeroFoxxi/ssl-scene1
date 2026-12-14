@@ -57,7 +57,7 @@ def fig_evidence():
     bar_labels(ax, bars)
     ax.set_ylabel("平均绝对误差（°，越小越好）")
     ax.set_ylim(0, 2.6)
-    ax.set_title("论文 1｜IPDnet（TASLP 2024）：同麦数下线阵误差更小，\n6 麦比 4 麦再小 0.2°（仿真，两人同时说，RT60 0.2–1.3 s）",
+    ax.set_title("论文 1｜IPDnet（TASLP 2024）：线阵误差更小（两种阵列孔径不同），\n6 麦比 4 麦再小 0.2°（仿真，两人同时说，RT60 0.2–1.3 s）",
                  fontsize=10, loc="left")
 
     ax = axs[0, 1]
