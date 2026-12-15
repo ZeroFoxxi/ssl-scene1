@@ -210,22 +210,30 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "Yealink MeetingBoard Pro", "电子云台（数字）；可外接机械云台", "d", "98.2°，8× 数字变焦", "16 麦"),
     ("中屏一体机", "DTEN D7X AI 55\"", "中心 + 两侧摄像头", "d", "102°，合成 160°", "15 麦"),
     ("中屏一体机", "Logitech Rally Board 65", "数字取景；电机只调安装朝向", "d", "121°", "—"),
+    ("中屏一体机", "Cisco Board Pro G2", "广角 + 主摄双镜头", "d", "112° / 70°", "14 麦"),
+    ("中屏一体机", "Microsoft Surface Hub 3", "独立摄像头模块（可更换）", "d", "136°", "8 麦"),
+    ("中屏一体机", "Sharp PN-CD701", "4K 固定镜头", "d", "120°", "4 麦"),
+    ("中屏一体机", "MAXHUB V6 ViewPro", "48MP + 8MP 双镜头", "d", "92°，3× 光学", "8 麦"),
     ("视频条 / 桌面", "Logitech Rally Bar", "机械云台 + 辅助镜头找人", "m", "转动 ±25° / ±15°，5× 光学", "6 麦"),
+    ("视频条 / 桌面", "Insta360 Connect", "广角 + 云台长焦", "m", "110° / 40°，转动 ±35° / ±20°", "14 麦"),
     ("视频条 / 桌面", "Jabra PanaCast 50", "3 个摄像头拼接", "d", "180°，6× 数字变焦", "8 麦"),
     ("视频条 / 桌面", "Owl Labs Meeting Owl 3", "360° 全景，按声音选画面", "d", "360°", "8 麦"),
+    ("外配摄像头", "Yealink MB-12X Pro", "机械云台（选配件）", "m", "90°，12× 光学，转动 ±100°", "—"),
+    ("外配摄像头", "华为 Camera 200 Pro", "机械云台（选配件）", "m", "80.4°，12× 光学", "—"),
+    ("外配摄像头", "MAXHUB UC P25", "机械云台（选配件）", "m", "71°，转动 ±170°", "—"),
     ("本方案", "会议中屏（设计）", "广角 / 广角 + 云台 / 云台【待确认】", "u", "—", "6 麦"),
 ]
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 5.6))
+    fig = plt.figure(figsize=(12, 8.2))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
-    a = fig.add_axes([0.0, 0.52, 0.25, 0.40]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
+    a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
     a.set_title("内置摄像头模组：上边框正中", fontsize=9.5, color="#222222")
-    b = fig.add_axes([0.0, 0.08, 0.25, 0.40]); b.axis("off"); b.imshow(im1.crop((150, 60, 680, 560)))
+    b = fig.add_axes([0.0, 0.14, 0.25, 0.32]); b.axis("off"); b.imshow(im1.crop((150, 60, 680, 560)))
     b.set_title("另配机械云台（选配件）", fontsize=9.5, color="#222222")
-    fig.text(0.125, 0.025, "Yealink MeetingBoard Pro（官网）", ha="center", fontsize=8, color="#888888")
+    fig.text(0.125, 0.09, "Yealink MeetingBoard Pro（官网）", ha="center", fontsize=8, color="#888888")
     # 右：表
     ax = fig.add_axes([0.27, 0.02, 0.72, 0.94]); ax.axis("off"); ax.set_xlim(0, 100); ax.set_ylim(0, len(CAM_ROWS) + 2.2)
     cols = [(7, "产品"), (32, "摄像头怎么跟人"), (66, "视场与变焦"), (92, "麦数")]
@@ -252,9 +260,9 @@ def fig_meeting_camera():
     for g, ys in groups.items():
         top, bot = max(ys) + 0.45, min(ys) - 0.45
         ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
-        ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) > 1 else g, ha="center", va="center",
+        ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) == 2 else g, ha="center", va="center",
                 fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
-    ax.text(0, 0.05, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。来源：各厂商规格书 / 官网（2026-12 核对）。",
+    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Cisco、Sharp、Insta360、华为 Camera 200 Pro、MAXHUB P25 取自官方规格页的检索摘要。",
             fontsize=8, color="#666666")
     fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
     plt.close(fig)
