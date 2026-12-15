@@ -1,0 +1,11 @@
+耳机竞品官方原文副本（2026-12-15 取得，用于《02_竞品》证据升级）
+
+Phonak_Audeo_Sphere官网.html          https://www.phonak.com/en-uk/hearing-devices/hearing-aids/audeo-sphere （Infinio Ultra Sphere 最高 56 h）
+Phonak_New_at_Phonak_EON.html         https://www.phonak.com/en-us/professionals/new-at-phonak （EON Sphere 38 h、小 25%、轻 20%、能效 +37%、SSC 3.0 最高 10 dB）
+ReSound_Vivia专业页.html              https://pro.resound.com/en-us/products/hearing-aids/vivia （30 h / 20 h、DNN 芯片、4-mic beamformer）
+Starkey_Edge_AI官网.html              https://www.starkey.com/hearing-aids/edge-artificial-intelligence-hearing-aids （51 h、言语识别 +30%）
+Oticon_技术总览.html                  https://www.oticon.com/professionals/hearing-solutions/technology （Wind & Handling Stabilizer：在两个麦之间选择）
+FDA_510k_K254044.html                 https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=K254044 （Meta Hearing assist，2026-07-13）
+Sennheiser_CCPlus新闻稿.html          https://newsroom.sennheiser.com/effortlessly-clear-conversation-with-modern-style-nwnwfr
+Samsung_Buds4与Buds3对比_支持页.html  https://www.samsung.com/uk/support/mobile-devices/what-are-the-differences-between-the-galaxy-buds4-pro-buds4-and-galaxy-buds3-pro-buds3/ （3 Mics + VPU）
+Samsung_Buds3Pro_英国官网规格摘录.txt 英国官网规格页摘录（Number of MIC 6；原页 4.5 MB 未存）

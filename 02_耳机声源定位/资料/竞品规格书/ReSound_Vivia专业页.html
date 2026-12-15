@@ -1,0 +1,2731 @@
+
+
+<!DOCTYPE html>
+<!--[if !IE]><!-->
+<html lang="en" prefix="og: http://ogp.me/ns#">
+<!--<![endif]-->
+<head>
+
+    
+<script data-cookieconsent="ignore">
+    window.dataLayer = window.dataLayer || [];
+
+   window.dataLayer.push({'event' : 'uid', 'account_id' : 'n/a','username' : 'n/a', 'email' : 'n/a', 'customercareuser' : 'n/a', 'loyaltyprogram': 'n/a', 'company_code': 'n/a'});
+
+   window.dataLayer.push({"event":"sitecore","sitecore_item_id":"{2961B740-47DD-4FB4-B7AA-3E318FDC4B5C}","sitecore_item_path":"/sitecore/content/Partner Portal/ReSound/ReSound/products/hearing-aids/vivia","sitecore_item_version":"3","sitecore_item_language":"en-CA"});
+
+    function gtag() { dataLayer.push(arguments); }
+    gtag('consent', 'default', {
+        ad_storage: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500
+    });
+    gtag('set', 'ads_data_redaction', true);
+
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window, document, 'script', 'dataLayer', 'GTM-PPVDDXP');
+
+    function SubmitTags() {
+
+        var userId = '';
+        var method = '';
+        var event = '';
+        var validation = '';
+
+        var userInfo = document.cookie.split('UserInfo=')[1];
+        if (userInfo != null) {
+
+            var fields = userInfo.split(';')[0].split('&');
+
+            for (var i = 0; i < fields.length; i++) {
+
+                var field = fields[i].split('=');
+
+                if (field[0] == 'User-Id')
+                    userId = '' + field[1] + '';
+                else if (field[0] == 'Method')
+                    method = '' + field[1] + '';
+                else if (field[0] == 'Event')
+                    event = '' + field[1] + '';
+                else if (field[0] == 'Validation-Error')
+                    validation = '' + field[1] + '';
+
+            }
+
+            dataLayer.push({
+                'user-Id': userId,
+                'event': event,
+                'method': method,
+                'validation-error': validation
+            });
+
+            document.cookie = "UserInfo= ; expires = Thu, 01 Jan 1970 00:00:00 GMT";
+        }
+
+    }
+</script>
+
+    
+<script id="Cookiebot" src="//consent.cookiebot.com/uc.js" data-cbid="f925bd70-b4b0-439d-99c9-a0feed366b7e" data-culture="en" data-blockingmode="auto" type="text/javascript"></script>
+    <title>Hearing aids ReSound  - ReSound Vivia</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="description" content="Sound is more vivid than ever with Intelligence Augmented - a human approach to AI. ReSound Vivia™ makes a world full of noise beautiful, by enhancing the natural hearing processing and ability to focus on what matters." />
+
+
+    <link rel="icon" href="/-/media/partnerportal/resound/favicon/rs_favicon_icon_r.png" type="image/x-icon" />
+<link rel="shortcut icon" href="/-/media/partnerportal/resound/favicon/rs_favicon_icon_r.png" type="image/x-icon" />
+
+    
+        <link type="text/css" rel="stylesheet" href="/assets/compiled/resound.hcp_connect.css?v=639328327800000000" />
+    <script type="module" src="/scripts/ebusiness/min/hcpConnect.min.js"></script>
+    <!--Inline css Crazy Spot-->
+<style type="text/css">
+.bento-grid {    
+    display: grid;
+    width: 100%;
+    height: auto; 
+    position: relative;
+    overflow: hidden; /* Prevent scrolling */
+    align-items: center;
+    justify-items: center;
+    grid-template-columns: repeat(9, 1fr); /* 9 equal columns */
+    grid-template-rows: repeat(2, 300px); /* 2 equal rows */
+    gap: 10px; /* Space between items */
+    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+}
+
+.item {
+    display: flex;
+    flex-direction: column; /* Stack content vertically */
+    justify-content: space-between; /* Space between content and CTA */
+    background-color: #4CAF50; /* Background color */
+    color: white;
+    position: relative;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.1);
+    height: 100%; /* Ensure the item takes the full height of the grid cell */
+    width: 100%; /* Ensure the item takes the full width of the grid cell */
+    background-size: cover; /* Cover the entire item */
+    background-position: center; /* Center the image */
+    background-color: #253746;
+    transition: transform 0.3s ease, grid-column 0.3s ease, grid-row 0.3s ease; /* Add transitions for grid properties */
+    cursor: pointer; /* Change cursor to pointer on hover */
+    overflow: hidden; /* Prevent overflow outside rounded corners */
+}
+
+.item:not(.expanded):hover {
+    transform: scale(0.97); /* Adjust zoom amount here (0.95 means 95% of original size) */
+}
+
+@media (max-width: 768px) {
+    .item:not(.expanded):hover {
+        transform: none; /* Disable hover effect on mobile */
+    }
+}
+
+.item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); /* Gradient from dark to transparent */
+    opacity: 1; /* Initially hidden */
+    transition: opacity 0.3s ease; /* Smooth transition */
+}
+
+.item.expanded::before {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.5)); /* Gradient from dark to transparent */
+    opacity: 1; /* Show overlay when expanded */
+}
+
+@media (max-width: 768px) {
+    .item::before {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0)); /* Gradient from dark to transparent */
+    }
+
+    .item.expanded::before {
+        background: #253746;
+    }
+}
+
+.content {
+    display: flex;
+    width: 70%;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-left: 30px; /* Optional: Add some padding */
+    padding-bottom: 5px; /* Optional: Add some padding */
+    z-index: 1;
+}
+
+.item.expanded .content {
+    width: 100%;
+    display: flex; /* Use flexbox */
+    flex-direction: column; /* Stack content vertically */
+    justify-content: center; /* Center content vertically */
+    padding: 40px; /* Optional: Add some padding */
+}
+
+@media (max-width: 768px) {
+    .content {
+        justify-content: flex-start;
+        padding-top: 20px; /* Optional: Add some padding */
+    }
+}
+
+.description {
+    width: 60%; /* Set width to one-third of the parent */
+}
+
+.cta-bento-image {
+    width: 15px;
+    height: 15px; 
+}
+
+.bento-cta-container {
+    width: 30px;
+    height: 30px; 
+    position: absolute; /* Position CTA absolutely */
+    bottom: 20px; /* Align to the bottom */
+    right: 30px; /* Align to the right */
+    background-color: #FFFFFF;
+    border-radius: 100%;
+    z-index: 1;
+
+    display: flex; /* Use flexbox */
+    align-items: center; /* Center vertically */
+    justify-content: center; /* Center horizontally */
+}
+
+.item.expanded .bento-cta-container {
+    top: 20px; /* Align to the top when expanded */
+    bottom: auto; /* Remove bottom positioning */
+}
+
+/* Positioning items */
+.item1 {
+    grid-column: 1 / 7; /* Start at column 1 and span to column 7 */
+    grid-row: 1; /* Row 1 */
+}
+
+.item2 {
+    grid-column: 7 / 10; /* Start at column 7 and span to column 10 */
+    grid-row: 1; /* Row 1 */
+}
+
+.item3 {
+    grid-column: 1 / 4; /* Start at column 1 and span to column 4 */
+    grid-row: 2; /* Row 2 */
+}
+
+.item4 {
+    grid-column: 4 / 10; /* Start at column 4 and span to column 10 */
+    grid-row: 2; /* Row 2 */
+}
+
+.item.expanded {
+    z-index: 10; /* Bring the expanded item to the front */
+    transition: none; /* Disable transition for the expanded state */
+    grid-column: 1 / -1; /* Span all columns */
+    grid-row: 1 / -1; /* Span all rows */
+}
+
+@media (max-width: 768px) { /* Adjust the max-width as needed for your design */
+    .bento-grid {
+        grid-template-columns: repeat(2, 1fr); /* Two equal columns */
+        grid-template-rows: repeat(8, 100px); /* Eight equal rows */
+    }
+
+    .item1 {
+        grid-column: 1 / -1; /* Item 1 takes the full width */
+        grid-row: 1 / 4; /* Item 1 spans the first three rows */
+    }
+
+    .item2 {
+        grid-column: 1; /* Item 2 takes the first column */
+        grid-row: 4 / 6; /* Item 2 spans the fourth and fifth rows */
+    }
+
+    .item3 {
+        grid-column: 2; /* Item 3 takes the second column */
+        grid-row: 4 / 6; /* Item 3 spans the fourth and fifth rows */
+    }
+
+    .item4 {
+        grid-column: 1 / -1; /* Item 4 takes the full width */
+        grid-row: 6 / 9; /* Item 4 spans the last three rows */
+    }
+
+    /* Make description full width on mobile */
+    .description {
+        width: 100%; /* Set width to 100% */
+        box-sizing: border-box; /* Include padding and border in the element's total width */
+    }
+}
+</style>
+<style type="text/css">
+@media (max-width: 768px) {
+#colours .hearing-aid-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+display: flex; /* Use flexbox to center content */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin: 0 auto; /* Center the wrapper itself */
+        }
+
+#colours .color-options {
+        flex-wrap: wrap; /* Allow wrapping to create multiple rows */
+        display: flex;
+        justify-content: center; /* Center the buttons */
+        gap: 1em;
+ padding: 0 20px; /* Add padding to the sides */
+    }
+
+#colours .color-btn {
+             width: 30px;
+            height: 30px;
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-radius: 100%;
+    }
+
+#colours .color-container {
+    display: flex;
+    flex-direction: column; /* Stack button and text vertically */
+    align-items: center; /* Center align text */
+    position: relative; /* Position relative for absolute positioning of text */
+    height: 40px; /* Fixed height to prevent movement */
+}
+}
+
+
+
+@media (min-width: 769px) {
+#colours {
+            display: flex;
+        align-items: center; /* Center items */
+padding-top: 30px;
+padding-bottom: 30px;
+        }
+
+#colours .hearing-aid-wrapper {
+            position: relative;
+            width: 500px;
+            height: 500px;
+display: flex; /* Use flexbox to center content */
+  flex-direction: column; /* Stack items vertically */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin: 0 auto; /* Center the wrapper itself */
+        }
+
+#colours .color-options {
+            display: flex;
+            gap: 1em;
+   justify-content: center; /* Center horizontally */
+
+        }
+#colours .color-btn {
+            width: 25px;
+            height: 25px;
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-radius: 100%;
+        }
+
+#colours .color-container {
+    display: flex;
+    flex-direction: column; /* Stack button and text vertically */
+    align-items: center; /* Center align text */
+    position: relative; /* Position relative for absolute positioning of text */
+    height: 90px; /* Fixed height to prevent movement */
+}
+ }
+
+#colours .hearing-aid-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+#colours .color-btn:hover {
+            pointer-events: auto;
+        }
+
+#colours .color-btn.active {
+            outline: 3px solid #EA7200;
+            outline-offset: 3px;
+
+        }
+
+#colours .model-tabs {
+            display: flex;
+            cursor: pointer;
+ justify-content: center; /* Center the tabs */
+            margin-top: 3em;
+        }
+
+#colours .btn-primary, .btn-secondary {
+    margin: 0 0.5em; /* Add margin between buttons */
+}
+
+
+#colours .color-text {
+    position: absolute; /* Position text independently */
+    margin-top: 40px; /* Adjust as needed to position below the button */
+    visibility: hidden; /* Hide text by default */
+ white-space: nowrap; /* Prevent text from wrapping to a new line */
+    background-color: white; /* White background */
+    border-radius: 12px; /* Rounded corners */
+    padding: 5px 10px; /* Padding inside the box */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); /* Shadow underneath */
+    transition: visibility 0s, opacity 0.3s linear; /* Smooth transition */
+    opacity: 0; /* Start with opacity 0 */
+ z-index: 1; /* Set z-index */
+}
+
+#colours .color-container:hover .color-text {
+    visibility: visible; /* Show text on hover */
+    opacity: 1; /* Fade in text */
+
+}
+
+
+ 
+</style>
+<style type="text/css">
+@media (min-width: 768px) 
+{
+#hero-fix .hero-deck-full-line-up {
+    padding-top: 50px!important;
+    padding-bottom: 100px!important;
+}
+}
+
+ .features {
+    display: flex;
+    flex-direction: column; /* Stack features vertically */
+}
+
+ .feature2 {
+    display: flex; /* Align icon and text horizontally */
+    align-items: center; /* Center vertically */
+    margin-bottom: 10px; /* Space between features */
+}
+
+ .feature1 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.icon {
+    width: 80px; /* Set a fixed width for icons */
+    height: 80px; /* Set a fixed height for icons */
+    margin-right: 22px; /* Space between icon and text */
+}
+
+.video__internal__video {
+border-radius:8px;
+}
+
+#intelligent-focus {
+background:#f1efee;
+}
+
+#intelligent-focus {
+margin-top: 100px!important;
+margin-bottom: 100px!important;
+}
+
+#intelligent-focus .content-deck__section {
+padding-left:0!important;
+}
+
+
+#intelligent-focus img,
+#digital-kit img {
+border-radius:8px;
+}
+
+#sound .video__internal,
+#auracast-video .video__internal,
+#ai .video__internal, 
+#dualchip .video__internal {
+background-color: unset!important;
+}
+
+/* Product slider section */
+
+.slider-spot__content ul li {
+    margin-bottom: 10px;
+}
+
+#product-slider .name {
+    margin-bottom: 0px;
+}
+
+#product-slider .line {
+    width: 100%; /* Set a fixed width for the line */
+    height: 1px; /* Line thickness */
+    background-color: #E7E6E6; /* Line color */
+text-align: center;  
+}
+
+#product-slider .slider-spot__content {
+box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+border-radius:16px;
+background-color: #fff;
+margin: 0.5em 0.5em 0.5em 0.5em;
+ 
+}
+
+/* Basic video and image spot corrections */
+
+@media (max-width: 768px) {
+#product-slider-intro,
+#ai-intro,
+#dualchip-intro,
+#auracast,
+#bento-intro,
+#sound-intro {
+margin-top: 80px!important;
+}
+
+#colours {
+margin-top: 60px!important;
+margin-bottom: 60px!important;
+}
+}
+
+@media (min-width: 768px) {
+#sound .video__internal__wrapper,
+#auracast-video .video__internal__wrapper {
+overflow: visible;
+}
+#sound .video__internal__video,
+#auracast-video .video__internal__video {
+left:50px;
+top: 80px!important;
+border-radius:8px;
+}
+
+
+#ai-intro {
+margin-top: 200px!important;
+}
+
+#colours,
+#kit {
+margin-top: 100px!important;
+margin-bottom: 100px!important;
+}
+
+#sound-intro {
+margin-bottom: 0!important;
+width:70%;
+}
+
+#dualchip-intro,
+#auracast,
+#sound-intro {
+margin-top: 100px!important;
+margin-bottom: 60px!important;
+width:70%;
+}
+
+#auracast {
+margin-top: 100px!important;
+margin-bottom: 0!important;
+width:70%;
+}
+
+#ai {
+margin-top: 60px!important;
+margin-bottom: 100px!important;
+}
+
+#product-slider-intro,
+#bento-intro {
+margin-top: 200px!important;
+margin-bottom: 60px!important;
+}
+#digital-kit img {
+border-radius:8px;
+top:100px;
+}
+
+#dualchip .deck {
+        padding-top: 0!important;
+        padding-bottom: 0!important;
+    }
+}
+
+#dualchip {
+        margin-top: 200px!important;
+}
+
+ /* Cards CTAs alignment in Product Slider */
+@media (min-width: 768px) {
+#product-slider .slider-spot__contentwrapper {
+     justify-content: flex-start;
+}
+
+#product-slider ul {
+      min-height: 130px;
+}
+}
+</style>
+<style type="text/css">
+/* ==== The original code ==== */
+@media (min-width: 768px) 
+{
+#hero-fix .hero-deck-full-line-up {
+    padding-top: 100px!important;
+    padding-bottom: 100px!important;
+
+}
+}
+
+.hero-deck .background-media__content
+{
+    max-width: 100%!important;
+}
+
+.green-bubble {
+    display: inline-block; 
+    text-align: left;
+}
+
+.product-carousel__context  {
+    text-align: left;
+}
+
+.product-carousel {
+    --carousel-max-width: 100%;
+}
+
+
+
+@media (min-width: 768px) 
+{
+hero-spark-b2b .hero-deck-full-line-up {
+    padding-top: 150px!important;
+    padding-bottom: 150px!important;
+
+}
+}
+
+@media (max-width: 768px)
+{
+hero-spark-b2b .hero-deck-full-line-up {
+    padding-top: 1em;
+    padding-bottom: 1em; 
+}
+}
+
+#hero-fix .hero-deck__content {
+padding-left:10%;
+}
+
+@media (max-width: 768px)
+{
+#chargers .bento-grid-2 {
+padding-top: 2em;
+padding-bottom: 2em;
+
+}
+}
+
+
+/* For USPs to align to the top */
+#slider-id-0 .slider-spot__contentwrapper {
+    justify-content: flex-start;
+}
+
+/* ==== The new code ==== */
+.hero-deck .background-media__content 
+{
+    max-width: 100%!important;
+}
+
+
+@media (min-width: 768px) 
+{
+#hero-fix .hero-deck-full-line-up {
+    padding-top: 100px!important;
+    padding-bottom: 100px!important;
+
+}
+}
+
+@media (max-width: 768px)
+{
+#hero-fix .hero-deck-full-line-up {
+    padding-top: 1em;
+    padding-bottom: 1em; 
+}
+}
+
+.teaser-deck__image {
+    border-radius: 12px;
+}
+
+@media (min-width: 768px)
+{
+.content-deck__section:first-of-type {
+    align-items: center;
+    display: flex;
+}
+}
+</style>
+
+    
+    
+</head>
+<body class="header-static" onload="window.SubmitTags?.();">
+    
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PPVDDXP" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <a class="btn-skip_to_content btn-primary" href="#main-content" role="button">
+        Skip to content
+    </a>
+    <header id="header">
+        
+
+    <div class="mega-menu-navigation" data-module="mega-menu-navigation">
+
+        
+
+
+
+<div class="service-menu is-hidden">
+    <div class="service-menu__wrapper">
+
+        <ul class="service-menu__list">
+        </ul>
+    </div>
+</div>
+
+
+
+        <div class="navbar-wrapper">
+
+            <nav class="navbar">
+                    <a href="/" class="logo">
+<img src="/-/media/global/megamenu/resound-logo_svg.svg?iar=0&amp;hash=35FE03E41A7F295BF1DDE08521880B6D" alt="" DisableWebEdit="True" />                    </a>
+
+
+                <a id="menu-toggle" class="menu-toggle">
+                    <span class="menu-toggle-bar menu-toggle-bar--top"></span>
+                    <span class="menu-toggle-bar menu-toggle-bar--middle"></span>
+                    <span class="menu-toggle-bar menu-toggle-bar--bottom"></span>
+                </a>
+
+                
+
+
+<div class="mega-menu-new">
+    <ul>
+
+                <li class="firstLevel" id="megamenu-firstLevel-0">
+
+                    <a class="mega-menu-new__firstLevel" title="Solutions" tabindex="0">Solutions<span class="submenu-open open-icon"></span> </a>
+
+                    <div class="subMenu">
+
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText">Solutions</li>
+                                                    <li  id="megamenu-firstLevel-0-primary-0">
+
+<a href="/en-ca/products/hearing-aids" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <img src="/-/media/global/megamenu/hearing-aids-icon.svg?la=en-CA&amp;hash=580F12E433D70061FBB05EBFC16AEEA2" class="mega-menu-new__primary-link-icon" alt="" />
+                                                                </div>
+                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Hearing Aids</span><br>
+                                                                    <span class="mega-menu__primary-link__des">RIE, BTE and Custom hearing aids</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-0-primary-1">
+
+<a href="/en-ca/products/wireless-accessories" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <img src="/-/media/global/megamenu/accessories-icon.svg?la=en-CA&amp;hash=5FF23B3FF121D80D5DC2CE28578BC65F" class="mega-menu-new__primary-link-icon" alt="" />
+                                                                </div>
+                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Hearing Aid Accessories</span><br>
+                                                                    <span class="mega-menu__primary-link__des">TV Streamer 2, Multi Mic, etc.</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-0-primary-2">
+
+<a href="/en-ca/products/apps" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <img src="/-/media/global/megamenu/apps-icon.svg?la=en-CA&amp;hash=FE560B0CDD8A6793FAD8467C737F2B93" class="mega-menu-new__primary-link-icon" alt="" />
+                                                                </div>
+                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Apps</span><br>
+                                                                    <span class="mega-menu__primary-link__des">ReSound Smart 3D & Relief App</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText categoryText__empty">&nbsp;</li>
+                                                    <li  id="megamenu-firstLevel-0-primary-3">
+
+<a href="/en-ca/products/assist" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <img src="/-/media/global/megamenu/assist-live-icon.svg?la=en-CA&amp;hash=F3E986493331376C94541D4BB1466A56" class="mega-menu-new__primary-link-icon" alt="" />
+                                                                </div>
+                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">ReSound Assist</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Live Assistance and Remote Fine-tuning</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                                        <div class="col lastCol">
+                                    <div class="lastCol-desktop">
+                                            <ul>
+
+                                                    <li class="categoryText">Read more</li>
+
+
+                                                        <li id="megamenu-firstLevel-0-secondary-0">
+
+<a href="/en-ca/products/hearing-aids/sensia" class="mega-menu__secondary-link" >Explore Sensia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-1">
+
+<a href="/en-ca/products/hearing-aids/vivia" class="mega-menu__secondary-link" >ReSound Vivia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-2">
+
+<a href="/en-ca/products/hearing-aids/enzo-ia" class="mega-menu__secondary-link" >ReSound Enzo IA</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-3">
+
+<a href="/en-ca/products/hearing-aids/savi" class="mega-menu__secondary-link" >ReSound Savi</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-4">
+
+<a href="/en-ca/products/hearing-aids/nexia" class="mega-menu__secondary-link" >ReSound Nexia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-5">
+
+<a href="/en-ca/products/hearing-aids" class="mega-menu__secondary-link" >See All</a>
+
+                                                        </li>
+
+
+                                            </ul>
+                                    </div>
+                                    <div class="lastCol-mobile">
+                                            <ul>
+
+                                                    <li class="categoryText">Read more</li>
+
+
+                                                        <li id="megamenu-firstLevel-0-secondary-6">
+
+<a href="/en-ca/products/hearing-aids/sensia" class="mega-menu__secondary-link" >Explore Sensia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-7">
+
+<a href="/en-ca/products/hearing-aids/vivia" class="mega-menu__secondary-link" >ReSound Vivia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-8">
+
+<a href="/en-ca/products/hearing-aids/enzo-ia" class="mega-menu__secondary-link" >ReSound Enzo IA</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-9">
+
+<a href="/en-ca/products/hearing-aids/savi" class="mega-menu__secondary-link" >ReSound Savi</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-10">
+
+<a href="/en-ca/products/hearing-aids/nexia" class="mega-menu__secondary-link" >ReSound Nexia</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-0-secondary-11">
+
+<a href="/en-ca/products/hearing-aids" class="mega-menu__secondary-link" >See All</a>
+
+                                                        </li>
+
+
+                                            </ul>
+                                    </div>
+                                </div>
+                    </div>
+
+
+                </li>
+                <li class="firstLevel" id="megamenu-firstLevel-1">
+
+                    <a class="mega-menu-new__firstLevel" title="Audiology" tabindex="0">Audiology<span class="submenu-open open-icon"></span> </a>
+
+                    <div class="subMenu">
+
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText">Audiology</li>
+                                                    <li  id="megamenu-firstLevel-1-primary-0">
+
+<a href="/en-ca/research/features-explained" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Features Explained</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Learn about the features in our hearing aids</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-1-primary-1">
+
+<a href="/en-ca/products/technology" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Technology</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Get a view of our technological achievements</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText categoryText__empty">&nbsp;</li>
+                                                    <li  id="megamenu-firstLevel-1-primary-2">
+
+<a href="/en-ca/research/organic-hearing" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Organic Hearing</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Hearing solutions that fit the user’s life</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-1-primary-3">
+
+<a href="/en-ca/products/ai-hearing-aids" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">AI hearing aids</span><br>
+                                                                    <span class="mega-menu__primary-link__des">How we use AI and DNN in hearing aids</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-1-primary-4">
+
+<a href="/en-ca/products/auracast-hearing-aids" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Auracast</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Accessible audio for all</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                                        <div class="col lastCol">
+                                    <div class="lastCol-desktop">
+                                            <ul>
+
+                                                    <li class="categoryText">Read more</li>
+
+
+                                                        <li id="megamenu-firstLevel-1-secondary-0">
+
+<a href="/en-ca/about-us" class="mega-menu__secondary-link" >About us</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-1">
+
+<a href="/en-ca/why-resound" class="mega-menu__secondary-link" >Why ReSound</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-2">
+
+<a href="/en-ca/why-resound/awards" class="mega-menu__secondary-link" >Awards</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-3">
+
+<a href="https://gn.wd3.myworkdayjobs.com/GN-Careers" class="mega-menu__secondary-link" target="_blank" rel="noopener noreferrer" >Careers</a>
+
+                                                        </li>
+
+
+                                            </ul>
+                                    </div>
+                                    <div class="lastCol-mobile">
+                                            <ul>
+
+                                                    <li class="categoryText">Read more</li>
+
+
+                                                        <li id="megamenu-firstLevel-1-secondary-4">
+
+<a href="/en-ca/about-us" class="mega-menu__secondary-link" >About us</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-5">
+
+<a href="/en-ca/why-resound" class="mega-menu__secondary-link" >Why ReSound</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-6">
+
+<a href="/en-ca/why-resound/awards" class="mega-menu__secondary-link" >Awards</a>
+
+                                                        </li>
+                                                        <li id="megamenu-firstLevel-1-secondary-7">
+
+<a href="https://gn.wd3.myworkdayjobs.com/GN-Careers" class="mega-menu__secondary-link" target="_blank" rel="noopener noreferrer" >Careers</a>
+
+                                                        </li>
+
+
+                                            </ul>
+                                    </div>
+                                </div>
+                    </div>
+
+
+                </li>
+                <li class="firstLevel" id="megamenu-firstLevel-2">
+
+                    <a class="mega-menu-new__firstLevel" title="Support & Programs" tabindex="0">Support & Programs<span class="submenu-open open-icon"></span> </a>
+
+                    <div class="subMenu">
+
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText">Support &amp; Care</li>
+                                                    <li  id="megamenu-firstLevel-2-primary-0">
+
+<a href="/en-ca/products/support-materials" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Support Materials</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Find support materials for ReSound products</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-2-primary-1">
+
+<a href="/en-ca/products/compatibility" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Device Compatibility</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Check if your smartphone is compatible</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText">Customer Engagement Programs</li>
+                                                    <li  id="megamenu-firstLevel-2-primary-2">
+
+<a href="/en-ca/accelerate-program" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">ReSound Accelerate</span><br>
+                                                                    <span class="mega-menu__primary-link__des">The industry leading engagement program</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                <div class="col">
+                                    <ul>
+                                                <li class="categoryText">Marketing support</li>
+                                                    <li  id="megamenu-firstLevel-2-primary-3">
+
+<a href="/en-ca/marketing/resound-focus" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">ReSound Focus</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Your full-service marketing agency</span>
+                                                                </div>
+</a>                                                    </li>
+                                                    <li  id="megamenu-firstLevel-2-primary-4">
+
+<a href="/en-ca/marketing/marketing-materials-us" class="mega-menu__primary-link" >                                                                <div>
+                                                                    <span class="mega-menu__primary-link__text">Marketing Materials</span><br>
+                                                                    <span class="mega-menu__primary-link__des">Marketing materials and images for your campaigns</span>
+                                                                </div>
+</a>                                                    </li>
+
+                                    </ul>
+                                </div>
+                                            </div>
+
+
+                </li>
+                        <li class="firstLevel btn-custom" id="megamenu-firstLevel-3">
+<a href="/en-ca/register" class="mega-menu-button black" >                                <span>Register for Access</span>
+</a>                        </li>
+
+    </ul>
+</div>
+
+
+
+
+
+                
+
+
+        <div class="user-menu">
+
+            <ul>
+                    <li id="service-menu-0">
+
+                                <a type="button" id="language-selector-toggler-button" class="language-picker" tabindex="0">
+                                    <img src="/-/media/global/megamenu/lang-icon_v2.svg?la=en-CA&amp;hash=02DD6C3E414DB6A3F22C023B4F9A6CD9" alt="" />
+                                        <span class="service-menu-link__text-show">
+                                            Canada
+                                        </span>
+                                </a>
+                                <div class="language-selector" aria-hidden="true" tabindex="-1">
+                                    <div class="language-selector__wrapper">
+                                        <div class="language-selector__title">
+                                            Select your location
+                                        </div>
+                                        <ul class="language-selector__list" role="none">
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-au/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/australia3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=CEFA73E40D3545479A22963EB6CE7CFC" srcset="/-/media/partnerportal/shared/flags/australia3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=8443B62E08DF3A4EFAA297D90A986F22 400w, /-/media/partnerportal/shared/flags/australia3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=B2AE02C8E9D40F8FE372E2D6D0EA93AF 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/australia3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=CEFA73E40D3545479A22963EB6CE7CFC" data-srcset="/-/media/partnerportal/shared/flags/australia3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=8443B62E08DF3A4EFAA297D90A986F22 400w, /-/media/partnerportal/shared/flags/australia3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=B2AE02C8E9D40F8FE372E2D6D0EA93AF 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Australia</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/nl-nl/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/netherland.svg?w=700&usecustomfunctions=1&centercrop=1&hash=EC6EA7CC9AFFF3675EE5CC7E0D4DAFB0" srcset="/-/media/partnerportal/shared/flags/netherland.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4614E9A164831EB83BEA3B382D07BD21 400w, /-/media/partnerportal/shared/flags/netherland.svg?w=600&usecustomfunctions=1&centercrop=1&hash=372D5075385D3B44E0C9E7CA16111823 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/netherland.svg?w=700&usecustomfunctions=1&centercrop=1&hash=EC6EA7CC9AFFF3675EE5CC7E0D4DAFB0" data-srcset="/-/media/partnerportal/shared/flags/netherland.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4614E9A164831EB83BEA3B382D07BD21 400w, /-/media/partnerportal/shared/flags/netherland.svg?w=600&usecustomfunctions=1&centercrop=1&hash=372D5075385D3B44E0C9E7CA16111823 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Benelux</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/pt-br/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/brasil.svg?w=700&usecustomfunctions=1&centercrop=1&hash=76B83B2AE2A58E5C4EA8BCD90F6B0AA1" srcset="/-/media/partnerportal/shared/flags/brasil.svg?w=350&usecustomfunctions=1&centercrop=1&hash=D706C9ABF4DB2CE2FD54E412E721F524 400w, /-/media/partnerportal/shared/flags/brasil.svg?w=600&usecustomfunctions=1&centercrop=1&hash=D6D903CF2829E7FA39D290ABE88B2E83 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/brasil.svg?w=700&usecustomfunctions=1&centercrop=1&hash=76B83B2AE2A58E5C4EA8BCD90F6B0AA1" data-srcset="/-/media/partnerportal/shared/flags/brasil.svg?w=350&usecustomfunctions=1&centercrop=1&hash=D706C9ABF4DB2CE2FD54E412E721F524 400w, /-/media/partnerportal/shared/flags/brasil.svg?w=600&usecustomfunctions=1&centercrop=1&hash=D6D903CF2829E7FA39D290ABE88B2E83 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Brasil</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-ca/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/canada.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ED27DDBB4CE672D667C1939849BA4DA0" srcset="/-/media/partnerportal/shared/flags/canada.svg?w=350&usecustomfunctions=1&centercrop=1&hash=248022C183EF18E9946048201D73A878 400w, /-/media/partnerportal/shared/flags/canada.svg?w=600&usecustomfunctions=1&centercrop=1&hash=3F40333CD5224A8099BD08CDAFB1AB5F 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/canada.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ED27DDBB4CE672D667C1939849BA4DA0" data-srcset="/-/media/partnerportal/shared/flags/canada.svg?w=350&usecustomfunctions=1&centercrop=1&hash=248022C183EF18E9946048201D73A878 400w, /-/media/partnerportal/shared/flags/canada.svg?w=600&usecustomfunctions=1&centercrop=1&hash=3F40333CD5224A8099BD08CDAFB1AB5F 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Canada</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/fr-ca/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/canada.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ED27DDBB4CE672D667C1939849BA4DA0" srcset="/-/media/partnerportal/shared/flags/canada.svg?w=350&usecustomfunctions=1&centercrop=1&hash=248022C183EF18E9946048201D73A878 400w, /-/media/partnerportal/shared/flags/canada.svg?w=600&usecustomfunctions=1&centercrop=1&hash=3F40333CD5224A8099BD08CDAFB1AB5F 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/canada.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ED27DDBB4CE672D667C1939849BA4DA0" data-srcset="/-/media/partnerportal/shared/flags/canada.svg?w=350&usecustomfunctions=1&centercrop=1&hash=248022C183EF18E9946048201D73A878 400w, /-/media/partnerportal/shared/flags/canada.svg?w=600&usecustomfunctions=1&centercrop=1&hash=3F40333CD5224A8099BD08CDAFB1AB5F 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Canada (Français)</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/da-DK/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/danmark3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=A1833DEAF398713B3752350B7CABC697" srcset="/-/media/partnerportal/shared/flags/danmark3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=A30DBBE56F886EFBAF6FDCC0B9A536DB 400w, /-/media/partnerportal/shared/flags/danmark3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=EECAA2AC389ADCC9319BA3B73A0F2BA3 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/danmark3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=A1833DEAF398713B3752350B7CABC697" data-srcset="/-/media/partnerportal/shared/flags/danmark3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=A30DBBE56F886EFBAF6FDCC0B9A536DB 400w, /-/media/partnerportal/shared/flags/danmark3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=EECAA2AC389ADCC9319BA3B73A0F2BA3 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Danmark</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/de-de/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/deutschland3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=680180756D791B187B93CCFB0ED5AAE3" srcset="/-/media/partnerportal/shared/flags/deutschland3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=00236EFBAD690073096B6D29B37128D8 400w, /-/media/partnerportal/shared/flags/deutschland3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=FE82CDE3C55902CF853FD511300D6FEA 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/deutschland3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=680180756D791B187B93CCFB0ED5AAE3" data-srcset="/-/media/partnerportal/shared/flags/deutschland3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=00236EFBAD690073096B6D29B37128D8 400w, /-/media/partnerportal/shared/flags/deutschland3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=FE82CDE3C55902CF853FD511300D6FEA 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Deutschland</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/es-es/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/spain.svg?w=700&usecustomfunctions=1&centercrop=1&hash=6274EA2F6057D7F283632C0961722D76" srcset="/-/media/partnerportal/shared/flags/spain.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4A874D89ACB13B61A7DBCFE642A9A2A5 400w, /-/media/partnerportal/shared/flags/spain.svg?w=600&usecustomfunctions=1&centercrop=1&hash=028F635BA2A5A6180F358718F7C428FB 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/spain.svg?w=700&usecustomfunctions=1&centercrop=1&hash=6274EA2F6057D7F283632C0961722D76" data-srcset="/-/media/partnerportal/shared/flags/spain.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4A874D89ACB13B61A7DBCFE642A9A2A5 400w, /-/media/partnerportal/shared/flags/spain.svg?w=600&usecustomfunctions=1&centercrop=1&hash=028F635BA2A5A6180F358718F7C428FB 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">España</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/fr-fr/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/france.svg?w=700&usecustomfunctions=1&centercrop=1&hash=676E262609D7C93C2FF048B561FB58EF" srcset="/-/media/partnerportal/shared/flags/france.svg?w=350&usecustomfunctions=1&centercrop=1&hash=862A79D8AD8B0108A53B9B0AB758E0E9 400w, /-/media/partnerportal/shared/flags/france.svg?w=600&usecustomfunctions=1&centercrop=1&hash=972B5C8DFA9520A84A81D25035406881 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/france.svg?w=700&usecustomfunctions=1&centercrop=1&hash=676E262609D7C93C2FF048B561FB58EF" data-srcset="/-/media/partnerportal/shared/flags/france.svg?w=350&usecustomfunctions=1&centercrop=1&hash=862A79D8AD8B0108A53B9B0AB758E0E9 400w, /-/media/partnerportal/shared/flags/france.svg?w=600&usecustomfunctions=1&centercrop=1&hash=972B5C8DFA9520A84A81D25035406881 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">France</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-in/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/india.svg?w=700&usecustomfunctions=1&centercrop=1&hash=706265A8A77515FBAAC10A1F6F9C2B02" srcset="/-/media/partnerportal/shared/flags/india.svg?w=350&usecustomfunctions=1&centercrop=1&hash=8D3A26AD920C31DB4AF30F5706B8599D 400w, /-/media/partnerportal/shared/flags/india.svg?w=600&usecustomfunctions=1&centercrop=1&hash=13EC358C26837F7DCC98D78936251AB4 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/india.svg?w=700&usecustomfunctions=1&centercrop=1&hash=706265A8A77515FBAAC10A1F6F9C2B02" data-srcset="/-/media/partnerportal/shared/flags/india.svg?w=350&usecustomfunctions=1&centercrop=1&hash=8D3A26AD920C31DB4AF30F5706B8599D 400w, /-/media/partnerportal/shared/flags/india.svg?w=600&usecustomfunctions=1&centercrop=1&hash=13EC358C26837F7DCC98D78936251AB4 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">India</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/international.png?w=700&usecustomfunctions=1&centercrop=1&hash=5A21A40DF77E9DC325581E46FEF16CAE" srcset="/-/media/partnerportal/shared/flags/international.png?w=350&usecustomfunctions=1&centercrop=1&hash=BBA41BABDA947CB36936A79277C50448 400w, /-/media/partnerportal/shared/flags/international.png?w=600&usecustomfunctions=1&centercrop=1&hash=EC2032616BB788FAE0E171B4AB9023D8 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/international.png?w=700&usecustomfunctions=1&centercrop=1&hash=5A21A40DF77E9DC325581E46FEF16CAE" data-srcset="/-/media/partnerportal/shared/flags/international.png?w=350&usecustomfunctions=1&centercrop=1&hash=BBA41BABDA947CB36936A79277C50448 400w, /-/media/partnerportal/shared/flags/international.png?w=600&usecustomfunctions=1&centercrop=1&hash=EC2032616BB788FAE0E171B4AB9023D8 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">International GPS</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-ie/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/flag-round-500.png?w=700&usecustomfunctions=1&centercrop=1&hash=0EA69815B093DD79287C4E3CA4F2079C" srcset="/-/media/partnerportal/shared/flags/flag-round-500.png?w=350&usecustomfunctions=1&centercrop=1&hash=4C9730F23631C14C589620D0F4C3AB56 400w, /-/media/partnerportal/shared/flags/flag-round-500.png?w=600&usecustomfunctions=1&centercrop=1&hash=BCBD4A23B340AA8A9890CA9D2421A6D4 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/flag-round-500.png?w=700&usecustomfunctions=1&centercrop=1&hash=0EA69815B093DD79287C4E3CA4F2079C" data-srcset="/-/media/partnerportal/shared/flags/flag-round-500.png?w=350&usecustomfunctions=1&centercrop=1&hash=4C9730F23631C14C589620D0F4C3AB56 400w, /-/media/partnerportal/shared/flags/flag-round-500.png?w=600&usecustomfunctions=1&centercrop=1&hash=BCBD4A23B340AA8A9890CA9D2421A6D4 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Ireland</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/it-it/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/italy.svg?w=700&usecustomfunctions=1&centercrop=1&hash=E0003D8B779F7256BC250B9CB252D12B" srcset="/-/media/partnerportal/shared/flags/italy.svg?w=350&usecustomfunctions=1&centercrop=1&hash=F937E2FE5CBDE1E4516EC20BE9E76476 400w, /-/media/partnerportal/shared/flags/italy.svg?w=600&usecustomfunctions=1&centercrop=1&hash=FFD9B50777508530B594AACF788FAE7A 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/italy.svg?w=700&usecustomfunctions=1&centercrop=1&hash=E0003D8B779F7256BC250B9CB252D12B" data-srcset="/-/media/partnerportal/shared/flags/italy.svg?w=350&usecustomfunctions=1&centercrop=1&hash=F937E2FE5CBDE1E4516EC20BE9E76476 400w, /-/media/partnerportal/shared/flags/italy.svg?w=600&usecustomfunctions=1&centercrop=1&hash=FFD9B50777508530B594AACF788FAE7A 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Italia</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/ja-jp/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/japan3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=78003E2D813428587D3E5B93A82221FE" srcset="/-/media/partnerportal/shared/flags/japan3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=1CBF386968A742C0CDFB032E420E2337 400w, /-/media/partnerportal/shared/flags/japan3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=611E945C06CACA5697DB0BDC64AC7532 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/japan3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=78003E2D813428587D3E5B93A82221FE" data-srcset="/-/media/partnerportal/shared/flags/japan3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=1CBF386968A742C0CDFB032E420E2337 400w, /-/media/partnerportal/shared/flags/japan3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=611E945C06CACA5697DB0BDC64AC7532 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">日本</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/ko-kr/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/korea.svg?w=700&usecustomfunctions=1&centercrop=1&hash=8769BFC87C96B57573982FBA74BAE43B" srcset="/-/media/partnerportal/shared/flags/korea.svg?w=350&usecustomfunctions=1&centercrop=1&hash=E96FE1530A270C538F44EB43514A3740 400w, /-/media/partnerportal/shared/flags/korea.svg?w=600&usecustomfunctions=1&centercrop=1&hash=340047588DD8495DD7CB11C265474AC8 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/korea.svg?w=700&usecustomfunctions=1&centercrop=1&hash=8769BFC87C96B57573982FBA74BAE43B" data-srcset="/-/media/partnerportal/shared/flags/korea.svg?w=350&usecustomfunctions=1&centercrop=1&hash=E96FE1530A270C538F44EB43514A3740 400w, /-/media/partnerportal/shared/flags/korea.svg?w=600&usecustomfunctions=1&centercrop=1&hash=340047588DD8495DD7CB11C265474AC8 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">대한민국</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-nz/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/nz.svg?w=700&usecustomfunctions=1&centercrop=1&hash=D90AB09A2BC6B425188162BE78F4A106" srcset="/-/media/partnerportal/shared/flags/nz.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4A9DAB04486A4DEAE32CD4ED63607505 400w, /-/media/partnerportal/shared/flags/nz.svg?w=600&usecustomfunctions=1&centercrop=1&hash=C191B2CB909AF45A6B617B94A4C62532 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/nz.svg?w=700&usecustomfunctions=1&centercrop=1&hash=D90AB09A2BC6B425188162BE78F4A106" data-srcset="/-/media/partnerportal/shared/flags/nz.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4A9DAB04486A4DEAE32CD4ED63607505 400w, /-/media/partnerportal/shared/flags/nz.svg?w=600&usecustomfunctions=1&centercrop=1&hash=C191B2CB909AF45A6B617B94A4C62532 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">New Zealand</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/nb-no/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/norway.svg?w=700&usecustomfunctions=1&centercrop=1&hash=31142CD899B8BEB03A7F3B6FF46E3F8D" srcset="/-/media/partnerportal/shared/flags/norway.svg?w=350&usecustomfunctions=1&centercrop=1&hash=DA1BEDD365C41E7A1838B6B1178CE3DD 400w, /-/media/partnerportal/shared/flags/norway.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F24D446FB66750863BAD7F94C73E528F 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/norway.svg?w=700&usecustomfunctions=1&centercrop=1&hash=31142CD899B8BEB03A7F3B6FF46E3F8D" data-srcset="/-/media/partnerportal/shared/flags/norway.svg?w=350&usecustomfunctions=1&centercrop=1&hash=DA1BEDD365C41E7A1838B6B1178CE3DD 400w, /-/media/partnerportal/shared/flags/norway.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F24D446FB66750863BAD7F94C73E528F 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Norge</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/de-at/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/at.svg?w=700&usecustomfunctions=1&centercrop=1&hash=AFEF516774ACABD1CF21F361A4D1A4E7" srcset="/-/media/partnerportal/shared/flags/at.svg?w=350&usecustomfunctions=1&centercrop=1&hash=7464B8BA91E78AEBAEE999392C5DEF47 400w, /-/media/partnerportal/shared/flags/at.svg?w=600&usecustomfunctions=1&centercrop=1&hash=0852360B193B728AA7983E53E62D0E5D 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/at.svg?w=700&usecustomfunctions=1&centercrop=1&hash=AFEF516774ACABD1CF21F361A4D1A4E7" data-srcset="/-/media/partnerportal/shared/flags/at.svg?w=350&usecustomfunctions=1&centercrop=1&hash=7464B8BA91E78AEBAEE999392C5DEF47 400w, /-/media/partnerportal/shared/flags/at.svg?w=600&usecustomfunctions=1&centercrop=1&hash=0852360B193B728AA7983E53E62D0E5D 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Österreich</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/fi-fi/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/finland.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ECF5483D1DCA243AAE8A02E176212941" srcset="/-/media/partnerportal/shared/flags/finland.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4C35F639D33CC628F6FD757EB66FF83E 400w, /-/media/partnerportal/shared/flags/finland.svg?w=600&usecustomfunctions=1&centercrop=1&hash=DA328222DB44D27222C89F1583FAE538 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/finland.svg?w=700&usecustomfunctions=1&centercrop=1&hash=ECF5483D1DCA243AAE8A02E176212941" data-srcset="/-/media/partnerportal/shared/flags/finland.svg?w=350&usecustomfunctions=1&centercrop=1&hash=4C35F639D33CC628F6FD757EB66FF83E 400w, /-/media/partnerportal/shared/flags/finland.svg?w=600&usecustomfunctions=1&centercrop=1&hash=DA328222DB44D27222C89F1583FAE538 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Suomi</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/sv-se/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/se.svg?w=700&usecustomfunctions=1&centercrop=1&hash=BD9339131B289F4A0B1DC00F6ED8DCD0" srcset="/-/media/partnerportal/shared/flags/se.svg?w=350&usecustomfunctions=1&centercrop=1&hash=494ECE2990AA1C49CEAEFBA0668F686D 400w, /-/media/partnerportal/shared/flags/se.svg?w=600&usecustomfunctions=1&centercrop=1&hash=2F673AF4ED0A4D8F9BD0763FA1429529 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/se.svg?w=700&usecustomfunctions=1&centercrop=1&hash=BD9339131B289F4A0B1DC00F6ED8DCD0" data-srcset="/-/media/partnerportal/shared/flags/se.svg?w=350&usecustomfunctions=1&centercrop=1&hash=494ECE2990AA1C49CEAEFBA0668F686D 400w, /-/media/partnerportal/shared/flags/se.svg?w=600&usecustomfunctions=1&centercrop=1&hash=2F673AF4ED0A4D8F9BD0763FA1429529 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Sverige</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/de-ch/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/ch.svg?w=700&usecustomfunctions=1&centercrop=1&hash=9F8AB7B63C0275BE7F25786532280B6B" srcset="/-/media/partnerportal/shared/flags/ch.svg?w=350&usecustomfunctions=1&centercrop=1&hash=097E892F7317F2D3884A3CE8863CE5F8 400w, /-/media/partnerportal/shared/flags/ch.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F5392332566AAF392713527BDA53EC2D 700w, " alt="Switzerland (German)" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/ch.svg?w=700&usecustomfunctions=1&centercrop=1&hash=9F8AB7B63C0275BE7F25786532280B6B" data-srcset="/-/media/partnerportal/shared/flags/ch.svg?w=350&usecustomfunctions=1&centercrop=1&hash=097E892F7317F2D3884A3CE8863CE5F8 400w, /-/media/partnerportal/shared/flags/ch.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F5392332566AAF392713527BDA53EC2D 700w, " alt="Switzerland (German)" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Schweiz</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/fr-ch/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/ch.svg?w=700&usecustomfunctions=1&centercrop=1&hash=9F8AB7B63C0275BE7F25786532280B6B" srcset="/-/media/partnerportal/shared/flags/ch.svg?w=350&usecustomfunctions=1&centercrop=1&hash=097E892F7317F2D3884A3CE8863CE5F8 400w, /-/media/partnerportal/shared/flags/ch.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F5392332566AAF392713527BDA53EC2D 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/ch.svg?w=700&usecustomfunctions=1&centercrop=1&hash=9F8AB7B63C0275BE7F25786532280B6B" data-srcset="/-/media/partnerportal/shared/flags/ch.svg?w=350&usecustomfunctions=1&centercrop=1&hash=097E892F7317F2D3884A3CE8863CE5F8 400w, /-/media/partnerportal/shared/flags/ch.svg?w=600&usecustomfunctions=1&centercrop=1&hash=F5392332566AAF392713527BDA53EC2D 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">Suisse</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-gb/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=A619C2B4F50D215F85819052CDADB658" srcset="/-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=EACA93AB566A3A8D3792310C2142B45B 400w, /-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=6C42EB7371DCB2DB542C55B985CF666A 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=A619C2B4F50D215F85819052CDADB658" data-srcset="/-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=EACA93AB566A3A8D3792310C2142B45B 400w, /-/media/partnerportal/shared/flags/unitedkingdom3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=6C42EB7371DCB2DB542C55B985CF666A 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">United Kingdom</span>
+</a>                                                </li>
+                                                <li class="language-selector__list__item" role="none">
+<a href="/en-us/" class="language-selector__language" tabindex="-1" >                                                        <span class="language-selector__language__flag">
+                                                            <noscript><img src="/-/media/partnerportal/shared/flags/unitedstates3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=768238354FB348C6F37956B8FB62B2A6" srcset="/-/media/partnerportal/shared/flags/unitedstates3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=070035EE2F32A2594909A7853F84DCB8 400w, /-/media/partnerportal/shared/flags/unitedstates3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=FB8C8E15DE38D452C0490399F6372315 700w, " alt="" class="language-selector__language__flag-image elastic-image"></noscript><img data-src="/-/media/partnerportal/shared/flags/unitedstates3x.png?w=700&usecustomfunctions=1&centercrop=1&hash=768238354FB348C6F37956B8FB62B2A6" data-srcset="/-/media/partnerportal/shared/flags/unitedstates3x.png?w=350&usecustomfunctions=1&centercrop=1&hash=070035EE2F32A2594909A7853F84DCB8 400w, /-/media/partnerportal/shared/flags/unitedstates3x.png?w=600&usecustomfunctions=1&centercrop=1&hash=FB8C8E15DE38D452C0490399F6372315 700w, " alt="" class="language-selector__language__flag-image elastic-image lazy">
+                                                        </span>
+                                                        <span class="language-selector__language__name">United States</span>
+</a>                                                </li>
+                                        </ul>
+                                        <button class="language-selector__close-button close-button" aria-role="button" aria-label="Close" tabindex="-1"></button>
+                                    </div>
+                                </div>
+                                <div class="language-selector__overlay"></div>
+                    </li>
+                        <li id="service-menu-1">
+<form action="/identity/externallogin?authenticationType=UIPResoundProvider&amp;ReturnUrl=%2fidentity%2fexternallogincallback%3fReturnUrl%3d%252f%26sc_site%3dpartner_portal_resound%26authenticationSource%3dDefault&amp;sc_site=partner_portal_resound" class="uiplogin-form" method="post">                                <button type="submit" class="service-menu-button service-menu__uiplogin__submit">
+                                    <img src="/-/media/global/megamenu/login-icon_v2.svg?la=en-CA&amp;hash=B2AE9DD1EE28C917BA16694E2778868A" alt="" />
+                                    <span class="service-menu-link__text-show">Login</span>
+                                </button>
+</form>                        </li>
+
+            </ul>
+
+
+        </div>
+
+
+
+
+
+
+            </nav>
+        </div>
+    </div>
+
+
+
+    </header>
+    
+
+<main role="main" id="main-content" class="main-content is-menu-active " style="--bg-image:url('');">
+    
+    
+
+<div class="hero-deck theme--tertiary" id=hero-fix style=--custom-padding:100px;>
+        <div class="background-media background-media--overlay background-media--overlay-light" >
+            <div class="background-media__content">
+                <video class="background-media__video is-loaded" preload="auto" muted="" playsinline="" loop="" autoplay="" data-object-fit="cover" aria-hidden="true" src="/-/media/partnerportal/resound pro/united states/q1 2026/gn_resound_vivia_hero.mp4"></video>
+            </div>
+        </div>
+
+            <div class="hero-deck__content custom_padding">
+            <div class="row">
+                <div class="col-sm-8 col-md-6">
+                    <article class="deck deck--horizontal-split ">
+                        <div class="deck__content-wrapper">
+                            <div class="deck__content">
+                                <div class="hero-deck-full-line-up">
+<img src="/-/media/partnerportal/gnhearing/awards/hero-awards/hero-awards-product-pages-vivia-130x580.png?h=auto&amp;w=100%25&amp;hash=A9438FC0A6CA090C0E67552CAC67AF92" alt="Vivia awards" height="auto" width="100%" style="padding-bottom:20px; " />
+<h1 style="text-align: left;font-size:3.5em;">ReSound Vivia&trade;</h1>
+<p>Sound is more vivid than ever with Intelligence Augmented&trade; &ndash; a human approach to AI. ReSound Vivia makes a world full of noise beautiful, by enhancing the natural hearing process and ability to focus on what matters.</p>
+<p style="padding: 1em 0 0 0;"><a rel="noopener noreferrer" href="/ordering/familycode!Vivia" class="btn-primary">Shop now</a></p>
+</div>
+                                
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+</div>
+
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="slider-spot"  >
+    <div class="swiper-container"   data-slider="{&quot;slidesPerGroup&quot;:1,&quot;slidesPerView&quot;:3,&quot;loop&quot;:false}"   >
+        <div class="swiper-wrapper">
+            
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <div style="height: 100%; width: 100%; text-align: center;">
+<span style="text-align: center;">
+<img src="/-/media/partnerportal/resound pro/united states/rs_200px_hear_in_noise.png?h=80&amp;w=80&amp;la=en-us&amp;hash=1515A39BDF64356E512F1613765F3444" alt="ReSound Hear In Noise Red Icon" width="80px" height="80px" /></span>
+<h4>
+World&rsquo;s best for&#x2028hearing in noise</h4>
+</div>
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <div style="width: 100%; height: 100%; text-align: center;">
+<span style="text-align: center;">
+<img src="/-/media/partnerportal/resound pro/united states/rs_200px_brain_ai.png?h=80&amp;w=80&amp;la=en-us&amp;hash=F58FAE96C1FD8E51E6D7A25FC7589B3A" alt="ReSound best in class hearing comfort red icon" width="80px" height="80px" /></span>
+<h4>
+World&rsquo;s smallest<br />
+AI hearing aid</h4>
+</div>
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <div style="height: 100%; text-align: center;">
+<span style="text-align: center;">
+<img src="/-/media/partnerportal/resound pro/united states/rs_200px_auracast assistant.png?h=80&amp;w=80&amp;la=en-us&amp;hash=B9F370677258DEBB7417B6A443D74867" alt="ReSound Auracast Assistant Red Icon" width="80px" height="80px" /></span>
+<h4>
+World's first Auracast
+Assistant for hearing aids</h4>
+</div>
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+    </div>
+    <div class="swiper-button-prev" tabindex="0" role="button" aria-label="previous" aria-pressed="false"></div>
+    <div class="swiper-button-next" tabindex="0" role="button" aria-label="next" aria-pressed="false"></div>
+</div>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section bg--senary">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content" id=sound-intro >
+    <h2>Sound is more vivid than ever</h2>
+<p>We pushed the barrier for better hearing in noise, so you can offer your patients the world’s best solution for hearing in noise<sup>1-4</sup> with ReSound Vivia. The vividness of life comes from all the sounds around us that keep our brain active and enable us to tune into what we want.</p>
+    
+</div>
+
+
+<div class="content-deck content-deck--40-60" id=sound >
+
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split video-deck content-deck--40-60">
+
+
+            
+            <header class="deck__title-wrapper">
+                            <div class="heading deck__title h3">
+                
+            </div>
+            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<div class="features">
+<div class="feature1"><img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/speech_bubbles_03_black.svg" class="icon" />
+<p style="font-size:0.8em;">Empowering your patients to instinctively decide on what they want to focus on at any given time</p>
+</div>
+<div class="feature1"><img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/brain_ai_black.svg" class="icon" />
+<p style="font-size:0.8em;">Enhancing the brain’s natural strengths so your patient can experience sounds more vividly and effortlessly</p>
+</div>
+<div class="feature2"><img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/ear_check_black.svg" class="icon" />
+<p style="font-size:0.8em;">Enabling your patient to be in control of their hearing and determine what is music to their ears</p>
+</div>
+</div>
+</div>
+                </div>
+
+                <div class="content-deck__section-footer">
+                    
+                                                                                                                    </div>
+                <div>
+                                                                                                                    </div>
+            </div>
+            
+        </article>
+    </div>
+    <div class="content-deck__section">
+            <div class="content-deck__section__wrapper">
+                        <div class="video">
+                            <div class="video__wrapper ">
+                                <div class="video__internal" style="background-color: #c1cdd9;">
+                                    <div class="video__internal__wrapper">
+
+
+                                        <video class="video__internal__video"  autoplay controls  loop  muted >
+                                            <source src="/-/media/partnerportal/gnhearing/videos/rs/resound_hearing-in-noise.mp4?autoplay=1&amp;fs=0&amp;controls=1&amp;loop=1&amp;muted=1" type="video/mp4" data-cookieconsent="ignore">
+                                        </video>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+            </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content" id=product-slider-intro >
+    <h2 style="text-align: center;">ReSound Vivia hearing aids</h2>
+<p style="text-align: center;"><a href="/ordering/familycode!Vivia" class="btn-primary">Shop ReSound Vivia</a></p>
+    
+</div>
+
+<div class="slider-spot custom_margin" id=product-slider style=--custom-margin:100px;>
+    <div class="swiper-container"   data-slider="{&quot;slidesPerGroup&quot;:1,&quot;slidesPerView&quot;:3,&quot;loop&quot;:false}"   >
+        <div class="swiper-wrapper">
+            
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <p class="name" style="text-align: center;"><strong>Rechargeable microRIE</strong></p>
+<p style="text-align: center; font-size:0.8em;">VI60S-DRWC</p>
+<div style="text-align:center;"><img alt="" src="/-/media/partnerportal/resound/products/vivia/renderings400/rs_vi_microrie_60s_sparkling_silver.png?h=auto&amp;w=90%25&amp;hash=00295E04C39F721BF736F7CE6312AEB5" width="90%" height="auto" /></div>
+<p class="name"><strong>Specifications</strong> </p>
+<ul style="font-size:0.8em;">
+    <li>LP, MP, HP, UP &amp; M&amp;RIE receivers</li>
+    <li>Rechargeable with all-day battery</li>
+    <li>Made for Auracast&trade;</li>
+    <li>World's smallest AI hearing aid</li>
+    <br />
+</ul>
+<div class="line">&nbsp;</div>
+<br />
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429145?cache=1739528485&amp;response-content-disposition=inline;filename=402946011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ1P2NhY2hlPTE3Mzk1Mjg0ODUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTQ2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=Jed7GISMNh6BXuyS4QGWHm5VKnlY0h~MNXmQvqXMfDyIWa~qgnNrxn2RjvGVQg3zF8gMtw8GNNSMXRFhyTgL2lMAV2pvMEAg7A0JjCmmN9V533INePlgEfj9PiAizOCyOnRmm3VNHb0LK2519VYBcWUmb4b-lo7CSaLQOvs7WvymKj8Qx3T2y9QTH~ubm0C5yShyFkeS-SFoHeAcJ7pXnZrFxdc9m4eBTXJH4BgiiHVtEp2NBcnWPk~-jxKToek5h1KFC2XmuoH-2Llbhf~4bfOLeCguI8IHWraeo3ZPKkmr83A~Kvs84tACtD8G1rJvVBOxUICI0fLyttQQKuUx7Q__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">
+ReSound Vivia microRIE datasheet &#x2028(MM Receiver)</a></p>
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429147?cache=1739528474&amp;response-content-disposition=inline;filename=402936011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ3P2NhY2hlPTE3Mzk1Mjg0NzQmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTM2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=HHAqhYOKFYYRygxyDA2LlFVE8rmUejfEvjFrnEGyg9soXIptA4cHpDZWMaKi8BTLVe-TkYIg4ONHNtq70j8AQ5JtJ4X1vxZUE3AaJWGG4Cv-MyoZGWanzHChs0QGq1wLvGlrP8ZpLLl~HENt0eT8836FtKFuBzBvaMBGd3lBSFXBzoJct7MnrHGa4Wg8fTO7JJ09jPUh7Bhj6T4i54w9IcXnbszXfc922OD-lMjvyZrrG9NP7HELEi87f9MPZx~ctEqux8Szo9h0s-lW-SMjkeIW~GPn4510OWtWNlsMyZW9EyOSY-7raGYBgYFJMFOSIKNs4QRLBWndJuUmAB4fkw__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">ReSound Vivia microRIE datasheet &#x2028(Standard Receivers)</a></p>
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <p class="name" style="text-align: center;"><strong>RIE 61</strong></p>
+<p style="text-align: center; font-size:0.8em;">VI61-DRW</p>
+<div style="text-align:center;"><img alt="" src="/-/media/partnerportal/resound/products/vivia/renderings400/rs_vi_rie_61_312_sparkling_silver_mrie.png?h=auto&amp;w=90%25&amp;hash=0551BF2FA1A7A446D6208475F30253AD" width="90%" height="auto" /></div>
+<p class="name"><strong>Specifications</strong> </p>
+<ul style="font-size:0.8em;">
+    <li>LP, MP, HP, UP &amp; M&amp;RIE receivers</li>
+    <li><span></span><span></span><span style="white-space-collapse: preserve;">Battery type 312</span></li>
+    <li>Made for Auracast</li>
+    <br />
+</ul>
+<div class="line">&nbsp;</div>
+<br />
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429145?cache=1739528485&amp;response-content-disposition=inline;filename=402946011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ1P2NhY2hlPTE3Mzk1Mjg0ODUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTQ2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=Jed7GISMNh6BXuyS4QGWHm5VKnlY0h~MNXmQvqXMfDyIWa~qgnNrxn2RjvGVQg3zF8gMtw8GNNSMXRFhyTgL2lMAV2pvMEAg7A0JjCmmN9V533INePlgEfj9PiAizOCyOnRmm3VNHb0LK2519VYBcWUmb4b-lo7CSaLQOvs7WvymKj8Qx3T2y9QTH~ubm0C5yShyFkeS-SFoHeAcJ7pXnZrFxdc9m4eBTXJH4BgiiHVtEp2NBcnWPk~-jxKToek5h1KFC2XmuoH-2Llbhf~4bfOLeCguI8IHWraeo3ZPKkmr83A~Kvs84tACtD8G1rJvVBOxUICI0fLyttQQKuUx7Q__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">
+ReSound Vivia RIE datasheet &#x2028(MM Receiver)</a></p>
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429147?cache=1739528474&amp;response-content-disposition=inline;filename=402936011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ3P2NhY2hlPTE3Mzk1Mjg0NzQmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTM2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=HHAqhYOKFYYRygxyDA2LlFVE8rmUejfEvjFrnEGyg9soXIptA4cHpDZWMaKi8BTLVe-TkYIg4ONHNtq70j8AQ5JtJ4X1vxZUE3AaJWGG4Cv-MyoZGWanzHChs0QGq1wLvGlrP8ZpLLl~HENt0eT8836FtKFuBzBvaMBGd3lBSFXBzoJct7MnrHGa4Wg8fTO7JJ09jPUh7Bhj6T4i54w9IcXnbszXfc922OD-lMjvyZrrG9NP7HELEi87f9MPZx~ctEqux8Szo9h0s-lW-SMjkeIW~GPn4510OWtWNlsMyZW9EyOSY-7raGYBgYFJMFOSIKNs4QRLBWndJuUmAB4fkw__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">ReSound Vivia RIE datasheet &#x2028(Standard Receivers)</a></p>
+<br />
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <p class="name" style="text-align: center;"><strong>RIE 62</strong></p>
+<p style="text-align: center; font-size:0.8em;">VI62-DRW</p>
+<div style="text-align:center;"><img alt="" src="/-/media/partnerportal/resound/products/vivia/renderings400/rs_vi_rie_62_13_sparkling_silver_mrie.png?h=auto&amp;w=90%25&amp;hash=673F5AD1F8D16FBC40ED9C5A36D1E2C4" width="90%" height="auto" /></div>
+<p class="name"><strong>Specifications</strong> </p>
+<ul style="font-size:0.8em;">
+    <li>LP, MP, HP, UP &amp; M&amp;RIE receivers</li>
+    <li><span></span><span></span><span style="white-space-collapse: preserve;">Battery type 13</span></li>
+    <li><span></span><span></span><span style="white-space-collapse: preserve;">Made for Auracast, plus built-in Telecoil</span></li>
+    <br />
+</ul>
+<div class="line">&nbsp;</div>
+<br />
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429145?cache=1739528485&amp;response-content-disposition=inline;filename=402946011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ1P2NhY2hlPTE3Mzk1Mjg0ODUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTQ2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=Jed7GISMNh6BXuyS4QGWHm5VKnlY0h~MNXmQvqXMfDyIWa~qgnNrxn2RjvGVQg3zF8gMtw8GNNSMXRFhyTgL2lMAV2pvMEAg7A0JjCmmN9V533INePlgEfj9PiAizOCyOnRmm3VNHb0LK2519VYBcWUmb4b-lo7CSaLQOvs7WvymKj8Qx3T2y9QTH~ubm0C5yShyFkeS-SFoHeAcJ7pXnZrFxdc9m4eBTXJH4BgiiHVtEp2NBcnWPk~-jxKToek5h1KFC2XmuoH-2Llbhf~4bfOLeCguI8IHWraeo3ZPKkmr83A~Kvs84tACtD8G1rJvVBOxUICI0fLyttQQKuUx7Q__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">
+ReSound Vivia RIE datasheet &#x2028(MM Receiver)</a></p>
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429147?cache=1739528474&amp;response-content-disposition=inline;filename=402936011US%2520CA%2520VA-25.02-Rev.C-WEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ3P2NhY2hlPTE3Mzk1Mjg0NzQmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTM2MDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMi1SZXYuQy1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&amp;Signature=HHAqhYOKFYYRygxyDA2LlFVE8rmUejfEvjFrnEGyg9soXIptA4cHpDZWMaKi8BTLVe-TkYIg4ONHNtq70j8AQ5JtJ4X1vxZUE3AaJWGG4Cv-MyoZGWanzHChs0QGq1wLvGlrP8ZpLLl~HENt0eT8836FtKFuBzBvaMBGd3lBSFXBzoJct7MnrHGa4Wg8fTO7JJ09jPUh7Bhj6T4i54w9IcXnbszXfc922OD-lMjvyZrrG9NP7HELEi87f9MPZx~ctEqux8Szo9h0s-lW-SMjkeIW~GPn4510OWtWNlsMyZW9EyOSY-7raGYBgYFJMFOSIKNs4QRLBWndJuUmAB4fkw__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">ReSound Vivia RIE datasheet &#x2028(Standard Receivers)</a></p>
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="swiper-slide">
+    <div class="slider-spot__content">
+        <h2 class="slider-spot__headline"></h2>
+            <div class="slider-spot__imagewrapper">
+                
+            </div>
+        <div class="slider-spot__contentwrapper">
+            <p class="name" style="text-align: center;"><strong>microRIE CROS Transmitter</strong></p>
+<p style="text-align: center; font-size:0.8em;">VI60S-DRWC</p>
+<div style="text-align:center;"><img alt="" src="/-/media/partnerportal/resound/products/vivia/renderings400/rs_vi_microrie_60s_sparkling_silver.png?h=auto&amp;w=90%25&amp;hash=00295E04C39F721BF736F7CE6312AEB5" width="90%" height="auto" /></div>
+<p class="name"><strong>Specifications</strong> </p>
+<ul style="font-size:0.8em;">
+    <li>LP, MP, &amp; HP receivers</li>
+    <li>Rechargeable with all-day battery</li>
+    <br />
+   <br />
+</ul>
+<div class="line">&nbsp;</div>
+<br />
+
+<p style="font-size:0.8em;"><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_161429144?cache=1736936447&response-content-disposition=inline;filename=402952011US%2520CA%2520VA-25.01-Rev.B-WEB.pdf&response-content-type=application/pdf&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYxNDI5MTQ0P2NhY2hlPTE3MzY5MzY0NDcmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9NDAyOTUyMDExVVMlMjUyMENBJTI1MjBWQS0yNS4wMS1SZXYuQi1XRUIucGRmJnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1hcHBsaWNhdGlvbi9wZGYiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjIxNDc0MTQ0MDB9fX1dfQ__&Signature=fpYW0aKbT2FeMKju6kmdDECGM0Lz5j3LSdKMWgo07AEnz-uSrnvOgpOM9bIVmt4kYuzUhlpPqMiW-9YRgviexTa~zxwujqghmpPY2j6HsJR2k7gwXd8Jt2iEH3b6ZAUX6TLOuP4wUl56wb8HVk7RZpaAxkGZIf6YcsagaHzq9kWP7qhoz-bsCUu4cki~hhY3Q1gG~ASJl9Em4PilNO83Ytgg7amPe6CA4zS-pKBjOnIUQooJExYtJVlOGKpiYR5ihxNT71OvJ~WRXdC6EyMjxc-aUwQPIsGh-aktXjanntN5CiUmQzDFLHMXq-TNAGY-iGjyjwIz0DvqYVYyqbJmOg__&Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" target="_blank" class="cta-secondary">ReSound Vivia microRIE CROS datasheet </a></p>
+<br /><br />
+<br />
+                        <div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+    </div>
+    <div class="swiper-button-prev" tabindex="0" role="button" aria-label="previous" aria-pressed="false"></div>
+    <div class="swiper-button-next" tabindex="0" role="button" aria-label="next" aria-pressed="false"></div>
+</div>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section bg--senary">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="content-deck custom_margin content-deck--40-60 theme--no-bg"  style=--custom-margin:100px;>
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split">
+            <header class="deck__title-wrapper">
+                                                            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<h2>Get the full
+<strong>digital launch kit</strong></h2>
+<p>Everything you need to know about ReSound Vivia️ is right here! Just enter your details to receive these digital materials.</p>
+<p><a href="#kit" class="cta-primary">Get the launch kit</a></p>
+</div>
+                </div>
+                
+                                
+                <div>
+                                                                                                                    </div>
+            </div>
+        </article>
+    </div>
+    <div class="content-deck__section">
+        <div class='content-deck__section__wrapper full-width'><div class="img-wrapper lazy"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2984 1651'%3E%3C/svg%3E"  width="2984" height="1651" alt="" data-src="/-/media/partnerportal/resound/north-america-images/2502_rs_launchkit_image_v4.png?w=1920&usecustomfunctions=1&centercrop=1&hash=900C95965BD9A8EF28931B675318D9C3" class=" elastic-image lazy elastic-image content-deck__image"></div></div>    </div>
+</div>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content custom_margin"  style=--custom-margin:100px;>
+    <h2>A human approach to AI</h2>
+<p>Introducing Intelligence Augmented, delivering the sound input that helps the brain continue its natural processing.</p>
+<p><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_162056724?cache=1740046343&amp;response-content-disposition=inline;filename=MK605908_rA_RS_Vivia_IntelligenceAugmented_v3_FinalWEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYyMDU2NzI0P2NhY2hlPTE3NDAwNDYzNDMmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9TUs2MDU5MDhfckFfUlNfVml2aWFfSW50ZWxsaWdlbmNlQXVnbWVudGVkX3YzX0ZpbmFsV0VCLnBkZiZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24vcGRmIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoyMTQ3NDE0NDAwfX19XX0_&amp;Signature=RBg~UspHXwRIi9b7S5KcTyiaOa5k3y2jLeOXmlRvKK-TqdbLkteWLYPFZs1BhUUUA4lR9HOQ4A4oHfUPfKfhhXm7QKLhAB0MT1Ma6BFScu7H-l-FobcbqKAYw~VhCYRlI8sBO0PpsP6xmYWAFOpT7QYwBVL3BlRjLGuYY6UwPilcVr5Ygsm8U2U6bFqnc-J0tF~9U-YgEmBAOdAQJTASE-1TEjP-nfbkwpZtSw5uFHh8jeljBHIwxE-6RzzArve1ZwTAMvVITilTtp2vnGl19Cy4FyuivEw2V0Ko1rHSvMwAhdtkfOTaW27v6yTeDPVxufk2QuM9h2-MtHtHhCiaWg__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" class="cta-primary" target="_blank">Download one-pager</a></p>
+    
+</div>
+
+
+<div class="content-deck  content-deck--mirror content-deck--bottom content-deck--60-40 theme--primary margin--100" id=ai >
+
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split video-deck content-deck--60-40">
+
+
+            
+            <header class="deck__title-wrapper">
+                            <div class="heading deck__title h3">
+                
+            </div>
+            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<div class="features">
+<div class="feature1">
+<img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/technology_black.svg" class="icon" />
+<p style="font-size:0.8em;"><strong>DualChip, Triple Processor: </strong> Combines the power of our 360 Chip with our new Deep Neural Network (DNN) Chip to augment the brain's natural processing.</p>
+</div>
+<div class="feature1">
+<img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/brain_ai_black.svg" class="icon" />
+<p style="font-size:0.8em;"><strong>DNN Chip:</strong> Acts as a filter, creating greater contrast between noise and speech to support the brain.</p>
+</div>
+<div class="feature2">
+<img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/intelligent focus_black.svg" class="icon" />
+<p style="font-size: 0.8em;"><strong>Intelligent Focus feature (microRIE, Tech Level 9):</strong> Automatically identifies the speech and noise signals, and then contrasts the noise.</p>
+</div>
+</div>
+</div>
+                </div>
+
+                <div class="content-deck__section-footer">
+                    
+                                                                                                                    </div>
+                <div>
+                                                                                                                    </div>
+            </div>
+            
+        </article>
+    </div>
+    <div class="content-deck__section">
+            <div class="content-deck__section__wrapper">
+                        <div class="video">
+                            <div class="video__wrapper ">
+                                <div class="video__internal" style="background-color: #c1cdd9;">
+                                    <div class="video__internal__wrapper">
+
+
+                                        <video class="video__internal__video"  autoplay controls  loop  muted >
+                                            <source src="/-/media/partnerportal/resound/products/enzo-ia/videos-animations/resound_ai.mp4?autoplay=1&amp;fs=0&amp;controls=1&amp;loop=1&amp;muted=1" type="video/mp4" data-cookieconsent="ignore">
+                                        </video>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+            </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section bg--senary">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="content-deck custom_margin theme--no-bg"  style=--custom-margin:100px;>
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split">
+            <header class="deck__title-wrapper">
+                                                            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<h2>Experience the difference</h2>
+<p>Learn about the power of Intelligent Focus and how it provides clearer, more natural speech without cutting you off from the world around you.</p>
+<p><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_162057352?cache=1740049354&amp;response-content-disposition=inline;filename=MK605906_rA_RS_IntelligentFocus_Whitepaper_v1_FinalWEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYyMDU3MzUyP2NhY2hlPTE3NDAwNDkzNTQmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9TUs2MDU5MDZfckFfUlNfSW50ZWxsaWdlbnRGb2N1c19XaGl0ZXBhcGVyX3YxX0ZpbmFsV0VCLnBkZiZyZXNwb25zZS1jb250ZW50LXR5cGU9YXBwbGljYXRpb24vcGRmIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoyMTQ3NDE0NDAwfX19XX0_&amp;Signature=Zr1WvCHw1EKdQeG-NG5g5-hQFms7SKf23rJrdvGdmptzkQLdMQ~cVx~i1WuwjhuUrZgEPDwE8a3HsXQrgqX5Qt6-QhvUZr2PrM~ArHnRpYSp9nreRnAmdJOyK6QVRhM9nYI0VAMQDho~FzV4i01wrbxVQ4-qaqYnJOWgwrBDr-FLkxQaK9RQiIS0nbpkrYPH3x5GE3PbPtvClhS~ZZtv4RvaS0PHfd4pwv~lAPaSpBoaSELfeGn1mKXfusl93VdiTGsu9wTinyhbJBtwHVplpLUW-9EVW9Dr5WwUya5xPy-de3TErs-n70o9ibYpHzEc40v1ukrdkcIHq7-Wmje3WA__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" class="cta-primary" target="_blank">Whitepaper - Intelligent Focus</a></p>
+</div>
+                </div>
+                
+                                
+                <div>
+                                                                                                                    </div>
+            </div>
+        </article>
+    </div>
+    <div class="content-deck__section">
+        <div class='content-deck__section__wrapper '><div class="img-wrapper lazy"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2121 1414'%3E%3C/svg%3E"  width="2121" height="1414" alt="" data-src="/-/media/partnerportal/resound/products/vivia/lifestyle/vivia-intelligent-focus-rounded.png?w=1920&usecustomfunctions=1&centercrop=1&hash=0F99AFF6ED30933E06DA8C2269E9A2D7" class=" elastic-image lazy elastic-image content-deck__image"></div></div>    </div>
+</div>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content custom_margin"  style=--custom-margin:100px;>
+    <br />
+<h2>Designs that feel natural to wear</h2>
+<p>ReSound Vivia hearing aids are designed for all-day comfort, whatever the day brings. They also have replaceable mic filters that you can swiftly change while your client is with you. The premium technology and all-day battery provide the reliable performance your patients can depend on.</p>
+    
+</div>
+
+
+<div class="content-deck  content-deck--mirror content-deck--bottom content-deck--60-40 margin--100" id=dualchip >
+
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split video-deck content-deck--60-40">
+
+
+            
+            <header class="deck__title-wrapper">
+                            <div class="heading deck__title h3">
+                
+            </div>
+            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<div class="features">
+<div class="feature1">
+<img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/charging_01_black.svg" class="icon" />
+<p style="font-size:0.8em;"><strong>All-day battery</strong> <br />
+Our microRIE style offers up to 30 hours of use on one charge – and 20 hours when streaming 50% of the time or using our new Intelligent Focus feature.<sup>6</sup></p>
+</div>
+<div class="feature1">
+<img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/rain_and_sun_black.svg" class="icon" />
+<p style="font-size:0.8em;"><strong>All-weatherproof </strong> <br />
+Each hearing aid is IP68-rated<sup>7 </sup>with protective nanocoating on every component.</p>
+</div>
+<div class="feature2"><img alt="" src="/-/media/partnerportal/gnhearing/icons/global-icons/q1_icons/sort_90x90px/ear_rie_black.svg" class="icon" />
+<p style="font-size:0.8em;"><strong>All-day comfort </strong> <br />
+Built for a great wearing experience with replaceable mic filters that can be changed on the spot.</p>
+</div>
+</div>
+</div>
+                </div>
+
+                <div class="content-deck__section-footer">
+                    
+                                                                                                                    </div>
+                <div>
+                                                                                                                    </div>
+            </div>
+            
+        </article>
+    </div>
+    <div class="content-deck__section">
+            <div class="content-deck__section__wrapper">
+                        <div class="video">
+                            <div class="video__wrapper ">
+                                <div class="video__internal" style="background-color: #c1cdd9;">
+                                    <div class="video__internal__wrapper">
+
+
+                                        <video class="video__internal__video"  autoplay controls  loop  muted >
+                                            <source src="/-/media/partnerportal/resound pro/united states/q1 2026/gn_resound_all_day_battery.mp4?autoplay=1&amp;fs=0&amp;controls=1&amp;loop=1&amp;muted=1" type="video/mp4" data-cookieconsent="ignore">
+                                        </video>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+            </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="row" id=colours>
+    <div class="col-md-6">
+        
+
+<div class="richtext-content"  >
+    <h2>A wide variety of colors</h2>
+<p>See our beautiful palette of colors with shimmering finishes, including the new elegant Navy Blue and Red.</p>
+    
+</div>
+    </div>
+    <div class="col-md-6">
+        
+    <div id="">       
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="ScrollTrigger.min.js"></script>
+
+
+<div class="hearing-aid-wrapper">
+    <!-- Current image -->
+    <img id="currentImage" src="/-/media/e99fde6301d54e369989ea9f189064ed.ashx" alt="Hearing Aid" />        
+
+    <!-- New image (initially hidden with a clipping path) -->
+    <img id="newImage" src="/-/media/432ae58198154818a23b657f680328ae.ashx" alt="Hearing Aid" style="clip-path: circle(0% at 25% 50%); opacity: 0;" />
+</div>
+
+<div class="color-options" id="colorOptionsSet1">
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/432ae58198154818a23b657f680328ae.ashx" alt="Sparkling Silver" style="background-color: #B7B9BD;"></button>
+        <span class="color-text">Sparkling Silver</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/a0141382c5c7446f963cd0b4691537ae.ashx" alt="Sand" style="background-color: #B5B2A8;"></button>
+        <span class="color-text">Sand</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/4f5b8277d8154dde84f4a2c51fccf06e.ashx" date-text="Gold" style="background-color: #AB9C87;"></button>
+        <span class="color-text">Gold</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/9c584534aa154a269ceb165d6b1870bb.ashx" date-text="Bronze" style="background-color: #AD8970;"></button>
+        <span class="color-text">Bronze</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/7d58bdeeddab4e1294bce0500c323f7e.ashx" date-text="Warm Grey" style="background-color: #695D57;"></button>
+        <span class="color-text">Warm Grey</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/8a9949c05e8c4aef904c3b12ed683a9d.ashx" date-text="Graphite" style="background-color: #7D7A76"></button>
+        <span class="color-text">Graphite</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/1374bef4e3c54ce88bf8c098ab68bdc7.ashx" date-text="Espresso" style="background-color: #4D4845;"></button>
+        <span class="color-text">Espresso</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/c0ae072517ae47f5aa20d43f7c2f8a58.ashx" date-text="Deep Black" style="background-color: #000000;"></button>
+        <span class="color-text">Deep Black</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/e99fde6301d54e369989ea9f189064ed.ashx" date-text="Navy Blue" style="background-color: #313C4C;"></button>
+        <span class="color-text">Navy Blue</span>
+    </div>
+    <div class="color-container">
+        <button class="color-btn" data-image="/-/media/75c10cbda64143b59e1f61542656396a.ashx" date-text="Red" style="background-color: #D02828;"></button>
+        <span class="color-text">Red</span>
+    </div>
+</div>
+
+    </div>
+
+    </div>
+</div>
+
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section bg--senary">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content" id=auracast >
+    <h2>Made for Bluetooth<sup>&reg;</sup> LE Audio and Auracast&trade;</h2>
+<p>Enjoy the clearest Bluetooth experience ever* and the world&rsquo;s first Auracast Assistant for hearing aids. Use ReSound Vivia and the Auracast Assistant in the ReSound Smart 3D&trade; app to make any phone that connects to the app Auracast compatible.</p>
+<p><a href="/en-ca/products/resound/auracast-hearing-aids" class="cta-primary">About Auracast technology</a></p>
+<p><a rel="noopener noreferrer" href="https://cdn1-originals.webdamdb.com/13512_162057363?cache=1740049514&amp;response-content-disposition=inline;filename=MK605905_rA_RS_Auracast_Whitepaper_v3_FinalWEB.pdf&amp;response-content-type=application/pdf&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cCo6Ly9jZG4xLW9yaWdpbmFscy53ZWJkYW1kYi5jb20vMTM1MTJfMTYyMDU3MzYzP2NhY2hlPTE3NDAwNDk1MTQmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmU7ZmlsZW5hbWU9TUs2MDU5MDVfckFfUlNfQXVyYWNhc3RfV2hpdGVwYXBlcl92M19GaW5hbFdFQi5wZGYmcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uL3BkZiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MjE0NzQxNDQwMH19fV19&amp;Signature=AHqSH-pgIEsFQO85LMTe7qZmsqWqQaesy6tn8lBrLDHRBYMvZl2gf9TTfqqC1FCxxA3Sl0Kr~-GxMICkMAX--d0GGC7cI4J0htqeTNQjgLsJzw5iKBML0QmXXpPEqw5Tj-UalMcVFwEd35hYeW6Zl9N1nowqolug~XYP8zcj262pWlhywe8X3s9YS~MFt~MAlVjGVrPCw8cUFo9SNQQljPc5D9Uh9wQIUBkCnqiM6ZOJnc1FDLLL~Fo-mjg7jqT~Uaru7YVVA7Jn~exZgWDU66q8IIx5vG~zwgSZDjotNfW8ADW72IY3qg4QLEViwDWdXBv4CznodHkqACTrTa2YeA__&amp;Key-Pair-Id=APKAI2ASI2IOLRFF2RHA
+" class="cta-primary" target="_blank">Download whitepaper on Auracast</a></p>
+    
+</div>
+
+
+<div class="content-deck  content-deck--bottom content-deck--40-60" id=auracast-video >
+
+    <div class="content-deck__section">
+        <article class="deck deck--horizontal-split video-deck content-deck--40-60">
+
+
+            
+            <header class="deck__title-wrapper">
+                            <div class="heading deck__title h3">
+                
+            </div>
+            </header>
+            <div class="deck__content-wrapper">
+                <div class="deck__content">
+                    <div style="height:100%;">
+<h3>Effortlessly start streaming</h3>
+<ul class="checklist">
+    <li>Tap to connect to Auracast broadcast streams in the ReSound Smart 3D app version 1.39 or later</li>
+    <li>Stream hands-free calls**</li>
+    <li>Enjoy mix-in streaming and all-around hearing</li>
+</ul>
+<div style="text-align: left;  display: flex;">
+<p style="padding:0em;margin-top:1em;">
+<a rel="noopener noreferrer" href="https://resoundrelief.app.link/AHRmW2dlJZ" target="_blank"><img alt="" height="60%" width="auto" src="/-/media/partnerportal/resound/apps/appstore-button.png?la=en-us&amp;hash=0C63B8B037D0729EF0B1467C15A555F5" style="padding:0em!important; " /></a><span style="margin-right: 0.5em;"></span><a rel="noopener noreferrer" href="https://resoundrelief.app.link/AHRmW2dlJZ" target="_blank" style="text-align: left;"><img alt="" height="60%" width="auto" src="/-/media/partnerportal/resound/apps/google-play-badge_162x50.png?la=en-us&amp;hash=6148BF4D4DA41C2F11FC4E3B744D753D" style="padding:0em!important; " />
+</a></p>
+</div>
+</div>
+                </div>
+
+                <div class="content-deck__section-footer">
+                    
+                                                                                                                    </div>
+                <div>
+                                                                                                                    </div>
+            </div>
+            
+        </article>
+    </div>
+    <div class="content-deck__section">
+            <div class="content-deck__section__wrapper">
+                        <div class="video">
+                            <div class="video__wrapper ">
+                                <div class="video__internal" style="background-color: #c1cdd9;">
+                                    <div class="video__internal__wrapper">
+
+
+                                        <video class="video__internal__video"  autoplay controls  loop  muted >
+                                            <source src="/-/media/partnerportal/gnhearing/videos/rs/resound_vivia_auracast.mp4?autoplay=1&amp;fs=0&amp;controls=1&amp;loop=1&amp;muted=1" type="video/mp4" data-cookieconsent="ignore">
+                                        </video>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+            </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content" id=bento-intro >
+    <h2>Curious to know more?</h2>
+<h4>Dive into different topics below</h4>
+    
+</div>
+    <div id="">       
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js"></script>
+
+<div class="bento-grid" style="height:100%;">
+    <div class="item item1" id="item1" data-grid="img-1" style="background-image: url(/-/media/3c5fd3c8427843f492661b885a35fb4b.ashx);">
+        <div class="content" style="height:100%;">
+            <h4 style="color: #FFFFFF; font-size:1.4em;">About Intelligence Augmented</h4>
+            <div class="description" style="display: none; color: #FFFFFF;">
+                <p>Our brain is the most powerful processor, and it’s naturally good at filtering sound, so people can tune into what they want. When challenged with hearing loss, the brain does not receive the right input to take advantage of this natural ability.  </p>
+                <p>With Intelligence Augmented, we combine the processing power of the brain with AI to augment what people already are naturally good at, so when they need the added help, their brain can continue its natural processing.</p>
+                <p>This is the next evolution in our Organic Hearing Philosophy, which you can read more about.</p>
+
+            </div>
+        </div>
+        <div class="bento-cta-container">       
+            <img class="cta-bento-image" src="-/media/5f45251a89604259b4e00d345ef4c403.ashx" alt="Learn more" data-expanded-src="-/media/75f0572c22f24ae6aadeb9f54724f0e1.ashx"/>
+        </div>
+    </div>
+
+    <div class="item item2" id="item2" data-grid="img-2" style="background-image: url(/-/media/a385f36ec8ab40e88de2155d87e8f035.ashx);">
+        <div class="content" style="height:100%;">
+            <h4 style="color: #FFFFFF; font-size:1.4em;">Intelligent Focus & DNN</h4>
+            <div class="description" style="display: none; color: #FFFFFF;">
+                <p>ReSound Vivia provides great hearing in noise using our new Deep Neural Network (DNN) chip trained on real-life sounds and scenarios, but what is DNN?  </p>
+                <p>DNN is a special class of Artificial Intelligence where an advanced algorithm structure, that resembles the brain’s network, learns how to do a task through repeated exposure to relevant situations - in this case balancing the sound scene.  
+</p>
+                <p>Our new chip is trained for real life on 13.5 million spoken sentences, so it can work across 3.9 million tuned sound parameters and perform 4.9 trillion operations per day⁷.   
+In practice, when your patients need a little extra support, they can activate Intelligent Focus, which spotlights speech and provides contrast to unwanted noise for outstanding sound and focus on the sounds of choice.</p>
+            </div>
+        </div>
+        <div class="bento-cta-container">       
+            <img class="cta-bento-image" src="-/media/5f45251a89604259b4e00d345ef4c403.ashx" alt="Learn more" data-expanded-src="-/media/75f0572c22f24ae6aadeb9f54724f0e1.ashx"/>
+        </div>
+    </div>
+
+    <div class="item item3" id="item3" data-grid="img-3" style="background-image: url(/-/media/1abdc19301664a2a8bd2040a3904c76e.ashx);">
+        <div class="content" style="height:100%;">
+            <h4 style="color: #FFFFFF; font-size:1.4em;">Explore our accessories</h4>
+            <div class="description" style="display: none; color: #FFFFFF;">
+                <p><b>Increased vividness with accessories</b></br>ReSound Vivia can be enjoyed even more when paired with the Auracast enabled TV-Streamer+ and Multi-Mic+</p>
+                <p>The TV-Streamer+ provides an improvement of up to 56% in speech recognition when listening to the TV via the TV-Streamer+ compared to listening via the TV speakers⁸, and the Multi-Mic+ provides a -16dB SNR which is a 7.7dB SNR improvement to hearing in noise compared to our leading 4-mic beamformer technology!⁹</p>
+
+            </div>
+        </div>
+        <div class="bento-cta-container">       
+            <img class="cta-bento-image" src="-/media/5f45251a89604259b4e00d345ef4c403.ashx" alt="Learn more" data-expanded-src="-/media/75f0572c22f24ae6aadeb9f54724f0e1.ashx"/>
+        </div>
+    </div>
+
+    <div class="item item4" id="item4" data-grid="img-4" style="background-image: url(/-/media/55659614f17b4bf79c1efcefdc06282f.ashx);">
+        <div class="content" style="height:100%;">
+            <h4 style="color: #FFFFFF; font-size:1.4em;">Connectivity & Streaming</h4>
+            <div class="description" style="display: none; color: #FFFFFF;">
+                <p><b>Made for Bluetooth LE Audio & Auracast</b></br>Enjoy the clearest Bluetooth experience ever and the world’s first Auracast Assistant for hearing aids<sup>10</sup>.</p>
+                <p><b>Effortlessly start streaming</b></br>Stream and hear entertainment, music, meetings and experience the clearest all-day streamed sound with low battery drain and a reliable connection<sup>11</sup>.</p>
+                <p><b>Bringing Auracast for All </b></br>Now with the ReSound Smart 3D™ app, patients with compatible ReSound hearing aids and any phone that is compatible with the app can join Auracast broadcasts or share an Auracast stream with a simple touch.</p>
+            </div>
+        </div>
+        <div class="bento-cta-container">       
+            <img class="cta-bento-image" src="-/media/5f45251a89604259b4e00d345ef4c403.ashx" alt="Learn more" data-expanded-src="-/media/75f0572c22f24ae6aadeb9f54724f0e1.ashx"/>
+        </div>
+    </div>
+</div>
+    </div>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            
+
+<div class="richtext-content custom_margin"  style=--custom-margin:100px;>
+    <br />
+<ol style="padding-left:0.7em;">
+    <li style="font-size:0.7em;">Schumacher &amp; Groth (2025)</li>
+    <li style="font-size:0.7em;">Cui &amp; Groth (2024)</li>
+    <li style="font-size:0.7em;">Quilter (2021)</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+    <li style="font-size:0.7em;">Jespersen et al. (2023)</li>
+    <li style="font-size:0.7em;">Jespersen et al. (2024)</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+    <li style="font-size:0.7em;">GN Proprietary data on file</li>
+</ol>
+<p style="font-size:0.7em;">*Bluetooth SIG</p>
+<p style="font-size:0.7em;">
+**Hands-free calls are compatible with iPhone 11 or later, iPad Pro 12.9-inch (5th generation), iPad Pro 11-inch (3rd generation), iPad Air (4th generation), iPad mini (6th generation), iPad (10th generation) or later, with software updates iOS 15.3 and iPadOS 15.3 or later. Bluetooth LE Audio works with ReSound Vivia and compatible mobile devices with Bluetooth 5.3 or later.&nbsp;<a href="/en-ca/products/compatibility">Check compatibility</a></p>
+<p style="font-size:0.7em;">&nbsp;</p>
+    
+</div>
+        </div>
+    </div>
+</div>
+
+</section>
+
+<section class="section bg--senary">
+
+
+    
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            
+
+<div class="richtext-content custom_margin" id=kit style=--custom-margin:100px;>
+    <div style="height:100%;">
+<h2>Want the Digital Launch Kit and our latest updates?</h2>
+<p /><p>Everything you need to get started with ReSound Vivia is here. Enter your details to download these digital materials.</p><div class="features"><div class="feature2">
+</div>
+</div>
+</div>
+    
+</div>
+        </div>
+        <div class="col-md-6">
+            <form action="/formbuilder?sc_site=partner_portal_resound&amp;fxb.FormItemId=e08fa485-21d2-4ef0-b5a3-a60973651282&amp;fxb.HtmlPrefix=fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83" class="DeManager" data-ajax="true" data-ajax-method="Post" data-ajax-mode="replace-with" data-ajax-success="
+jQuery.validator.unobtrusive.parse(&#39;#fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_e08fa485-21d2-4ef0-b5a3-a60973651282&#39;);
+jQuery.fxbFormTracker.texts=jQuery.fxbFormTracker.texts||{};
+jQuery.fxbFormTracker.texts.expiredWebSession=&#39;Your session has expired. Please refresh this page.&#39;;
+jQuery.fxbFormTracker.parse(&#39;#fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_e08fa485-21d2-4ef0-b5a3-a60973651282&#39;);
+jQuery.fxbConditions.parse(&#39;#fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_e08fa485-21d2-4ef0-b5a3-a60973651282&#39;)" data-ajax-update="#fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_e08fa485-21d2-4ef0-b5a3-a60973651282" data-sc-fxb="e08fa485-21d2-4ef0-b5a3-a60973651282" enctype="multipart/form-data" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_e08fa485-21d2-4ef0-b5a3-a60973651282" method="post" novalidate="novalidate"><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_FormSessionId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.FormSessionId" type="hidden" value="5c90b4bc-3816-44e5-8898-1a16dbfdb167" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_IsSessionExpired" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.IsSessionExpired" type="hidden" value="0" /><input name="__RequestVerificationToken" type="hidden" value="tdpmb2kW7SLVFA9spgULo9g8ULRYoKnfHhXBeAWhXl_empVVnz6HBZPlOD3J1AIit-TJkI9HUYGhMl3XqzgmuKneRcM1" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_FormItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.FormItemId" type="hidden" value="e08fa485-21d2-4ef0-b5a3-a60973651282" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_PageItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.PageItemId" type="hidden" value="2083aff6-c817-4f55-9511-cbdeed3ba6be" />
+<input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_2cff92be-a4e5-4e1e-8ec8-9d99640b2a36" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="2cff92be-a4e5-4e1e-8ec8-9d99640b2a36" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2cff92be-a4e5-4e1e-8ec8-9d99640b2a36__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2cff92be-a4e5-4e1e-8ec8-9d99640b2a36].ItemId" type="hidden" value="2cff92be-a4e5-4e1e-8ec8-9d99640b2a36" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2cff92be-a4e5-4e1e-8ec8-9d99640b2a36__ClientId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2cff92be-a4e5-4e1e-8ec8-9d99640b2a36].ClientId" value="536005895" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2cff92be-a4e5-4e1e-8ec8-9d99640b2a36__DeExternalKey" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2cff92be-a4e5-4e1e-8ec8-9d99640b2a36].DeExternalKey" value="6E34E319-83DF-449E-B355-A47626F1063D" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2cff92be-a4e5-4e1e-8ec8-9d99640b2a36__SfmcUrl" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2cff92be-a4e5-4e1e-8ec8-9d99640b2a36].SfmcUrl" value="https://goto.gnhearing.com/fireEventUSCA" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_1b40b1cc-6a37-4eec-b288-baf5656a93c6" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="1b40b1cc-6a37-4eec-b288-baf5656a93c6" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_1b40b1cc-6a37-4eec-b288-baf5656a93c6__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[1b40b1cc-6a37-4eec-b288-baf5656a93c6].ItemId" type="hidden" value="1b40b1cc-6a37-4eec-b288-baf5656a93c6" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_1b40b1cc-6a37-4eec-b288-baf5656a93c6__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[1b40b1cc-6a37-4eec-b288-baf5656a93c6].Value" data-sc-field-name="privacy_policy" data-sc-field-key="44BBCFC9F1134A20B91ADDDDABB32040" value="TRUE" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_5961b043-ea3d-4316-8083-eec580e717fb" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="5961b043-ea3d-4316-8083-eec580e717fb" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_5961b043-ea3d-4316-8083-eec580e717fb__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[5961b043-ea3d-4316-8083-eec580e717fb].ItemId" type="hidden" value="5961b043-ea3d-4316-8083-eec580e717fb" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_5961b043-ea3d-4316-8083-eec580e717fb__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[5961b043-ea3d-4316-8083-eec580e717fb].Value" data-sc-field-name="marketing_consent" data-sc-field-key="C43326DA2083445786EBD737F7A10770" value="TRUE" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_fd584cac-708c-4897-a12a-7dc242ad0125" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="fd584cac-708c-4897-a12a-7dc242ad0125" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_fd584cac-708c-4897-a12a-7dc242ad0125__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[fd584cac-708c-4897-a12a-7dc242ad0125].ItemId" type="hidden" value="fd584cac-708c-4897-a12a-7dc242ad0125" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_fd584cac-708c-4897-a12a-7dc242ad0125__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[fd584cac-708c-4897-a12a-7dc242ad0125].Value" data-sc-field-name="crec" data-sc-field-key="CBE08EEAAEDA4895B97D0F5A85A51168" value="sfmc_cid" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_4ec27bfa-0be1-407b-b0c8-d79e7ff18185" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="4ec27bfa-0be1-407b-b0c8-d79e7ff18185" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_4ec27bfa-0be1-407b-b0c8-d79e7ff18185__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[4ec27bfa-0be1-407b-b0c8-d79e7ff18185].ItemId" type="hidden" value="4ec27bfa-0be1-407b-b0c8-d79e7ff18185" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_4ec27bfa-0be1-407b-b0c8-d79e7ff18185__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[4ec27bfa-0be1-407b-b0c8-d79e7ff18185].Value" data-sc-field-name="lrec" data-sc-field-key="C8E694E4491B4D1AA6DD7D3660CF64A4" value="sfmc_lid" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_d3d519a6-c13c-44db-b016-c639a07db290" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="d3d519a6-c13c-44db-b016-c639a07db290" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_d3d519a6-c13c-44db-b016-c639a07db290__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[d3d519a6-c13c-44db-b016-c639a07db290].ItemId" type="hidden" value="d3d519a6-c13c-44db-b016-c639a07db290" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_d3d519a6-c13c-44db-b016-c639a07db290__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[d3d519a6-c13c-44db-b016-c639a07db290].Value" data-sc-field-name="ga_session_id" data-sc-field-key="5366C68318A44D55BB5960882557CEE5" value="ga_session_id" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_ec7ce65a-7f54-4cd5-adbd-287934eb26a7" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="ec7ce65a-7f54-4cd5-adbd-287934eb26a7" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_ec7ce65a-7f54-4cd5-adbd-287934eb26a7__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[ec7ce65a-7f54-4cd5-adbd-287934eb26a7].ItemId" type="hidden" value="ec7ce65a-7f54-4cd5-adbd-287934eb26a7" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_ec7ce65a-7f54-4cd5-adbd-287934eb26a7__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[ec7ce65a-7f54-4cd5-adbd-287934eb26a7].Value" data-sc-field-name="brand" data-sc-field-key="54F6F063B1F944C5A7B85C0A9C9753E7" value="ReSound" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_cd923566-687c-426e-8304-a02c348cef99" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="cd923566-687c-426e-8304-a02c348cef99" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_cd923566-687c-426e-8304-a02c348cef99__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[cd923566-687c-426e-8304-a02c348cef99].ItemId" type="hidden" value="cd923566-687c-426e-8304-a02c348cef99" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_cd923566-687c-426e-8304-a02c348cef99__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[cd923566-687c-426e-8304-a02c348cef99].Value" data-sc-field-name="form_type" value="digital starter pack" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_3490af38-4d81-47a9-94ff-e5519c4334ee" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="3490af38-4d81-47a9-94ff-e5519c4334ee" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_3490af38-4d81-47a9-94ff-e5519c4334ee__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[3490af38-4d81-47a9-94ff-e5519c4334ee].ItemId" type="hidden" value="3490af38-4d81-47a9-94ff-e5519c4334ee" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_3490af38-4d81-47a9-94ff-e5519c4334ee__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[3490af38-4d81-47a9-94ff-e5519c4334ee].Value" data-sc-field-name="journey_selector" data-sc-field-key="525CBE8995B44FD898E555952A0D57D0" value="gallium" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_d3f143fd-67d6-45f4-a20f-800f001c73a9" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="d3f143fd-67d6-45f4-a20f-800f001c73a9" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_d3f143fd-67d6-45f4-a20f-800f001c73a9__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[d3f143fd-67d6-45f4-a20f-800f001c73a9].ItemId" type="hidden" value="d3f143fd-67d6-45f4-a20f-800f001c73a9" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_d3f143fd-67d6-45f4-a20f-800f001c73a9__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[d3f143fd-67d6-45f4-a20f-800f001c73a9].Value" data-sc-field-name="form_type_content" data-sc-field-key="F556E41FDC394CF4984603BE654737EF" value="Gallium" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_8ceb3df1-c879-4296-b0c3-1aae9cee4a03" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="8ceb3df1-c879-4296-b0c3-1aae9cee4a03" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_8ceb3df1-c879-4296-b0c3-1aae9cee4a03__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[8ceb3df1-c879-4296-b0c3-1aae9cee4a03].ItemId" type="hidden" value="8ceb3df1-c879-4296-b0c3-1aae9cee4a03" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_8ceb3df1-c879-4296-b0c3-1aae9cee4a03__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[8ceb3df1-c879-4296-b0c3-1aae9cee4a03].Value" data-sc-field-name="submission_url" value="https://pro.resound.com/en-ca/products/hearing-aids/vivia" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_61bfc4b1-52b1-4a97-84e1-89b4a396d3bf" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="61bfc4b1-52b1-4a97-84e1-89b4a396d3bf" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_61bfc4b1-52b1-4a97-84e1-89b4a396d3bf__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[61bfc4b1-52b1-4a97-84e1-89b4a396d3bf].ItemId" type="hidden" value="61bfc4b1-52b1-4a97-84e1-89b4a396d3bf" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_61bfc4b1-52b1-4a97-84e1-89b4a396d3bf__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[61bfc4b1-52b1-4a97-84e1-89b4a396d3bf].Value" data-sc-field-name="Country" value="ca" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_081e578e-5a35-4b7a-802d-8d99e819e5b3" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="081e578e-5a35-4b7a-802d-8d99e819e5b3" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_081e578e-5a35-4b7a-802d-8d99e819e5b3__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[081e578e-5a35-4b7a-802d-8d99e819e5b3].ItemId" type="hidden" value="081e578e-5a35-4b7a-802d-8d99e819e5b3" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_081e578e-5a35-4b7a-802d-8d99e819e5b3__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[081e578e-5a35-4b7a-802d-8d99e819e5b3].Value" data-sc-field-name="country_code" value="ca" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_0a20a161-6e24-407d-852a-7cd0bc998f2a" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="0a20a161-6e24-407d-852a-7cd0bc998f2a" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0a20a161-6e24-407d-852a-7cd0bc998f2a__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0a20a161-6e24-407d-852a-7cd0bc998f2a].ItemId" type="hidden" value="0a20a161-6e24-407d-852a-7cd0bc998f2a" />
+<input type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0a20a161-6e24-407d-852a-7cd0bc998f2a__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0a20a161-6e24-407d-852a-7cd0bc998f2a].Value" data-sc-field-name="language_code" value="en" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_2974ab79-8626-4957-a6af-d02e689fa974" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="2974ab79-8626-4957-a6af-d02e689fa974" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2974ab79-8626-4957-a6af-d02e689fa974__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2974ab79-8626-4957-a6af-d02e689fa974].ItemId" type="hidden" value="2974ab79-8626-4957-a6af-d02e689fa974" />
+<input class="" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_2974ab79-8626-4957-a6af-d02e689fa974__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[2974ab79-8626-4957-a6af-d02e689fa974].Value" data-sc-field-name="audience" data-sc-field-key="49940A7FF4F24BDA8BDB766C6B3A210C" value="B2B" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_771b9a8d-0984-4888-b79e-7a168e4180bf" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="771b9a8d-0984-4888-b79e-7a168e4180bf" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_771b9a8d-0984-4888-b79e-7a168e4180bf__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[771b9a8d-0984-4888-b79e-7a168e4180bf].ItemId" type="hidden" value="771b9a8d-0984-4888-b79e-7a168e4180bf" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_771b9a8d-0984-4888-b79e-7a168e4180bf__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[771b9a8d-0984-4888-b79e-7a168e4180bf].Value" data-sc-field-name="UTM_Campaign" data-sc-field-key="5070832ECDB042E8BC0CF21B3EF3782D" value="utm_campaign" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_0c2b24bb-3fb0-4238-976e-032e4132d37d" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="0c2b24bb-3fb0-4238-976e-032e4132d37d" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0c2b24bb-3fb0-4238-976e-032e4132d37d__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0c2b24bb-3fb0-4238-976e-032e4132d37d].ItemId" type="hidden" value="0c2b24bb-3fb0-4238-976e-032e4132d37d" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0c2b24bb-3fb0-4238-976e-032e4132d37d__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0c2b24bb-3fb0-4238-976e-032e4132d37d].Value" data-sc-field-name="UTM_Content" data-sc-field-key="E10150F26465455D8A85DC25E197060E" value="utm_content" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_85495d6d-f111-486a-af37-1dcae8f06080" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="85495d6d-f111-486a-af37-1dcae8f06080" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_85495d6d-f111-486a-af37-1dcae8f06080__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[85495d6d-f111-486a-af37-1dcae8f06080].ItemId" type="hidden" value="85495d6d-f111-486a-af37-1dcae8f06080" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_85495d6d-f111-486a-af37-1dcae8f06080__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[85495d6d-f111-486a-af37-1dcae8f06080].Value" data-sc-field-name="UTM_Medium" data-sc-field-key="2D6C6A774B204D5F9D475C8DE24C6205" value="utm_medium" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc].ItemId" type="hidden" value="dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[dae8f2a7-ffd7-4032-9a65-e9a0b8b25dcc].Value" data-sc-field-name="UTM_Source" data-sc-field-key="2FEF70E9EF60430A8F4659E95B9EC625" value="utm_source" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_0db92abf-de27-4bae-bc1f-2d9310f6698d" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="0db92abf-de27-4bae-bc1f-2d9310f6698d" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0db92abf-de27-4bae-bc1f-2d9310f6698d__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0db92abf-de27-4bae-bc1f-2d9310f6698d].ItemId" type="hidden" value="0db92abf-de27-4bae-bc1f-2d9310f6698d" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_0db92abf-de27-4bae-bc1f-2d9310f6698d__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[0db92abf-de27-4bae-bc1f-2d9310f6698d].Value" data-sc-field-name="UTM_ID" data-sc-field-key="FE49845AD9944B6597D5A9A20F73FA3C" value="utm_id" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_43b09d19-c7ff-46d3-8a41-dc1e13108e9c" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="43b09d19-c7ff-46d3-8a41-dc1e13108e9c" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_43b09d19-c7ff-46d3-8a41-dc1e13108e9c__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[43b09d19-c7ff-46d3-8a41-dc1e13108e9c].ItemId" type="hidden" value="43b09d19-c7ff-46d3-8a41-dc1e13108e9c" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_43b09d19-c7ff-46d3-8a41-dc1e13108e9c__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[43b09d19-c7ff-46d3-8a41-dc1e13108e9c].Value" data-sc-field-name="UTM_GA_ID" data-sc-field-key="18826D86587148F09A28922FD5C17331" value="utm_ga_id" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_e5546c04-0660-4ac6-932c-ef1f1b62fb86" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="e5546c04-0660-4ac6-932c-ef1f1b62fb86" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_e5546c04-0660-4ac6-932c-ef1f1b62fb86__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[e5546c04-0660-4ac6-932c-ef1f1b62fb86].ItemId" type="hidden" value="e5546c04-0660-4ac6-932c-ef1f1b62fb86" />
+<input class="js-replace" type="hidden" id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_e5546c04-0660-4ac6-932c-ef1f1b62fb86__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[e5546c04-0660-4ac6-932c-ef1f1b62fb86].Value" data-sc-field-name="rd_sec" data-sc-field-key="22022A43D5A546BBB5F3253A3B62E76D" value="rd_sec" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_299323e9-a7a7-4a2a-b0cb-822bb3eec0d9" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="299323e9-a7a7-4a2a-b0cb-822bb3eec0d9" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_299323e9-a7a7-4a2a-b0cb-822bb3eec0d9__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[299323e9-a7a7-4a2a-b0cb-822bb3eec0d9].ItemId" type="hidden" value="299323e9-a7a7-4a2a-b0cb-822bb3eec0d9" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_299323e9-a7a7-4a2a-b0cb-822bb3eec0d9__Value" class="">First Name*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_299323e9-a7a7-4a2a-b0cb-822bb3eec0d9__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[299323e9-a7a7-4a2a-b0cb-822bb3eec0d9].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="First_name" data-sc-field-key="B3B235998EE441F088CC07D95B614813" data-val-required="First Name* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[299323e9-a7a7-4a2a-b0cb-822bb3eec0d9].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f].ItemId" type="hidden" value="cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f__Value" class="">Last Name*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="Last_name" data-sc-field-key="8E496EE7CCDC49A4898A32D205F34552" data-val-required="Last Name* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[cd684e4a-76bb-4b9d-a88f-08cbc0b99c8f].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_84ec8a35-e912-45fa-a8bf-27a36579fee3" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="84ec8a35-e912-45fa-a8bf-27a36579fee3" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_84ec8a35-e912-45fa-a8bf-27a36579fee3__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[84ec8a35-e912-45fa-a8bf-27a36579fee3].ItemId" type="hidden" value="84ec8a35-e912-45fa-a8bf-27a36579fee3" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_84ec8a35-e912-45fa-a8bf-27a36579fee3__Value" class="">Business Email*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_84ec8a35-e912-45fa-a8bf-27a36579fee3__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[84ec8a35-e912-45fa-a8bf-27a36579fee3].Value" class="" type="email" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="Business_Email" data-sc-field-key="5E86E02DC69E4EED875B2F1F6EDF3483" data-val-regex="" data-val-regex-pattern="^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,17}$" data-val-required="Business Email* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[84ec8a35-e912-45fa-a8bf-27a36579fee3].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_f89b53fa-25d7-4daf-9f70-79d63fb40e44" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="f89b53fa-25d7-4daf-9f70-79d63fb40e44" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f89b53fa-25d7-4daf-9f70-79d63fb40e44__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f89b53fa-25d7-4daf-9f70-79d63fb40e44].ItemId" type="hidden" value="f89b53fa-25d7-4daf-9f70-79d63fb40e44" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f89b53fa-25d7-4daf-9f70-79d63fb40e44__Value" class="">Company Name*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f89b53fa-25d7-4daf-9f70-79d63fb40e44__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f89b53fa-25d7-4daf-9f70-79d63fb40e44].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="Company_Name" data-sc-field-key="96E0FA9569A947279FA87315E1C8B23E" data-val-required="Company Name* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f89b53fa-25d7-4daf-9f70-79d63fb40e44].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_ef72c57f-e77c-436d-ae90-8339d4049ac5" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="ef72c57f-e77c-436d-ae90-8339d4049ac5" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_ef72c57f-e77c-436d-ae90-8339d4049ac5__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[ef72c57f-e77c-436d-ae90-8339d4049ac5].ItemId" type="hidden" value="ef72c57f-e77c-436d-ae90-8339d4049ac5" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_ef72c57f-e77c-436d-ae90-8339d4049ac5__Value" class="">Job Role / Function*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_ef72c57f-e77c-436d-ae90-8339d4049ac5__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[ef72c57f-e77c-436d-ae90-8339d4049ac5].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="Job_title" data-sc-field-key="74AD79E573FD4429AFCC3A3B5AE92818" data-val-required="Job Role / Function* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[ef72c57f-e77c-436d-ae90-8339d4049ac5].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_717b405a-7803-4814-8466-1a06657ef68b" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="717b405a-7803-4814-8466-1a06657ef68b" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_717b405a-7803-4814-8466-1a06657ef68b__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[717b405a-7803-4814-8466-1a06657ef68b].ItemId" type="hidden" value="717b405a-7803-4814-8466-1a06657ef68b" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_717b405a-7803-4814-8466-1a06657ef68b__Value" class="">Phone Number*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_717b405a-7803-4814-8466-1a06657ef68b__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[717b405a-7803-4814-8466-1a06657ef68b].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="Phone" data-sc-field-key="2D163564078140F89600900E06056DD1" data-val-required="Phone Number* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[717b405a-7803-4814-8466-1a06657ef68b].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_e07c3bcd-8126-48bc-bbb9-6677d82db99a" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="e07c3bcd-8126-48bc-bbb9-6677d82db99a" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_e07c3bcd-8126-48bc-bbb9-6677d82db99a__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[e07c3bcd-8126-48bc-bbb9-6677d82db99a].ItemId" type="hidden" value="e07c3bcd-8126-48bc-bbb9-6677d82db99a" /><div>
+    <label for="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_e07c3bcd-8126-48bc-bbb9-6677d82db99a__Value" class="">Zip Code*</label>
+    <input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_e07c3bcd-8126-48bc-bbb9-6677d82db99a__Value" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[e07c3bcd-8126-48bc-bbb9-6677d82db99a].Value" class="" type="text" value=""   maxlength="255"   placeholder="" data-sc-tracking="False" data-sc-field-name="MailingPostalCode" data-sc-field-key="FA52B59C4AFA4F229EC6FBC4ADAF2473" data-val-required="Zip Code* is required." data-val="true" />
+    <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[e07c3bcd-8126-48bc-bbb9-6677d82db99a].Value" data-valmsg-replace="true"></span>
+</div><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_Index_f454a3b5-8c53-4862-86ba-47290f935804" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields.Index" type="hidden" value="f454a3b5-8c53-4862-86ba-47290f935804" /><input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f454a3b5-8c53-4862-86ba-47290f935804__ItemId" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f454a3b5-8c53-4862-86ba-47290f935804].ItemId" type="hidden" value="f454a3b5-8c53-4862-86ba-47290f935804" />
+
+<input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f454a3b5-8c53-4862-86ba-47290f935804__CaptchaValue" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f454a3b5-8c53-4862-86ba-47290f935804].CaptchaValue" type="hidden" class="fxt-captcha" data-val-required="captcha.required" data-val="true" />
+
+
+    <div class="captcha-error-wrapper">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="red" class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+            <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z" />
+            <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z" />
+        </svg>
+        <span class="field-validation-valid" data-valmsg-for="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.Fields[f454a3b5-8c53-4862-86ba-47290f935804].CaptchaValue" data-valmsg-replace="true"></span>
+    </div>
+    <script type="text/javascript">
+
+        function grecaptcha_ready_fxb_eafea678_e2fa_4893_b1e5_9b5e9c734b83_Fields_f454a3b5_8c53_4862_86ba_47290f935804__CaptchaValue() {
+        grecaptcha.ready(function () {
+            grecaptcha.execute('6LdFY08qAAAAACEJ0OCDFOvAKjqw4Fpd9-yHdyLb', { action: 'form' }).then(function (token) {
+                document.getElementById("fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_Fields_f454a3b5-8c53-4862-86ba-47290f935804__CaptchaValue").value = token;
+            });
+        });
+    }
+    </script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=grecaptcha_ready_fxb_eafea678_e2fa_4893_b1e5_9b5e9c734b83_Fields_f454a3b5_8c53_4862_86ba_47290f935804__CaptchaValue&render=6LdFY08qAAAAACEJ0OCDFOvAKjqw4Fpd9-yHdyLb"></script>
+
+
+<input value="SIgn up" type="submit" class="" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.0b556d91-3a55-48ff-9174-cbbb8fb109a0" data-sc-field-key="4D4D7E421EC940218851AB8874FEC939" />
+<input name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.NavigationButtons" type="hidden" value="0b556d91-3a55-48ff-9174-cbbb8fb109a0" />
+<input id="fxb_eafea678-e2fa-4893-b1e5-9b5e9c734b83_0b556d91-3a55-48ff-9174-cbbb8fb109a0" name="fxb.eafea678-e2fa-4893-b1e5-9b5e9c734b83.0b556d91-3a55-48ff-9174-cbbb8fb109a0" type="hidden" value="1" /><div>
+    <p data-sc-field-key="85C3BCF3B4DD4297890D85DCE75098D7" class="text-right">By submitting this form, I agree to receiving <a href="https://pro.resound.com/en-ca/marketing-consent">news and updates about products and services</a> from <a href="https://pro.resound.com/en-ca/marketing-consent#3">GN Hearing A/S and partners (collectively ”The Companies”)</a> via <a href="https://pro.resound.com/en-ca/marketing-consent#2">sms/mms, email, social media and other digital communication</a>. I can revoke my consent at any time by submitting a request to <a href="https://pro.resound.com/en-ca/privacy-policy#5">this form</a>.</p>
+</div><div>
+    <p data-sc-field-key="00EEBE5E05D54E1D93A3721C7420B2B2" class="text-right">Read more in <a href="https://pro.resound.com/en-ca/privacy-policy">GN Hearing A/S’s data privacy policy</a>.</p>
+</div>        <input type="hidden" data-sc-fxb-condition value='{}'/>
+</form>
+
+        </div>
+    </div>
+</div>
+
+</section>
+
+<div class="hero-deck theme--tertiary theme--no-bg" id=hero-fix >
+        <div class="background-media is-hidden-medium background-media--overlay background-media--overlay-light" >
+            <div class="background-media__content">
+                <video class="background-media__video is-loaded" preload="auto" muted="" playsinline="" loop="" autoplay="" data-object-fit="cover" aria-hidden="true" src="/-/media/partnerportal/gnhearing/videos/rs/resound_footer.mp4"></video>
+            </div>
+        </div>
+
+            <div class="hero-deck__content">
+            <div class="row">
+                <div class="col-sm-8 col-md-6">
+                    <article class="deck deck--horizontal-split ">
+                        <div class="deck__content-wrapper">
+                            <div class="deck__content">
+                                <div class="hero-deck-full-line-up">
+<h2><br /><br />ReSound Vivia makes sound more vivid and comfortable than ever</h2></div><p><br /></p>
+<p style="text-align: left;">
+<a href="/ordering/familycode!Vivia" class="btn-secondary">Shop now</a></p>
+
+
+
+
+
+                                
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+</div>
+
+    
+    <div id="video-lightbox" class="modal fade video-lightbox" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="video-lightbox__wrapper modal-dialog modal-lg">
+            <div class="video-lightbox__header modal-header">
+                <div class="close-button video-lightbox__button" role="button" tabindex="0" data-dismiss="modal">Close</div>
+            </div>
+            <div class="video-lightbox__content modal-content"></div>
+        </div>
+    </div>
+ <!-- This is the Video Light Box Rendering -->
+</main>
+
+    
+
+<footer id="footer" class="fat-footer" aria-label="footer">
+    <div class="fat-footer__headline">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="fat-footer__headline__container">
+
+                            <div class="fat-footer__headline__container"><p style="text-align:center;"><img alt="GN Hearing logo" src="/-/media/partnerportal/gnhearing/logo/logo-gn-200x101.png?h=40&amp;w=79&amp;hash=D2C250D0EEBB3A02DF4D198D2AD6016E" width="79px" height="40px" style="text-align:center; " /></p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="fat-footer__content">
+        <div class="container">
+            <div class="row">
+                <div class="fat-footer__content__container">
+                        <div class="fat-footer__content__container__item">
+                            <div class="fat-footer__element">
+                                <div class="fat-footer__element__title">
+                                    General information
+                                </div>
+                                <ul class="fat-footer__element__link-list">
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/about-us" class="footer-links" >About ReSound</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="https://gn.wd3.myworkdayjobs.com/GN-Careers" class="footer-links" target="_blank" rel="noopener noreferrer" >Careers</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/contact" class="footer-links" >Contact ReSound</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/contact/book-demo" class="footer-links" >Book a demo</a>                                            </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="fat-footer__content__container__item">
+                            <div class="fat-footer__element">
+                                <div class="fat-footer__element__title">
+                                    Hearing Aids
+                                </div>
+                                <ul class="fat-footer__element__link-list">
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/sensia" class="footer-links" >ReSound Sensia</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/vivia" class="footer-links" >ReSound Vivia</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/enzo-ia" class="footer-links" >ReSound Enzo IA</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/savi" class="footer-links" >ReSound Savi</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/nexia" class="footer-links" >ReSound Nexia</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/hearing-aids/resound-key" class="footer-links" >ReSound Key</a>                                            </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="fat-footer__content__container__item">
+                            <div class="fat-footer__element">
+                                <div class="fat-footer__element__title">
+                                    Support & Services
+                                </div>
+                                <ul class="fat-footer__element__link-list">
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/support-materials" class="footer-links" >Support & materials</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="/en-ca/products/assist" class="footer-links" >ReSound Assist</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="https://portal.gnonlineservices.com " class="footer-links" target="_blank" rel="noopener noreferrer" >GN Online Services</a>                                            </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="fat-footer__content__container__item">
+                            <div class="fat-footer__element">
+                                <div class="fat-footer__element__title">
+                                    Follow ReSound
+                                </div>
+                                <ul class="fat-footer__element__link-list">
+                                            <li class="fat-footer__element__link">
+<a href="https://www.facebook.com/resoundcanada" class="footer-links" target="_blank" rel="noopener noreferrer" >Facebook</a>                                            </li>
+                                            <li class="fat-footer__element__link">
+<a href="https://www.youtube.com/user/ReSoundUS" class="footer-links" target="_blank" rel="noopener noreferrer" >YouTube</a>                                            </li>
+                                </ul>
+                            </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer" role="contentinfo">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="footer__logo">
+                        
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <address class="footer__address">
+                        GN Hearing A/S - Lautrupbjerg 7 - 2750 Ballerup - Denmark   |   2026 GN Hearing, All Rights Reserved.  
+                    </address>
+                    <div class="footer__legal">
+                        <p><a href="/en-ca/"><img alt="ReSound logo" src="/-/media/partnerportal/resound/logo/resound-logo-link.png?h=49&amp;w=132&amp;hash=90F408D7EBD3DD34345333031F3FD669" style="width: 132px; height: 49px;" /></a></p>
+<p><a href="/en-ca/legal">Legal disclaimer</a>&nbsp;/&nbsp;<a href="/en-ca/about-cookies">Cookie policy</a>
+&nbsp;/&nbsp;
+<a href="#" class="cookiebot-renew">Change your cookie consent</a>
+&nbsp;/&nbsp;
+<a href="/en-ca/product-warranty">Product warranty</a>&nbsp;/&nbsp;<a href="/en-ca/privacy-policy">Privacy policy</a>&nbsp;/&nbsp;<a href="/en-ca/internet-sales-policy">Internet sales policy</a>&nbsp;/ <a href="/en-ca/trademarks">Trademarks</a></p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+    <div class="scroll-to-top">
+        <div class="scroll-to-top__link">
+            <span></span>
+        </div>
+    </div>
+
+    <!--Inline js Crazy Spot-->
+<script data-cookieconsent="ignore">
+const items = document.querySelectorAll('.item');
+const grid = document.querySelector('.bento-grid');
+let expandedItem = null; // To keep track of the currently expanded item
+
+items.forEach(item => {
+    const ctaImage = item.querySelector('.cta-bento-image');
+    const originalSrc = ctaImage.src; // Store the original image source
+
+    item.addEventListener('click', () => {
+        const state = Flip.getState(items);
+        const heading = item.querySelector('h4');
+        const description = item.querySelector('.description');
+
+        if (expandedItem === item) {
+            // If the clicked item is already expanded, collapse it
+            item.classList.remove('expanded'); // Remove expanded class
+            
+            // Immediately reset grid properties for the item
+            item.style.gridColumn = ''; 
+            item.style.gridRow = ''; 
+
+            // Hide the description immediately
+            description.style.display = 'none'; // Hide the description without animation
+
+            // Reset heading visibility
+            heading.style.opacity = 1; // Ensure it's visible before collapsing
+
+            // Reset the CTA image to the original
+            ctaImage.src = originalSrc; // Reset to original image
+
+            // Animate the flip back to original state
+            Flip.from(state, {
+                duration: 0.5,
+                ease: "power1.inOut",
+                onComplete: () => {
+                    expandedItem = null; // Clear the expanded item
+                }
+            });
+        } else {
+            // Reset all items to their original size
+            items.forEach(i => {
+                i.style.gridColumn = '';
+                i.style.gridRow = '';
+                i.classList.remove('expanded'); // Remove expanded class from all items
+                const desc = i.querySelector('.description');
+                desc.style.display = 'none'; // Hide all descriptions
+                const img = i.querySelector('.cta-bento-image');
+                img.src = img.src.replace(/expanded-image\d\.ashx/, img.src.split('/').pop()); // Reset image
+            });
+
+            // Set the clicked item to fill the entire grid on mobile
+            if (window.innerWidth <= 768) { // Check if the viewport width is less than or equal to 768px
+                item.style.gridColumn = '1 / -1'; // Span all columns
+                item.style.gridRow = '1 / 9'; // Span all rows (assuming you have 5 rows)
+            } else {
+                // For larger screens, keep the original behavior
+                item.style.gridColumn = '1 / -1'; // Span all columns
+                item.style.gridRow = '1 / -1'; // Span all rows
+            }
+
+            item.classList.add('expanded'); // Add expanded class
+            expandedItem = item; // Set the current expanded item
+
+            // Immediately hide the heading
+            heading.style.opacity = 0; // Make the heading invisible
+
+            // Show the description
+            description.style.display = 'block'; // Show the description
+            description.style.opacity = 0; // Set initial opacity for fade-in
+
+            // Change the CTA image to the expanded version
+            ctaImage.src = ctaImage.getAttribute('data-expanded-src');
+
+            // Animate the flip to expanded state
+            Flip.from(state, {
+                duration: 0.5,
+                ease: "power1.inOut",
+                onComplete: () => {
+                    // After expanding, slide in the heading and description
+                    gsap.fromTo(heading, {
+                        x: -200, // Start from the left
+                        opacity: 0 // Start invisible
+                    }, {
+                        duration: 0.5,
+                        x: 0, // Move to original position
+                        opacity: 1, // Fade in
+                        ease: "power1.inOut"
+                    });
+
+                    gsap.fromTo(description, {
+                        x: -200, // Start from the left
+                        opacity: 0 // Start invisible
+                    }, {
+                        duration: 0.5,
+                        x: 0, // Move to original position
+                        opacity: 1, // Fade in
+                        ease: "power1.inOut"
+                    });
+                }
+            });
+        }
+    });
+});
+
+// Zoom in and out effect for the CTA images
+const ctaImages = document.querySelectorAll('.bento-cta-container');
+
+ctaImages.forEach(image => {
+    let zoomAnimation; // Variable to hold the animation
+
+    image.addEventListener('mouseenter', () => {
+        // Start the zoom animation
+        zoomAnimation = gsap.to(image, {
+            scale: 1.1, // Zoom in by 10%
+            duration: 0.5, // Duration of the zoom-in effect
+            ease: "power1.out",
+            repeat: -1, // Repeat indefinitely
+            yoyo: true // Reverse the animation on each repeat
+        });
+    });
+
+    image.addEventListener('mouseleave', () => {
+        // Kill the zoom animation when mouse leaves
+        if (zoomAnimation) {
+            zoomAnimation.kill(); // Stop the animation
+            gsap.to(image, {
+                scale: 1, // Ensure it returns to original size
+                duration: 0.5, // Duration of the zoom-out effect
+                ease: "power1.out" // Easing function
+            });
+        }
+    });
+});
+</script>
+<script data-cookieconsent="ignore">
+const currentImage = document.getElementById('currentImage');
+const newImage = document.getElementById('newImage'); // Reference to the new image element
+const colorButtons = document.querySelectorAll('.color-btn');
+let activeButton = null;
+
+// Function to handle color selection
+function handleColorSelection(button) {
+    const newImageSrc = button.getAttribute('data-image');
+
+    // Check if the new image is the same as the current one
+    if (currentImage.src.includes(newImageSrc)) {
+        return; // If it's the same, do nothing
+    }
+
+    // Kill any ongoing animations on the images
+    gsap.killTweensOf([currentImage, newImage]);
+    const tempImage = new Image();
+    tempImage.src = newImageSrc; // Preload the new image
+    newImage.src = newImageSrc; // Set the new image source
+
+    // Set initial styles for the new image
+    gsap.set(newImage, { clipPath: "circle(0% at 50% 50%)", opacity: 1, zIndex: 2 });
+
+    // Create a timeline for the animation
+    const tl = gsap.timeline();
+    tl.to(newImage, { 
+        clipPath: "circle(60% at 50% 50%)", 
+        duration: .6,  
+        ease: "quad.inout"  
+    })
+    .to(currentImage, { 
+        opacity: 0,  
+        duration: 0 
+    }, .6)
+    .set(currentImage, { 
+        attr: { src: newImageSrc }, 
+        opacity: 1, 
+        zIndex: 2 
+    })
+    .set(newImage, { 
+        clipPath: "circle(0% at 50% 50%)",  
+        opacity: 0, zIndex: 1  
+    });
+
+    // Manage active state
+    if (activeButton) {
+        activeButton.classList.remove('active');
+    }
+    button.classList.add('active');
+    activeButton = button;
+}
+
+// Add event listeners based on window width
+colorButtons.forEach(button => {
+    if (window.innerWidth <= 768) {
+        // Use click event for mobile
+        button.addEventListener('click', function() {
+            handleColorSelection(this);
+        });
+    } else {
+        // Use mouseover event for desktop
+        button.addEventListener('mouseover', function() {
+            handleColorSelection(this);
+        });
+    }
+});
+
+// Tab functionality for <a> elements
+const btns = document.querySelectorAll('.model-tabs a'); // Select <a> elements
+const colorOptionsSet1 = document.getElementById('colorOptionsSet1');
+
+btns.forEach(btn => {
+    btn.addEventListener('click', function(event) {
+        event.preventDefault(); // Prevent default anchor behavior
+
+        btns.forEach(b => {
+            b.classList.remove('active'); // Remove active class
+            b.classList.add('btn-secondary'); // Ensure all are secondary
+        });
+        this.classList.add('active'); // Add active class to the clicked tab
+
+        // Only handle the first set
+        colorOptionsSet1.style.display = 'flex';
+
+        // Display the image corresponding to number 7 from Set 1
+        const imageButtonSet1 = colorOptionsSet1.querySelectorAll('.color-btn')[8]; // Index 6 for the 7th button
+        if (imageButtonSet1) {
+            const newImageSrc = imageButtonSet1.getAttribute('data-image');
+            currentImage.src = newImageSrc; // Set current image directly
+            imageButtonSet1.dispatchEvent(new MouseEvent('click'));
+        }
+    });
+});
+</script>
+
+    <script type="text/javascript" src="/assets/compiled/app.js?v=639328328840000000" data-cookieconsent="ignore"></script>
+    
+    <script src="/sitecore%20modules/Web/ExperienceForms/scripts/jquery-3.6.3.min.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/jquery.validate.min.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/jquery.unobtrusive-ajax.min.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/form.validate.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/form.tracking.js"></script>
+<script src="/sitecore%20modules/Web/ExperienceForms/scripts/form.conditions.js"></script>
+
+</body>
+</html>

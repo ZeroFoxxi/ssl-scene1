@@ -27,13 +27,13 @@ CAT_COLOR = {
 # 类别, 产品, 整副麦数, 柱旁标注, 证据等级
 MICS = [
     ("助听器", "Phonak Infinio（StereoZoom）", 4, "每耳 2，双耳 4 麦波束", "B"),
-    ("助听器", "ReSound Vivia", 4, "每耳 2，双耳 4 麦波束", "B"),
+    ("助听器", "ReSound Vivia", 4, "每耳 2，双耳 4 麦波束", "A"),
     ("助听器", "Signia IX", 4, "每耳 1–2（随机型），双耳波束", "B"),
     ("听力 / 降噪 TWS", "Sennheiser Conversation Clear Plus", 4, "每耳 2", "C"),
     ("听力 / 降噪 TWS", "Apple AirPods Pro 3", 6, "每耳 2 外 + 1 内", "A"),
     ("听力 / 降噪 TWS", "Google Pixel Buds Pro 2", 6, "每耳 3", "A"),
     ("听力 / 降噪 TWS", "Sony WF-1000XM5", 6, "每耳 3（含反馈麦）", "B"),
-    ("听力 / 降噪 TWS", "Samsung Galaxy Buds3 Pro", 6, "每耳 3（评测；零售商写每耳 2）", "C"),
+    ("听力 / 降噪 TWS", "Samsung Galaxy Buds3 Pro", 6, "每耳 3 + VPU（官网整副 6）", "A"),
     ("听觉眼镜", "Ray-Ban Meta（Gen 2 / Display）", 5, "左右镜腿各 2 + 鼻托 1（另有接触麦）", "A"),
     ("听觉眼镜", "Nuance Audio", 6, "前框 2 + 镜腿 4", "C"),
     ("本方案（设计值）", "本方案：耳机摄像头", 4, "每耳 2，两耳组阵", "设计"),
@@ -69,7 +69,7 @@ def fig_mic_count():
     ax.set_title("听觉辅助产品：助听器每耳 2 麦、双耳 4 麦组阵；TWS 每耳 3 麦（含耳内麦）；眼镜 5–6 麦",
                  fontsize=11.5, fontweight="bold")
     fig.text(0.01, 0.01, "【A】官方规格页  【B】厂商新闻稿 / 技术资料  【C】评测或零售商  "
-             "未画：Oticon Intent、Starkey Edge AI、华为 FreeBuds（每耳麦数未查到）；VueBuds 论文未写麦数",
+             "未画：Oticon Intent、Starkey Edge AI（官网未列麦数）、华为 FreeBuds Pro 5（官网未列，只有拆解）；VueBuds 论文未写麦数",
              fontsize=7.5, color="#555555")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     out = os.path.join(FIG_DIR, "fig_earbud_comp_mic_count.png")
