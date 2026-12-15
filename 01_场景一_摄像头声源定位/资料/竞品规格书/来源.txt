@@ -3,3 +3,6 @@ Sharp_PN-CD701_spec.pdf：Sharp PN-CD701 规格表（官方下载 https://sharpo
 Huawei_IdeaHub_B3_datasheet.pdf：HUAWEI IdeaHub B3 DataSheet（https://download.discomp.cz/Huawei/Datasheets/IdeaHub_B3.pdf ），2026-12-15 获取。
 华为云会议服务概述_es_第02版_2024-12-12.pdf：Huawei Cloud Meeting 服务概述（西班牙文，第 02 版，2024-12-12，表 6-6 CloudLink Camera 200），https://support.huaweicloud.com/intl/es-us/productdesc-meeting/meeting-productdesc.pdf ，2026-12-15 获取。
 华为云会议_硬件终端规格参数.html：华为云会议 产品介绍 / 硬件终端规格参数（含 IdeaHub S2、B2、S1，CloudLink Bar 310，CloudLink Camera 200 1080P / 4K / Pro），https://support.huaweicloud.com/productdesc-meeting/equip.html ，2026-12-15 获取。
+小鱼易连_智能会议平板.html：小鱼易连 智能硬件-智能会议平板产品页（4K 摄像头，人脸识别、智能取景、声源定位，自动切换发言人特写），https://www.xylink.com/hardware/meetingBoard ，2026-12-15 获取。
+快科技_2025-11-18_Newline_NCM3.html：快科技 2025-11-18 Newline NCM3 系列专业云会议平板（4800 万像素，114° / 90° / 72°，16 麦，15 m；媒体稿），https://news.mydrivers.com/1/1087/1087187.htm ，2026-12-15 获取。
+快科技_2025-03-10_海信_XW5F.html：快科技 2025-03-10 海信 AI 会议平板 XW5F（5000 万像素超广角 140°，8 麦，12 m；媒体稿），https://news.mydrivers.com/1/1034/1034929.htm ，2026-12-15 获取。
