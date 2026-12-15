@@ -1,0 +1,5 @@
+[
+{"pdf":"lit/ev/rallybar.pdf","page":3,"x0":40,"x1":215,"start":"Beamforming Elements:","end":"broadside beams","hl":[["Six","beams"]],"out":"ev6/q_rally_beam.png"},
+{"pdf":"bf/2405.01967.pdf","page":8,"x0":45,"x1":303,"start":"The attenuation patterns","end":"a lowest value","hl":[["The","±45°."]],"out":"ev6/q_wh_att.png"},
+{"pdf":"bf/2609.15760.pdf","page":1,"x0":45,"x1":305,"start":"In this work, we propose","end":"during testing.","hl":[["low-latency","(10"],["steer","testing."]],"out":"ev6/q_up_abs.png"}
+]

@@ -138,11 +138,10 @@ def convert(src, out, title, page_break_h1=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 附录从新的一页开始
+    # 第二部分、附录各从新的一页开始
     for p in doc.paragraphs:
-        if p.style.name.startswith("Heading") and p.text.startswith("附录 A"):
+        if p.style.name.startswith("Heading") and p.text.startswith(("附录 A", "第二部分")):
             p.paragraph_format.page_break_before = True
-            break
     doc.core_properties.title = title
     doc.core_properties.author = ""
     doc.core_properties.language = "zh-CN"
@@ -152,7 +151,7 @@ def convert(src, out, title, page_break_h1=False):
 
 
 def main():
-    convert(SRC, OUT, "麦克风专题总结：摆放影响 · 2 麦 · 耳机快速 demo")
+    convert(SRC, OUT, "麦克风专题总结：会议中屏 · 耳机摄像头")
 
 
 if __name__ == "__main__":

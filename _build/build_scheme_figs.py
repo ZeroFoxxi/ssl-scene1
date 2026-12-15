@@ -1,0 +1,209 @@
+"""麦克风专题：方案示意图与竞品图
+1. fig_scheme_meeting.png：会议中屏方案（正视 + 俯视）
+2. fig_scheme_earbud.png：耳机摄像头方案（俯视）
+3. fig_comp_meeting_products.png：会议竞品怎么摆（产品图 + 麦数 / 摆法 / 波束）
+输出到 figures/。竞品图片仅供内部调研，来源见 figures/竞品产品图/图片来源.txt。"""
+import math
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import (Rectangle, FancyBboxPatch, Circle, Ellipse, Wedge, Polygon,
+                                FancyArrowPatch)
+from PIL import Image
+
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "SimHei"]
+plt.rcParams["axes.unicode_minus"] = False
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "figures"
+PROD = OUT / "竞品产品图"
+NAVY, ORANGE, GREY, TEAL, RED = "#134074", "#E08A2E", "#9AA5B1", "#2A9D8F", "#C0392B"
+LIGHT = "#EAF2F8"
+
+
+def person(ax, x, y, r=0.18, c=GREY, z=3):
+    ax.add_patch(Circle((x, y), r, fc=c, ec="none", zorder=z))
+
+
+def arrow(ax, p, q, c=NAVY, lw=1.8, style="-|>", ms=14, z=4, ls="-"):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=ms, color=c, lw=lw,
+                                 zorder=z, linestyle=ls))
+
+
+def beam(ax, origin, ang_deg, length, width_deg, c, alpha=0.28, z=2):
+    ax.add_patch(Wedge(origin, length, ang_deg - width_deg / 2, ang_deg + width_deg / 2,
+                       fc=c, ec="none", alpha=alpha, zorder=z))
+
+
+def fig_meeting():
+    fig = plt.figure(figsize=(12, 5.2))
+    # ---------- 正视 ----------
+    ax = fig.add_axes([0.01, 0.16, 0.44, 0.76])
+    ax.set_xlim(-1.2, 1.2); ax.set_ylim(-0.95, 0.95); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("正视：麦克风固定在下边框，摄像头单独转向", fontsize=12, fontweight="bold", color=NAVY)
+    W, H = 1.44, 0.81                       # 65 英寸 16:9，约 1.44 m × 0.81 m
+    ax.add_patch(FancyBboxPatch((-W / 2, -H / 2), W, H, boxstyle="round,pad=0,rounding_size=0.02",
+                                fc="#DDE6EF", ec="#333333", lw=2))
+    ax.text(0, 0.05, "65 英寸会议中屏", ha="center", va="center", fontsize=11, color="#555555")
+    # 摄像头
+    ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
+                                fc=TEAL, ec=TEAL))
+    ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
+    ax.text(0.14, H / 2 + 0.14, "摄像头：转向发言人\n（机械云台或广角取景【待确认】）", ha="left", va="bottom",
+            fontsize=9.5, color=TEAL)
+    # 下边框 6 麦
+    xs = [(-2.5 + i) * 0.035 for i in range(6)]
+    for x in xs:
+        ax.add_patch(Circle((x, -H / 2 - 0.025), 0.011, fc=NAVY, ec="none", zorder=5))
+    ax.annotate("", xy=(xs[0], -H / 2 - 0.07), xytext=(xs[-1], -H / 2 - 0.07),
+                arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.2))
+    ax.text(0, -H / 2 - 0.12, "6 麦横向线阵：孔径 17.5 cm，间距 3.5 cm\n孔位公差 ≤ 1 mm", ha="center", va="top",
+            fontsize=9.5, color=NAVY, fontweight="bold")
+    # 扬声器
+    for sx in (-0.55, 0.42):
+        ax.add_patch(Rectangle((sx, -H / 2 - 0.06), 0.13, 0.045, fc="#D9776B", ec="none"))
+    ax.text(-0.58, -H / 2 - 0.04, "扬声器", ha="right", va="center", fontsize=9, color="#B03A2E")
+    ax.text(0, -0.92, "上边框只在结构不允许时用，要用人脸仰角补偿测向", ha="center", fontsize=9, color="#666666")
+
+    # ---------- 俯视 ----------
+    ax = fig.add_axes([0.47, 0.16, 0.52, 0.76])
+    ax.set_xlim(-2.6, 2.6); ax.set_ylim(-0.2, 4.4); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("俯视：测向结果同时给摄像头和波束", fontsize=12, fontweight="bold", color=NAVY)
+    ax.add_patch(Rectangle((-2.6, 4.15), 5.2, 0.08, fc="#888888", ec="none"))
+    ax.text(2.55, 4.3, "前墙", ha="right", fontsize=9, color="#666666")
+    ax.add_patch(Rectangle((-0.72, 3.98), 1.44, 0.12, fc="#333333", ec="none"))
+    dev = (0, 3.95)
+    # 会议桌与人
+    ax.add_patch(FancyBboxPatch((-0.75, 0.5), 1.5, 2.3, boxstyle="round,pad=0,rounding_size=0.2",
+                                fc="#EFE7DA", ec="#C9B99A"))
+    seats = [(-1.1, 2.3), (-1.1, 1.4), (1.1, 2.3), (1.1, 1.4), (-0.35, 0.15), (0.35, 0.15)]
+    spk = (1.1, 2.3)
+    for s in seats:
+        person(ax, *s, c=NAVY if s == spk else GREY, z=5)
+    ang = math.degrees(math.atan2(spk[1] - dev[1], spk[0] - dev[0]))
+    beam(ax, dev, ang, 2.5, 28, ORANGE, alpha=0.35)
+    ax.plot([dev[0], spk[0]], [dev[1], spk[1]], ls="--", color=NAVY, lw=1.6, zorder=4)
+    ax.text(1.35, 2.62, "发言人", fontsize=10, color=NAVY, fontweight="bold")
+    ax.text(0.3, 2.85, "测向：方位 + 置信度\n开口后 0.5 s 判决", fontsize=9.5, color=NAVY, ha="right", va="bottom")
+    ax.text(1.55, 3.5, "波束：5 个预设波束\n按测向选 + 稳健 MVDR", fontsize=9.5, color="#A0601A", ha="left")
+    ax.text(-2.55, 3.32, "摄像头按方位转向 / 取景\n两人相距 < 15° 时靠人脸区分", fontsize=9.5, color=TEAL, ha="left",
+            va="bottom")
+    arrow(ax, (-1.5, 3.8), (-0.12, 3.95), c=TEAL, lw=1.2, ms=10)
+
+    # ---------- 底部流程 ----------
+    axf = fig.add_axes([0.02, 0.0, 0.96, 0.15]); axf.axis("off"); axf.set_xlim(0, 100); axf.set_ylim(0, 10)
+    boxes = [("6 麦线阵采集", NAVY), ("测向：方位 + 置信度", NAVY), ("摄像头转向发言人", TEAL), ("波束对准发言人", ORANGE)]
+    xs = [2, 27, 52, 77]
+    for (t, c), x in zip(boxes, xs):
+        axf.add_patch(FancyBboxPatch((x, 3.6), 21, 5.6, boxstyle="round,pad=0,rounding_size=1.2", fc=c, ec=c))
+        axf.text(x + 10.5, 6.4, t, ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
+    arrow(axf, (23.3, 6.4), (26.7, 6.4), ms=12)
+    arrow(axf, (48.3, 6.4), (51.7, 6.4), ms=12)
+    # 测向结果同时给波束：从下方绕过摄像头框
+    axf.plot([37.5, 37.5, 87.5], [3.6, 1.2, 1.2], color=NAVY, lw=1.6)
+    arrow(axf, (87.5, 1.2), (87.5, 3.5), ms=12)
+    fig.savefig(OUT / "fig_scheme_meeting.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_earbud():
+    fig = plt.figure(figsize=(12, 5.2))
+    ax = fig.add_axes([0.0, 0.0, 0.58, 0.95])
+    ax.set_xlim(-2.6, 2.6); ax.set_ylim(-1.1, 3.1); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title("俯视：两耳组阵测向，摄像头确认是谁，双耳波束转向目标", fontsize=12, fontweight="bold", color=NAVY)
+    R = 0.55
+    ax.add_patch(Circle((0, 0), R, fc="#F2F2F2", ec="#555555", lw=1.8, zorder=3))
+    ax.add_patch(Polygon([(-0.08, R - 0.02), (0.08, R - 0.02), (0, R + 0.12)], fc="#555555", ec="none", zorder=3))
+    ax.text(0, -0.05, "佩戴者", ha="center", va="center", fontsize=10, color="#555555", zorder=4)
+    for sgn in (-1, 1):
+        ex = sgn * (R + 0.06)
+        ax.add_patch(FancyBboxPatch((ex - 0.06, -0.18), 0.12, 0.36, boxstyle="round,pad=0,rounding_size=0.05",
+                                    fc="#555555", ec="none", zorder=4))
+        for dy in (0.11, -0.11):
+            ax.add_patch(Circle((ex + sgn * 0.09, dy), 0.035, fc=NAVY, ec="white", lw=0.8, zorder=5))
+    ax.text(-R - 0.25, -0.42, "每耳 2 麦\n前后排开 1.5 cm", ha="right", va="top", fontsize=9.5, color=NAVY)
+    # 耳间链路
+    ax.annotate("", xy=(R + 0.02, -0.62), xytext=(-R - 0.02, -0.62),
+                arrowprops=dict(arrowstyle="<-", color=NAVY, lw=1.6, connectionstyle="arc3,rad=0.35"))
+    ax.text(0, -0.98, "副耳转发 1 路给主耳（2+1），两耳同步 ≤ 50 µs", ha="center", fontsize=9.5, color=NAVY,
+            fontweight="bold")
+    # 摄像头视场
+    cam = (R + 0.12, 0.25)
+    ax.add_patch(Rectangle((cam[0] - 0.05, cam[1] - 0.04), 0.1, 0.08, fc=TEAL, ec="none", zorder=6))
+    ax.add_patch(Wedge(cam, 2.6, 50, 130, fc=TEAL, ec="none", alpha=0.12, zorder=1))
+    ax.text(cam[0] + 0.15, cam[1] + 0.02, "耳柄摄像头\n视场约 ±40°", fontsize=9.5, color=TEAL, ha="left")
+    # 人
+    tgt = (-0.7, 2.2)
+    others = [(0.9, 2.3), (-1.9, 0.9), (1.9, 1.0)]
+    person(ax, *tgt, r=0.17, c=NAVY, z=6)
+    for o in others:
+        person(ax, *o, r=0.17, c=GREY, z=6)
+    ax.text(tgt[0] - 0.25, tgt[1] + 0.22, "正在和你说话的人", fontsize=10, color=NAVY, fontweight="bold", ha="center")
+    ang = math.degrees(math.atan2(tgt[1], tgt[0]))
+    beam(ax, (0, 0), ang, 2.35, 26, ORANGE, alpha=0.35)
+    ax.plot([0, tgt[0]], [0, tgt[1]], ls="--", color=NAVY, lw=1.5, zorder=4)
+
+    # 右侧：三步
+    axr = fig.add_axes([0.6, 0.06, 0.39, 0.84]); axr.axis("off"); axr.set_xlim(0, 10); axr.set_ylim(0, 10)
+    steps = [
+        ("① 测向", NAVY, "两耳 2+1 组阵，GEVD-MUSIC\n0.5 s 判决；单只耳机 2 麦只能分前后"),
+        ("② 确认是谁", TEAL, "摄像头人脸方位 + 唇动\n解决前后镜像、两人靠近；校正头型偏差"),
+        ("③ 增强", ORANGE, "双耳波束转向目标方位\n单只耳机的波束偏不到侧面"),
+    ]
+    y = 9.3
+    for t, c, d in steps:
+        axr.add_patch(FancyBboxPatch((0.1, y - 2.6), 9.8, 2.6, boxstyle="round,pad=0,rounding_size=0.25",
+                                     fc="white", ec=c, lw=1.8))
+        axr.add_patch(FancyBboxPatch((0.1, y - 0.9), 9.8, 0.9, boxstyle="round,pad=0,rounding_size=0.25",
+                                     fc=c, ec=c))
+        axr.text(0.4, y - 0.45, t, va="center", color="white", fontsize=11.5, fontweight="bold")
+        axr.text(0.4, y - 1.15, d, va="top", fontsize=10, color="#222222", linespacing=1.45)
+        y -= 3.1
+    fig.savefig(OUT / "fig_scheme_earbud.png", dpi=200)
+    plt.close(fig)
+
+
+PRODUCTS = [
+    ("logi_rallybar.jpg", "Logitech Rally Bar（视频条）", "6 麦横向线阵", "5 个自适应侧射波束；7 m",
+     "规格书"),
+    ("jabra_pc50.jpg", "Jabra PanaCast 50（视频条）", "8 麦横向排布", "8 麦波束成形", "技术规格"),
+    ("owl3.jpg", "Owl Labs Meeting Owl 3（桌面 360°）", "8 麦环形", "声源驱动 360° 摄像头", "官网"),
+]
+
+
+def fig_products():
+    fig = plt.figure(figsize=(12, 4.3))
+    n = len(PRODUCTS) + 1
+    w = 1.0 / n
+    # 第一格：我们的形态（示意）
+    ax = fig.add_axes([0.005, 0.30, w - 0.01, 0.62]); ax.axis("off")
+    ax.set_xlim(-1, 1); ax.set_ylim(-0.8, 0.8)
+    ax.add_patch(FancyBboxPatch((-0.72, -0.42), 1.44, 0.81, boxstyle="round,pad=0,rounding_size=0.03",
+                                fc="#DDE6EF", ec="#333333", lw=1.8))
+    ax.add_patch(Rectangle((-0.06, 0.39), 0.12, 0.07, fc=TEAL, ec="none"))
+    for i in range(6):
+        ax.add_patch(Circle(((-2.5 + i) * 0.06, -0.47), 0.018, fc=NAVY, ec="none"))
+    ax.text(0, 0, "会议中屏", ha="center", va="center", fontsize=11, color="#555555")
+    axt = fig.add_axes([0.005, 0.0, w - 0.01, 0.28]); axt.axis("off")
+    axt.text(0.5, 0.95, "我们的方案（示意）", ha="center", va="top", fontsize=10.5, fontweight="bold", color=NAVY)
+    axt.text(0.5, 0.6, "6 麦横向线阵，下边框\n5 个预设波束 + 稳健 MVDR", ha="center", va="top", fontsize=9.5,
+             color="#222222", linespacing=1.4)
+    for k, (img, name, lay, bf, src) in enumerate(PRODUCTS, start=1):
+        ax = fig.add_axes([k * w + 0.005, 0.30, w - 0.01, 0.62]); ax.axis("off")
+        im = Image.open(PROD / img).convert("RGB")
+        ax.imshow(im)
+        axt = fig.add_axes([k * w + 0.005, 0.0, w - 0.01, 0.28]); axt.axis("off")
+        axt.text(0.5, 0.95, name, ha="center", va="top", fontsize=10.5, fontweight="bold", color="#222222")
+        axt.text(0.5, 0.6, f"{lay}\n{bf}", ha="center", va="top", fontsize=9.5, color="#222222", linespacing=1.4)
+        axt.text(0.5, 0.05, f"来源：{src}", ha="center", va="bottom", fontsize=8, color="#888888")
+    fig.savefig(OUT / "fig_comp_meeting_products.png", dpi=200)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig_meeting()
+    fig_earbud()
+    fig_products()
+    print("ok")
