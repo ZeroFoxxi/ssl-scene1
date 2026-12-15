@@ -92,7 +92,7 @@ def fig_steer():
     for az, lab in ((0, "正前方：干扰"), (-35, "右 35°：干扰")):
         x, y = _talker(ax, az, 2.7, C_INTF, lab)
         ax.plot(x, y - 0.55, "x", ms=10, mew=2.2, color=C_TARGET, zorder=6)
-    ax.text(0, -1.6, "两耳相距约 17 cm，可指向水平任意方向：\n≤ 1 kHz 用两耳相位差，> 1 kHz 用头影（近侧耳）\n4 麦最多同时压 3 个干扰（× 为零点）",
+    ax.text(0, -1.6, "两耳相距约 17.5 cm，可指向水平任意方向：\n≤ 1 kHz 用两耳相位差，> 1 kHz 用头影（近侧耳）\n4 麦最多同时压 3 个干扰（× 为零点）",
             ha="center", va="top", fontsize=9)
     ax.set_title("② 两耳 4 麦组阵：能转向侧面", fontsize=11, fontweight="bold", color=C_BIN)
 

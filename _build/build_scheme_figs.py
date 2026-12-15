@@ -52,7 +52,7 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：竞品中屏多为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
+    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 13 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
             fontsize=9.5, color=TEAL)
     # 下边框 6 麦
     xs = [(-2.5 + i) * 0.035 for i in range(6)]
