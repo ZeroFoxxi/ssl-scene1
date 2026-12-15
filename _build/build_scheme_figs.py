@@ -52,7 +52,7 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 17 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
+    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 18 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
             fontsize=9.5, color=TEAL)
     # 下边框 6 麦
     xs = [(-2.5 + i) * 0.035 for i in range(6)]
@@ -216,7 +216,8 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "Sharp PN-CD701", "4K 固定镜头", "d", "120°", "4 麦"),
     ("中屏一体机", "MAXHUB V6 ViewPro", "48MP + 8MP 双镜头", "d", "92°，3× 光学", "8 麦"),
     ("中屏一体机", "MAXHUB XBoard V7", "广角 + 两颗长焦", "d", "86°，2× 光学", "16 麦"),
-    ("中屏一体机", "皓丽 四摄 AI 会议平板", "超广角 + 三颗长焦（媒体稿）", "d", "115°", "8 麦"),
+    ("中屏一体机", "皓丽 M6A Pro V2", "超广角 + 三颗长焦", "d", "115°（媒体稿）", "8 麦"),
+    ("中屏一体机", "皓丽 M8A", "4K 单摄，发言人跟踪 + 自动取景", "d", "水平 110°", "8 麦"),
     ("中屏一体机", "Newline NCM3", "固定镜头，三档视场（媒体稿）", "d", "114° / 90° / 72°", "16 麦"),
     ("中屏一体机", "海信 XW5F", "超广角固定镜头（媒体稿）", "d", "140°", "8 麦"),
     ("中屏一体机", "TCL V66N", "无畸变广角固定镜头", "d", "105°", "8 麦"),
@@ -234,7 +235,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 11.4))
+    fig = plt.figure(figsize=(12, 11.8))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
     a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
@@ -270,7 +271,7 @@ def fig_meeting_camera():
         ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
         ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) == 2 else g, ha="center", va="center",
                 fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
-    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Insta360、TCL 的视场按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
+    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Insta360 的视场按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
             fontsize=8, color="#666666")
     fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
     plt.close(fig)
