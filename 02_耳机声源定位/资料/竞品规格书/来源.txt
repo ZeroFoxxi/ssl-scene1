@@ -9,3 +9,5 @@ FDA_510k_K254044.html                 https://www.accessdata.fda.gov/scripts/cdr
 Sennheiser_CCPlus新闻稿.html          https://newsroom.sennheiser.com/effortlessly-clear-conversation-with-modern-style-nwnwfr
 Samsung_Buds4与Buds3对比_支持页.html  https://www.samsung.com/uk/support/mobile-devices/what-are-the-differences-between-the-galaxy-buds4-pro-buds4-and-galaxy-buds3-pro-buds3/ （3 Mics + VPU）
 Samsung_Buds3Pro_英国官网规格摘录.txt 英国官网规格页摘录（Number of MIC 6；原页 4.5 MB 未存）
+Sennheiser_CCPlus官网规格.html        https://global.sennheiser-hearing.com/products/conversation-clear-plus （Analog MEMS；按场景全向 ↔ 指向波束自动切换；9 h；未列麦数）
+OrCam_Hear官网.html                   https://www.orcam.com/en-us/orcam-hear （dongle 麦克风阵列；App 跑分离模型、拖图标选人；LE Audio；未见售价）

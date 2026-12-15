@@ -97,19 +97,19 @@ def fig_focus_modes():
         "① 固定增强正前方",
         "② 自动跟随说话人方向",
         "③ 不分方向，DNN 去噪",
-        "④ 用视觉 / 注视选人",
+        "④ 指定选人（App / 注视 / 视觉）",
     ]
     who = [
         "AirPods 对话增强、Meta Conversation Focus、\nNuance Audio、ReSound Intelligent Focus、\nPhonak StereoZoom",
         "Signia IX（多路焦点流跟踪多人）、\nPhonak SpeechSensor（判断前 / 侧 / 后）",
         "Phonak Spheric Speech Clarity（4.5 M 参数）、\nStarkey Edge AI、Oticon DNN 2.0\n（通常与指向性叠加）",
-        "OrCam Hear（唇动 + App 选人，手机配件）、\nLook Once to Hear（研究）、\n本方案（摄像头唇动 + 声源定位）",
+        "OrCam Hear（App 拖图标选人，\n麦克风阵列在手机配件上）、\nLook Once to Hear（研究）、\n本方案（摄像头唇动 + 声源定位）",
     ]
     note = [
         "头转到哪，增强哪；\n前方多人时分不开",
         "增强的是一组人；\n不知道\"在跟谁说话\"",
         "所有方向的语音都保留；\n背景人声也被当成语音",
-        "能指定\"这一个人\"；\n量产只有手机配件形态",
+        "能指定\"这一个人\"；\n产品只见手机配件形态",
     ]
     cols = ["#2E86AB", "#3E9B6E", "#8E5BB1", "#C0392B"]
     for k, ax in enumerate(axes):
