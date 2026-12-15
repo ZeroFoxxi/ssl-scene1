@@ -4,7 +4,7 @@
 第 1 页：8 个结论与各自最有力的一组对照。
 第 2–9 页：每个结论一页——一句话结论 + 把握程度；2–3 组论文原文截图（表格红框标关键行、正文黄色标关键句），
            每张截图旁用横条写明“同条件下谁比谁好多少”、读法和出处；一栏我们的计算 / 仿真 / 竞品统计作补充；
-           最后是文献缺口、什么情况下改结论、请 mentor 确认。
+           最后是文献缺口、什么情况下改结论、待确认。
 附录：其余证据（同样配原文截图）。
 
 证据等级：实录论文 > 仿真论文 > 竞品 / 专利 > 几何计算 > 我们的仿真 / 评测（只作补充）。
@@ -424,7 +424,7 @@ def card(c):
 <div class="boxes">
 <div class="gap"><b>文献缺口{more}</b>{html.escape(c['gap'])}</div>
 <div class="flip"><b>什么情况下改结论</b>{html.escape(c['flip'])}</div>
-<div class="ask2"><b>请 mentor 确认</b>{html.escape(c['ask'])}</div>
+<div class="ask2"><b>待确认</b>{html.escape(c['ask'])}</div>
 </div>
 </div>"""
 
@@ -474,5 +474,39 @@ def main():
     print("pdf:", OUT)
 
 
+PNG_DIR = os.path.join(ROOT, "figures", "evidence_cmp")
+
+
+def export_pngs():
+    """把每组对照（原文截图 + 横条）和补充栏各导出一张图，供《麦克风专题总结》插图。
+    文件名：卡号（31 = ③-1，2m = 2 麦，eb = 耳机）+ m 正文 / a 附录 + 序号，补充栏为 _sup。"""
+    code = {"③-1": "31", "③-2": "32", "③-3": "33", "③-4": "34", "③-5": "35", "③-6": "36", "2 麦-1": "2m", "耳机-1": "eb"}
+    blocks = []
+    for c in CARDS:
+        k = code[c["no"]]
+        blocks += [(f"c{k}_m{i + 1}", ev_html(e)) for i, e in enumerate(c["main"])]
+        blocks += [(f"c{k}_a{i + 1}", ev_html(e)) for i, e in enumerate(c["appx"])]
+        if c["sup"]:
+            blocks.append((f"c{k}_sup", sup_html(c["sup"])))
+    body = "".join(f'<div id="{n}" class="blk">{h}</div>' for n, h in blocks)
+    page = (f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}"
+            ".blk{width:700px;padding:4px;background:#fff}.blk .ev,.blk .sup{margin:0}</style></head>"
+            f"<body style='background:#fff'>{body}</body></html>")
+    os.makedirs(PNG_DIR, exist_ok=True)
+    tmp = os.path.join(ROOT, "_build", "web", "_cmp_blocks.html")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(page)
+    js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();"
+          "const p=await b.newPage({deviceScaleFactor:2,viewport:{width:760,height:1000}});"
+          "await p.goto('file://'+process.argv[1],{waitUntil:'networkidle'});"
+          "for(const id of process.argv[3].split(',')){await (await p.$('#'+id)).screenshot({path:process.argv[2]+'/'+id+'.png'});}"
+          "await b.close();})();")
+    subprocess.run(["node", "-e", js, tmp, PNG_DIR, ",".join(n for n, _ in blocks)], check=True)
+    os.remove(tmp)
+    print("png:", PNG_DIR, len(blocks))
+
+
 if __name__ == "__main__":
     main()
+    if "--png" in sys.argv:
+        export_pngs()

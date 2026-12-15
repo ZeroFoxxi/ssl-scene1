@@ -96,7 +96,7 @@ def row(P):
         for s in P["steps"])
     ask = "".join(f"<span>{html.escape(a)}</span>" for a in P["ask"])
     return (f'<div class="row"><h2>{P["title"]}</h2><div class="key">{html.escape(P["key"])}</div>'
-            f'<div class="flow">{cards}</div><div class="ask"><b>请 mentor 定</b>{ask}</div></div>')
+            f'<div class="flow">{cards}</div><div class="ask"><b>待确认</b>{ask}</div></div>')
 
 
 def build():
