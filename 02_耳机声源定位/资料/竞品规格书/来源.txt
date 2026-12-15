@@ -13,3 +13,4 @@ Sennheiser_CCPlus官网规格.html        https://global.sennheiser-hearing.com/
 OrCam_Hear官网.html                   https://www.orcam.com/en-us/orcam-hear （dongle 麦克风阵列；App 跑分离模型、拖图标选人；LE Audio；未见售价）
 Apple_US12141347B1_GooglePatents.html    https://patents.google.com/patent/US12141347B1/en （按头朝向 + 神经网络提取语音，另一台多麦设备拾音）
 Apple_US20130028443A1_GooglePatents.html https://patents.google.com/patent/US20130028443A1/en （电脑屏幕周边麦 + 点选画面中的人，已放弃）
+搜狐_2026-12-11_AirPods_Pro_4传闻汇总.html  https://timeline.sohu.com/news/rzWc5wDZSG （传闻：H3 芯片、左右耳都配红外摄像头，用于视觉智能 / Siri，非拍照，2027 年底）
