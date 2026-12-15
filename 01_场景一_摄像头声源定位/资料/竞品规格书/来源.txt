@@ -13,3 +13,7 @@ TCL_V66N_会议平板.html：TCL V66N 会议平板产品页（105° 无畸变广
 中兴通讯视讯产品手册2024-2025_TCS500页.pdf：中兴通讯视讯产品手册 2024-2025 中 TCS500 TrueMeetBoard 智会平板一页（原 PDF 第 10 页，全册约 48 MB 未存），https://www.zte.com.cn/content/dam/zte-site/res-www-zte-com-cn/视频会议/《中兴通讯视讯产品手册2024-2025》.pdf ，2026-12-15 获取。
 凤凰网_2025-06-30_中兴_TCS510_PRO.html：快科技 2025-06-30 中兴 AI 智会屏 TCS510 PRO（凤凰网转载；四摄、16 麦、16 m；媒体稿），https://tech.ifeng.com/c/8kc0Ozfw47L ，2026-12-15 获取。
 科达_NEXBoard会议屏_单屏.html：科达 NEXBoard 会议屏（单屏）产品页（智能双摄、多维阵列麦克风），https://www.kedacom.com/cn/xzswc/41113.jhtml ，2026-12-15 获取。
+海康威视_WonderHub_V7尊享款.html：海康威视 WonderHub V7 尊享款产品页（内置 800 万像素摄像头，8 阵列麦克风 360°），https://ifpd.hikvision.com/wonderhub/v7-ultimate.html ，2026-12-15 获取。
+海康威视_会议平板规格参数.html：海康威视会议平板规格参数（65 / 75 / 86 英寸：全指向 8 阵列，8 m，32 kHz / 16 bit），https://ifpd.hikvision.com/specifications.html ，2026-12-15 获取。
+皓丽_M6APro_EDLA.html：Horion M6APro EDLA 产品页（48MP、Auto-framing、Speaker Tracking、8 Mic Array），https://global.horion.com/m6apro-edla/ ，2026-12-15 获取。
+快科技_2023-12-14_联想_P65+.html：快科技 2023-12-14 联想 thinkplus 会议平板 P65+（可插拔分体式 4K 120° 摄像头，8 阵列麦克风；云台摄像头选件；媒体稿），https://news.mydrivers.com/1/952/952472.htm ，2026-12-15 获取。

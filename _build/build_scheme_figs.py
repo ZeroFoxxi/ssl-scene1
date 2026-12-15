@@ -52,7 +52,7 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 20 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
+    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 23 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
             fontsize=9.5, color=TEAL)
     # 下边框 6 麦
     xs = [(-2.5 + i) * 0.035 for i in range(6)]
@@ -222,8 +222,11 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "海信 XW5F", "超广角固定镜头（媒体稿）", "d", "140°", "8 麦"),
     ("中屏一体机", "TCL V66N", "无畸变广角固定镜头", "d", "105°", "8 麦"),
     ("中屏一体机", "小鱼易连 智能会议平板", "4K 固定镜头，声源定位 + 智能取景", "d", "未公开", "—"),
-    ("中屏一体机", "联想 thinkplus T86 Pro", "4K 广角，声源定位放大（媒体稿）", "d", "未公开", "12 麦"),
+    ("中屏一体机", "联想 thinkplus P65+", "可插拔分体式 4K 摄像头（媒体稿）", "d", "120°", "8 麦"),
     ("中屏一体机", "中兴 TCS510 PRO", "超广角全景 + 三颗长焦（媒体稿）", "d", "未公开", "16 麦"),
+    ("中屏一体机", "科达 会议屏", "4K 嵌入式，发言人跟踪（媒体稿）", "d", "未公开", "—"),
+    ("中屏一体机", "大华 MC470", "48MP，自动取景 + 语音追踪", "d", "未公开", "16 麦"),
+    ("中屏一体机", "海康威视 WonderHub V7", "内置 800 万像素摄像头", "d", "未公开", "8 麦"),
     ("视频条 / 桌面", "Logitech Rally Bar", "机械云台 + 辅助镜头找人", "m", "转动 ±25° / ±15°，5× 光学", "6 麦"),
     ("视频条 / 桌面", "华为 CloudLink Bar 310", "机械云台 + 81° 智慧眼", "m", "70.8°，12× 光学，±100°，≤ 100°/s", "—"),
     ("视频条 / 桌面", "Insta360 Connect", "广角 + 云台长焦", "m", "110° / 40°，转动 ±35° / ±20°", "14 麦"),
@@ -237,7 +240,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 12.6))
+    fig = plt.figure(figsize=(12, 13.8))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
     a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
@@ -273,7 +276,7 @@ def fig_meeting_camera():
         ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
         ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) == 2 else g, ha="center", va="center",
                 fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
-    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Insta360 的视场按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
+    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Insta360、大华按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
             fontsize=8, color="#666666")
     fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
     plt.close(fig)
