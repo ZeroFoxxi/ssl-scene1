@@ -149,7 +149,7 @@ def fig_focus_modes():
         ax.set_title(titles[k], fontsize=11, fontweight="bold", color=c)
         ax.text(0, -1.25, note[k], fontsize=8.5, ha="center", va="top")
         ax.text(0, -2.05, who[k], fontsize=7.6, ha="center", va="top", color="#444444")
-    fig.suptitle("增强谁：量产听觉辅助产品以①②③为主；\"用视觉指定增强哪一个人\"只有手机配件和研究原型",
+    fig.suptitle("增强谁：量产听觉辅助产品以①②③为主；\"指定增强哪一个人\"只有手机配件和研究原型",
                  fontsize=12, fontweight="bold")
     fig.text(0.01, 0.01, "深色圆点 = 被增强的说话人；浅灰 = 被压低。俯视示意，非比例。产品归类依据厂商资料与评测（见文档来源）。",
              fontsize=7.5, color="#555555")
