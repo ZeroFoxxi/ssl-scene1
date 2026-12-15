@@ -205,6 +205,7 @@ def fig_products():
 
 CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 / u 待定, 视场与变焦, 麦数)
     ("中屏一体机", "华为 IdeaHub S2", "固定广角，自动取景", "d", "水平 80°，2× 数字变焦", "6 麦"),
+    ("中屏一体机", "华为 IdeaHub B3", "4K 固定镜头，智能跟踪", "d", "水平 80°，2× 数字变焦", "6 麦"),
     ("中屏一体机", "华为 IdeaHub S3", "广角 + 长焦双镜头", "d", "80° / 65°，5× 变焦", "24 麦"),
     ("中屏一体机", "Neat Board Pro", "广角 + 长焦，固定镜头", "d", "113° / 70°，16× 混合变焦", "5 麦"),
     ("中屏一体机", "Yealink MeetingBoard Pro", "电子云台（数字）；可外接机械云台", "d", "98.2°，8× 数字变焦", "16 麦"),
@@ -214,19 +215,21 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "Microsoft Surface Hub 3", "独立摄像头模块（可更换）", "d", "136°", "8 麦"),
     ("中屏一体机", "Sharp PN-CD701", "4K 固定镜头", "d", "120°", "4 麦"),
     ("中屏一体机", "MAXHUB V6 ViewPro", "48MP + 8MP 双镜头", "d", "92°，3× 光学", "8 麦"),
+    ("中屏一体机", "MAXHUB XBoard V7", "广角 + 两颗长焦", "d", "86°，2× 光学", "16 麦"),
+    ("中屏一体机", "皓丽 四摄 AI 会议平板", "超广角 + 三颗长焦（媒体稿）", "d", "115°", "8 麦"),
     ("视频条 / 桌面", "Logitech Rally Bar", "机械云台 + 辅助镜头找人", "m", "转动 ±25° / ±15°，5× 光学", "6 麦"),
     ("视频条 / 桌面", "Insta360 Connect", "广角 + 云台长焦", "m", "110° / 40°，转动 ±35° / ±20°", "14 麦"),
     ("视频条 / 桌面", "Jabra PanaCast 50", "3 个摄像头拼接", "d", "180°，6× 数字变焦", "8 麦"),
     ("视频条 / 桌面", "Owl Labs Meeting Owl 3", "360° 全景，按声音选画面", "d", "360°", "8 麦"),
     ("外配摄像头", "Yealink MB-12X Pro", "机械云台（选配件）", "m", "90°，12× 光学，转动 ±100°", "—"),
-    ("外配摄像头", "华为 Camera 200 Pro", "机械云台（选配件）", "m", "80.4°，12× 光学", "—"),
-    ("外配摄像头", "MAXHUB UC P25", "机械云台（选配件）", "m", "71°，转动 ±170°", "—"),
+    ("外配摄像头", "华为 CloudLink Camera 200", "机械云台（选配件）", "m", "80°，12× 光学，±100°，≤ 80°/s", "—"),
+    ("外配摄像头", "MAXHUB UC P30", "机械云台 + 120° 全景镜头", "m", "80°，12× 光学，转动 ±170°", "—"),
     ("本方案", "会议中屏（设计）", "广角 / 广角 + 云台 / 云台【待确认】", "u", "—", "6 麦"),
 ]
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 8.2))
+    fig = plt.figure(figsize=(12, 9.4))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
     a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
@@ -262,7 +265,7 @@ def fig_meeting_camera():
         ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
         ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) == 2 else g, ha="center", va="center",
                 fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
-    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Cisco、Sharp、Insta360、华为 Camera 200 Pro、MAXHUB P25 取自官方规格页的检索摘要。",
+    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Cisco、Sharp 官网拒绝自动访问，按检索引擎收录的官方规格书原文；Insta360 视场同此。",
             fontsize=8, color="#666666")
     fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
     plt.close(fig)
