@@ -2,3 +2,4 @@ Cisco_Board_Pro_G2_datasheet_2024.pdf：Cisco Board Pro G2 Data Sheet（© 2024 
 Sharp_PN-CD701_spec.pdf：Sharp PN-CD701 规格表（官方下载 https://sharpone.sharp.co.uk/api/pim/download/3b6c0a3d-c58d-453b-9a05-5996f2d044ca ，产品页 https://www.sharp.co.uk/pn-cd701 ），2026-12-15 获取。
 Huawei_IdeaHub_B3_datasheet.pdf：HUAWEI IdeaHub B3 DataSheet（https://download.discomp.cz/Huawei/Datasheets/IdeaHub_B3.pdf ），2026-12-15 获取。
 华为云会议服务概述_es_第02版_2024-12-12.pdf：Huawei Cloud Meeting 服务概述（西班牙文，第 02 版，2024-12-12，表 6-6 CloudLink Camera 200），https://support.huaweicloud.com/intl/es-us/productdesc-meeting/meeting-productdesc.pdf ，2026-12-15 获取。
+华为云会议_硬件终端规格参数.html：华为云会议 产品介绍 / 硬件终端规格参数（含 IdeaHub S2、B2、S1，CloudLink Bar 310，CloudLink Camera 200 1080P / 4K / Pro），https://support.huaweicloud.com/productdesc-meeting/equip.html ，2026-12-15 获取。

@@ -218,6 +218,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "MAXHUB XBoard V7", "广角 + 两颗长焦", "d", "86°，2× 光学", "16 麦"),
     ("中屏一体机", "皓丽 四摄 AI 会议平板", "超广角 + 三颗长焦（媒体稿）", "d", "115°", "8 麦"),
     ("视频条 / 桌面", "Logitech Rally Bar", "机械云台 + 辅助镜头找人", "m", "转动 ±25° / ±15°，5× 光学", "6 麦"),
+    ("视频条 / 桌面", "华为 CloudLink Bar 310", "机械云台 + 81° 智慧眼", "m", "70.8°，12× 光学，±100°，≤ 100°/s", "—"),
     ("视频条 / 桌面", "Insta360 Connect", "广角 + 云台长焦", "m", "110° / 40°，转动 ±35° / ±20°", "14 麦"),
     ("视频条 / 桌面", "Jabra PanaCast 50", "3 个摄像头拼接", "d", "180°，6× 数字变焦", "8 麦"),
     ("视频条 / 桌面", "Owl Labs Meeting Owl 3", "360° 全景，按声音选画面", "d", "360°", "8 麦"),
@@ -229,7 +230,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 9.4))
+    fig = plt.figure(figsize=(12, 9.8))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
     a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
