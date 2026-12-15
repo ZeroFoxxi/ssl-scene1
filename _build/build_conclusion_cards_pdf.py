@@ -429,19 +429,52 @@ def card(c):
 </div>"""
 
 
+HERO = {  # 一页看懂：每个结论一句短答案 + 一组最有力的数字对照
+    "③-1": ("6 麦横向线阵", "simp", "两人同时说、同孔径的误差", "low", [("线阵", 10.2, "10.2°", "a"), ("环形", 15.4, "15.4°", "b")], "Liu 等，表 VIII"),
+    "③-2": ("先 6 麦，4 麦作低成本版", "rec", "LOCATA 实录，5° 内漏检率", "low", [("8 麦", 25.1, "25.1%", "a"), ("4 麦", 37.1, "37.1%", "b")], "IPDnet，表 V"),
+    "③-3": ("孔径 ≥ 17.5 cm，间距 3.5 cm", "ours", "6 麦线阵，误差 ≤ 10° 的比例", "high", [("孔径 17.5 cm", 88, "88%", "a"), ("孔径 10.5 cm", 70, "70%", "b")], "120 间会议室"),
+    "③-4": ("装下边框；上边框需仰角补偿", "geo", "人在 60°、1.5 m 时的方位偏差", "low", [("下边框", 1.9, "1.9°", "a"), ("86 英寸上边框", 9.6, "9.6°", "b")], "按几何计算"),
+    "③-5": ("孔位公差 ≤ 1 mm", "simp", "中间两麦移 3–5 mm，准确率下降", "low", [("神经网络", 1.6, "≤ 1.6 个点", "a"), ("SRP-PHAT", 6.7, "3.1–6.7 个点", "b")], "Chakrabarty 等，表 4"),
+    "③-6": ("按最终摆法重训神经网络", "simp", "换阵列不重训，5° 内准确率", "high", [("原阵列", 87, "79–87%", "a"), ("换阵列", 31, "19.5–31%", "b")], "Schwartz 等，表 1"),
+    "2 麦-1": ("2 麦只作单人方向 + 人脸确认", "oursr", "换人 / 抢话实录，误差 ≤ 10°", "high", [("6 麦", 70, "70%", "a"), ("2 麦", 44, "25–44%", "b")], "RealMAN 实录 600 条"),
+    "耳机-1": ("每耳 2 麦、两耳组阵（2+1）", "ours", "嘈杂、2 m，误差 ≤ 10°", "high", [("两耳组阵 2+1", 98.7, "98.7%", "a"), ("单只耳机 2 麦", 4.7, "4.7%", "b")], "刚性球头仿真"),
+}
+
+OV_CSS = """
+.ovg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{border:1px solid #d9e1ea;border-radius:9px;padding:8px 11px 7px;break-inside:avoid}
+.tile .tq{font-size:12px;color:#5a6675;display:flex;gap:6px;align-items:center}
+.tile .no{background:#134074;color:#fff;border-radius:5px;padding:0 6px;font-size:11px;font-weight:700}
+.tile .ta{font-size:17px;font-weight:700;color:#134074;margin:3px 0 4px;line-height:1.3}
+.tile .tt{font-size:11px;margin-bottom:2px}
+.tile .tf{display:flex;justify-content:space-between;font-size:10px;color:#5a6675;margin-top:3px}
+.tile .cf{font-weight:700;color:#134074}
+.banner{background:#134074;color:#fff;border-radius:9px;padding:10px 14px;font-size:14px;font-weight:700;line-height:1.5;margin-bottom:9px}
+"""
+
+
+def ov_grid():
+    tiles = []
+    for c in CARDS:
+        ans, lv, tt, better, bars, src = HERO[c["no"]]
+        name, cls = LV[lv]
+        tiles.append(f'<div class="tile"><div class="tq"><span class="no">{c["no"]}</span>{html.escape(c["q"])}</div>'
+                     f'<div class="ta">{html.escape(ans)}</div>'
+                     f'<div class="tt">{html.escape(tt)}<span class="better" style="margin-left:6px">{better_html(better)}</span></div>'
+                     f'{bars_html(bars)}<div class="tf"><span><span class="lv {cls}">{name}</span> {html.escape(src)}</span>'
+                     f'<span>把握 <span class="cf">{c["conf"]}</span></span></div></div>')
+    return ('<div class="banner">会议中屏：6 麦横向线阵，孔径 17.5 cm、间距 3.5 cm，装下边框，孔位公差 ≤ 1 mm，'
+            '神经网络按最终摆法训练；2 麦只作辅助。耳机：每耳 2 麦、两耳组阵。</div>'
+            f'<div class="ovg">{"".join(tiles)}</div>'
+            '<div class="legend" style="margin-top:7px">深蓝 = 结论选的方案，橙 = 对照方案。每个结论的原文截图与其余证据见后面各页。'
+            '把握：高 = 有实录论文支持且没有反例；中 = 以仿真论文、竞品和我们的仿真为主，或取决于未确认的产品条件。</div>')
+
+
 def overview():
-    rows = "".join(
-        f"<tr><td>{c['no']}</td><td>{html.escape(c['q'])}</td><td><b>{html.escape(c['concl'])}</b></td>"
-        f"<td>{html.escape(c['key'])}</td><td class='cf'>{c['conf']}</td></tr>"
-        for c in CARDS)
     return f"""<div class="pg">
-<div class="bar"><span>麦克风专题 · 结论卡总览</span><span>{DATE}</span></div>
-<div class="q">8 个结论与最有力的证据对照</div>
-<div class="lead"><b>一句话：会议中屏定 6 麦横向线阵（孔径 17.5 cm、间距 3.5 cm、孔位公差 ≤ 1 mm），优先装下边框；神经网络按最终摆法重训；2 麦只作单人方向 + 人脸确认。耳机定每耳 2 麦、两耳组阵。</b>
-后面每页一个结论：论文原文截图（红框 / 黄色标出关键数字）+ 同条件下的数字对照。推导与全部数字见《麦克风专题总结》。</div>
-<table class="ov"><colgroup><col style="width:8%"><col style="width:18%"><col style="width:25%"><col style="width:42%"><col style="width:7%"></colgroup>
-<thead><tr><th>编号</th><th>问题</th><th>结论</th><th>最有力的对照</th><th>把握</th></tr></thead><tbody>{rows}</tbody></table>
-{LEGEND}<div class="legend" style="margin-top:4px">把握程度：高 = 有实录论文支持且没有反例；中 = 以仿真论文、竞品和我们的仿真为主，或取决于未确认的产品条件。</div>
+<div class="bar"><span>麦克风专题 · 一页看懂</span><span>{DATE}</span></div>
+<div class="q">8 个结论，每个配一组最有力的数字对照</div>
+{ov_grid()}
 </div>"""
 
 
@@ -457,7 +490,7 @@ def appendix():
 
 def build():
     body = overview() + "".join(card(c) for c in CARDS) + appendix()
-    return f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>"
+    return f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}{OV_CSS}</style></head><body>{body}</body></html>"
 
 
 def main():
@@ -488,8 +521,9 @@ def export_pngs():
         blocks += [(f"c{k}_a{i + 1}", ev_html(e)) for i, e in enumerate(c["appx"])]
         if c["sup"]:
             blocks.append((f"c{k}_sup", sup_html(c["sup"])))
+    blocks.append(("overview", ov_grid()))
     body = "".join(f'<div id="{n}" class="blk">{h}</div>' for n, h in blocks)
-    page = (f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}"
+    page = (f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}{OV_CSS}"
             ".blk{width:700px;padding:4px;background:#fff}.blk .ev,.blk .sup{margin:0}</style></head>"
             f"<body style='background:#fff'>{body}</body></html>")
     os.makedirs(PNG_DIR, exist_ok=True)
