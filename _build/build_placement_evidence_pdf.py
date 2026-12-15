@@ -59,7 +59,7 @@ SEARCH = [
      "每组按相关度看前 40 条，共 400 条；中文 80 条无相关结果"),
     ("ISCA Archive（Interspeech 全文）", "按 OpenAlex 命中取全文", "Interspeech 2026 线阵端射论文 1 篇（P17）"),
     ("专利", "Google Patents 原文 PDF（扫描件，OCR 后逐段核对）", "视源 WO2023066213A1（P18）"),
-    ("机构账号补读", "IEEE Xplore、Elsevier、JASA 全文（12-14 用学校账号）", "补读 7 篇；知网 / 万方未检索【待确认】"),
+    ("机构账号补读", "IEEE Xplore、Elsevier、JASA 全文与知网（12-14 / 15 用学校账号）", "补读 10 篇；知网检索 16 篇（15 篇硕士论文），无同条件摆放对比；万方未检索"),
 ]
 
 

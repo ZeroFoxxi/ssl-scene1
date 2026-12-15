@@ -447,7 +447,8 @@
 - OpenAlex（覆盖 IEEE、Elsevier、ISCA、Springer 等出版社的题录）10 组，每组取前 40 条，共约 400 条；其中 2 组中文关键词（"麦克风阵列 声源定位 会议""线阵 端射"）没有找到相关中文文献；
 - ISCA Archive（Interspeech 2026）：找到第 12 篇；
 - 专利：视源 WO2023066213A1 原文（Google Patents 扫描件，逐段核对）；
-- IEEE Xplore / Elsevier / JASA：12-14 用学校账号补读 7 篇全文（Swartling、Dmochowski、Schwartz、Durin、Denk、IWAENC 2026 两篇）；知网 / 万方未检索【待确认】。
+- IEEE Xplore / Elsevier / JASA：12-14 用学校账号补读 7 篇全文（Swartling、Dmochowski、Schwartz、Durin、Denk、IWAENC 2026 两篇），之后又补读 DeepEar、Kayser、APSIPA 2025 三篇；
+- 知网（12-15，学校账号）：关键词"麦克风阵列 摆放 声源定位"命中 16 篇，15 篇硕士论文、1 篇期刊；按题目看都是单一阵列上的算法（时延估计、波束、球阵多声源、车载鸣笛、助听器指向性等），没有在同一条件下比较不同摆放的研究，不改变本文结论；万方未检索。
 - 检索记录：`_build/web/evidence/search_log_20261214.json`。
 
 **这一轮改变或加强了哪些结论**
