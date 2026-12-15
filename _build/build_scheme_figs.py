@@ -52,7 +52,7 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 18 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
+    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 19 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
             fontsize=9.5, color=TEAL)
     # 下边框 6 麦
     xs = [(-2.5 + i) * 0.035 for i in range(6)]
@@ -222,6 +222,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
     ("中屏一体机", "海信 XW5F", "超广角固定镜头（媒体稿）", "d", "140°", "8 麦"),
     ("中屏一体机", "TCL V66N", "无畸变广角固定镜头", "d", "105°", "8 麦"),
     ("中屏一体机", "小鱼易连 智能会议平板", "4K 固定镜头，声源定位 + 智能取景", "d", "未公开", "—"),
+    ("中屏一体机", "联想 thinkplus T86 Pro", "4K 广角，声源定位放大（媒体稿）", "d", "未公开", "12 麦"),
     ("视频条 / 桌面", "Logitech Rally Bar", "机械云台 + 辅助镜头找人", "m", "转动 ±25° / ±15°，5× 光学", "6 麦"),
     ("视频条 / 桌面", "华为 CloudLink Bar 310", "机械云台 + 81° 智慧眼", "m", "70.8°，12× 光学，±100°，≤ 100°/s", "—"),
     ("视频条 / 桌面", "Insta360 Connect", "广角 + 云台长焦", "m", "110° / 40°，转动 ±35° / ±20°", "14 麦"),
@@ -235,7 +236,7 @@ CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 
 
 
 def fig_meeting_camera():
-    fig = plt.figure(figsize=(12, 11.8))
+    fig = plt.figure(figsize=(12, 12.2))
     # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
     im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
     a = fig.add_axes([0.0, 0.55, 0.25, 0.32]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))

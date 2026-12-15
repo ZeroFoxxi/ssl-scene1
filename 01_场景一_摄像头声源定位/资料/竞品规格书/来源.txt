@@ -9,3 +9,4 @@ Huawei_IdeaHub_B3_datasheet.pdf：HUAWEI IdeaHub B3 DataSheet（https://download
 TCL_V66N_会议平板.html：TCL V66N 会议平板产品页（105° 无畸变广角镜头，5000 万像素，8 阵列波束成形麦克风，8 m），https://www.tcl.com/cn/zh/tclbusiness/v66n ，2026-12-15 获取。
 皓丽_M8A.html：Horion SpaceBoard M8A 产品页（4K，主摄 FOV D 117° / H 110° / V 74.6°，发言人跟踪，8 阵列麦克风，12 m），https://global.horion.com/m8a/ ，2026-12-15 获取。
 皓丽_M6A_Pro_V2.html：Horion M6APro V2 产品页（超广角主摄 + 三颗长焦，48MP + 3 * 8MP，拾音 12 m / 180°），https://global.horion.com/m6apro-v2/ ，2026-12-15 获取。
+快科技_2022-07-29_联想_thinkplus会议平板.html：快科技 2022-07-29 联想 thinkplus 会议平板（4K 可变焦广角，智能声源定位后居中放大发言人；T86 Pro 12 阵列麦克风，8 m；媒体稿），https://news.mydrivers.com/1/849/849016.htm ，2026-12-15 获取。
