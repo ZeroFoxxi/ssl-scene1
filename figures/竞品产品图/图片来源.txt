@@ -18,3 +18,4 @@ ezviz_rk3.jpg：萤石商城 RK3 桌面机器人主图（https://www.ys7.com/ite
 aispeech_mt200.jpg：思必驰会议产品官网 MT200 产品图（https://meeting.aispeech.com/product/mt200/，图片 https://meeting.aispeech.com/en/react/assets/product-mt200-Cxtxkypg.png），2026-11 获取，白底裁边。
 soundai_pro_imager.jpg：声智科技官网 AI 工业声像仪（SoundAI Pro 系列）产品图（https://www.soundai.com/ai-industrial-terminal，图片 https://sai-cdn.soundai.info/cdn/soundai-website/industry-new/ai_chengxiangyi.png），2026-11 获取，背景转白、放大。
 soundai_locator.jpg：声智科技官网 AI 声源定位仪产品图（https://www.soundai.com/，图片 https://sai-cdn.soundai.info/cdn/soundai-website/industry-new/ai_locator.png），2026-11 获取，背景转白、放大。
+yealink_meetingboard_pro.png：Yealink 官网 MeetingBoard Pro 技术规格页 og:image（https://www.yealink.com/en/product-tech-specs/microsoft-teams-rooms-meetingboardpro），2026-12 获取，透明底转白底 PNG。

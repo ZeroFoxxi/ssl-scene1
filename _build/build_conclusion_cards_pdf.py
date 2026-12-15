@@ -1,20 +1,21 @@
 # -*- coding: utf-8 -*-
 """麦克风专题结论卡（原文对照版）。
 
-第 1 页：11 个问题的结论与关键数据（会议中屏 1–8，耳机摄像头 9–11）。
-第 2–12 页：每个结论一页——一句话结论 + 把握程度；2–3 组论文原文截图（表格红框标关键行、正文黄色标关键句），
+按场景出两份：会议中屏 8 个结论、耳机摄像头 3 个结论，各自编号从 1 开始。
+第 1 页：各结论与关键数据；之后每个结论一页——一句话结论 + 把握程度；2–3 组论文原文截图（表格红框标关键行、正文黄色标关键句），
            每张截图旁用横条写明“同条件下谁比谁好多少”、读法和出处；一栏我们的计算 / 仿真 / 竞品统计作补充；
            最后是文献缺口、什么情况下改结论、待确认。
 附录：其余证据（同样配原文截图）。
 
 证据等级：实录论文 > 仿真论文 > 竞品 / 专利 > 几何计算 > 我们的仿真 / 评测（只作补充）。
-数字全部取自《麦克风专题总结》、调研报告 03 / 03b / 05、《麦克风摆放六因素_原文证据》与 12-02 / 12-03 阶段小结。
+数字全部取自《会议中屏麦克风专题》《耳机摄像头麦克风专题》、调研报告 03 / 03b / 05、《麦克风摆放六因素_原文证据》与 12-02 / 12-03 阶段小结。
 原文截图在 _build/web/evidence/（_build/tools/tablecrop.py、quotecrop.py 从原文 PDF 裁出）；本版新增：
   t_schw_t1  Schwartz 等 WASPAA 2023 第 3 页表 1          f_moro_fig5  Morozumi 等 IWAENC 2026 第 4 页图 5
   t_bl3ss_t1 / q_bl3ss  BL3SS arXiv 2612.03887 第 5 页表 1、第 7 页
   t_bear_s10 BEARING arXiv 2611.31735 第 20 页表 S10      t_fnssl_t3  FN-SSL arXiv 2305.19610 第 4 页表 3
   q_deep_a / q_deep_b  DeepEar INFOCOM 2022 第 8–9 页     q_wang_t2   Wang 等 TASLP 2019 第 9 页
-输出：01_场景一_摄像头声源定位/麦克风专题_结论卡（11 张）.pdf
+输出：01_场景一_摄像头声源定位/会议中屏麦克风专题_结论卡（8 张）.pdf
+      02_耳机声源定位/耳机摄像头麦克风专题_结论卡（3 张）.pdf
 运行：python _build/build_conclusion_cards_pdf.py
 """
 import os
@@ -27,7 +28,14 @@ import build_summary_pdf as S  # noqa: E402
 
 ROOT = S.ROOT
 EV = os.path.join(ROOT, "_build", "web", "evidence")
-OUT = os.path.join(ROOT, "01_场景一_摄像头声源定位", "麦克风专题_结论卡（11 张）.pdf")
+DECKS = {  # 场景 → (输出文件, 汇总页横幅)
+    "会议中屏": (os.path.join(ROOT, "01_场景一_摄像头声源定位", "会议中屏麦克风专题_结论卡（8 张）.pdf"),
+             "6 麦横向线阵，孔径 17.5 cm、间距 3.5 cm，装下边框，孔位公差 ≤ 1 mm，神经网络按最终摆法训练；"
+             "测向结果同时给摄像头和波束（5 个预设波束按测向选 + 稳健 MVDR）；2 麦只作辅助。"),
+    "耳机摄像头": (os.path.join(ROOT, "02_耳机声源定位", "耳机摄像头麦克风专题_结论卡（3 张）.pdf"),
+              "每耳 2 麦、两耳组阵（2+1），测向与波束转向都靠两耳；单只耳机的 2 麦只分前后；"
+              "demo 先用 LOCATA 助听器实录离线验证。"),
+}
 DATE = "2026-12-15"
 
 LV = {"rec": ("实录论文", "lv1"), "simp": ("仿真论文", "lv2"), "comp": ("竞品 / 专利", "lv3"),
@@ -516,17 +524,17 @@ def card(c):
 
 
 HERO = {  # 汇总页：每个结论一句短答案 + 一组关键数据
-    "1": ("6 麦横向线阵", "simp", "两人同时说、同孔径的误差", "low", [("线阵", 10.2, "10.2°", "a"), ("环形", 15.4, "15.4°", "b")], "Liu 等，表 VIII"),
-    "2": ("先 6 麦，4 麦作低成本版", "rec", "LOCATA 实录，5° 内漏检率", "low", [("8 麦", 25.1, "25.1%", "a"), ("4 麦", 37.1, "37.1%", "b")], "IPDnet，表 V"),
-    "3": ("孔径 ≥ 17.5 cm，间距 3.5 cm", "ours", "6 麦线阵，误差 ≤ 10° 的比例", "high", [("孔径 17.5 cm", 88, "88%", "a"), ("孔径 10.5 cm", 70, "70%", "b")], "200 个房间"),
-    "4": ("装下边框；上边框需仰角补偿", "geo", "人在 60°、1.5 m 时的方位偏差", "low", [("下边框", 1.9, "1.9°", "a"), ("86 英寸上边框", 9.6, "9.6°", "b")], "按几何计算"),
-    "5": ("孔位公差 ≤ 1 mm", "simp", "中间两麦移 3–5 mm，准确率下降", "low", [("神经网络", 1.6, "≤ 1.6 个点", "a"), ("SRP-PHAT", 6.7, "3.1–6.7 个点", "b")], "Chakrabarty 等，表 4"),
-    "6": ("按最终摆法重训神经网络", "simp", "换阵列不重训，5° 内准确率", "high", [("原阵列", 87, "79–87%", "a"), ("换阵列", 31, "19.5–31%", "b")], "Schwartz 等，表 1"),
-    "7": ("5 个预设波束按测向选 + 稳健 MVDR", "ours", "双讲、6 麦线阵，信噪比提升", "high", [("稳健 MVDR", 5.6, "+5.6 dB", "a"), ("5 个预设波束", 1.0, "+1.0 dB", "b")], "120 间会议室"),
-    "8": ("2 麦只作单人方向 + 人脸确认", "oursr", "换人 / 抢话实录，误差 ≤ 10°", "high", [("6 麦", 70, "70%", "a"), ("2 麦", 44, "25–44%", "b")], "RealMAN 实录 600 条"),
-    "9": ("每耳 2 麦、两耳组阵（2+1）", "ours", "嘈杂、2 m，误差 ≤ 10°", "high", [("两耳组阵 2+1", 98.7, "98.7%", "a"), ("单只耳机 2 麦", 4.7, "4.7%", "b")], "刚性球头仿真"),
-    "10": ("单只耳机偏不到侧面，两耳组阵转向", "ours", "1 个干扰、相距 25°，信干比提升", "high", [("两耳组阵", 8, "约 8 dB", "a"), ("单只耳机", 2, "约 2 dB", "b")], "刚性球头仿真"),
-    "11": ("先用 LOCATA 实录离线验证", "rec", "助听器实录，平均方位误差", "low", [("公开最好", 11.8, "7.2–11.8°", "a"), ("基线 MUSIC", 16.0, "14.6–16.0°", "b")], "LOCATA，表 III"),
+    "31": ("6 麦横向线阵", "simp", "两人同时说、同孔径的误差", "low", [("线阵", 10.2, "10.2°", "a"), ("环形", 15.4, "15.4°", "b")], "Liu 等，表 VIII"),
+    "32": ("先 6 麦，4 麦作低成本版", "rec", "LOCATA 实录，5° 内漏检率", "low", [("8 麦", 25.1, "25.1%", "a"), ("4 麦", 37.1, "37.1%", "b")], "IPDnet，表 V"),
+    "33": ("孔径 ≥ 17.5 cm，间距 3.5 cm", "ours", "6 麦线阵，误差 ≤ 10° 的比例", "high", [("孔径 17.5 cm", 88, "88%", "a"), ("孔径 10.5 cm", 70, "70%", "b")], "200 个房间"),
+    "34": ("装下边框；上边框需仰角补偿", "geo", "人在 60°、1.5 m 时的方位偏差", "low", [("下边框", 1.9, "1.9°", "a"), ("86 英寸上边框", 9.6, "9.6°", "b")], "按几何计算"),
+    "35": ("孔位公差 ≤ 1 mm", "simp", "中间两麦移 3–5 mm，准确率下降", "low", [("神经网络", 1.6, "≤ 1.6 个点", "a"), ("SRP-PHAT", 6.7, "3.1–6.7 个点", "b")], "Chakrabarty 等，表 4"),
+    "36": ("按最终摆法重训神经网络", "simp", "换阵列不重训，5° 内准确率", "high", [("原阵列", 87, "79–87%", "a"), ("换阵列", 31, "19.5–31%", "b")], "Schwartz 等，表 1"),
+    "mb": ("5 个预设波束按测向选 + 稳健 MVDR", "ours", "双讲、6 麦线阵，信噪比提升", "high", [("稳健 MVDR", 5.6, "+5.6 dB", "a"), ("5 个预设波束", 1.0, "+1.0 dB", "b")], "120 间会议室"),
+    "2m": ("2 麦只作单人方向 + 人脸确认", "oursr", "换人 / 抢话实录，误差 ≤ 10°", "high", [("6 麦", 70, "70%", "a"), ("2 麦", 44, "25–44%", "b")], "RealMAN 实录 600 条"),
+    "eb": ("每耳 2 麦、两耳组阵（2+1）", "ours", "嘈杂、2 m，误差 ≤ 10°", "high", [("两耳组阵 2+1", 98.7, "98.7%", "a"), ("单只耳机 2 麦", 4.7, "4.7%", "b")], "刚性球头仿真"),
+    "ebb": ("单只耳机偏不到侧面，两耳组阵转向", "ours", "1 个干扰、相距 25°，信干比提升", "high", [("两耳组阵", 8, "约 8 dB", "a"), ("单只耳机", 2, "约 2 dB", "b")], "刚性球头仿真"),
+    "ed": ("先用 LOCATA 实录离线验证", "rec", "助听器实录，平均方位误差", "low", [("公开最好", 11.8, "7.2–11.8°", "a"), ("基线 MUSIC", 16.0, "14.6–16.0°", "b")], "LOCATA，表 III"),
 }
 
 OV_CSS = """
@@ -545,7 +553,7 @@ OV_CSS = """
 
 
 def ov_tile(c):
-    ans, lv, tt, better, bars, src = HERO[c["no"]]
+    ans, lv, tt, better, bars, src = HERO[c["code"]]
     name, cls = LV[lv]
     return (f'<div class="tile"><div class="tq"><span class="no">{c["no"]}</span>{html.escape(c["q"])}</div>'
             f'<div class="ta">{html.escape(ans)}</div>'
@@ -554,30 +562,38 @@ def ov_tile(c):
             f'<span>把握 <span class="cf">{c["conf"]}</span></span></div></div>')
 
 
-def ov_grid():
-    parts = []
-    for scene, sub in (("会议中屏", "结论 1–8"), ("耳机摄像头", "结论 9–11")):
-        tiles = "".join(ov_tile(c) for c in CARDS if c["scene"] == scene)
-        parts.append(f'<div class="sh">{scene}（{sub}）</div><div class="ovg">{tiles}</div>')
-    return ('<div class="banner">会议中屏：6 麦横向线阵，孔径 17.5 cm、间距 3.5 cm，装下边框，孔位公差 ≤ 1 mm，'
-            '神经网络按最终摆法训练；测向结果同时给摄像头和波束（5 个预设波束按测向选 + 稳健 MVDR）；2 麦只作辅助。<br>'
-            '耳机摄像头：每耳 2 麦、两耳组阵，测向与波束转向都靠两耳；demo 先用 LOCATA 助听器实录离线验证。</div>'
-            + "".join(parts) +
+SCHEME = {"会议中屏": "fig_scheme_meeting.png", "耳机摄像头": "fig_scheme_earbud.png"}
+
+
+def deck(scene):
+    """该场景的结论卡，编号从 1 开始。"""
+    out = []
+    for i, c in enumerate(x for x in CARDS if x["scene"] == scene):
+        out.append(dict(c, no=str(i + 1)))
+    return out
+
+
+def ov_grid(scene):
+    tiles = "".join(ov_tile(c) for c in deck(scene))
+    return (f'<div class="banner">{DECKS[scene][1]}</div><div class="ovg">{tiles}</div>'
             '<div class="legend" style="margin-top:7px">深蓝 = 结论选的方案，橙 = 对照方案。每个结论的原文截图与其余证据见后面各页。'
             '把握：高 = 有实录论文支持且没有反例；中 = 以仿真论文、竞品和我们的仿真为主，或取决于未确认的产品条件。</div>')
 
 
-def overview():
+def overview(scene):
+    n = len(deck(scene))
     return f"""<div class="pg">
-<div class="bar"><span>麦克风专题 · 结论汇总</span><span>{DATE}</span></div>
-<div class="q">11 个问题的结论与关键数据</div>
-{ov_grid()}
+<div class="bar"><span>{scene}麦克风专题 · 结论汇总</span><span>{DATE}</span></div>
+<div class="q">{n} 个问题的结论与关键数据</div>
+{ov_grid(scene)}
+<div class="sh" style="margin-top:10px">方案示意</div>
+<img src="file://{os.path.join(ROOT, "figures", SCHEME[scene])}" style="width:100%;display:block">
 </div>"""
 
 
-def appendix():
+def appendix(scene):
     parts = []
-    for c in CARDS:
+    for c in deck(scene):
         if not c["appx"]:
             continue
         parts.append(f'<div class="ah">附录 {c["no"]}　{html.escape(c["q"])}</div>' + "".join(ev_html(e) for e in c["appx"]))
@@ -585,31 +601,33 @@ def appendix():
             f'{LEGEND}{"".join(parts)}</div>')
 
 
-def build():
-    body = overview() + "".join(card(c) for c in CARDS) + appendix()
+def build(scene):
+    cs = deck(scene)
+    body = overview(scene) + "".join(card(c) for c in cs) + (appendix(scene) if any(c["appx"] for c in cs) else "")
     return f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}{OV_CSS}</style></head><body>{body}</body></html>"
 
 
 def main():
     tmp = os.path.join(ROOT, "_build", "web", "_print_cards.html")
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(build())
     js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
           "await p.goto('file://'+process.argv[1],{waitUntil:'networkidle'});"
           "await p.pdf({path:process.argv[2],format:'A4',printBackground:true,preferCSSPageSize:true});await b.close();})();")
-    subprocess.run(["node", "-e", js, tmp, OUT], check=True)
+    for scene, (out, _) in DECKS.items():
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(build(scene))
+        subprocess.run(["node", "-e", js, tmp, out], check=True)
+        print("pdf:", out)
     if "--keep" not in sys.argv:
         os.remove(tmp)
-    print("pdf:", OUT)
 
 
 PNG_DIR = os.path.join(ROOT, "figures", "evidence_cmp")
 
 
 def export_pngs():
-    """把每组对照（原文截图 + 横条）和补充栏各导出一张图，供《麦克风专题总结》插图。
-    文件名：卡片代号（31…36 = 结论 1–6，mb = 结论 7，2m = 结论 8，eb = 结论 9，ebb = 结论 10，ed = 结论 11）+ m 正文 / a 附录 + 序号，补充栏为 _sup。"""
+    """把每组对照（原文截图 + 横条）和补充栏各导出一张图，供两份麦克风专题插图。
+    文件名：卡片代号（会议中屏 31…36 = 结论 1–6，mb = 结论 7，2m = 结论 8；耳机摄像头 eb / ebb / ed = 结论 1–3）+ m 正文 / a 附录 + 序号，补充栏为 _sup。"""
     blocks = []
     for c in CARDS:
         k = c["code"]
@@ -617,7 +635,8 @@ def export_pngs():
         blocks += [(f"c{k}_a{i + 1}", ev_html(e)) for i, e in enumerate(c["appx"])]
         if c["sup"]:
             blocks.append((f"c{k}_sup", sup_html(c["sup"])))
-    blocks.append(("overview", ov_grid()))
+    blocks.append(("overview_meeting", ov_grid("会议中屏")))
+    blocks.append(("overview_earbud", ov_grid("耳机摄像头")))
     body = "".join(f'<div id="{n}" class="blk">{h}</div>' for n, h in blocks)
     page = (f"<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><style>{CSS}{OV_CSS}"
             ".blk{width:700px;padding:4px;background:#fff}.blk .ev,.blk .sup{margin:0}</style></head>"

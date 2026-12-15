@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """2 麦单独总结（会议中屏 · 耳机），5 页 PDF。
 
-内容取自《麦克风专题总结》第 2 节；会议中屏"误差 ≤ 20°"一列由已有仿真结果
+内容取自《会议中屏麦克风专题》第 5 节、附录 C 与《耳机摄像头麦克风专题》第 4 节、附录 B；会议中屏"误差 ≤ 20°"一列由已有仿真结果
 code/ssl_baseline/out/beam_steering*.json 的 A1（单人开口）统计；RealMAN 实录子集对比取自
 code/ssl_baseline/out/realman_sub_*.json，LOCATA 取自 locata_sub_*.json；耳机 1+1 取自 code/earbud_ssl/out/case1_1p1.json。
 输出：01_场景一_摄像头声源定位/2 麦单独总结（会议中屏 · 耳机）.pdf
@@ -172,7 +172,7 @@ def build():
         ("摄像头的作用", "人脸细调方位、确认发言人", "消除前后混淆、在声音给出的范围内选人"),
         ("够不够用", "粗转向够（仿真 ≤ 20°：96% / 85%）；精测向和波束不够（实录换人 ≤ 10° 仅 25–44%）", "单耳不够；两耳各 1 麦加摄像头 1–2 m 够（仿真 94–98%），远处 2+1 更稳"),
     ])}
-<div class="note">出处：《麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）》第 2 节；论文出处见该文"来源"。</div>
+<div class="note">出处：《会议中屏麦克风专题》第 5 节、《耳机摄像头麦克风专题》第 4 节；论文出处见两文"来源"。</div>
 </div>"""
     return (f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>2 麦单独总结</title>'
             f'<style>{CSS}</style></head><body>{p1}{p2}{p2b}{p3}{p3b}</body></html>')

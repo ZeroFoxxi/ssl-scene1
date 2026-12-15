@@ -2,6 +2,7 @@
 1. fig_scheme_meeting.png：会议中屏方案（正视 + 俯视）
 2. fig_scheme_earbud.png：耳机摄像头方案（俯视）
 3. fig_comp_meeting_products.png：会议竞品怎么摆（产品图 + 麦数 / 摆法 / 波束）
+4. fig_comp_meeting_camera.png：会议竞品的摄像头怎么跟人（数字取景 / 机械云台）
 输出到 figures/。竞品图片仅供内部调研，来源见 figures/竞品产品图/图片来源.txt。"""
 import math
 from pathlib import Path
@@ -42,7 +43,7 @@ def fig_meeting():
     # ---------- 正视 ----------
     ax = fig.add_axes([0.01, 0.16, 0.44, 0.76])
     ax.set_xlim(-1.2, 1.2); ax.set_ylim(-0.95, 0.95); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title("正视：麦克风固定在下边框，摄像头单独转向", fontsize=12, fontweight="bold", color=NAVY)
+    ax.set_title("正视：麦克风在下边框（测向最准），摄像头在上边框", fontsize=12, fontweight="bold", color=NAVY)
     W, H = 1.44, 0.81                       # 65 英寸 16:9，约 1.44 m × 0.81 m
     ax.add_patch(FancyBboxPatch((-W / 2, -H / 2), W, H, boxstyle="round,pad=0,rounding_size=0.02",
                                 fc="#DDE6EF", ec="#333333", lw=2))
@@ -51,7 +52,7 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：转向发言人\n（机械云台或广角取景【待确认】）", ha="left", va="bottom",
+    ax.text(0.14, H / 2 + 0.14, "摄像头：竞品中屏多为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
             fontsize=9.5, color=TEAL)
     # 下边框 6 麦
     xs = [(-2.5 + i) * 0.035 for i in range(6)]
@@ -65,7 +66,7 @@ def fig_meeting():
     for sx in (-0.55, 0.42):
         ax.add_patch(Rectangle((sx, -H / 2 - 0.06), 0.13, 0.045, fc="#D9776B", ec="none"))
     ax.text(-0.58, -H / 2 - 0.04, "扬声器", ha="right", va="center", fontsize=9, color="#B03A2E")
-    ax.text(0, -0.92, "上边框只在结构不允许时用，要用人脸仰角补偿测向", ha="center", fontsize=9, color="#666666")
+    ax.text(0, -0.97, "竞品多把麦克风和摄像头做成一个模组装在上边框；\n麦克风也可随摄像头装上边框，测向要用人脸仰角补偿", ha="center", va="bottom", fontsize=9, color="#666666")
 
     # ---------- 俯视 ----------
     ax = fig.add_axes([0.47, 0.16, 0.52, 0.76])
@@ -88,13 +89,13 @@ def fig_meeting():
     ax.text(1.35, 2.62, "发言人", fontsize=10, color=NAVY, fontweight="bold")
     ax.text(0.3, 2.85, "测向：方位 + 置信度\n开口后 0.5 s 判决", fontsize=9.5, color=NAVY, ha="right", va="bottom")
     ax.text(1.55, 3.5, "波束：5 个预设波束\n按测向选 + 稳健 MVDR", fontsize=9.5, color="#A0601A", ha="left")
-    ax.text(-2.55, 3.32, "摄像头按方位转向 / 取景\n两人相距 < 15° 时靠人脸区分", fontsize=9.5, color=TEAL, ha="left",
+    ax.text(-2.55, 3.32, "摄像头按方位取景 / 转向\n两人相距 < 15° 时靠人脸区分", fontsize=9.5, color=TEAL, ha="left",
             va="bottom")
     arrow(ax, (-1.5, 3.8), (-0.12, 3.95), c=TEAL, lw=1.2, ms=10)
 
     # ---------- 底部流程 ----------
     axf = fig.add_axes([0.02, 0.0, 0.96, 0.15]); axf.axis("off"); axf.set_xlim(0, 100); axf.set_ylim(0, 10)
-    boxes = [("6 麦线阵采集", NAVY), ("测向：方位 + 置信度", NAVY), ("摄像头转向发言人", TEAL), ("波束对准发言人", ORANGE)]
+    boxes = [("6 麦线阵采集", NAVY), ("测向：方位 + 置信度", NAVY), ("摄像头取景 / 转向", TEAL), ("波束对准发言人", ORANGE)]
     xs = [2, 27, 52, 77]
     for (t, c), x in zip(boxes, xs):
         axf.add_patch(FancyBboxPatch((x, 3.6), 21, 5.6, boxstyle="round,pad=0,rounding_size=1.2", fc=c, ec=c))
@@ -202,8 +203,66 @@ def fig_products():
     plt.close(fig)
 
 
+CAM_ROWS = [  # (组, 产品, 摄像头怎么跟人, 类型 d 数字 / m 机械 / u 待定, 视场与变焦, 麦数)
+    ("中屏一体机", "华为 IdeaHub S2", "固定广角，自动取景", "d", "水平 80°，2× 数字变焦", "6 麦"),
+    ("中屏一体机", "华为 IdeaHub S3", "广角 + 长焦双镜头", "d", "80° / 65°，5× 变焦", "24 麦"),
+    ("中屏一体机", "Neat Board Pro", "广角 + 长焦，固定镜头", "d", "113° / 70°，16× 混合变焦", "5 麦"),
+    ("中屏一体机", "Yealink MeetingBoard Pro", "电子云台（数字）；可外接机械云台", "d", "98.2°，8× 数字变焦", "16 麦"),
+    ("中屏一体机", "DTEN D7X AI 55\"", "中心 + 两侧摄像头", "d", "102°，合成 160°", "15 麦"),
+    ("中屏一体机", "Logitech Rally Board 65", "数字取景；电机只调安装朝向", "d", "121°", "—"),
+    ("视频条 / 桌面", "Logitech Rally Bar", "机械云台", "m", "水平 ±25°、俯仰 ±15°", "6 麦"),
+    ("视频条 / 桌面", "Jabra PanaCast 50", "3 个摄像头拼接", "d", "180°，6× 数字变焦", "8 麦"),
+    ("视频条 / 桌面", "Owl Labs Meeting Owl 3", "360° 全景，按声音选画面", "d", "360°", "8 麦"),
+    ("本方案", "会议中屏（设计）", "机械云台或数字取景【待确认】", "u", "—", "6 麦"),
+]
+
+
+def fig_meeting_camera():
+    fig = plt.figure(figsize=(12, 5.6))
+    # 左：Yealink 产品图（内置摄像头模组在上边框；可外接机械云台）
+    im1 = Image.open(PROD / "yealink_meetingboard_pro.png").convert("RGBA")
+    a = fig.add_axes([0.0, 0.52, 0.25, 0.40]); a.axis("off"); a.imshow(im1.crop((1440, 420, 1870, 690)))
+    a.set_title("内置摄像头模组：上边框正中", fontsize=9.5, color="#222222")
+    b = fig.add_axes([0.0, 0.08, 0.25, 0.40]); b.axis("off"); b.imshow(im1.crop((150, 60, 680, 560)))
+    b.set_title("另配机械云台（选配件）", fontsize=9.5, color="#222222")
+    fig.text(0.125, 0.025, "Yealink MeetingBoard Pro（官网）", ha="center", fontsize=8, color="#888888")
+    # 右：表
+    ax = fig.add_axes([0.27, 0.02, 0.72, 0.94]); ax.axis("off"); ax.set_xlim(0, 100); ax.set_ylim(0, len(CAM_ROWS) + 2.2)
+    cols = [(7, "产品"), (32, "摄像头怎么跟人"), (66, "视场与变焦"), (92, "麦数")]
+    ytop = len(CAM_ROWS) + 1.4
+    ax.add_patch(Rectangle((0, ytop - 0.45), 100, 0.9, fc=NAVY, ec="none"))
+    for x, t in cols:
+        ax.text(x + 1, ytop, t, va="center", color="white", fontsize=10, fontweight="bold")
+    colr = {"d": TEAL, "m": ORANGE, "u": GREY}
+    lab = {"d": "数字", "m": "机械", "u": "待定"}
+    groups = {}
+    for i, (g, name, how, k, fov, mic) in enumerate(CAM_ROWS):
+        y = ytop - 1 - i
+        groups.setdefault(g, []).append(y)
+        if i % 2 == 0:
+            ax.add_patch(Rectangle((6, y - 0.5), 94, 1.0, fc=LIGHT, ec="none"))
+        ax.text(8, y, name, va="center", fontsize=9.5, color=NAVY if k == "u" else "#222222",
+                fontweight="bold" if k == "u" else "normal")
+        ax.add_patch(FancyBboxPatch((32.5, y - 0.3), 6.2, 0.6, boxstyle="round,pad=0,rounding_size=0.25",
+                                    fc=colr[k], ec="none"))
+        ax.text(35.6, y, lab[k], ha="center", va="center", fontsize=8.5, color="white", fontweight="bold")
+        ax.text(40, y, how, va="center", fontsize=9, color="#222222")
+        ax.text(67, y, fov, va="center", fontsize=9, color="#222222")
+        ax.text(93, y, mic, va="center", fontsize=9, color="#222222")
+    for g, ys in groups.items():
+        top, bot = max(ys) + 0.45, min(ys) - 0.45
+        ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
+        ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) > 1 else g, ha="center", va="center",
+                fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
+    ax.text(0, 0.05, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。来源：各厂商规格书 / 官网（2026-12 核对）。",
+            fontsize=8, color="#666666")
+    fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_meeting()
     fig_earbud()
     fig_products()
+    fig_meeting_camera()
     print("ok")

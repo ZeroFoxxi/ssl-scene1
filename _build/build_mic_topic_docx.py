@@ -1,7 +1,8 @@
-"""麦克风专题总结：Markdown → Word（给 mentor）。
+"""麦克风专题（会议中屏、耳机摄像头各一份）：Markdown → Word（给 mentor）。
 
 用法：python _build/build_mic_topic_docx.py
-输入：01_场景一_摄像头声源定位/麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）.md
+输入：01_场景一_摄像头声源定位/会议中屏麦克风专题（摆放 · 波束 · 2 麦）.md
+      02_耳机声源定位/耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md
 输出：同名 .docx（微软雅黑、zh-CN；表头 #134074 白字加粗，正文 #EAF2F8 / 白色交替，颜色逐格写死）
 """
 import subprocess
@@ -13,10 +14,13 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.text.run import Run
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "01_场景一_摄像头声源定位" / "麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）.md"
-OUT = SRC.with_suffix(".docx")
+DOCS = [
+    (ROOT / "01_场景一_摄像头声源定位" / "会议中屏麦克风专题（摆放 · 波束 · 2 麦）.md", "会议中屏麦克风专题：摆放 · 波束 · 2 麦"),
+    (ROOT / "02_耳机声源定位" / "耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md", "耳机摄像头麦克风专题：测向 · 波束 · 2 麦 · 快速 demo"),
+]
 FONT = "Microsoft YaHei"
 HEAD, ALT = "134074", "EAF2F8"
 
@@ -116,6 +120,9 @@ def convert(src, out, title, page_break_h1=False):
         size = sizes.get(p.style.name, 10.5)
         for r in p.runs:
             set_run_font(r, size=size)
+        for h in p._p.findall(qn("w:hyperlink")):  # 来源里的链接也设字体与语言
+            for el in h.findall(qn("w:r")):
+                set_run_font(Run(el, p), size=size)
     # 图片按页宽缩放
     for shp in doc.inline_shapes:
         ratio = shp.height / shp.width
@@ -138,9 +145,9 @@ def convert(src, out, title, page_break_h1=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 第二部分、附录各从新的一页开始
+    # 附录从新的一页开始
     for p in doc.paragraphs:
-        if p.style.name.startswith("Heading") and p.text.startswith(("附录 A", "第二部分")):
+        if p.style.name.startswith("Heading") and p.text.startswith("附录 A"):
             p.paragraph_format.page_break_before = True
     doc.core_properties.title = title
     doc.core_properties.author = ""
@@ -151,7 +158,8 @@ def convert(src, out, title, page_break_h1=False):
 
 
 def main():
-    convert(SRC, OUT, "麦克风专题总结：会议中屏 · 耳机摄像头")
+    for src, title in DOCS:
+        convert(src, src.with_suffix(".docx"), title)
 
 
 if __name__ == "__main__":

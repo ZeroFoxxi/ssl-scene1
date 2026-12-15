@@ -17,7 +17,8 @@ OUT = os.path.join(ROOT, "记录", "阶段小结", "调研总览（两个方案�
 EB = os.path.join(ROOT, "02_耳机声源定位", "调研报告（从大往小）")
 
 MEET = W.DOC_DIR
-TOPIC = os.path.join(ROOT, "01_场景一_摄像头声源定位", "麦克风专题总结（摆放 · 2 麦 · 耳机快速 demo）.md")
+TOPIC_M = os.path.join(ROOT, "01_场景一_摄像头声源定位", "会议中屏麦克风专题（摆放 · 波束 · 2 麦）.md")
+TOPIC_E = os.path.join(ROOT, "02_耳机声源定位", "耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md")
 
 # (分部标题, [(id, 徽标, 文件)])
 PARTS = [
@@ -27,8 +28,9 @@ PARTS = [
     ("第二部分 · 会议中屏（价值 → 竞品 → 阵列 → 算法）", [
         (sid, "会" + num, os.path.join(MEET, fn)) for sid, num, _short, fn in W.DOCS
     ]),
-    ("第三部分 · 麦克风专题（mentor 12-10：摆放影响、2 麦单独总结、耳机快速 demo）", [
-        ("topic", "专题", TOPIC),
+    ("第三部分 · 麦克风专题（mentor 12-10：摆放影响、2 麦单独总结、耳机快速 demo；两个方案各一份）", [
+        ("topic", "专题·会", TOPIC_M),
+        ("topice", "专题·耳", TOPIC_E),
     ]),
     ("第四部分 · 耳机摄像头（竞品 → 阵列 → 算法）", [
         ("eb2", "耳②", os.path.join(EB, "02_竞品（听觉辅助：助听器 · 耳机 · 眼镜 · 摄像头耳机）.md")),
