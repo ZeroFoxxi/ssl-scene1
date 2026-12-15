@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """麦克风专题结论卡（原文对照版）。
 
-第 1 页：8 个结论与各自最有力的一组对照。
+第 1 页：8 个问题的结论与关键数据。
 第 2–9 页：每个结论一页——一句话结论 + 把握程度；2–3 组论文原文截图（表格红框标关键行、正文黄色标关键句），
            每张截图旁用横条写明“同条件下谁比谁好多少”、读法和出处；一栏我们的计算 / 仿真 / 竞品统计作补充；
            最后是文献缺口、什么情况下改结论、待确认。
@@ -418,7 +418,7 @@ def card(c):
 <div class="q">{html.escape(c['q'])}</div>
 <div class="concl"><div><div class="c">{html.escape(c['concl'])}</div><div class="w">{html.escape(c['basis'])}</div></div>
 <div class="conf"><div class="l">把握程度</div><div class="v">{c['conf']}</div></div></div>
-<div class="kl"><b>最有力的对照：</b>{html.escape(c['key'])}</div>
+<div class="kl"><b>关键数据：</b>{html.escape(c['key'])}</div>
 {evs}
 {sup_html(c['sup'])}
 <div class="boxes">
@@ -472,8 +472,8 @@ def ov_grid():
 
 def overview():
     return f"""<div class="pg">
-<div class="bar"><span>麦克风专题 · 一页看懂</span><span>{DATE}</span></div>
-<div class="q">8 个结论，每个配一组最有力的数字对照</div>
+<div class="bar"><span>麦克风专题 · 结论汇总</span><span>{DATE}</span></div>
+<div class="q">8 个问题的结论与关键数据</div>
 {ov_grid()}
 </div>"""
 
