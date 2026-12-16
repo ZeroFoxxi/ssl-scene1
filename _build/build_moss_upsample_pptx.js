@@ -149,7 +149,7 @@ pres.addSection({ title: "细节" });
 
 // ---------- 5 图 2
 {
-  const s = content("细节 · “重排”是什么，算不算卷积", "MOSS 里没有卷积层：线性层算出一段点，重排只换顺序\n两步合起来等价于“核长 = 步长”的转置卷积，各段不重叠", "细节");
+  const s = content("细节 · “重排”是什么，算不算卷积", "MOSS 解码器里没有卷积层：线性层算出一段点，重排只换顺序\n两步合起来等价于“核长 = 步长”的转置卷积，各段不重叠", "细节");
   const ih = 4.35, iw = ih * 1803 / 1001;
   s.addImage({ path: FIG2, x: (W - iw) / 2, y: 1.7, w: iw, h: ih, altText: "线性层加重排的小例子与转置卷积对比" });
   s.addText([{ text: "等价关系：", options: { bold: true, color: HEX.navy } },
@@ -158,6 +158,7 @@ pres.addSection({ title: "细节" });
   s.addText([{ text: "源码（PatchedPretransform.decode）：", options: { bold: true, color: HEX.navy } },
     { text: "x.reshape(b, d, h, L).permute(0, 1, 3, 2).reshape(b, d, L * h)", options: { fontFace: "Consolas", color: HEX.ink } }],
     T({ x: 0.6, y: 6.55, w: 12.1, h: 0.38, fontSize: 12, margin: 0, valign: "middle" }));
+  source(s, "注：前面的量化器里有 Conv1d，但核长均为 1，等同线性层；整个 tokenizer 没有核长 > 1 的卷积。");
 }
 
 // ---------- 6 代价
