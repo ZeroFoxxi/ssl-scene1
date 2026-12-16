@@ -157,10 +157,14 @@ def convert(src, out, title, page_break_h1=False):
             for el in h.findall(qn("w:r")):
                 set_run_font(Run(el, p), size=size)
     # 图片按页宽缩放
+    max_h = Cm(14.5)  # 高图限高，避免一张图占满一页
     for shp in doc.inline_shapes:
         ratio = shp.height / shp.width
-        shp.width = int(usable)
-        shp.height = int(usable * ratio)
+        w = int(usable)
+        if w * ratio > max_h:
+            w = int(max_h / ratio)
+        shp.width = w
+        shp.height = int(w * ratio)
     for t in doc.tables:
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         t.style = doc.styles["Normal Table"] if "Normal Table" in [s.name for s in doc.styles] else t.style
