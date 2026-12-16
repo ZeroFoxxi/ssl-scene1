@@ -52,6 +52,7 @@
 | T11 | 3A 前端：先只加噪声抑制；全双工阶段必须加回声消除；和波束成形主线联动 | 待和 mentor 确认 3A 所指 | — |
 | T12 | 三模型生成语音试听 PPT（mentor 12-15） | 已发（12-15） | 《TTS三模型生成语音试听.pptx》 |
 | T13 | 三模型推理内存：最大 feature map（mentor 12-16） | 12-16 估算：流式一包 INT8 下 CosyVoice3 ≈1.3 MB（DiT 注意力）、Qwen3-TTS ≈5.1 MB（codec 末级，带状态流式卷积可降到 ≈0.7 MB）、MOSS-TTS-Nano ≈1.6 MB（tokenizer 注意力）；KV cache 与权重另列 | Excel“内存(最大feature map)”页；单独文件 `算子分析/TTS三模型推理内存估算.xlsx`（12-16 单独回复 mentor）；`_build/tts_featuremap_estimate.py`、`_build/export_tts_memory_xlsx.py` |
+| T14 | MOSS 解码器上采样讲解（mentor 12-16 15:40 要求“把这个卷积的具体细节看一下，给我们讲一下”） | 12-16 完成：线性层 + 重排 ≡ 核长 = 步长的转置卷积；与卷积声码器对比、代价、对 8 kHz 小模型的启发与待确认问题 | `算子分析/MOSS解码器上采样讲解.pptx`（7 页）、`MOSS解码器上采样_讲稿.md`、`MOSS解码器上采样讲解.md`、`图/MOSS上采样对比.png`、`图/MOSS重排示意.png` |
 
 ## 4. 决策记录
 

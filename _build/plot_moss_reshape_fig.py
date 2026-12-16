@@ -1,4 +1,5 @@
 """讲解图：线性层 + 重排的小例子，以及与普通转置卷积（输出有重叠）的区别。"""
+import os
 from pathlib import Path
 
 import matplotlib
@@ -9,13 +10,14 @@ from matplotlib.patches import Rectangle
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 
-OUT = Path(__file__).resolve().parents[1] / "03_TTS大模型" / "算子分析" / "图" / "MOSS重排示意.png"
+OUT = Path(__file__).resolve().parents[1] / "03_TTS大模型" / "算子分析" / "图" / ("MOSS重排示意_无标题.png" if os.environ.get("NO_TITLE") else "MOSS重排示意.png")
 INK, MUTED = "#1F2937", "#6B7280"
 POS = ["#2F6DB5", "#D9822B", "#2E8B57"]          # 位置 1 / 2 / 3 各一色，全图一致
 LIGHT = ["#DCE8F6", "#F9E3CC", "#D5EEDF"]
 
 fig = plt.figure(figsize=(13.33, 7.5), dpi=150)
-fig.text(0.04, 0.94, "“线性层 + 重排”：每个位置一次算出一段采样点，再按顺序首尾相接；等价于核长 = 步长的转置卷积",
+if not os.environ.get('NO_TITLE'):
+    fig.text(0.04, 0.94, "“线性层 + 重排”：每个位置一次算出一段采样点，再按顺序首尾相接；等价于核长 = 步长的转置卷积",
          fontsize=16, fontweight="bold", color=INK, va="center")
 ax = fig.add_axes([0.03, 0.05, 0.94, 0.83]); ax.axis("off"); ax.set_xlim(0, 100); ax.set_ylim(0, 60)
 
