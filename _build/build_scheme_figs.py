@@ -276,7 +276,7 @@ def fig_meeting_camera():
         ax.add_patch(Rectangle((0.3, bot), 5.2, top - bot, fc="#DDE6EF", ec="none"))
         ax.text(2.9, (top + bot) / 2, g.replace(" / ", "\n/\n") if len(ys) == 2 else g, ha="center", va="center",
                 fontsize=8.5, color=NAVY, fontweight="bold", rotation=90 if len(ys) > 2 else 0)
-    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；Insta360、大华按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
+    ax.text(0, -0.15, "数字 = 镜头固定不动，按方位裁切 / 切换画面；机械 = 电机转动镜头。\n来源：各厂商规格书 / 官网，2026-12 核对；大华按检索引擎收录的官网原文；标“媒体稿”的按媒体报道。",
             fontsize=8, color="#666666")
     fig.savefig(OUT / "fig_comp_meeting_camera.png", dpi=200)
     plt.close(fig)

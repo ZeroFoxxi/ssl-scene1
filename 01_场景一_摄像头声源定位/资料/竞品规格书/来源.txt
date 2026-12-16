@@ -17,3 +17,5 @@ TCL_V66N_会议平板.html：TCL V66N 会议平板产品页（105° 无畸变广
 海康威视_会议平板规格参数.html：海康威视会议平板规格参数（65 / 75 / 86 英寸：全指向 8 阵列，8 m，32 kHz / 16 bit），https://ifpd.hikvision.com/specifications.html ，2026-12-15 获取。
 皓丽_M6APro_EDLA.html：Horion M6APro EDLA 产品页（48MP、Auto-framing、Speaker Tracking、8 Mic Array），https://global.horion.com/m6apro-edla/ ，2026-12-15 获取。
 快科技_2023-12-14_联想_P65+.html：快科技 2023-12-14 联想 thinkplus 会议平板 P65+（可插拔分体式 4K 120° 摄像头，8 阵列麦克风；云台摄像头选件；媒体稿），https://news.mydrivers.com/1/952/952472.htm ，2026-12-15 获取。
+Huawei_IdeaHub_Board3_Pro_产品概述_24.0_2024-12-24.pdf：华为 IdeaHub Board 3 Pro 产品概述 24.0（文档版本 01，2024-12-24，49 页；内置 6 麦，48 kHz / 24 bit，拾音 10 米、180°；图 3-2 前视图标注麦克风在上边框中部；摄像机外接，32 个预置位；可按落地支架 / 挂墙 / 嵌墙选择配置项），华为企业业务资料下载（e-file.huawei.com），2026-12-16 由浏览器下载。
+Insta360_Connect_官网规格页_2026-12-16.mht：影石 Insta360 Connect 官网规格页（广角 110° + 云台长焦 40°，水平 ±35°、垂直 ±20°；内置 14 颗全向麦克风，拾音 10 米；685 × 77 × 86.1 mm），https://www.insta360.com/cn/specs/connect ，2026-12-16 由浏览器保存。
