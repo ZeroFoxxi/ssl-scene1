@@ -136,7 +136,7 @@ def moss(frames, ctx, streaming):
         out += [
             T("Tokenizer 解码", f"第 {i} 段输入（{din} 维）", (P, din)),
             T("Tokenizer 解码", f"第 {i} 段注意力分数（4 头）", (4, P, keys),
-              f"键长 = 缓存窗口 {sec:g} 秒" if streaming else "键长 = 本次位置数"),
+              f"键长 = 缓存窗口 {sec:g} 秒" if streaming else ("键长 = 本次位置数" if P <= sec * 12.5 * r else f"键长 = 整句位置数（{sec:g} 秒窗口只作掩码）")),
             T("Tokenizer 解码", f"第 {i} 段 FFN 中间层", (P, 1024)),
             T("Tokenizer 解码", f"第 {i} 段输出（{dout} 维）", (P, dout)),
         ]
@@ -186,10 +186,10 @@ def scenarios():
         "W": {  # 最坏情况
             # CosyVoice3：10 秒整句流式最后一包，flow 重算全部 250 token + 前瞻 3，HiFT 处理 100 token 对应的 200 mel + 8
             "CosyVoice3": cosyvoice3(25, 208, 253, L_PRE["CosyVoice3"] + 40 + 250),
-            # Qwen3：开源 chunked_decode 一次调用 300 帧 + 25 帧上下文
-            "Qwen3-TTS-12Hz": qwen3(325, q_ctx1),
-            # MOSS：流式本身已按满窗口计
-            "MOSS-TTS-Nano": moss(8, m_ctx1, streaming=True),
+            # Qwen3：开源 chunked_decode（每块最多 300 帧 + 25 帧左上下文），10 秒 = 125 帧，一块解完
+            "Qwen3-TTS-12Hz": qwen3(125, L_PRE["Qwen3-TTS-12Hz"] + 125),
+            # MOSS：默认推理（不开流式解码）整句一次送入 codec；非流式注意力按整句位置数算，窗口只作掩码
+            "MOSS-TTS-Nano": moss(125, L_PRE["MOSS-TTS-Nano"] + 125, streaming=False),
         },
     }
 
@@ -203,7 +203,7 @@ SCEN_NAME = {"A": "1 秒音频", "B": "流式一包", "W": "最坏情况"}
 SCEN_DESC = {
     "A": "解码 / 声码部分一次处理 1 秒新音频，无历史缓存；CosyVoice3 的 flow 按设定带 3 秒参考音",
     "B": "CosyVoice3：首包 25 token；Qwen3-TTS：一包 4 帧 + 25 帧左上下文重算；MOSS-TTS-Nano：一次 8 帧，KV 缓存占满",
-    "W": "CosyVoice3：10 秒整句流式最后一包（flow 重算整句）；Qwen3-TTS：开源 chunked_decode 一次 300 + 25 帧；MOSS 同流式一包",
+    "W": "10 秒整句一次处理：CosyVoice3 为流式最后一包（flow 重算整句）；Qwen3-TTS 为开源 chunked_decode 一块 125 帧；MOSS-TTS-Nano 为默认整句解码 125 帧",
 }
 
 
