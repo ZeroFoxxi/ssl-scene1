@@ -50,6 +50,8 @@
 | T9 | TTS 候选按**总参数 ≤ 0.7B** 核实（补 DiT / 声码器 / codec / tokenizer 参数） | 12-10 已核：CosyVoice3 ≈0.86B、Qwen3-TTS-12Hz ≈1.03B（主模型 0.91B + codec 解码器 0.11B）、MOSS-TTS-Nano ≈0.14B；“< 1B”口径待和 mentor 确认 | `算子分析/` §0 |
 | T10 | ASR 候选（约 0.3B，中文，流式，端侧） | 待做 | `选型调研/` |
 | T11 | 3A 前端：先只加噪声抑制；全双工阶段必须加回声消除；和波束成形主线联动 | 待和 mentor 确认 3A 所指 | — |
+| T12 | 三模型生成语音试听 PPT（mentor 12-15） | 已发（12-15） | 《TTS三模型生成语音试听.pptx》 |
+| T13 | 三模型推理内存：最大 feature map（mentor 12-16） | 12-16 估算：流式一包 INT8 下 CosyVoice3 ≈1.3 MB（DiT 注意力）、Qwen3-TTS ≈5.1 MB（codec 末级，带状态流式卷积可降到 ≈0.7 MB）、MOSS-TTS-Nano ≈1.6 MB（tokenizer 注意力）；KV cache 与权重另列 | Excel“内存(最大feature map)”页；`_build/tts_featuremap_estimate.py` |
 
 ## 4. 决策记录
 

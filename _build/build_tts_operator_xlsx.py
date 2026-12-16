@@ -15,6 +15,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 sys.path.insert(0, os.path.dirname(__file__))
 from tts_operator_data import OPS, USE, FLOW, FLOW_TRAIN_ONLY, NOTATION, PARAMS, SHORT_NAMES  # noqa: E402
 import tts_compute_estimate as CE  # noqa: E402
+import tts_featuremap_estimate as FM_E  # noqa: E402
 COMP = CE.rows()
 
 OUT_XLSX = "03_TTS大模型/算子分析/TTS大模型推理算子分析.xlsx"
@@ -220,6 +221,75 @@ note(ws, r_end, 7, "估算口径：每个权重在每个时间位置算 1 次乘
      "CosyVoice3 的 DiT 每次前向还要带上参考音的 prompt mel（如 3 秒参考音每次多算 150 帧），表中未计；MOSS-TTS-Nano 局部 transformer 按源码不用 KV cache，加 KV cache 可降到约 1/9。", None)
 ws.freeze_panes = None
 
+# ---------------------------------------------------------------- 内存：最大 feature map
+SC = FM_E.scenarios()
+MAXFM = {k: {m: FM_E.top(ts)[0] for m, ts in v.items()} for k, v in SC.items()}
+KV = FM_E.kv_cache()
+Q_STATE = FM_E.qwen3_stateful_packet()
+
+
+def mb(n, byte=1):
+    v = n * byte / 2 ** 20
+    return f"{v:,.0f} MB" if v >= 100 else (f"{v:.2f} MB" if v >= 0.1 else f"{n * byte / 1024:.0f} KB")
+
+
+def mn(n):
+    return f"{n / 1e6:.2f} M" if n >= 1e5 else f"{n / 1e3:.0f} K"
+
+
+ws = wb.create_sheet("内存(最大feature map)")
+b = MAXFM["B"]
+ws.cell(1, 1, "按流式一包估算，单个最大 feature map（INT8）：" + "；".join(
+    f"{m} ≈{mb(b[m]['n'])}（{b[m]['module']} {b[m]['name'].split('（')[0]}）" for m in SHORT_NAMES)
+    + f"。Qwen3-TTS 若改成带状态的流式卷积（每包只算新 4 帧）可降到 ≈{mb(Q_STATE['n'])}。权重与 KV cache 另列在下表。").font = FB
+ws.merge_cells("A1:I1")
+ws.cell(1, 1).alignment = WRAP
+H9 = ["模型", "场景", "模块", "张量", "形状", "元素数", "INT8", "FP16", "说明"]
+rows = [H9]
+for m in SHORT_NAMES:
+    for k in ("A", "B", "W"):
+        t = MAXFM[k][m]
+        rows.append([m if k == "A" else "", FM_E.SCEN_NAME[k], t["module"], t["name"], FM_E.shape_str(t["shape"]),
+                     mn(t["n"]), mb(t["n"]), mb(t["n"], 2), t["note"]])
+ws.cell(3, 1, "表 1  各模型最大 feature map（单个中间激活张量）").font = FB
+sheet(ws, rows, [18, 11, 15, 34, 20, 10, 11, 11, 32], r0=4, center_cols=(2, 6, 7, 8))
+r_m = 4 + len(rows) + 1
+ws.cell(r_m, 1, "表 2  KV cache 与权重（与 feature map 分开计，权重可放片外按层读入）").font = FB
+rows = [["模型", "口径", "类别", "项目", "", "元素数", "INT8", "FP16", "说明"]]
+for m in SHORT_NAMES:
+    for i, (name, n, kv_note) in enumerate(KV[m]):
+        scope = "流式稳态" if "流式" in name else ("每帧" if "每帧" in name else "1 秒上下文")
+        rows.append([m if i == 0 else "", scope, "KV cache", name, "", mn(n), mb(n), mb(n, 2), kv_note])
+    pb = FM_E.PARAMS_B[m] * 1e9
+    rows.append(["", "", "权重", f"总参数 ≈{FM_E.PARAMS_B[m]:.2f}B", "", f"{pb / 1e6:,.0f} M", mb(pb), mb(pb, 2),
+                 f"其中只查表的文本嵌入 ≈{FM_E.EMB_B[m]:.2f}B" if FM_E.EMB_B[m] else ""])
+sheet(ws, rows, None, r0=r_m + 1, center_cols=(2, 6, 7, 8))
+for rr in range(r_m + 1, r_m + 1 + len(rows)):
+    ws.merge_cells(start_row=rr, start_column=4, end_row=rr, end_column=5)
+r_m = r_m + 1 + len(rows) + 1
+ws.cell(r_m, 1, "表 3  各模型前 5 大 feature map（1 秒音频 / 流式一包）").font = FB
+rows = [H9]
+for k in ("A", "B"):
+    for m in SHORT_NAMES:
+        for i, t in enumerate(FM_E.top(SC[k][m], 5)):
+            rows.append([m if i == 0 else "", FM_E.SCEN_NAME[k] if i == 0 else "", t["module"], t["name"], FM_E.shape_str(t["shape"]),
+                         mn(t["n"]), mb(t["n"]), mb(t["n"], 2), t["note"]])
+sheet(ws, rows, None, r0=r_m + 1, center_cols=(2, 6, 7, 8))
+r_m = r_m + 1 + len(rows) + 1
+L = FM_E.L_PRE
+NOTES = [
+    "口径：feature map = 单个算子的输出张量（含注意力分数矩阵）；batch 1；只列推理，不含声音克隆前端（说话人向量、参考音编码）；场景为 3 秒参考音克隆、目标文本约 4 字 / 秒。",
+    "场景：" + "；".join(f"{FM_E.SCEN_NAME[k]} = {FM_E.SCEN_DESC[k]}" for k in ("A", "B", "W")) + "。",
+    "实际片上需同时放下该层的输入和输出（残差结构还要多一份），工作集约为表中单个张量的 2–3 倍；注意力分数若逐头、分块计算（如 flash attention），可不整块存放。",
+    "CosyVoice3：CFG 有条件 / 无条件两路在源码中拼成 batch 2 一起算，若分两次算 DiT 各项减半；流式时 flow 每包重算“参考音 + 至今全部 token”，句子越长越大。",
+    f"Qwen3-TTS：开源代码没有真流式，codec 解码用 chunked_decode（一次 300 帧 + 25 帧左上下文）；流式一包按报告的 4 帧 + 25 帧上下文重算估计（判断），改成带状态的流式卷积只算新 4 帧时为 {mn(Q_STATE['n'])}（{mb(Q_STATE['n'])}，INT8）。",
+    "MOSS-TTS-Nano：官方 ONNX 流式解码每次 1–8 帧，tokenizer 四段 transformer 的 KV 缓存窗口 10 / 8 / 6 / 4 秒，稳态时注意力键长取满窗口。",
+    f"prefill 长度为估算：CosyVoice3 {L['CosyVoice3']}、Qwen3-TTS {L['Qwen3-TTS-12Hz']}、MOSS-TTS-Nano {L['MOSS-TTS-Nano']} 个位置。INT8 / FP16 按每个数 1 / 2 字节；注意力分数与 Softmax 实际多保留 FP16。脚本：_build/tts_featuremap_estimate.py。",
+]
+for i, t in enumerate(NOTES):
+    note(ws, r_m + i, 9, t, None)
+ws.freeze_panes = None
+
 # ---------------------------------------------------------------- 前代对照
 ws = wb.create_sheet("CosyVoice2前代对照")
 rows = [["环节", "CosyVoice2（前代）", "CosyVoice3（正文选用）", "算子差异"],
@@ -249,6 +319,11 @@ INFO = [
     ("", "token 信息量（bit / 秒，估算）", [f"≈{t[3]:.0f}" for t in CE.TOKENS]),
     ("计算量", "每 1 秒音频 GFLOPs（估算，只计矩阵乘与卷积）",
      [f"≈{tot:.0f}（{_top(parts)[0]} 占 {100 * _top(parts)[1] / tot:.0f}%）" for _, parts, tot in COMP]),
+    ("内存", "最大 feature map（INT8，1 秒 / 流式一包，估算；详见“内存”页）",
+     [f"{mb(MAXFM['A'][m]['n'])} / {mb(MAXFM['B'][m]['n'])}（{MAXFM['B'][m]['module']}）" for m in SHORT_NAMES]),
+    ("", "KV cache（INT8，1 秒上下文，估算）",
+     [" + ".join(mb(n) for _, n, _ in KV[m]) for m in SHORT_NAMES]),
+    ("", "权重（INT8）", [f"≈{mb(FM_E.PARAMS_B[m] * 1e9)}" for m in SHORT_NAMES]),
 ]
 _cv_parts, _cv_tot = COMP[0][1], COMP[0][2]
 KEY = [
@@ -377,12 +452,12 @@ ws.sheet_properties.pageSetUpPr.fitToPage = True
 ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
 
 # ---------------------------------------------------------------- 页序、标签颜色、显示
-ORDER = ["总表", "推理workflow", "算子大表(推理)", "flow公式(CosyVoice)", "为什么只有CosyVoice3有flow", "token消耗",
+ORDER = ["总表", "推理workflow", "算子大表(推理)", "flow公式(CosyVoice)", "为什么只有CosyVoice3有flow", "token消耗", "内存(最大feature map)",
          "模型概览", "参考音与前端", "记号约定", "CosyVoice2前代对照"]
 wb._sheets = [wb[n] for n in ORDER]
 for n in ORDER:
     w = wb[n]
-    w.sheet_properties.tabColor = "134074" if n == "总表" else ("4A7FB5" if n in ORDER[1:6] else "A6A6A6")
+    w.sheet_properties.tabColor = "134074" if n == "总表" else ("4A7FB5" if n in ORDER[1:7] else "A6A6A6")
     w.sheet_view.zoomScale = 100
     if n != "总表":
         w.sheet_view.showGridLines = False
