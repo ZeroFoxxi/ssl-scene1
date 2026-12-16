@@ -43,7 +43,7 @@ def fig_meeting():
     # ---------- 正视 ----------
     ax = fig.add_axes([0.01, 0.16, 0.44, 0.76])
     ax.set_xlim(-1.2, 1.2); ax.set_ylim(-0.95, 0.95); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title("正视：麦克风在下边框（测向最准），摄像头在上边框", fontsize=12, fontweight="bold", color=NAVY)
+    ax.set_title("正视：扬声器在下边框时，麦克风随摄像头装上边框", fontsize=12, fontweight="bold", color=NAVY)
     W, H = 1.44, 0.81                       # 65 英寸 16:9，约 1.44 m × 0.81 m
     ax.add_patch(FancyBboxPatch((-W / 2, -H / 2), W, H, boxstyle="round,pad=0,rounding_size=0.02",
                                 fc="#DDE6EF", ec="#333333", lw=2))
@@ -52,21 +52,22 @@ def fig_meeting():
     ax.add_patch(FancyBboxPatch((-0.09, H / 2), 0.18, 0.09, boxstyle="round,pad=0,rounding_size=0.015",
                                 fc=TEAL, ec=TEAL))
     ax.add_patch(Circle((0, H / 2 + 0.045), 0.027, fc="white", ec="none"))
-    ax.text(0.14, H / 2 + 0.14, "摄像头：已查 23 款竞品中屏均为固定广角 + 数字取景\n本方案机械云台还是数字取景【待确认】", ha="left", va="bottom",
-            fontsize=9.5, color=TEAL)
-    # 下边框 6 麦
-    xs = [(-2.5 + i) * 0.035 for i in range(6)]
+    ax.text(-0.72, H / 2 + 0.2, "摄像头：已查 23 款竞品中屏均为固定广角 + 数字取景\n本方案云台还是数字取景【待确认】",
+            ha="left", va="bottom", fontsize=9, color=TEAL)
+    # 上边框 6 麦横向线阵（紧挨摄像头）
+    xs = [0.13 + i * 0.035 for i in range(6)]
     for x in xs:
-        ax.add_patch(Circle((x, -H / 2 - 0.025), 0.011, fc=NAVY, ec="none", zorder=5))
-    ax.annotate("", xy=(xs[0], -H / 2 - 0.07), xytext=(xs[-1], -H / 2 - 0.07),
-                arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.2))
-    ax.text(0, -H / 2 - 0.12, "6 麦横向线阵：孔径 17.5 cm，间距 3.5 cm\n孔位公差 ≤ 1 mm", ha="center", va="top",
-            fontsize=9.5, color=NAVY, fontweight="bold")
-    # 扬声器
-    for sx in (-0.55, 0.42):
+        ax.add_patch(Circle((x, H / 2 + 0.03), 0.011, fc=NAVY, ec="none", zorder=5))
+    ax.text(0.36, H / 2 + 0.01, "6 麦线阵：间距 3.5 cm\n孔径 17.5 cm，公差 ≤ 1 mm", ha="left", va="bottom",
+            fontsize=9, color=NAVY, fontweight="bold")
+    ax.text(0, -0.17, "测向用人脸仰角补偿：\nsin(测得角) = sin(方位)·cos(仰角)", ha="center", va="center",
+            fontsize=9.5, color=NAVY)
+    # 扬声器（下边框两侧）
+    for sx in (-0.62, 0.49):
         ax.add_patch(Rectangle((sx, -H / 2 - 0.06), 0.13, 0.045, fc="#D9776B", ec="none"))
-    ax.text(-0.58, -H / 2 - 0.04, "扬声器", ha="right", va="center", fontsize=9, color="#B03A2E")
-    ax.text(0, -0.97, "竞品多把麦克风和摄像头做成一个模组装在上边框；\n麦克风也可随摄像头装上边框，测向要用人脸仰角补偿", ha="center", va="bottom", fontsize=9, color="#666666")
+    ax.text(0, -H / 2 - 0.1, "扬声器在下边框两侧（同 Board 3 Pro）", ha="center", va="top", fontsize=9, color="#B03A2E")
+    ax.text(0, -0.97, "扬声器不在下边框（两侧 / 外接）时：麦克风装下边框测向最准，不需仰角补偿", ha="center",
+            va="bottom", fontsize=9, color="#666666")
 
     # ---------- 俯视 ----------
     ax = fig.add_axes([0.47, 0.16, 0.52, 0.76])
