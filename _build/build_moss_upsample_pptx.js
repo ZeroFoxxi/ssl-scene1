@@ -103,6 +103,7 @@ pres.addSection({ title: "两种上采样" });
   const s = content("对比 · 两种上采样（1 秒音频）", "卷积声码器逐级放大到采样率，最大约 230 万个数；MOSS 到每秒 400 个位置就停，每级只有十几万", "两种上采样");
   const iw = 12.1, ih = iw * 714 / 1909;
   s.addImage({ path: FIG1, x: (W - iw) / 2, y: 1.95, w: iw, h: ih, altText: "卷积声码器与 MOSS 各级数据量对比" });
+  source(s, "注：MOSS 每秒输出 96000 点（48 kHz × 2 声道），是 Qwen3（24 kHz 单声道，24000 点）的 4 倍，中间数据仍小得多。均为 1 秒音频、无缓存。");
 }
 
 // ---------- 4 结构
@@ -149,11 +150,14 @@ pres.addSection({ title: "细节" });
 // ---------- 5 图 2
 {
   const s = content("细节 · “重排”是什么，算不算卷积", "MOSS 里没有卷积层：线性层算出一段点，重排只换顺序\n两步合起来等价于“核长 = 步长”的转置卷积，各段不重叠", "细节");
-  const ih = 4.75, iw = ih * 1803 / 1001;
+  const ih = 4.35, iw = ih * 1803 / 1001;
   s.addImage({ path: FIG2, x: (W - iw) / 2, y: 1.7, w: iw, h: ih, altText: "线性层加重排的小例子与转置卷积对比" });
+  s.addText([{ text: "等价关系：", options: { bold: true, color: HEX.navy } },
+    { text: "y[t·s + k] = W_k · x_t（k = 0 … s−1），即核长 = 步长 = s 的转置卷积；核长 > s 时相邻输出重叠相加。MOSS 最后一级 s = 240。", options: { color: HEX.ink } }],
+    T({ x: 0.6, y: 6.15, w: 12.1, h: 0.38, fontSize: 13, margin: 0, valign: "middle" }));
   s.addText([{ text: "源码（PatchedPretransform.decode）：", options: { bold: true, color: HEX.navy } },
     { text: "x.reshape(b, d, h, L).permute(0, 1, 3, 2).reshape(b, d, L * h)", options: { fontFace: "Consolas", color: HEX.ink } }],
-    T({ x: 0.6, y: 6.5, w: 12.1, h: 0.4, fontSize: 12, margin: 0, valign: "middle" }));
+    T({ x: 0.6, y: 6.55, w: 12.1, h: 0.38, fontSize: 12, margin: 0, valign: "middle" }));
 }
 
 // ---------- 6 代价
@@ -178,7 +182,7 @@ pres.addSection({ title: "代价与启发" });
 
 // ---------- 7 启发
 {
-  const s = content("对我们 8 kHz 模型（判断）", "可借鉴到声码器最后一级：每帧直接输出一段采样点再拼接；能省多少取决于现有内存的构成，音质要实验验证", "代价与启发");
+  const s = content("对我们 8 kHz 模型（判断）", "一个想法：声码器最后一级也可以“每帧直接输出一段采样点再拼接”；能省多少取决于现有内存构成，音质需实验验证", "代价与启发");
   // 左：示意
   s.addText("思路", T({ x: 0.6, y: 1.9, w: 6.6, h: 0.45, fontSize: 16, bold: true, color: HEX.navy, margin: 0 }));
   box(s, 0.6, 2.45, 1.9, 0.85, "Mel\n每 10 ms 一帧", HEX.grayL, HEX.line, { fs: 13 });
