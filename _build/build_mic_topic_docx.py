@@ -1,7 +1,7 @@
-"""麦克风专题（会议中屏、耳机摄像头各一份）：Markdown → Word（给 mentor）。
+"""两个方案的技术方案文档（会议中屏、耳机摄像头各一份）：Markdown → Word。
 
 用法：python _build/build_mic_topic_docx.py
-输入：01_场景一_摄像头声源定位/会议中屏麦克风专题（摆放 · 波束 · 2 麦）.md
+输入：01_场景一_摄像头声源定位/会议中屏声源定位与波束_技术方案.md
       02_耳机声源定位/耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md
 输出：同名 .docx（微软雅黑、zh-CN；表头 #134074 白字加粗，正文 #EAF2F8 / 白色交替，颜色逐格写死）
 """
@@ -18,7 +18,7 @@ from docx.text.run import Run
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [
-    (ROOT / "01_场景一_摄像头声源定位" / "会议中屏麦克风专题（摆放 · 波束 · 2 麦）.md", "会议中屏麦克风专题：摆放 · 波束 · 2 麦"),
+    (ROOT / "01_场景一_摄像头声源定位" / "会议中屏声源定位与波束_技术方案.md", "会议中屏声源定位 + 波束：技术方案"),
     (ROOT / "02_耳机声源定位" / "耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md", "耳机摄像头麦克风专题：测向 · 波束 · 2 麦 · 快速 demo"),
 ]
 FONT = "Microsoft YaHei"
@@ -74,6 +74,39 @@ def borders(table):
     for old in tblpr.findall(qn("w:tblBorders")):
         tblpr.remove(old)
     tblpr.append(b)
+
+
+def set_widths(table, usable):
+    """列宽按各列文字量分配（平方根压缩，单列至少 1.3 cm），避免长文字列被挤成细长条。"""
+    n = len(table.columns)
+    lens = [0.0] * n
+    for row in table.rows:
+        for j, c in enumerate(row.cells[:n]):
+            lens[j] += min(len(c.text), 160)
+    rows = max(len(table.rows), 1)
+    w = [max((x / rows) ** 0.5, 1.0) for x in lens]
+    total, floor = sum(w), Cm(1.3)
+    widths = [max(int(usable * x / total), floor) for x in w]
+    scale = usable / sum(widths)
+    widths = [int(x * scale) for x in widths]
+    tblpr = table._element.tblPr
+    for old in tblpr.findall(qn("w:tblLayout")):
+        tblpr.remove(old)
+    lay = OxmlElement("w:tblLayout")
+    lay.set(qn("w:type"), "fixed")
+    tblpr.append(lay)
+    for old in tblpr.findall(qn("w:tblW")):
+        tblpr.remove(old)
+    tw = OxmlElement("w:tblW")
+    tw.set(qn("w:w"), str(int(sum(widths) / 635)))
+    tw.set(qn("w:type"), "dxa")
+    tblpr.append(tw)
+    grid = table._element.tblGrid
+    for j, gc in enumerate(grid.findall(qn("w:gridCol"))[:n]):
+        gc.set(qn("w:w"), str(int(widths[j] / 635)))
+    for row in table.rows:
+        for j, c in enumerate(row.cells[:n]):
+            c.width = widths[j]
 
 
 def style_styles(doc):
@@ -132,15 +165,17 @@ def convert(src, out, title, page_break_h1=False):
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         t.style = doc.styles["Normal Table"] if "Normal Table" in [s.name for s in doc.styles] else t.style
         borders(t)
+        fs = 8 if len(t.columns) >= 7 else 9
+        set_widths(t, usable)
         for i, row in enumerate(t.rows):
             for c in row.cells:
                 shade(c, HEAD if i == 0 else (ALT if i % 2 == 1 else "FFFFFF"))
                 for p in c.paragraphs:
                     for r in p.runs:
                         if i == 0:
-                            set_run_font(r, size=9, bold=True, color="FFFFFF")
+                            set_run_font(r, size=fs, bold=True, color="FFFFFF")
                         else:
-                            set_run_font(r, size=9)
+                            set_run_font(r, size=fs)
     if page_break_h1:
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
