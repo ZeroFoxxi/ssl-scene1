@@ -201,7 +201,7 @@ def qwen3_stateful_packet():
 
 SCEN_NAME = {"A": "1 秒音频", "B": "流式一包", "W": "最坏情况"}
 SCEN_DESC = {
-    "A": "解码 / 声码部分一次处理 1 秒新音频，无历史缓存；CosyVoice3 的 flow 按规定带 3 秒参考音",
+    "A": "解码 / 声码部分一次处理 1 秒新音频，无历史缓存；CosyVoice3 的 flow 按设定带 3 秒参考音",
     "B": "CosyVoice3：首包 25 token；Qwen3-TTS：一包 4 帧 + 25 帧左上下文重算；MOSS-TTS-Nano：一次 8 帧，KV 缓存占满",
     "W": "CosyVoice3：10 秒整句流式最后一包（flow 重算整句）；Qwen3-TTS：开源 chunked_decode 一次 300 + 25 帧；MOSS 同流式一包",
 }

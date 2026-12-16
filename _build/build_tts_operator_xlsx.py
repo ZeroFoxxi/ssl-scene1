@@ -241,7 +241,7 @@ ws = wb.create_sheet("内存(最大feature map)")
 b = MAXFM["B"]
 ws.cell(1, 1, "按流式一包估算，单个最大 feature map（INT8）：" + "；".join(
     f"{m} ≈{mb(b[m]['n'])}（{b[m]['module']} {b[m]['name'].split('（')[0]}）" for m in SHORT_NAMES)
-    + f"。Qwen3-TTS 若改成带状态的流式卷积（每包只算新 4 帧）可降到 ≈{mb(Q_STATE['n'])}。权重与 KV cache 另列在下表。").font = FB
+    + f"。Qwen3-TTS 若改成带状态的流式卷积（每包只算新 4 帧）可降到 ≈{mb(Q_STATE['n'])}；整句一次解码时更大（最坏情况：CosyVoice3 ≈{mb(MAXFM['W']['CosyVoice3']['n'])}，Qwen3-TTS ≈{mb(MAXFM['W']['Qwen3-TTS-12Hz']['n'])}）。权重与 KV cache 另列在表 2。").font = FB
 ws.merge_cells("A1:I1")
 ws.cell(1, 1).alignment = WRAP
 H9 = ["模型", "场景", "模块", "张量", "形状", "元素数", "INT8", "FP16", "说明"]
@@ -284,7 +284,7 @@ NOTES = [
     "CosyVoice3：CFG 有条件 / 无条件两路在源码中拼成 batch 2 一起算，若分两次算 DiT 各项减半；流式时 flow 每包重算“参考音 + 至今全部 token”，句子越长越大。",
     f"Qwen3-TTS：开源代码没有真流式，codec 解码用 chunked_decode（一次 300 帧 + 25 帧左上下文）；流式一包按报告的 4 帧 + 25 帧上下文重算估计（判断），改成带状态的流式卷积只算新 4 帧时为 {mn(Q_STATE['n'])}（{mb(Q_STATE['n'])}，INT8）。",
     "MOSS-TTS-Nano：官方 ONNX 流式解码每次 1–8 帧，tokenizer 四段 transformer 的 KV 缓存窗口 10 / 8 / 6 / 4 秒，稳态时注意力键长取满窗口。",
-    f"prefill 长度为估算：CosyVoice3 {L['CosyVoice3']}、Qwen3-TTS {L['Qwen3-TTS-12Hz']}、MOSS-TTS-Nano {L['MOSS-TTS-Nano']} 个位置。INT8 / FP16 按每个数 1 / 2 字节；注意力分数与 Softmax 实际多保留 FP16。脚本：_build/tts_featuremap_estimate.py。",
+    f"prefill 长度为估算：CosyVoice3 {L['CosyVoice3']}、Qwen3-TTS {L['Qwen3-TTS-12Hz']}、MOSS-TTS-Nano {L['MOSS-TTS-Nano']} 个位置。INT8 / FP16 按每个数 1 / 2 字节；注意力分数与 Softmax 实际多保留 FP16。",
 ]
 for i, t in enumerate(NOTES):
     note(ws, r_m + i, 9, t, None)
