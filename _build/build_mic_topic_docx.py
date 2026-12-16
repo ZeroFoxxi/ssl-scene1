@@ -184,10 +184,17 @@ def convert(src, out, title, page_break_h1=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 附录从新的一页开始
+    # 附录、论文证据对照从新的一页开始
     for p in doc.paragraphs:
-        if p.style.name.startswith("Heading") and p.text.startswith("附录 A"):
+        if p.style.name.startswith("Heading") and (
+            p.text.startswith("附录 A") or p.text.startswith("附录 1　") or p.text.startswith("论文证据对照")
+        ):
             p.paragraph_format.page_break_before = True
+    # 图片前一段（小标题、说明）与图片同页；标题与下一段同页
+    paras = doc.paragraphs
+    for prev, nxt in zip(paras, paras[1:]):
+        if nxt._p.findall(".//" + qn("w:drawing")) or prev.style.name.startswith("Heading"):
+            prev.paragraph_format.keep_with_next = True
     doc.core_properties.title = title
     doc.core_properties.author = ""
     doc.core_properties.language = "zh-CN"
