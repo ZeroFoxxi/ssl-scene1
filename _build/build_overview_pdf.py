@@ -18,7 +18,7 @@ EB = os.path.join(ROOT, "02_耳机声源定位", "调研报告（从大往小）
 
 MEET = W.DOC_DIR
 TOPIC_M = os.path.join(ROOT, "01_场景一_摄像头声源定位", "会议中屏声源定位与波束_技术方案.md")
-TOPIC_E = os.path.join(ROOT, "02_耳机声源定位", "耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md")
+TOPIC_E = os.path.join(ROOT, "02_耳机声源定位", "HiFocus Bud_摄像头辅助声源定位与波束_技术方案.md")
 
 # (分部标题, [(id, 徽标, 文件)])
 PARTS = [

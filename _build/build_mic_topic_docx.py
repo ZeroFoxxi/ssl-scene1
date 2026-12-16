@@ -2,7 +2,7 @@
 
 用法：python _build/build_mic_topic_docx.py
 输入：01_场景一_摄像头声源定位/会议中屏声源定位与波束_技术方案.md
-      02_耳机声源定位/耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md
+      02_耳机声源定位/HiFocus Bud_摄像头辅助声源定位与波束_技术方案.md
 输出：同名 .docx（微软雅黑、zh-CN；表头 #134074 白字加粗，正文 #EAF2F8 / 白色交替，颜色逐格写死）
 """
 import subprocess
@@ -19,7 +19,7 @@ from docx.text.run import Run
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [
     (ROOT / "01_场景一_摄像头声源定位" / "会议中屏声源定位与波束_技术方案.md", "会议中屏声源定位 + 波束：技术方案"),
-    (ROOT / "02_耳机声源定位" / "耳机摄像头麦克风专题（测向 · 波束 · 2 麦 · 快速 demo）.md", "耳机摄像头麦克风专题：测向 · 波束 · 2 麦 · 快速 demo"),
+    (ROOT / "02_耳机声源定位" / "HiFocus Bud_摄像头辅助声源定位与波束_技术方案.md", "HiFocus Bud 摄像头辅助声源定位 + 波束：技术方案"),
 ]
 FONT = "Microsoft YaHei"
 HEAD, ALT = "134074", "EAF2F8"
