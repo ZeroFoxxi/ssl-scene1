@@ -4,7 +4,10 @@
 输入：01_场景一_摄像头声源定位/会议中屏声源定位与波束_技术方案.md
       02_耳机声源定位/HiFocus Bud_摄像头辅助声源定位与波束_技术方案.md
 输出：同名 .docx（微软雅黑、zh-CN；表头 #134074 白字加粗，正文 #EAF2F8 / 白色交替，颜色逐格写死）
+      正文各节、附录各级标题加书签；文中"附录 X""正文第 N 节"改为可点击的内部链接
 """
+import copy
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +17,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -130,6 +134,147 @@ def style_styles(doc):
             f.color.rgb = RGBColor.from_string(HEAD)
 
 
+LINK_COLOR = "1F5FA8"
+NUM = r"\d+(?:\.\d+)*"
+# "附录 2.7"、"附录 4、6、7"、"附录 2.7–2.11"
+APP_RE = re.compile(r"附录 ?" + NUM + r"(?:\s*[、–]\s*" + NUM + r")*")
+# "正文第 4 节"、"第 4、8 节"（"见第 4 节"为论文里的章节，不链接）
+SEC_RE = re.compile(r"(?<![见》])(?:正文)?第 \d+(?:、\d+)* 节")
+
+
+def heading_anchor(text):
+    """正文"## 4 阵列…" → sec_4；"附录 4.4 …" → app_4_4。"""
+    m = re.match(r"附录 (" + NUM + r")[　 ]", text)
+    if m:
+        return "app_" + m.group(1).replace(".", "_")
+    m = re.match(r"(\d+) \S", text)
+    if m:
+        return "sec_" + m.group(1)
+    return None
+
+
+def add_bookmarks(doc):
+    anchors, bid = set(), 90000
+    for p in doc.paragraphs:
+        if not p.style.name.startswith("Heading"):
+            continue
+        name = heading_anchor(p.text.strip())
+        if not name or name in anchors:
+            continue
+        anchors.add(name)
+        start = OxmlElement("w:bookmarkStart")
+        start.set(qn("w:id"), str(bid))
+        start.set(qn("w:name"), name)
+        end = OxmlElement("w:bookmarkEnd")
+        end.set(qn("w:id"), str(bid))
+        ppr = p._p.find(qn("w:pPr"))
+        if ppr is not None:
+            ppr.addnext(start)
+        else:
+            p._p.insert(0, start)
+        p._p.append(end)
+        bid += 1
+    return anchors
+
+
+def resolve(kind, num, anchors):
+    if kind == "sec":
+        a = "sec_" + num
+        return a if a in anchors else None
+    parts = num.split(".")
+    while parts:
+        a = "app_" + "_".join(parts)
+        if a in anchors:
+            return a
+        parts = parts[:-1]
+    return None
+
+
+def link_spans(text, anchors, missing):
+    """返回 [(start, end, anchor)]：单个编号链接整段，列表中第一个编号连同"附录 / 第"一起链接，其余只链接编号。"""
+    spans = []
+    for kind, rx in (("app", APP_RE), ("sec", SEC_RE)):
+        for m in rx.finditer(text):
+            toks = list(re.finditer(NUM if kind == "app" else r"\d+", m.group(0)))
+            for k, t in enumerate(toks):
+                a = resolve(kind, t.group(0), anchors)
+                if a is None:
+                    missing.add(f"{kind} {t.group(0)}")
+                    continue
+                if len(toks) == 1:
+                    s, e = m.start(), m.end()
+                elif k == 0:
+                    s, e = m.start(), m.start() + t.end()
+                else:
+                    s, e = m.start() + t.start(), m.start() + t.end()
+                spans.append((s, e, a))
+    spans.sort()
+    out, last = [], -1
+    for s, e, a in spans:
+        if s >= last:
+            out.append((s, e, a))
+            last = e
+    return out
+
+
+def add_links(doc, anchors):
+    """正文与附录里的"附录 X""第 N 节"改成可点击的内部链接（表格内同样处理）。"""
+    missing, n = set(), 0
+    body = doc.element.body
+    for p in list(body.iter(qn("w:p"))):
+        for r in [c for c in p if c.tag == qn("w:r")]:
+            ts = r.findall(qn("w:t"))
+            others = [c for c in r if c.tag not in (qn("w:rPr"), qn("w:t"))]
+            if len(ts) != 1 or others:
+                continue
+            text = ts[0].text or ""
+            spans = link_spans(text, anchors, missing)
+            if not spans:
+                continue
+            rpr = r.find(qn("w:rPr"))
+            pieces, pos = [], 0
+            for s, e, a in spans:
+                if s > pos:
+                    pieces.append((text[pos:s], None))
+                pieces.append((text[s:e], a))
+                pos = e
+            if pos < len(text):
+                pieces.append((text[pos:], None))
+            anchor_el = r
+            for seg, a in pieces:
+                nr = OxmlElement("w:r")
+                if rpr is not None:
+                    nr.append(copy.deepcopy(rpr))
+                t = OxmlElement("w:t")
+                t.set(qn("xml:space"), "preserve")
+                t.text = seg
+                nr.append(t)
+                if a:
+                    nrpr = nr.get_or_add_rPr()
+                    for tag in ("w:color", "w:u"):
+                        for old in nrpr.findall(qn(tag)):
+                            nrpr.remove(old)
+                    col = OxmlElement("w:color")
+                    col.set(qn("w:val"), LINK_COLOR)
+                    u = OxmlElement("w:u")
+                    u.set(qn("w:val"), "single")
+                    # rPr 子元素顺序：color、sz 之前；u 在 sz 之后。用 python-docx 的插入顺序保证合法。
+                    nrpr._insert_color(col)
+                    nrpr._insert_u(u)
+                    h = OxmlElement("w:hyperlink")
+                    h.set(qn("w:anchor"), a)
+                    h.set(qn("w:history"), "1")
+                    h.append(nr)
+                    el = h
+                    n += 1
+                else:
+                    el = nr
+                anchor_el.addnext(el)
+                anchor_el = el
+            p.remove(r)
+    return n, missing
+
+
 def convert(src, out, title, page_break_h1=False):
     """Markdown → 按本仓库规范排版的 Word。page_break_h1：每个一级标题（第一个除外）前分页。"""
     src, out = Path(src), Path(out)
@@ -184,10 +329,10 @@ def convert(src, out, title, page_break_h1=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 附录、论文证据对照从新的一页开始
+    # 附录、论文证据对照、正文第 1 节从新的一页开始
     for p in doc.paragraphs:
         if p.style.name.startswith("Heading") and (
-            p.text.startswith("附录 A") or p.text.startswith("附录 1　") or p.text.startswith("论文证据对照")
+            p.text.startswith(("附录 1　", "论文证据对照", "1 为什么做"))
         ):
             p.paragraph_format.page_break_before = True
     # 图片前一段（小标题、说明）与图片同页；标题与下一段同页
@@ -195,6 +340,20 @@ def convert(src, out, title, page_break_h1=False):
     for prev, nxt in zip(paras, paras[1:]):
         if nxt._p.findall(".//" + qn("w:drawing")) or prev.style.name.startswith("Heading"):
             prev.paragraph_format.keep_with_next = True
+    # 小表（≤ 10 行）不跨页，且与前一段（小标题、引导语）同页
+    for t in doc.tables:
+        if len(t.rows) > 10:
+            continue
+        for row in t.rows[:-1]:
+            for c in row.cells:
+                for p in c.paragraphs:
+                    p.paragraph_format.keep_with_next = True
+        prev = t._element.getprevious()
+        if prev is not None and prev.tag == qn("w:p"):
+            Paragraph(prev, None).paragraph_format.keep_with_next = True
+    anchors = add_bookmarks(doc)
+    n_links, missing = add_links(doc, anchors)
+    print(f"  链接 {n_links} 个；书签 {len(anchors)} 个；未找到目标：{sorted(missing) or '无'}")
     doc.core_properties.title = title
     doc.core_properties.author = ""
     doc.core_properties.language = "zh-CN"

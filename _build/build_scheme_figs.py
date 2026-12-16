@@ -283,9 +283,48 @@ def fig_meeting_camera():
     plt.close(fig)
 
 
+def fig_meeting_camera_count():
+    """正文用小图：各类会议产品里，镜头不转（数字取景）与电机转动（机械云台）各多少款；数据与 CAM_ROWS 同源。"""
+    groups = ["中屏一体机", "视频条 / 桌面", "外配摄像头"]
+    cnt = {g: {"d": 0, "m": 0} for g in groups}
+    for g, _, _, k, _, _ in CAM_ROWS:
+        if g in cnt:
+            cnt[g][k] += 1
+    total = sum(sum(v.values()) for v in cnt.values())
+    fig, ax = plt.subplots(figsize=(9, 2.9))
+    ys = list(range(len(groups)))[::-1]
+    for y, g in zip(ys, groups):
+        d, m = cnt[g]["d"], cnt[g]["m"]
+        ax.barh(y, d, color=TEAL, height=0.55)
+        ax.barh(y, m, left=d, color=ORANGE, height=0.55)
+        if d:
+            ax.text(d / 2, y, f"数字取景 {d}" if d >= 6 else f"{d}", ha="center", va="center", color="white",
+                    fontsize=10, fontweight="bold")
+        if m:
+            ax.text(d + m / 2, y, f"机械 {m}" if m >= 6 else f"{m}", ha="center", va="center", color="white",
+                    fontsize=10, fontweight="bold")
+        ax.text(d + m + 0.3, y, f"{d + m} 款", va="center", fontsize=10, color="#333333")
+    ax.set_yticks(ys)
+    ax.set_yticklabels(groups, fontsize=10.5)
+    ax.set_xlim(0, 27)
+    ax.legend(handles=[Rectangle((0, 0), 1, 1, fc=TEAL), Rectangle((0, 0), 1, 1, fc=ORANGE)],
+              labels=["数字取景（镜头不转）", "机械云台（电机转动）"], loc="lower right", fontsize=9.5, frameon=False)
+    ax.set_xlabel("款数", fontsize=9.5, color="#555555")
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.set_title(f"镜头转不转：已查 {total} 款会议产品，中屏一体机全部是固定镜头 + 数字取景",
+                 fontsize=11.5, fontweight="bold", color=NAVY, loc="left")
+    fig.text(0.01, 0.01, "数字取景 = 镜头固定不动，按方位裁切画面；机械 = 电机转动镜头。来源：各厂商规格书 / 官网，2026-12 核对（逐款见附录 3）。",
+             fontsize=8, color="#666666")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(OUT / "fig_meeting_camera_count.png", dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_meeting()
     fig_earbud()
     fig_products()
     fig_meeting_camera()
+    fig_meeting_camera_count()
     print("ok")
