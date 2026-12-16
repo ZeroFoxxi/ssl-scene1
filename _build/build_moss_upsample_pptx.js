@@ -148,7 +148,7 @@ pres.addSection({ title: "细节" });
 
 // ---------- 5 图 2
 {
-  const s = content("细节 · “重排”是什么", "重排只换顺序、不计算；线性层 + 重排等价于核长 = 步长的转置卷积，各段不重叠、首尾相接", "细节");
+  const s = content("细节 · “重排”是什么，算不算卷积", "MOSS 里没有卷积层：线性层算出一段点，重排只换顺序\n两步合起来等价于“核长 = 步长”的转置卷积，各段不重叠", "细节");
   const ih = 4.75, iw = ih * 1803 / 1001;
   s.addImage({ path: FIG2, x: (W - iw) / 2, y: 1.7, w: iw, h: ih, altText: "线性层加重排的小例子与转置卷积对比" });
   s.addText([{ text: "源码（PatchedPretransform.decode）：", options: { bold: true, color: HEX.navy } },
@@ -178,7 +178,7 @@ pres.addSection({ title: "代价与启发" });
 
 // ---------- 7 启发
 {
-  const s = content("对我们 8 kHz 模型（判断）", "可借鉴到声码器最后一级：每帧直接输出一段采样点再拼接；先确认 1.8 MB 的构成，再用实验看音质", "代价与启发");
+  const s = content("对我们 8 kHz 模型（判断）", "可借鉴到声码器最后一级：每帧直接输出一段采样点再拼接；能省多少取决于现有内存的构成，音质要实验验证", "代价与启发");
   // 左：示意
   s.addText("思路", T({ x: 0.6, y: 1.9, w: 6.6, h: 0.45, fontSize: 16, bold: true, color: HEX.navy, margin: 0 }));
   box(s, 0.6, 2.45, 1.9, 0.85, "Mel\n每 10 ms 一帧", HEX.grayL, HEX.line, { fs: 13 });
@@ -194,17 +194,20 @@ pres.addSection({ title: "代价与启发" });
     { text: "模型只有 50 多万参数，段间不重叠可能有不连续，音质要实验", options: { bullet: true, breakLine: true } },
     { text: "稳妥做法：先只把声码器最后一级上采样换成这种方式，对比音质和内存", options: { bullet: true } },
   ], T({ x: 0.6, y: 4.8, w: 6.6, h: 1.5, fontSize: 14, color: HEX.ink, margin: 0, valign: "top", paraSpaceAfter: 6 }));
-  s.addText("公开同类做法：Vocos（帧级网络 + iSTFT 输出）、WaveNeXt（帧级网络 + 线性层直接输出采样点）",
-    T({ x: 0.6, y: 6.35, w: 6.6, h: 0.45, fontSize: 12, color: HEX.muted, margin: 0, valign: "top" }));
-  // 右：待确认
+  // 右：下一步
   const rx = 7.75, rw = 4.95;
   s.addShape(pres.ShapeType.roundRect, { x: rx, y: 1.9, w: rw, h: 4.9, rectRadius: 0.1, fill: { color: HEX.pale }, line: { color: HEX.pale } });
-  s.addText("想请确认", T({ x: rx + 0.3, y: 2.1, w: rw - 0.6, h: 0.45, fontSize: 16, bold: true, color: HEX.navy, margin: 0 }));
-  const qs = ["Mel 后面用的是什么声码器？", "1.8 MB 里权重、中间数据、声码器各占多少？", "帧移是 10 ms 吗？整句处理还是流式？", "Encoder 顶部的 Transpose Conv1d 步长多少、做什么用？"];
-  qs.forEach((q, i) => {
-    const y = 2.75 + i * 0.95;
+  s.addText("下一步（建议）", T({ x: rx + 0.3, y: 2.1, w: rw - 0.6, h: 0.45, fontSize: 16, bold: true, color: HEX.navy, margin: 0 }));
+  const steps = [
+    ["拆清现有内存", "权重、中间数据、声码器各占多少，决定这个方法最多能省多少"],
+    ["小实验", "只把声码器最后一级上采样换成“线性层 + 重排”，对比内存和音质"],
+    ["对照公开做法", "Vocos（iSTFT 输出）、WaveNeXt（线性层直接输出采样点）的结构和音质，再决定要不要整体换"],
+  ];
+  steps.forEach(([k, v], i) => {
+    const y = 2.75 + i * 1.3;
     s.addText(String(i + 1), T({ x: rx + 0.3, y, w: 0.45, h: 0.45, shape: pres.ShapeType.ellipse, fill: { color: HEX.moss }, color: "FFFFFF", bold: true, fontSize: 14, align: "center", valign: "middle", margin: 0 }));
-    s.addText(q, T({ x: rx + 0.9, y: y - 0.05, w: rw - 1.2, h: 0.8, fontSize: 14, color: HEX.ink, margin: 0, valign: "top" }));
+    s.addText(k, T({ x: rx + 0.9, y: y - 0.02, w: rw - 1.2, h: 0.45, fontSize: 15, bold: true, color: HEX.navy, margin: 0, valign: "middle" }));
+    s.addText(v, T({ x: rx + 0.9, y: y + 0.45, w: rw - 1.2, h: 0.8, fontSize: 13, color: HEX.ink, margin: 0, valign: "top" }));
   });
 }
 
