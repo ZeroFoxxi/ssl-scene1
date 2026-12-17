@@ -296,8 +296,9 @@ def convert(src, out, title, page_break_h1=False):
     sizes = {"Title": 18, "Heading 1": 16, "Heading 2": 14, "Heading 3": 12}
     for p in doc.paragraphs:
         size = sizes.get(p.style.name, 10.5)
+        note = p.text.startswith("标注：")  # 首页底部的标注说明用小字
         for r in p.runs:
-            set_run_font(r, size=size)
+            set_run_font(r, size=8 if note else size, color="5A6B7D" if note else None)
         for h in p._p.findall(qn("w:hyperlink")):  # 来源里的链接也设字体与语言
             for el in h.findall(qn("w:r")):
                 set_run_font(Run(el, p), size=size)
