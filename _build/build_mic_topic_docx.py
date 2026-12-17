@@ -225,13 +225,23 @@ def add_links(doc, anchors):
     missing, n = set(), 0
     body = doc.element.body
     for p in list(body.iter(qn("w:p"))):
+        ps = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+        is_head = ps is not None and ps.get(qn("w:val"), "").startswith("Heading")
+        first = True
         for r in [c for c in p if c.tag == qn("w:r")]:
             ts = r.findall(qn("w:t"))
             others = [c for c in r if c.tag not in (qn("w:rPr"), qn("w:t"))]
             if len(ts) != 1 or others:
+                first = False
                 continue
             text = ts[0].text or ""
             spans = link_spans(text, anchors, missing)
+            if is_head:
+                # 附录标题开头的"附录 X.Y"改为跳回正文第 X 节（指向自己的链接没有意义）
+                m = re.match(r"附录 ?(\d+)", text) if first else None
+                sec = f"sec_{m.group(1)}" if m else None
+                spans = [(s, e, sec) for s, e, a in spans if s == 0 and sec in anchors][:1]
+            first = False
             if not spans:
                 continue
             rpr = r.find(qn("w:rPr"))
