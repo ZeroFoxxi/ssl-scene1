@@ -89,6 +89,9 @@ def set_widths(table, usable):
             lens[j] += min(len(c.text), 160)
     rows = max(len(table.rows), 1)
     w = [max((x / rows) ** 0.5, 1.0) for x in lens]
+    head = [c.text.strip() for c in table.rows[0].cells[:n]]
+    if head == ["问题", "结论", "详见"]:  # 首页问答表：结论列放宽，避免数字折行
+        w = [0.22, 0.66, 0.12]
     total, floor = sum(w), Cm(1.3)
     widths = [max(int(usable * x / total), floor) for x in w]
     scale = usable / sum(widths)
