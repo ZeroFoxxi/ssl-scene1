@@ -92,6 +92,12 @@ def set_widths(table, usable):
     head = [c.text.strip() for c in table.rows[0].cells[:n]]
     if head == ["问题", "结论", "详见"]:  # 首页问答表：结论列放宽，避免数字折行
         w = [0.22, 0.66, 0.12]
+    elif n == 2 and head[0] == "项目" and head[1].startswith("内容"):  # 附录 8.3 逐类说明表
+        w = [0.15, 0.85]
+    elif head[:3] == ["结构", "训练数据", "测试数据"]:  # 附录 8.3 各类数据总表
+        w = [0.13, 0.27, 0.22, 0.13, 0.25]
+    elif head[:2] == ["代", "阵列"]:  # 附录 8.3 ⑦ 三代对比
+        w = [0.13, 0.16, 0.29, 0.30, 0.12]
     total, floor = sum(w), Cm(1.3)
     widths = [max(int(usable * x / total), floor) for x in w]
     scale = usable / sum(widths)
