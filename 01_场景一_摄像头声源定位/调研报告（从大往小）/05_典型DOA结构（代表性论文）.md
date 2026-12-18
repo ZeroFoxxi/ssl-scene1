@@ -33,7 +33,7 @@
 | ② | 子空间 | MUSIC（Schmidt 1986）；GEVD-MUSIC（Nakamura 等 2009） | 空间协方差 | 特征分解 | 伪谱 → 峰 | 任意 | 无参数 | 我们已实现 |
 | ③ | 相位图 + CNN 分类 | Chakrabarty & Habets（2017 / 2019） | 各麦 STFT 相位 | M−1 层 2×1 卷积 + 2 层全连接 | 37 类（5°） | 4 麦线阵 8 cm | 约 8.7 M（按论文层配置算，论文未给总数） | 作者未公开 |
 | ④ | 互相关特征 + 似然谱 | He 等（ICRA 2018，SSLR） | GCC-PHAT（或分频带 GCC） | MLP 或 4 层 CNN | 360 维似然谱 | Pepper 4 麦 | 约 2.7 M（MLP）【估算】 | 数据集公开 |
-| ⑤ | SRP 空间谱图 + 3D CNN | Cross3D（TASLP 2021）；Cross3D-Edge（ACM TECS 2023） | SRP-PHAT 图序列 | 3D 卷积 + 1D 因果卷积 | (x, y, z) 回归 | 12 麦机器人头 | 0.5–1.7 M | Cross3D 公开 |
+| ⑤ | SRP 空间谱图 + 3D CNN | Cross3D（TASLP 2021）；Cross3D-Edge（ACM TECS 2023） | SRP-PHAT 图序列 | 3D 卷积 + 1D 因果卷积 | (x, y, z) 回归 | 12 麦机器人头 | 0.5–21 M（随空间谱分辨率） | Cross3D 公开 |
 | ⑥ | 学直达声相位差 + 空间谱 | SRP-DNN（ICASSP 2022） | 每个麦对的幅度 + 相位 | 10 层因果卷积 + GRU | 加权直达声相位差 → 空间谱 | 12 麦机器人头 | 0.8 M，7.7 G FLOPs/s | 公开 |
 | ⑦ | 全频带 / 窄带交替 | FN-SSL（Interspeech 2023）→ IPDnet（TASLP 2024）→ IPDnet2（2025） | 各麦 STFT 实部 + 虚部 | 沿频率层、沿时间层交替 | 每麦对直达声相位差（最多 2 条轨迹） | 2 麦 / 4–6 麦 / 5 麦 | Tiny 0.5 M，0.2 G FLOPs/s | 公开（MIT） |
 | ⑧ | CRNN 端到端分类 | 我们的小网络（11-18） | 相对参考麦的 PHAT 相位差 + 能量 | 3 个卷积块 + 双向 GRU | 91 类（2°） | 6 麦线阵 17.5 cm | 0.28 M | 我们的 |
