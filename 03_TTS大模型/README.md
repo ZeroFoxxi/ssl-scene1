@@ -53,6 +53,8 @@
 | T12 | 三模型生成语音试听 PPT（mentor 12-15） | 已发（12-15） | 《TTS三模型生成语音试听.pptx》 |
 | T13 | 三模型推理内存：最大 feature map（mentor 12-16） | 12-16 估算：流式一包 INT8 下 CosyVoice3 ≈1.3 MB（DiT 注意力）、Qwen3-TTS ≈5.1 MB（codec 末级，带状态流式卷积可降到 ≈0.7 MB）、MOSS-TTS-Nano ≈1.6 MB（tokenizer 注意力）；KV cache 与权重另列 | Excel“内存(最大feature map)”页；单独文件 `算子分析/TTS三模型推理内存估算.xlsx`（12-16 单独回复 mentor）；`_build/tts_featuremap_estimate.py`、`_build/export_tts_memory_xlsx.py` |
 | T14 | MOSS 解码器上采样讲解（mentor 12-16 15:40 要求“把这个卷积的具体细节看一下，给我们讲一下”） | 12-16 完成：线性层 + 重排 ≡ 核长 = 步长的转置卷积；与卷积声码器对比、代价、对 8 kHz 小模型的启发与待确认问题 | `算子分析/MOSS解码器上采样讲解.pptx`（7 页）、`MOSS解码器上采样_讲稿.md`、`MOSS解码器上采样讲解.md`、`图/MOSS上采样对比.png`、`图/MOSS重排示意.png` |
+| T15 | 小模型候选（mentor 12-17：效果接近 Qwen3-TTS，0.3B 以内、最多 0.5B，≤ 24 kHz 单声道，新算子少；按实际组件定大小，flow 要画出来） | 12-17 完成：推荐 CuteTTS-distill（实际 0.28 / 0.37B，中文 CER 1.47%，新增 1 个算子 Snake，有 flow）、M5-TTS（0.26 / 0.32B，1.37%，0 个新算子）、ZipVoice（0.14B，1.40%，6 个新算子，整句非自回归）；备选 Hojo-TTS-Light V2（0.20 / 0.29B，1.19%）；MOSS-TTS-Nano 转备选 | `选型调研/TTS小模型候选_0.5B以下.md`、`选型调研/图/`；`_build/tts_small_candidates_data.py`、`_build/plot_tts_small_candidates.py` |
+| T16 | MOSS 线性 + 重排上采样深入（mentor 12-17：代码实现、能否用到我们网络）+ 12-16 追问答疑 | 12-17 完成：Linear + reshape ≡ 核长 = 步长的转置卷积（numpy 验证误差 0）；8 kHz 示意下中间激活比卷积上采样少约 5–10 倍；移植方向与风险 | `算子分析/MOSS线性重排上采样_代码实现与移植分析.md`、`算子分析/MOSS讲解_追问答疑.md`、`code/tts_llm/linear_upsample/` |
 
 ## 4. 决策记录
 
@@ -69,6 +71,7 @@
 | 2026-12-10 | 撤掉算子表的板端 ✅ / ⚠️ / ❓ 标注，交付只列算子、公式、用在哪 | 用户决定：不用 yuxin 量化文档推断，等目标芯片算子清单 |
 | 2026-12-10 | 算子分析交付以表为主（总表 + 算子大表 + workflow 表），逐层 workflow 图作补充，不放第一页 | mentor 12-09 原话“列一个大 table；只列推理时候的 work flow”；绿色逐层框图是 mentor 11-25 为耳机 demo 给的画法示例，非本任务要求（判断） |
 | 2026-12-10 | 正文三个模型不变；ZipVoice 中文分上调；打分矩阵合计重算（上一版算错） | yuxin 资料：ZipVoice 是 LeanTTS 教师，中文 CER 1.42；Qwen3-TTS 团队已用、克隆相似度 0.7818（原声间 0.7862） |
+| 2026-12-17 | MOSS-TTS-Nano 转备选；另选 0.5B 以下、24 kHz 单声道的小模型 | mentor 12-17：MOSS 效果差、48 kHz 双声道太大、难定点化，但无新算子 |
 
 ## 5. 目录
 
