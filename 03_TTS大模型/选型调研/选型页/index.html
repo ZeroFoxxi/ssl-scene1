@@ -88,6 +88,9 @@ button.all{border-style:dashed;color:var(--slate)}
 .sent p{margin:2px 0 10px;font-size:17px}
 .hyp{margin:10px 0 0;font-size:14px;color:var(--mute)}
 .hyp em{font-style:normal;color:var(--red);font-weight:600}
+.keyl{margin:14px 0 6px}.keyl .kr{display:grid;grid-template-columns:14em 1.4em minmax(0,1fr);gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--rule)}
+.keyl .kr button{width:100%;text-align:left}.keyl .mk{font-weight:700;text-align:center;font-size:18px}.keyl .all{margin-top:8px}
+@media(max-width:560px){.keyl .kr{grid-template-columns:minmax(0,1fr) 1.4em}.keyl .tx{grid-column:1/-1}}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
 .big div{background:var(--panel);padding:14px}
 .big b{display:block;font-family:"Source Serif 4",serif;font-size:30px;line-height:1.1}
@@ -189,12 +192,17 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 </div></section>
 
 <section class="band" id="listen"><div class="wrap">
-<h2>试听：同 8 句中文、同一段参考音</h2>
-<p class="lead"><b>日常句都读对。第 6 句（多音字 + 重复词）人耳复听：CuteTTS 把“行长”读成 xíng zhǎng，Libra 把“重视”读成 chóng shì；自动识别对 M5 两版、Hojo-40M 报的吞字 / 重复是误报，它们都读对。音质上 Hojo V2 能听出明显的机械噪声。</b></p>
+<h2>重点试听：差别都在第 6 句难句和音质</h2>
+<p class="lead"><b>日常句 8 个模型都读对。听下面 7 条就能看出排序：M5 两版读对；Hojo V2 读对，但有机械噪声；Libra、CuteTTS 各读错一个多音字。</b></p>
+<p class="mute">第 6 句：银行行长说，这家银行的发展前景很长远，我们会一直重视客户的需求。（行长 háng zhǎng、长远 cháng、重视 zhòng）</p>
+<div class="keyl" id="keyl"></div>
+<p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选；CPU fp32、官方推理代码和默认参数。读音以人耳复听为准。</p>
+<details><summary>全部 8 句 × 9 个模型（含自动识别结果）</summary>
 <p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选。克隆类共用参考音：Audio8_TTS 仓库公开样例（Apache-2.0）。第 6 句以人耳复听为准：自动识别（Paraformer，同音字不算错）对 M5 两版、Hojo-40M 报了吞字 / 重复，复听确认是识别误报；多音字读错自动识别查不出，CuteTTS、Libra 的误读是人耳发现的。CPU fp32、官方推理代码和默认参数。</p>
-<div style="margin:12px 0"><button data-src="audio/ref.mp3" id="refb">▶ 参考音（8.7 s）<span class="bar"></span></button> <span class="mute">又顺着床沿摸到了台灯的开关，按了下去，屋子里仍然漆黑一片。</span></div>
+<div style="margin:12px 0"><button data-src="audio/ref.mp3">▶ 参考音（8.7 s）<span class="bar"></span></button> <span class="mute">又顺着床沿摸到了台灯的开关，按了下去，屋子里仍然漆黑一片。</span></div>
 <h3>A. 能克隆</h3><p class="mute">MOSS-TTS-Nano 原生输出 48 kHz 双声道，为同条件对比按同一流程转成 24 kHz 单声道；其余模型原生即 24 kHz 单声道。</p><div id="lc"></div>
 <h3 style="margin-top:24px">B. 只有预设音色</h3><p class="mute">M5 说话人 1、Libra aliya、Hojo-40M hojo_zh_f_01。</p><div id="lp"></div>
+</details>
 </div></section>
 
 <section class="band" id="todo"><div class="wrap">
@@ -362,6 +370,18 @@ document.addEventListener('click', e => {
   queue = []; if (b === cur) { stop(); return; } play(b);
 });
 
+// 重点试听：第 6 句，读音以人耳复听为准
+const KEYL = [
+  ['audio/ref.mp3', '参考音（克隆目标）', 'na', '·', '克隆类都模仿这段音色（8.7 s）'],
+  ['audio/qwen_clone_6.mp3', 'Qwen3-TTS-0.6B（对照）', 'ok', '✓', '读对，作为效果基准'],
+  ['audio/m5_clone_6.mp3', 'M5 克隆（首选）', 'ok', '✓', '读对'],
+  ['audio/m5_custom_6.mp3', 'M5 预设（首选）', 'ok', '✓', '读对'],
+  ['audio/hojov2_6.mp3', 'Hojo V2（克隆第二）', 'mid', '△', '读对，但能听出机械噪声'],
+  ['audio/libra_6.mp3', 'Libra（预设第二）', 'bad', '✗', '“重视”读成 chóng shì'],
+  ['audio/cute_6.mp3', 'CuteTTS（备选）', 'bad', '✗', '“行长”读成 xíng zhǎng'],
+];
+$('keyl').innerHTML = KEYL.map(([src, lab, c, mk, t]) => `<div class="kr"><button data-src="${src}" data-s="key">▶ ${esc(lab)}<span class="bar"></span></button><span class="mk ${c}">${mk}</span><span class="tx">${esc(t)}</span></div>`).join('')
+  + '<button class="all" data-s="key" data-all="1">▶ 依次播放 7 条</button>';
 drawReq(); drawCards(); drawListen(D.listen.clone, 'lc'); drawListen(D.listen.preset, 'lp');
 const charts = () => { drawMap(); drawMoss(); drawMem(); };
 const ro = new ResizeObserver(charts); ro.observe($('mapc'));
