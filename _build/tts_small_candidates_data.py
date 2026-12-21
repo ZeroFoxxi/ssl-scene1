@@ -32,7 +32,7 @@ def llama_layer(d, heads, kv, ffn, head_dim=None):
 M5_BACKBONE = 8 * llama_layer(512, 8, 2, 2048) / 1e6          # 30.4
 M5_LOCAL = 5 * llama_layer(512, 8, 2, 2048) / 1e6             # 19.0
 M5_AUDIO_EMB_HEADS = (2051 * 16 * 512 + 15 * 512 * 2051 + 512 * 2051 + 512 * 512) / 1e6   # 33.9
-M5_TEXT_EMB = 128256 * 512 / 1e6                              # 65.7（Llama 3 词表，论文附录 A.2）
+M5_TEXT_EMB = 129992 * 512 / 1e6                              # 66.6（权重文件头：Llama 3 分词器 128,000 + 新增 1,992）
 
 # 2026-12-21 起各模型大小以 Hugging Face 权重为准：safetensors 元数据给出的参数数（事实），
 # 或权重文件字节数 ÷ 每参数字节数（dtype 由配置 / 模型卡给出；VAE 按源码累加与 fp32 文件大小逐字节对上）。
@@ -42,8 +42,8 @@ MODELS = {
         "parts": [
             ("talker 28 层 + MTP 5 层 + 说话人编码器等", "lm", 603.4, "事实"),
             ("文本嵌入表（15 万词）", "lm", 311.2, "事实"),
-            ("codec 解码器", "dec", 114.0, "事实"),
-            ("codec 编码器", "ref", 56.6, "事实"),
+            ("codec 解码器", "dec", 114.3, "事实"),
+            ("codec 编码器", "ref", 56.2, "事实"),
         ],
     },
     "CosyVoice3-0.5B": {
@@ -88,8 +88,8 @@ MODELS = {
         "role": "候选", "mode": "克隆 / 预设", "nominal": "50M（LM，不含 codec）", "sr": "24 kHz 单声道", "license": "Apache-2.0",
         "parts": [
             ("LM 全部权重（主干 8 层 + 局部 5 层 + 文本 / 码本嵌入 + 码本头）", "lm", 149.9, "事实"),
-            ("codec 解码器（Qwen3-TTS 12Hz）", "dec", 114.0, "事实"),
-            ("codec 编码器（仅克隆用）", "ref", 56.6, "事实"),
+            ("codec 解码器（Qwen3-TTS 12Hz）", "dec", 114.3, "事实"),
+            ("codec 编码器（仅克隆用）", "ref", 56.2, "事实"),
         ],
     },
     "ZipVoice-Distill": {
@@ -103,7 +103,7 @@ MODELS = {
         "role": "候选", "mode": "预设", "nominal": "0.3B", "sr": "24 kHz 单声道", "license": "Apache-2.0",
         "parts": [
             ("talker 14 层（低秩）+ 残差码本预测 5 层", "lm", 307.1, "事实"),
-            ("codec 解码器（Qwen3-TTS 12Hz）", "dec", 114.0, "事实"),
+            ("codec 解码器（Qwen3-TTS 12Hz）", "dec", 114.3, "事实"),
         ],
     },
     "Hojo-TTS-Light-40M-V2": {

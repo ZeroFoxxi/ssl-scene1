@@ -165,12 +165,13 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <section class="band" id="mem"><div class="wrap">
 <h2>板端内存：除权重外 Hojo V2 最省（1.8 MB），M5 其次（2.4 MB）</h2>
 <p class="lead">沿用 12-16 三模型估算的口径（INT8，流式一包）。场景：<span id="scen"></span>。</p>
+<p class="mute">条形 = KV + 流式状态 + 单个最大张量，是估算下限，不是真实峰值：真实峰值还要加同时存活的输入输出、残差和临时工作区，需在目标芯片工具链上测【待确认】。权重另算（下图）。MB 均按 1024 × 1024 字节计。</p>
 <div class="leg"><span><i class="sq" style="background:var(--kv)"></i>KV cache（10 秒回复）</span><span><i class="sq" style="background:var(--st)"></i>流式状态（卷积缓存 / 环形 KV）</span><span><i class="sq" style="background:var(--fm)"></i>单个最大 feature map</span></div>
 <svg id="memc" height="420" role="img" aria-label="各模型运行时内存堆叠条形图"></svg>
 <h3 style="margin-top:28px">权重（INT8，可放片外按层读入）</h3>
 <svg id="wc" height="380" role="img" aria-label="各模型权重大小条形图"></svg>
 <ul class="plain">
-<li><b>M5 的 codec 解码已是带状态流式</b>：官方 ONNX 默认 cached 模式，一包最大张量 0.71 MB（用 M5 codec 权重实测，与整句解码结果一致）；同一 codec 按 12-16 估算口径分块重算（每包 4 帧 + 25 帧左上下文；Qwen3-TTS 开源包本身只有整句解码）要 5.10 MB。再把后三级卷积上采样换成线性 + 重排，估算可到约 0.13 MB（需重训），<a href="m5.html">见 M5 深入页</a>。</li>
+<li><b>M5 的 codec 解码已是带状态流式</b>：官方 ONNX 默认 cached 模式，一包单个最大张量 0.71 MB（用 M5 codec 权重实测，浮点实验中与整句解码数值高度一致）；M5 运行时合计 = LM KV 0.46 + codec KV 1.11 + 卷积缓存 0.13 + 0.71 ≈ 2.4 MB，不含权重；同一 codec 按 12-16 估算口径分块重算（每包 4 帧 + 25 帧左上下文；Qwen3-TTS 开源包本身只有整句解码）要 5.10 MB。再把后三级卷积上采样换成线性 + 重排，估算可到约 0.13 MB（需重训），<a href="m5.html">见 M5 深入页</a>。</li>
 <li><b>ZipVoice 没有 KV，但整句一次算</b>：10 秒句（含 3 秒参考音）的注意力分数 5.67 MB，句子越长平方增长。</li>
 <li><b>Hojo V2 的 VAE 每帧流式</b>：18 个卷积缓存共 8.2 万个元素（发布包 audio_vae_decode_chunk.json），一包只出 80 ms。</li>
 <li>KV 每秒增长：Qwen3 0.68 MB、Libra 0.34、MOSS 0.22、Hojo-40M 0.12（50 Hz）、Hojo V2 0.085、M5 0.024。</li>
@@ -180,7 +181,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 
 <section class="band" id="chotu"><div class="wrap">
 <h2>Chotu-TTS：0.99 MB 的 24 kHz 流式 TTS，靠三招做小；最值得借鉴的是声码器</h2>
-<p class="lead"><b>三招：一层网络用 4 次、注意力只看最近一段、声码器用公式合成。只有英文和预设音色，不能直接用；借鉴到现网声码器，最大张量约 ÷3（估算）。</b></p>
+<p class="lead"><b>三招：一层网络用 4 次、注意力只看最近一段、声码器用公式合成。只有英文和预设音色，不能直接用；声码器做法可借鉴，但现网能省多少要先确认 1.8 MB 里声码器占多少。</b></p>
 <div class="big">
 <div><b>0.99 MB</b><span>INT8 ONNX 文件</span></div>
 <div><b>80.6 万</b><span>参数（现网 515K）</span></div>
@@ -215,6 +216,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <li>目标芯片算子清单：SnakeBeta、DiT（AdaLN）、Zipformer 系列能否支持</li>
 <li>M5 克隆像不像：公开 SIM 0.647，低于 Hojo V2（0.725）、CuteTTS（0.756），需人耳对比</li>
 <li>M5 量化：同结构的 Qwen3-TTS-0.6B 有量化后停不下来的公开个人实测，要重点看</li>
+<li>现网 1.8 MB 的构成：声学模型权重、声码器、文本处理、缓存各占多少（515K 参数按 INT8 约 0.5 MB、按 FP32 约 2 MB，1.8 MB 是哪种口径）；不确认就不能承诺改声码器能省多少</li>
 </ul></div>
 <div class="case"><h3>下一步</h3><ul class="plain">
 <li>M5：逐层算子表 + 8 比特量化试验（结构同 Qwen3-TTS，已有算子分析可复用）</li>

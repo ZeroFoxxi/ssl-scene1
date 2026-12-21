@@ -125,7 +125,7 @@ details[open]>summary{margin-bottom:6px}
 <p>网络只在每秒 80 帧上算参数，波形用公式 + 逆 FFT 一步出，不做逐级上采样（同 MOSS 线性重排思路）。</p>
 <div class="hb"><div>M5 codec（4 级卷积）</div><div class="tr"><div class="bar" style="width:55.0%;background:var(--fm)"></div><span>230 万</span></div><div>Chotu 声码器</div><div class="tr"><div class="bar" style="width:1.5%;background:var(--voc)"></div><span>6.2 万</span></div></div>
 <p class="mute" style="font-size:13px">生成 1 秒音频时的最大张量（元素数，按形状计算）</p>
-<div class="use"><b>借鉴到：</b>现网 8 kHz 声码器：最大张量约 ÷3（估算，前提是声码器占大头【待确认】）。</div></div>
+<div class="use"><b>借鉴到：</b>现网 8 kHz 声码器。只省声码器的中间张量；现网 1.8 MB 里声码器占多少还没确认【待确认】，若主要是权重、文本处理或其他缓存，收益有限。</div></div>
 </div>
 </div></section>
 
@@ -268,7 +268,7 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 </div></section>
 <section class="apx" id="use"><div class="wrap">
 <h2>能不能用到我们的网络上、能省多少</h2>
-<p class="lead"><b>对现网小 TTS，最直接的是换 DSP 声码器（最大张量约降到 1/3）和循环共享权重；对大模型 demo，最大的收益是给对话 LLM 用滑窗 + sink 固定 KV（4096 token 时从 224 MB 降到约 56 MB，且不再增长）。都需要重训或评估，先要拿到现网 1.8 MB 的构成。</b></p>
+<p class="lead"><b>对现网小 TTS，可借鉴 DSP 声码器和循环共享权重，但能省多少要等确认现网 1.8 MB 的构成；对大模型 demo，最大的收益是给对话 LLM 用滑窗 + sink 固定 KV（4096 token 时从 224 MB 降到约 56 MB，且不再增长）。都需要重训或评估，先要拿到现网 1.8 MB 的构成。</b></p>
 <div class="scroll"><table>
 <thead><tr><th>手段</th><th>Chotu 里怎么做（事实）</th><th>用到哪</th><th>能省多少（估算）</th><th>代价 / 风险（判断）</th></tr></thead>
 <tbody>

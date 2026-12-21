@@ -113,7 +113,7 @@ async function icon(Comp) {
   s.addText([
     { text: "结论（判断）：", options: { bold: true, color: HEX.navy } },
     { text: "不能直接上板（只有英文、不能克隆），但有两点可借鉴：", options: { breakLine: true } },
-    { text: "① 现网声码器改成“帧率网络 + 公式”，8\u00A0kHz 示意估算最大张量约 ÷3（MOSS 式线性头约 ÷10），前提是现网声码器占大头【待确认】；", options: { breakLine: true } },
+    { text: "① 声码器改成“帧率网络 + 公式”，只省声码器的中间张量；现网能省多少要先确认 1.8 MB 里各部分占多少【待确认】；", options: { breakLine: true } },
     { text: "② 用 Qwen3-TTS / M5 合成中文数据，照此训练小模型（老师模型输出能否商用【待确认】）。" },
   ], T({ x: 0.6, y: 6.34, w: 12.13, h: 0.76, fontSize: 12, color: HEX.ink, fill: { color: HEX.pale }, margin: [4, 8, 4, 8], valign: "middle", objectName: "conclusion" }));
   s.addText("实测：服务器 CPU 单线程跑官方 INT8 ONNX；现网数据：《2027 语音合成技术规划》第 2 页；来源链接与推导见备注",
