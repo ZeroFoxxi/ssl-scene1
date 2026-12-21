@@ -79,7 +79,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 button .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--slate)}
 button.on{background:var(--slate);color:var(--bg)}button.on .bar{background:var(--bg)}
 button.err{border-color:var(--red)}
-button.err::after{content:"有错字";margin-left:6px;font-size:12px;color:var(--red);font-weight:600}
+button.err::after{content:"读错";margin-left:6px;font-size:12px;color:var(--red);font-weight:600}
 button.on.err::after{color:var(--bg)}
 button.all{border-style:dashed;color:var(--slate)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -115,11 +115,11 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <body>
 <header class="band"><div class="wrap">
 <span class="tab">TTS 小模型选型 · 12-21</span>
-<h1>0.5B 以下、24 kHz 单声道：推荐 Hojo V2、M5、Libra，按要不要克隆二选一</h1>
-<p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子：要克隆选 Hojo V2；固定音色选 M5，要效果最好且能接受 0.42B 选 Libra。</b></p>
+<h1>0.5B 以下、24 kHz 单声道：首选 M5-TTS，克隆和固定音色两种情况都覆盖</h1>
+<p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子。M5 克隆版和预设版同结构同大小、无 flow，试听难句读对；Hojo V2 最小（0.18B）但有机械噪声；Libra 公开效果最好但 0.42B、只有预设音色。</b></p>
 <div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>固定音色</span><span><i style="background:var(--base)"></i>对照</span><span>条形 = 大小，虚线 0.3B、实线 0.5B 上限</span><span>✓ 满足 · △ 部分 · ✗ 不满足</span></div>
-<p class="rl" style="margin:14px 0 0;font-weight:600;color:var(--mute)">推荐</p><div class="qk" style="margin-top:6px"><div class="qc "><span class="rl">要克隆 · 首选</span><h3>Hojo-TTS-Light V2</h3><svg data-size="0.18" aria-label="大小 0.18B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.18B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="mid">△</i><span>flow</span>DiT 1 步</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>1.13%</li></ul><button data-src="audio/hojov2_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 首选</span><h3>M5-TTS</h3><svg data-size="0.26" aria-label="大小 0.26B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.26B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="mid">△</i><span>难句</span>吞字 / 重复</li><li><i class="ok">✓</i><span>中文 CER</span>1.26%</li></ul><button data-src="audio/m5_custom_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 效果最好</span><h3>Libra-TTS</h3><svg data-size="0.42" aria-label="大小 0.42B"></svg><ul><li><i class="mid">△</i><span>大小</span>0.42B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>0.98%*</li></ul><button data-src="audio/libra_6.mp3">▶ 听难句<span class="bar"></span></button></div></div><p class="rl" style="margin:4px 0 0;font-weight:600;color:var(--mute)">对照</p><div class="qk" style="margin-top:6px"><div class="qc base"><span class="rl">现在的备选（效果偏差）</span><h3>MOSS-TTS-Nano</h3><svg data-size="0.13" aria-label="大小 0.13B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.13B</li><li><i class="bad">✗</i><span>输出</span>48k 双声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="na">–</i><span>难句</span>未测</li><li><i class="bad">✗</i><span>中文 CER</span>3.13%</li></ul><p class="mute" style="margin:0">本次未生成试听</p></div><div class="qc base"><span class="rl">效果参照：目标是效果与它接近</span><h3>Qwen3-TTS-0.6B</h3><svg data-size="1.03" aria-label="大小 1.03B"></svg><ul><li><i class="bad">✗</i><span>大小</span>1.03B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="na">–</i><span>新算子</span>基准</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>0.92%</li></ul><button data-src="audio/qwen_clone_6.mp3">▶ 听难句<span class="bar"></span></button></div></div>
-<p class="note">* Libra 只报了 MiniMax 测试集（同表 Qwen3-0.6B 1.15%），其余为 Seed-TTS-eval。难句 = 本次试听第 6 句（多音字 + 重复词）的自动识别结果。备选：CuteTTS-distill、ZipVoice-Distill（克隆），Hojo-40M-V2（固定音色），见下方“五项要求”。</p>
+<p class="rl" style="margin:14px 0 0;font-weight:600;color:var(--mute)">推荐</p><div class="qk" style="margin-top:6px"><div class="qc "><span class="rl">克隆、固定音色 · 都首选</span><h3>M5-TTS</h3><svg data-size="0.26" aria-label="大小 0.26B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.26B（克隆版全部 0.32B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>1.26% / 1.37%</li></ul><button data-src="audio/m5_clone_6.mp3">▶ 听难句（克隆版）<span class="bar"></span></button></div><div class="qc "><span class="rl">要克隆 · 第二（最小）</span><h3>Hojo-TTS-Light V2</h3><svg data-size="0.18" aria-label="大小 0.18B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.18B（全部 0.25B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="mid">△</i><span>flow</span>DiT 1 步</li><li><i class="mid">△</i><span>试听</span>读对，有机械噪声</li><li><i class="ok">✓</i><span>中文 CER</span>1.13%</li></ul><button data-src="audio/hojov2_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 效果最好</span><h3>Libra-TTS</h3><svg data-size="0.42" aria-label="大小 0.42B"></svg><ul><li><i class="mid">△</i><span>大小</span>0.42B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>0.98%*</li></ul><button data-src="audio/libra_6.mp3">▶ 听难句<span class="bar"></span></button></div></div><p class="rl" style="margin:4px 0 0;font-weight:600;color:var(--mute)">对照</p><div class="qk" style="margin-top:6px"><div class="qc base"><span class="rl">现在的备选（效果偏差）</span><h3>MOSS-TTS-Nano</h3><svg data-size="0.13" aria-label="大小 0.13B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.13B</li><li><i class="bad">✗</i><span>输出</span>48k 双声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="na">–</i><span>试听</span>未测</li><li><i class="bad">✗</i><span>中文 CER</span>3.13%</li></ul><p class="mute" style="margin:0">本次未生成试听</p></div><div class="qc base"><span class="rl">效果参照：目标是效果与它接近</span><h3>Qwen3-TTS-0.6B</h3><svg data-size="1.03" aria-label="大小 1.03B"></svg><ul><li><i class="bad">✗</i><span>大小</span>1.03B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="na">–</i><span>新算子</span>基准</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>0.92%</li></ul><button data-src="audio/qwen_clone_6.mp3">▶ 听难句<span class="bar"></span></button></div></div>
+<p class="note">* Libra 只报了 MiniMax 测试集（同表 Qwen3-0.6B 1.15%），其余为 Seed-TTS-eval。试听 = 本次第 6 句（多音字 + 重复词）人耳复听结果。备选：CuteTTS-distill、ZipVoice-Distill（克隆），Hojo-40M-V2（固定音色），见下方“五项要求”。</p>
 <p class="mute" style="margin-top:14px">整条链路是 ASR → 对话 LLM（Qwen 0.6B）→ TTS，本页只选 TTS。目标是找效果与 Qwen3-TTS 接近、体积小得多的 TTS，所以 Qwen3-TTS-0.6B 在本页只作效果参照。Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 可以和对话 LLM 共用同一套 Transformer 算子（判断）。</p>
 </div></header>
 
@@ -138,7 +138,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <h2>五项要求逐个对照</h2>
 <p class="mute">效果、大小、输出采样率、新算子、flow（“flow”列见逐个模型的流程图）；另加流式和难句试听两项我们认为重要的。<span class="ok">✓ 满足</span> · <span class="mid">△ 部分</span> · <span class="bad">✗ 不满足</span></p>
 <div class="scroll"><table id="reqt"></table></div>
-<p class="note">大小：0.3B 内为 ✓，0.3–0.5B 为 △。新算子：相对已分析的 Qwen3-TTS、CosyVoice3、MOSS 三模型计。公开中文效果：CER ≤ 1.5% 为 ✓。难句试听：本页第 6 句自动识别有无吞字 / 重复。</p>
+<p class="note">大小：0.3B 内为 ✓，0.3–0.5B 为 △。新算子：相对已分析的 Qwen3-TTS、CosyVoice3、MOSS 三模型计。公开中文效果：CER ≤ 1.5% 为 ✓。难句试听：本页第 6 句人耳复听是否读对（自动识别有误报，见“试听”节）。</p>
 </div></section>
 
 <section class="band" id="models"><div class="wrap">
@@ -189,8 +189,8 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 
 <section class="band" id="listen"><div class="wrap">
 <h2>试听：同 8 句中文、同一段参考音</h2>
-<p class="lead"><b>日常句都读对；第 6 句（多音字 + 重复词）上 Qwen3 对照、Hojo V2、ZipVoice、Libra 没有错字，M5 两版、CuteTTS、Hojo-40M 出现吞字或重复字。</b></p>
-<p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选。克隆类共用参考音：Audio8_TTS 仓库公开样例（Apache-2.0）。错字为 Paraformer 自动识别（同音字不算）；多音字读音要人耳听。CPU fp32、官方推理代码和默认参数。</p>
+<p class="lead"><b>日常句都读对。第 6 句（多音字 + 重复词）人耳复听：CuteTTS 把“行长”读成 xíng zhǎng；自动识别对 M5 两版、Hojo-40M 报的吞字 / 重复是误报，它们都读对。音质上 Hojo V2 能听出明显的机械噪声。</b></p>
+<p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选。克隆类共用参考音：Audio8_TTS 仓库公开样例（Apache-2.0）。第 6 句以人耳复听为准：自动识别（Paraformer，同音字不算错）对 M5 两版、Hojo-40M 报了吞字 / 重复，复听确认是识别误报；多音字读错自动识别查不出，CuteTTS 的“行长”误读是人耳发现的。CPU fp32、官方推理代码和默认参数。</p>
 <div style="margin:12px 0"><button data-src="audio/ref.mp3" id="refb">▶ 参考音（8.7 s）<span class="bar"></span></button> <span class="mute">又顺着床沿摸到了台灯的开关，按了下去，屋子里仍然漆黑一片。</span></div>
 <h3>A. 能克隆</h3><div id="lc"></div>
 <h3 style="margin-top:24px">B. 只有预设音色</h3><p class="mute">M5 说话人 1、Libra aliya、Hojo-40M hojo_zh_f_01。</p><div id="lp"></div>
@@ -201,13 +201,13 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <div class="two">
 <div class="case"><h3>待确认</h3><ul class="plain">
 <li>demo 是否需要克隆新音色</li>
-<li>TTS 与对话 LLM（Qwen3-0.6B）的内存预算怎么分：ASR + TTS 约 1B 是否仍按 12-08 的口径</li>
+<li>TTS 与对话 LLM（Qwen 0.6B）的内存预算怎么分：ASR + TTS 约 1B 是否仍按 12-08 的口径</li>
 <li>0.3B / 0.5B 按“合成部分”还是“全部组件”算</li>
 <li>目标芯片算子清单：SnakeBeta、DiT（AdaLN）、Zipformer 系列能否支持</li>
-<li>第 6 句的多音字读音（人耳确认）</li>
 </ul></div>
 <div class="case"><h3>下一步</h3><ul class="plain">
-<li>定首选后：逐层算子表 + flow 公式，做 8 比特量化试验</li>
+<li>M5：逐层算子表 + 8 比特量化试验（结构同 Qwen3-TTS，已有算子分析可复用）</li>
+<li>Hojo V2：机械噪声是否来自 1 步 DiT，与多步、官方 ONNX 结果对比</li>
 <li>M5 / Libra：codec 解码改成带状态流式，复核 0.70 MB</li>
 <li>Chotu 路线：评估用 Qwen3-TTS 生成中文数据蒸馏一个小模型的可行性</li>
 </ul></div>
@@ -269,12 +269,12 @@ function drawReq() {
 function drawCards() {
   $('cards').innerHTML = D.cards.map(c => {
     const flow = c.flow.map(([a, b, k]) => `<div class="${k}">${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</div>`).join('<span>→</span>');
-    const err = D.err[c.listen];
+    const bad6 = isBad(c.listen, 6);
     return `<article class="card" id="m-${c.id}"><span class="tg">${esc(c.tag)}</span> <span class="org">· ${esc(c.org)}</span><h3>${esc(c.name)}</h3><p>${esc(c.one)}</p>
       <div class="flow">${flow}</div><p class="refl">${esc(c.ref)}</p>
       <div class="nums">${c.nums.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
       <div class="pc"><div class="p"><h4>长处</h4><ul>${c.pros.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="n"><h4>短板</h4><ul>${c.cons.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
-      <div class="chips" style="margin-top:10px"><button data-src="audio/${c.listen}_6.mp3"${err && err.bad['6'] ? ' class="err"' : ''}>▶ 第 6 句（难句）<span class="bar"></span></button><button data-src="audio/${c.listen}_1.mp3">▶ 第 1 句<span class="bar"></span></button></div>
+      <div class="chips" style="margin-top:10px"><button data-src="audio/${c.listen}_6.mp3"${bad6 ? ' class="err"' : ''}>▶ 第 6 句（难句）<span class="bar"></span></button><button data-src="audio/${c.listen}_1.mp3">▶ 第 1 句<span class="bar"></span></button></div>
       ${c.img ? `<details><summary>逐层推理图（${esc(c.img_note)}）</summary><img src="${c.img}" alt="${esc(c.name)} 逐层推理流程" loading="lazy"></details>` : (c.img_note ? `<p class="note">${esc(c.img_note)}</p>` : '')}
     </article>`;
   }).join('');
@@ -335,12 +335,15 @@ function drawMem() {
   w.innerHTML = t;
 }
 
-// 试听
+// 试听：人耳复听结果优先于自动识别
+function hum(k, n) { return (D.human[k] || {})[String(n)]; }
+function isBad(k, n) { const h = hum(k, n); return h ? h.c === 'bad' : !!D.err[k].bad[n]; }
 function drawListen(list, id) {
   $(id).innerHTML = D.texts.map((txt, i) => {
     const n = i + 1, hard = D.kind[i] !== '日常';
-    const chips = list.map(([k, lab]) => `<button data-src="audio/${k}_${n}.mp3" data-s="${id}-${n}"${D.err[k].bad[n] ? ' class="err"' : ''}>▶ ${esc(lab)}<span class="bar"></span></button>`).join('');
-    const hyps = list.filter(([k]) => D.err[k].bad[n]).map(([k, lab]) => `<div>${esc(lab)} 识别为：<em>${esc(D.err[k].bad[n])}</em></div>`).join('');
+    const chips = list.map(([k, lab]) => `<button data-src="audio/${k}_${n}.mp3" data-s="${id}-${n}"${isBad(k, n) ? ' class="err"' : ''}>▶ ${esc(lab)}<span class="bar"></span></button>`).join('');
+    const hyps = list.filter(([k]) => D.err[k].bad[n] || hum(k, n)).map(([k, lab]) => { const h = hum(k, n), a = D.err[k].bad[n];
+      return `<div>${esc(lab)}：${h ? (h.c === 'bad' ? `<em>${esc(h.t)}</em>` : esc(h.t)) : `自动识别为 <em>${esc(a)}</em>`}${h && a ? `<span class="mute">（自动识别为“${esc(a)}”）</span>` : ''}</div>`; }).join('');
     return `<div class="sent"><span class="k${hard ? ' hard' : ''}">第 ${n} 句 · ${D.kind[i]}</span><p>${esc(txt)}</p><div class="chips">${chips}<button class="all" data-s="${id}-${n}" data-all="1">▶ 依次播放本句</button></div>${hyps ? `<div class="hyp">${hyps}</div>` : ''}</div>`;
   }).join('');
 }
