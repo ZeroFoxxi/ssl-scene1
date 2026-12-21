@@ -76,8 +76,8 @@ MODELS = {
     "Hojo-TTS-Light V2": {
         "role": "候选", "mode": "克隆", "nominal": "157M（LM + DiT）", "sr": "24 kHz 单声道", "license": "Apache-2.0",
         "parts": [
-            ("LM 7 层（Qwen3-0.6B 剪枝）+ 适配层", "lm", 86.9, "事实"),
-            ("Patch 编码器 2 层", "lm", 31.0, "事实"),
+            # 发布包另带 Patch 编码器（LocEnc）31.0M，但推理源码走 "raw Hojo path"（No LocEnc），不计入
+            ("LM 7 层（Qwen3-0.6B 剪枝）+ 适配层 vae_to_lm", "lm", 86.9, "事实"),
             ("Flow 头 DiT 4 层", "flow", 73.6, "事实"),
             ("AudioVAE 解码器（1088 通道）", "dec", 23.0, "事实"),
             ("AudioVAE 编码器（92 通道）", "ref", 42.6, "事实"),

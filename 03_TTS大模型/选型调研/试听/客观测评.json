@@ -1,0 +1,402 @@
+{
+ "说明": "errors：Paraformer-zh 识别后逐字比对（同音字不算错），8 句共 203 字；sim：WavLM-base-plus-sv 与参考音余弦，8 句平均；dur：归一化后时长（秒）；src_sr/src_ch：模型原生输出采样率/声道",
+ "errors": {
+  "cute": {
+   "err": 2,
+   "len": 203,
+   "bad": {
+    "6": {
+     "err": 2,
+     "hyp": "银行行说这家银行的发展前景很长远我们会一直重视客客户的需求"
+    }
+   }
+  },
+  "hojo40m": {
+   "err": 4,
+   "len": 203,
+   "bad": {
+    "6": {
+     "err": 4,
+     "hyp": "行长说这家银行的发展前景很长远我们会一直重视客户客户的需求"
+    }
+   }
+  },
+  "hojov2": {
+   "err": 0,
+   "len": 203,
+   "bad": {}
+  },
+  "libra": {
+   "err": 0,
+   "len": 203,
+   "bad": {}
+  },
+  "m5_clone": {
+   "err": 2,
+   "len": 203,
+   "bad": {
+    "6": {
+     "err": 2,
+     "hyp": "银行行长说这银行的发展前景很长远我们会一直重重视客户的需求"
+    }
+   }
+  },
+  "m5_custom": {
+   "err": 4,
+   "len": 203,
+   "bad": {
+    "6": {
+     "err": 4,
+     "hyp": "行行说这家银行的发展前景很长远我们会一直重视客户客户的需求"
+    }
+   }
+  },
+  "qwen_clone": {
+   "err": 0,
+   "len": 203,
+   "bad": {}
+  },
+  "zipvoice": {
+   "err": 0,
+   "len": 203,
+   "bad": {}
+  }
+ },
+ "sim": {
+  "qwen_clone": 0.9,
+  "m5_clone": 0.915,
+  "hojov2": 0.925,
+  "cute": 0.914,
+  "zipvoice": 0.919,
+  "m5_custom": 0.565,
+  "libra": 0.657,
+  "hojo40m": 0.617
+ },
+ "files": {
+  "ref.wav": {
+   "src_sr": 44100,
+   "src_ch": 1,
+   "dur": 8.73
+  },
+  "qwen_clone_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.24
+  },
+  "qwen_clone_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.12
+  },
+  "qwen_clone_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.88
+  },
+  "qwen_clone_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.4
+  },
+  "qwen_clone_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.0
+  },
+  "qwen_clone_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.2
+  },
+  "qwen_clone_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.72
+  },
+  "qwen_clone_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 10.64
+  },
+  "m5_clone_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.06
+  },
+  "m5_clone_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.34
+  },
+  "m5_clone_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.26
+  },
+  "m5_clone_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.66
+  },
+  "m5_clone_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.26
+  },
+  "m5_clone_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.98
+  },
+  "m5_clone_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.78
+  },
+  "m5_clone_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 12.06
+  },
+  "hojov2_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.32
+  },
+  "hojov2_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.12
+  },
+  "hojov2_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.48
+  },
+  "hojov2_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.04
+  },
+  "hojov2_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.32
+  },
+  "hojov2_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.4
+  },
+  "hojov2_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.16
+  },
+  "hojov2_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 9.36
+  },
+  "cute_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 3.84
+  },
+  "cute_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.96
+  },
+  "cute_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.76
+  },
+  "cute_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.8
+  },
+  "cute_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.32
+  },
+  "cute_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.72
+  },
+  "cute_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.16
+  },
+  "cute_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 9.12
+  },
+  "zipvoice_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.45
+  },
+  "zipvoice_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 8.46
+  },
+  "zipvoice_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 8.7
+  },
+  "zipvoice_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.76
+  },
+  "zipvoice_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.16
+  },
+  "zipvoice_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 8.95
+  },
+  "zipvoice_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.99
+  },
+  "zipvoice_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 14.12
+  },
+  "m5_custom_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.06
+  },
+  "m5_custom_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.02
+  },
+  "m5_custom_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.3
+  },
+  "m5_custom_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.94
+  },
+  "m5_custom_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 3.9
+  },
+  "m5_custom_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.38
+  },
+  "m5_custom_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 3.66
+  },
+  "m5_custom_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 9.1
+  },
+  "libra_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.32
+  },
+  "libra_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.4
+  },
+  "libra_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.28
+  },
+  "libra_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.88
+  },
+  "libra_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.48
+  },
+  "libra_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.76
+  },
+  "libra_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.72
+  },
+  "libra_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 10.64
+  },
+  "hojo40m_1.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.5
+  },
+  "hojo40m_2.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.74
+  },
+  "hojo40m_3.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 7.44
+  },
+  "hojo40m_4.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 5.54
+  },
+  "hojo40m_5.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.6
+  },
+  "hojo40m_6.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 6.98
+  },
+  "hojo40m_7.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 4.6
+  },
+  "hojo40m_8.wav": {
+   "src_sr": 24000,
+   "src_ch": 1,
+   "dur": 9.56
+  }
+ }
+}

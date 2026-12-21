@@ -6,19 +6,19 @@
 
 ## 0. 结论
 
-**推荐 3 个，都是 24 kHz 单声道、相对已交三模型 0 个新算子：M5-TTS（0.26B，克隆 / 预设两种都有）、Libra-TTS（0.42B，效果最好，只有预设音色）、Hojo-TTS-Light V2（0.21 / 0.28B，克隆音色最像且在 0.3B 内）。选哪个先要定 demo 是否需要克隆新音色【待确认】。**
+**推荐 3 个，都是 24 kHz 单声道、相对已交三模型 0 个新算子：M5-TTS（0.26B，克隆 / 预设两种都有）、Libra-TTS（0.42B，效果最好，只有预设音色）、Hojo-TTS-Light V2（0.18 / 0.25B，克隆音色较像且在 0.3B 内）。选哪个先要定 demo 是否需要克隆新音色【待确认】。**
 
 | 推荐 | 实际大小 | 中文 CER | 音色 | flow | 新算子 | 理由（判断） |
 |---|---|---|---|---|---|---|
 | **M5-TTS**（西工大 ASLP） | 预设 0.26B；克隆 0.26 / 0.32B | 预设 1.26%；克隆 1.37% | 预设 + 克隆（两个权重，同结构同大小） | 无 | **0**（结构 = 缩小版 Qwen3-TTS） | 唯一同时满足 0.3B 以内、0 新算子、两种模式都有的；克隆音色相似度偏低（0.647） |
 | **Libra-TTS**（个人开源） | 0.42B | 0.98%（MiniMax 测试集；同表 Qwen3-TTS-0.6B 1.15%） | 只有 8 个预设音色 | 无 | **0**（由 Qwen3-TTS-1.7B 低秩分解蒸馏，codec 同 Qwen3-TTS） | 效果最接近 Qwen3-TTS；有带状态的流式 codec 解码；超 0.3B 但在 0.5B 内；数字为作者自测 |
-| **Hojo-TTS-Light V2**（HojoAI） | 0.21 / 0.28B | 1.13%（SIM 0.725） | 克隆 | 有：DiT 头 1 步 | **0**（Snake = SnakeBeta 取 β = α） | 克隆效果好且全部组件在 0.3B 内；12-13 刚发布，未见第三方复测 |
+| **Hojo-TTS-Light V2**（HojoAI） | 0.18 / 0.25B | 1.13%（SIM 0.725） | 克隆 | 有：DiT 头 1 步 | **0**（Snake = SnakeBeta 取 β = α） | 克隆效果好且全部组件在 0.3B 内；12-13 刚发布，未见第三方复测 |
 
 **按是否需要克隆新音色，分两种情况（mentor 定）：**
 
 | 情况 | 首选 | 第二 | 备选 | 说明（判断） |
 |---|---|---|---|---|
-| **A. 需要克隆**（给一段参考音就换音色，同 Qwen3-TTS Base 的用法） | Hojo-TTS-Light V2（0.28B，CER 1.13%，SIM 0.725） | M5-TTS VoiceClone（0.32B，CER 1.37%，SIM 0.647） | CuteTTS-distill（0.39B，SIM 0.756） | 要带参考音编码器 / 说话人编码器上板，大小按“全部组件”算 |
+| **A. 需要克隆**（给一段参考音就换音色，同 Qwen3-TTS Base 的用法） | Hojo-TTS-Light V2（0.25B，CER 1.13%，SIM 0.725） | M5-TTS VoiceClone（0.32B，CER 1.37%，SIM 0.647） | CuteTTS-distill（0.39B，SIM 0.756） | 要带参考音编码器 / 说话人编码器上板，大小按“全部组件”算 |
 | **B. 固定音色就够**（全双工对话常用一个固定音色） | M5-TTS CustomVoice（0.26B，CER 1.26%） | Libra-TTS（0.42B，CER 0.98%，效果最好但超 0.3B） | Hojo-TTS-Light-40M-V2（0.08B，CER 1.78%） | 参考音编码器不用上板；M5、Libra 与现用的 Qwen3-TTS 同结构、同 codec，替换最省事 |
 
 - 两种情况下 M5-TTS 都在推荐里（两个权重同结构、同大小），可以先用它跑通流程。
@@ -30,7 +30,7 @@
   - Hojo-TTS-Light-40M-V2（0.08B，CER 1.78%）：最小的预设音色方案。
 - **与上一版的差别**：
   - 改用 Hugging Face 权重定大小。CuteTTS 的说话人编码器实际 26.2M（上一版估 10M），全部组件 0.39B。
-  - 发布版 Hojo V2 带 Patch 编码器（31.0M），VAE 是缩小版（65.6M，上一版按 CuteTTS 的 127.9M 算），全部组件 0.28B。
+  - Hojo V2 的 VAE 是缩小版（65.6M，上一版按 CuteTTS 的 127.9M 算）。发布包虽带 Patch 编码器（31.0M），但推理源码走“No LocEnc”路径（model/tts/core/modeling.py，运行日志同），CPU ONNX 包里也没有它，不计入：合成 0.18B、全部组件 0.25B（12-21 按源码核对后从 0.21 / 0.28B 改）。
   - Hojo V2 发布的是 1 步蒸馏版，CER 1.13%。
   - Snake 能直接用表里已有的 SnakeBeta 实现，不再算新算子。
   - 首选因此从 CuteTTS 改为 Hojo V2，并新增预设音色一类。
@@ -72,7 +72,7 @@
 |---|---|---|---|---|---|---|
 | M5-TTS | 149.9M（主干 8 层 + 局部 5 层 + 文本 / 码本嵌入 + 码本头） | 无 | Qwen3-TTS codec 解码器 114.0M | codec 编码器 56.6M（仅克隆） | 0.26 / 0.32B | M5 两个权重的 safetensors 元数据均为 149.85M；codec 170.6M（元数据），其中解码器 114M（Libra 模型卡） |
 | Libra-TTS | 307.1M（talker 14 层低秩 + 残差码本预测 5 层） | 无 | Qwen3-TTS codec 解码器 114.0M | 无 | 0.42B | safetensors 元数据；模型卡 |
-| Hojo-TTS-Light V2 | LM 86.8M + Patch 编码器 31.0M + 适配层 0.07M | DiT 73.6M | VAE 解码器 23.0M（1088 通道） | VAE 编码器 42.6M（92 通道）+ 说话人编码器 26.2M | 0.21 / 0.28B | 发布包 export_meta.json；VAE 按配置逐层累加 = 65.6M，与 fp32 文件 262.4 MB 一致；说话人编码器按 fp32 文件 104.8 MB |
+| Hojo-TTS-Light V2 | LM 86.8M + 适配层 vae_to_lm 0.07M（发布包另带 Patch 编码器 31.0M，推理不用） | DiT 73.6M | VAE 解码器 23.0M（1088 通道） | VAE 编码器 42.6M（92 通道）+ 说话人编码器 26.2M | 0.18 / 0.25B | 发布包 export_meta.json；推理源码 “No LocEnc” 路径；VAE 按配置逐层累加 = 65.6M，与 fp32 文件 262.4 MB 一致；说话人编码器按 fp32 文件 104.8 MB |
 | CuteTTS-distill | LM 126.9M + Patch 编码器 31.0M | DiT 73.6M | VAE 解码器 45.8M（1536 通道） | VAE 编码器 82.1M + 说话人编码器 26.2M | 0.28 / 0.39B | 论文表 8、9；VAE 127.9M 与 fp32 文件 511.6 MB 一致；说话人编码器同上 |
 | ZipVoice-Distill | 文本编码器 + flow 解码器 122.8M | （含在左列） | Vocos 13.5M | 无（直接用参考音 mel） | 0.14B | fp32 权重 491.2 MB；与原版大小相同，只是步数少 |
 | Hojo-TTS-Light-40M-V2 | LM 31.3M + 细码本局部模型 13.3M | 无 | codec 解码器 30.9M | 无 | 0.08B | 模型卡参数表 |
@@ -94,8 +94,21 @@
 | Hojo-TTS-Light-40M | Seed-TTS-eval 中文 | 1.78% | M5-TTS README（未注明 V1 / V2） |
 
 - 预设音色的 CER 普遍比克隆低，因为不用模仿一段陌生的参考音；不能拿来说预设模型“更好”。
-- 所有数字都是公开测试集上的客观指标，不等于听感；要用同一文本自己生成后对比试听（见 §7）。
+- 所有数字都是公开测试集上的客观指标，不等于听感，所以另做了统一试听（下节）。
 - Libra 的数字是作者自测，没找到第三方复测。
+
+**统一试听（实测，12-21，页面见 `试听/index.html`）：同 8 句中文（5 句日常 + 多音字、绕口令、长指令各 1 句），克隆类共用一段公开参考音（Audio8_TTS 仓库样例，Apache-2.0）。日常句全部读对；第 6 句“银行行长……”上，Qwen3 对照、Hojo V2、ZipVoice、Libra 没有错字，M5 两版、CuteTTS、Hojo-40M 出现吞字或重复字。**
+
+| | Qwen3 对照 | Hojo V2 | M5 克隆 | CuteTTS | ZipVoice | M5 预设 | Libra | Hojo-40M |
+|---|---|---|---|---|---|---|---|---|
+| 错字（共 203 字） | 0 | 0 | 2 | 2 | 0 | 4 | 0 | 4 |
+| 音色相似度 | 0.900 | 0.925 | 0.915 | 0.914 | 0.919 | — | — | — |
+
+- 设置：CPU fp32，官方推理代码和默认参数（Hojo V2 1 步、CuteTTS 4 步、ZipVoice 4 步）；M5 用 SDPA 代替官方的 flash-attn；文本已写成汉字，关闭正规化；每句生成 1 次、不挑选；统一 24 kHz 单声道、-20 LUFS。8 个模型原生输出都是 24 kHz 单声道。
+- 错字：Paraformer-zh 识别后逐字比对，同音字不算错；多音字读音（行长、长远、重视）要人耳确认【待确认】。
+- 相似度：WavLM-base-plus-sv 余弦，整体偏高、差距很小，只说明都克隆到了参考音色，排序仍以论文 SIM 为准。
+- ZipVoice 按参考音语速估时长，这段参考音偏慢（约 3 字 / 秒），生成的句子比其他模型平均长约 35%。
+- 脚本：`code/tts_llm/listening_test/`；结果：`试听/客观测评.json`。
 
 ## 4. 推理流程与 flow（逐层图）
 
@@ -142,7 +155,7 @@
 
 ### 4.3 Hojo-TTS-Light V2 / CuteTTS-distill（克隆，带 flow）
 
-**两者是同一套代码：7 层 Qwen3 结构的 LM + 2 层 Patch 编码器 + 4 层 DiT flow 头 + 因果卷积 VAE。LM 每 160 ms 走 1 步，flow 头每步迭代 1 次（Hojo V2）或 4 次（CuteTTS），VAE 还原 24 kHz 波形。下图按 CuteTTS 的维度画，Hojo V2 的差别列在图后。**
+**两者是同一套代码：7 层 Qwen3 结构的 LM + 4 层 DiT flow 头 + 因果卷积 VAE。CuteTTS 另有 2 层 Patch 编码器，LM 每 160 ms（2 帧）走 1 步、flow 头每步迭代 4 次；Hojo V2 不用 Patch 编码器，LM 每 80 ms（1 帧）走 1 步、flow 头 1 次。VAE 还原 24 kHz 波形。下图按 CuteTTS 画，Hojo V2 的差别列在图后。**
 
 ![CuteTTS-distill 推理流程](图/workflow_CuteTTS-distill.png)
 
@@ -160,7 +173,8 @@
   - LM：7 层，FFN 1536，16 / 4 头（从 Qwen3-0.6B 剪枝）。
   - VAE：编码器 92 通道，解码器 1088 通道。
   - flow 默认 1 步（引导强度 2.0 作为输入嵌入，不跑两路 CFG）。
-  - Patch 编码器、DiT、说话人编码器与 CuteTTS 相同。
+  - 不用 Patch 编码器（推理源码 “raw Hojo path: AudioVAE(64-d @12.5Hz) → vae_to_lm + LN → LM → DiT(patch_size=1)”）：每帧 latent 经一个线性层直接送回 LM，DiT 每步只生成 1 帧，LM 每秒 12.5 步。
+  - DiT、说话人编码器与 CuteTTS 相同。
 - **flow 步数（事实）**：
   - Hojo V2：1 步。
   - CuteTTS-distill：4 步，单路。
@@ -199,7 +213,7 @@
 | 发布 | 2026-12，有技术报告 | 2026-08（40M 模型的第二版，加了细码本局部模型） |
 | 路线 | 连续 latent：LM + DiT flow + VAE | 离散 token：LM + 细码本局部模型 + codec（与 M5、Qwen3-TTS 同类） |
 | 音色 | 零样本克隆 | 15 个预设音色（中文 4 个），不能克隆 |
-| 大小 | 0.21 / 0.28B | 0.08B |
+| 大小 | 0.18 / 0.25B | 0.08B |
 | 中文 CER | 1.13% | 1.78% |
 | 流式 | 支持 | 路线图中“待支持” |
 
@@ -272,10 +286,7 @@
 
 **下一步**
 
-1. **统一试听**：
-   - 克隆类：同一段中文参考音 + 同 5 句文本，Hojo V2 / CuteTTS / M5 / Qwen3-TTS 各生成一遍。
-   - 预设类：Libra / M5 CustomVoice 用同 5 句文本。
-   - 统一 24 kHz 单声道、同响度后对比。
+1. ~~统一试听~~（12-21 已做，见 §3）：请 mentor 听第 6–8 句，确认读音和听感排序。
 2. **测板端代价**：每个模型按流式一包算最大 feature map、KV 缓存、权重（沿用 12-16 内存估算方法）。Libra 的 2048 维 talker 计算量要单独看。
 3. **定 1 个深挖**：按试听 + 内存 + 算子定一个，补逐层算子表和 flow 公式。
 
