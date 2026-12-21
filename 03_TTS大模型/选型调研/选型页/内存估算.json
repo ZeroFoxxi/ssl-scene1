@@ -43,7 +43,7 @@
    "state_note": "codec 解码器 KV（8 层，滑窗 71 帧）+ 21 个卷积状态（M5 onnx/cached_codec.py）",
    "fm_mb": 0.71,
    "fm_note": "codec 解码带状态流式（M5 官方 ONNX 默认），每包只算新 4 帧；最后一级卷积输入 96 × 7734",
-   "note": "克隆版第 1 包含 8 帧参考音预热，为 2.11 MB；Qwen3-TTS 开源分块解码同一 codec 为 5.10 MB",
+   "note": "克隆版第 1 包含 8 帧参考音预热，为 2.11 MB；同一 codec 分块重算（4 + 25 帧）为 5.10 MB",
    "basis": "实测（M5 codec 权重，PyTorch 前向）"
   },
   {
@@ -69,9 +69,9 @@
    "kv_per_s_mb": 0.342,
    "kv_mb": 4.94,
    "local_kv_mb": 0.16,
-   "state_mb": 1.12,
-   "state_note": "codec 解码器 KV（8 层，滑窗 72 帧）+ 卷积历史",
-   "fm_mb": 0.7,
+   "state_mb": 1.24,
+   "state_note": "codec 解码器 KV（8 层，71 帧）+ 21 个卷积状态（同一 codec，按 M5 实测形状）",
+   "fm_mb": 0.71,
    "fm_note": "codec 解码带状态流式，每包只算新 4 帧",
    "note": "talker 2048 维、14 层，每帧算量明显大于 M5【待算】",
    "basis": "估算"

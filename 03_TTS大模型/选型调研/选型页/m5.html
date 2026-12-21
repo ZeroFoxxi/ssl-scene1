@@ -75,7 +75,7 @@ button.on{background:var(--slate);color:var(--bg)}
 <header class="band"><div class="wrap">
 <span class="tab">M5-TTS 深入 · 12-21 · <a href="index.html">返回选型页</a></span>
 <h1>M5-TTS：结构、代码、内存在哪，用 MOSS 式“线性 + 重排”还能压多少</h1>
-<p class="lead"><b>M5 就是缩小版 Qwen3-TTS：LM 只有 8 + 5 层、512 维，占 0.15B；另一半是和 Qwen3-TTS 完全相同的 codec 解码器（0.11B）。运行时最大的张量在 codec 解码器最后一级卷积（96 通道 × 24 kHz）。M5 官方 ONNX 已默认用带状态流式解码，稳态一包最大张量 0.71 MB（实测，比 Qwen3-TTS 开源分块解码的 5.10 MB 小 7 倍，结果与整句解码一致）；再把后三级卷积上采样换成 MOSS 式“线性 + 重排”，估算可降到约 0.13 MB，需要重训 codec 解码器。</b></p>
+<p class="lead"><b>M5 就是缩小版 Qwen3-TTS：LM 只有 8 + 5 层、512 维，占 0.15B；另一半是和 Qwen3-TTS 完全相同的 codec 解码器（0.11B）。运行时最大的张量在 codec 解码器最后一级卷积（96 通道 × 24 kHz）。M5 官方 ONNX 已默认用带状态流式解码，稳态一包最大张量 0.71 MB（实测，比分块重算解码的 5.10 MB 小 7 倍，结果与整句解码一致）；再把后三级卷积上采样换成 MOSS 式“线性 + 重排”，估算可降到约 0.13 MB，需要重训 codec 解码器。</b></p>
 <p class="mute">事实来自 github.com/ASLP-lab/M5-TTS（<code>m5/model/flavors.py</code>、<code>onnx/cached_codec.py</code>、<code>infer_onnx.py</code>，提交 7b82cec）、Hugging Face 上 M5 的 codec 权重与 config、论文 arXiv:2611.10162，以及 Qwen3-TTS 开源代码 <code>modeling_qwen3_tts_tokenizer_v2.py</code>；内存数字用 M5 codec 权重在 PyTorch 里实测。</p>
 <div class="big">
 <div><b>0.26 / 0.32B</b><span>预设 / 克隆（多一个 codec 编码器 56.6M）</span></div>
@@ -106,7 +106,7 @@ button.on{background:var(--slate);color:var(--bg)}
 
 <section class="band" id="par"><div class="wrap">
 <h2>参数：LM 和 codec 解码器各占一半；文本 Embedding 66M、卷积上采样 52M 是两个大块</h2>
-<p class="lead"><b>预设版 0.26B = LM 149M + codec 解码器 114M。codec 解码器里，从 1536 通道开始的 4 级卷积上采样共 52.4M，其中第 1 级就有 33M。</b></p>
+<p class="lead"><b>预设版 0.26B = LM 149M + codec 解码器 114M。codec 解码器里，Conv 1024 → 1536 加 4 级卷积上采样共 52.4M，其中第 1 级（×8）就有 33M。</b></p>
 <div class="leg"><span><i style="background:var(--am)"></i>LM</span><span><i style="background:var(--voc)"></i>codec 前段</span><span><i style="background:var(--fm)"></i>codec 卷积上采样</span><span><i style="background:var(--const)"></i>codec 编码器（仅克隆版）</span></div>
 <svg id="parsvg" role="img" aria-label="M5 各部分参数量条形图"></svg>
 <p class="note">codec 部分为权重文件逐张量求和（实测）；LM 部分按 config 计算（Llama 层 512 维、8 头 / 2 KV 头、FFN 2048）。文本 Embedding 只是查表，每步读一行，不参与矩阵乘。</p>
@@ -114,14 +114,14 @@ button.on{background:var(--slate);color:var(--bg)}
 
 <section class="band" id="mem"><div class="wrap">
 <h2>内存在哪：最大的张量是最后一级卷积的输入（96 通道 × 采样点数）</h2>
-<p class="lead"><b>同一个 codec 解码器，解码方式不同，最大张量差 30 倍：整句一次 22 MB → Qwen3-TTS 开源分块 5.10 MB → M5 默认的带状态流式 0.71 MB。LM 的 KV 很小（10 秒回复 0.46 MB）。</b></p>
+<p class="lead"><b>同一个 codec 解码器，解码方式不同，最大张量差 30 倍：整句一次 22 MB → 分块重算 5.10 MB → M5 默认的带状态流式 0.71 MB。LM 的 KV 很小（10 秒回复 0.46 MB）。</b></p>
 <h3>一次解码调用里的最大张量（MB，INT8 计）</h3>
 <div class="leg"><span><i style="background:var(--slate)"></i>实测（M5 codec 权重，PyTorch 前向钩子记录每个张量）</span><span><i style="background:var(--st)"></i>估算（换 MOSS 式线性 + 重排后，按张量形状计算）</span></div>
 <svg id="modesvg" role="img" aria-label="不同解码方式的最大张量"></svg>
 <h3>带状态流式一包（4 帧 = 320 ms）里各级的最大张量（元素数）</h3>
 <div class="leg"><span><i style="background:var(--voc)"></i>方案 B 保留</span><span><i style="background:var(--fm)"></i>方案 B 换成线性 + 重排</span></div>
 <svg id="stagesvg" role="img" aria-label="各级最大张量"></svg>
-<p class="note">每级最大的是残差单元里空洞卷积（d = 9）的输入：当前块 + 54 列历史。最后一级 96 × (7680 + 54) = 742,464，与实测一致；前几级按形状计算。整句 10 秒 = 125 帧；分块 = 每包 4 帧 + 25 帧左上下文重算（Qwen3-TTS 开源流式）；窗口 = 4 帧 + 8 帧左上下文（M5 的 window 模式）；带状态 = 只算新 4 帧，第 1 包要先过 8 帧参考音预热（克隆版第 1 包 12 帧，2.11 MB）。</p>
+<p class="note">“最大张量”指单个张量；实际峰值还要加上同时存活的残差和卷积输出，约 2–3 个同尺寸张量（判断）。每级最大的是残差单元里空洞卷积（d = 9）的输入：当前块 + 54 列历史。最后一级 96 × (7680 + 54) = 742,464，与实测一致；前几级按形状计算。整句 10 秒 = 125 帧；分块重算 = 每包 4 帧 + 25 帧左上下文（12-16 估算 Qwen3-TTS 时用的口径，25 帧取自开源 chunked_decode；Qwen3-TTS 开源包本身没有流式生成，只整句解码）；窗口 = 4 帧 + 8 帧左上下文（M5 的 window 模式）；带状态 = 只算新 4 帧，第 1 包要先过 8 帧参考音预热（克隆版第 1 包 12 帧，2.11 MB）。</p>
 </div></section>
 
 <section class="band" id="code"><div class="wrap">
@@ -158,14 +158,14 @@ wav = y.reshape(-1)           # (60·T,) = 24 kHz
 
 <section class="band" id="use"><div class="wrap">
 <h2>能不能用到我们的网络上、能省多少</h2>
-<p class="lead"><b>第一步不用重训：把 M5 的带状态解码直接用在 Qwen3-TTS（同一个解码器类），一包 5.10 → 0.71 MB。第二步要重训 codec 解码器：后三级换成线性 + 重排，0.71 → 约 0.13 MB、参数少 8.3M；全部卷积上采样都换，参数少约 52M（M5 预设 0.26B → 约 0.21B），但效果风险大。</b></p>
+<p class="lead"><b>第一步不用重训：把 M5 的带状态解码直接用在 Qwen3-TTS（同一个解码器类；它开源包只有整句解码），一包从整句 22 MB / 分块重算 5.10 MB 降到 0.71 MB。第二步要重训 codec 解码器：后三级换成线性 + 重排，0.71 → 约 0.13 MB、参数少 8.3M；全部卷积上采样都换，参数少约 52M（M5 预设 0.26B → 约 0.21B），但效果风险大。</b></p>
 <div class="scroll"><table>
 <thead><tr><th>手段</th><th>怎么做</th><th>一包最大张量</th><th>参数变化</th><th>代价 / 风险（判断）</th></tr></thead>
 <tbody>
-<tr><td class="m">A. 带状态流式解码<small>M5 已实现（事实）</small></td><td>卷积存历史、转置卷积存尾巴、Transformer 存 71 帧 KV；每包只算新 4 帧</td><td><b>5.10 → 0.71 MB</b>（实测）</td><td>不变</td><td>不用重训，结果一致；多 1.24 MB 常驻状态。Qwen3-TTS、Libra、M5 同一 codec 都能直接用</td></tr>
+<tr><td class="m">A. 带状态流式解码<small>M5 已实现（事实）</small></td><td>卷积存历史、转置卷积存尾巴、Transformer 存 71 帧 KV；每包只算新 4 帧</td><td><b>5.10 → 0.71 MB</b>（实测；整句 22 MB）</td><td>不变</td><td>不用重训，结果一致；多 1.24 MB 常驻状态。Qwen3-TTS、Libra、M5 同一 codec 都能直接用</td></tr>
 <tr class="hl"><td class="m">B. 后三级换线性 + 重排<small>估算</small></td><td>保留到第 1 级（768 通道、400 Hz），之后 <code>Linear(768 → 60)</code> + 重排直接出 24 kHz</td><td><b>0.71 → 0.13 MB</b>（÷5.3）</td><td>−8.3M（去掉 3 级 8.31M，加 4.6 万）</td><td>要重训 codec 解码器；码本不变，LM 不用动。MOSS 最后一步正是 400 Hz 一次出 240 点，有先例；高频细节与音质要听</td></tr>
 <tr><td class="m">C. 卷积上采样全换<small>估算</small></td><td>50 Hz、1024 通道后直接 <code>Linear(1024 → 480)</code> + 重排</td><td>0.71 → 0.06 MB（最大变成 ConvNeXt 的 4 倍扩张 4096 × 16）</td><td>−52M（codec 解码器 114M → 约 62M）</td><td>一步出 480 点，容量明显不够；大概率要在 50 Hz 上加几层 Transformer 补回（参数会加回一部分），相当于改成 MOSS 式解码器，重训量大</td></tr>
-<tr><td class="m">D. iSTFT 头（Vocos / Chotu 式）<small>备选</small></td><td>在 400 Hz 或 50 Hz 输出幅度谱 + 相位，逆 FFT 重叠相加</td><td>与 B、C 同量级</td><td>与 B、C 同量级</td><td>多一个 FFT（ONNX 里可写成矩阵乘，见 Chotu 页）；有重叠相加，要缓存尾巴</td></tr>
+<tr><td class="m">D. iSTFT 头（Vocos / Chotu 式）<small>备选</small></td><td>在 400 Hz 或 50 Hz 输出幅度谱 + 相位，逆 FFT 重叠相加</td><td>与 B / C 相同（最大张量仍在保留的层里；谱输出 400 Hz 时 242 × 128 ≈ 3.1 万）</td><td>400 Hz 头 Linear(768 → 242) 约 19 万；50 Hz 头约 197 万</td><td>多一个 FFT（ONNX 里可写成矩阵乘，见 Chotu 页）；有重叠相加，要缓存尾巴</td></tr>
 </tbody></table></div>
 <div class="two">
 <div class="box"><h3>放在整体里看（估算，INT8）</h3><ul>
@@ -232,7 +232,7 @@ const PAR = [
   ['Conv 1024 → 1536', 11.01, 'fm'], ['第 1 级 ×8', 33.05, 'fm'], ['第 2 级 ×5', 6.50, 'fm'], ['第 3 级 ×4', 1.48, 'fm'], ['第 4 级 ×3 + 输出卷积', 0.33, 'fm'],
   ['codec 编码器（仅克隆）', 56.6, 'const']];
 const MODE = [
-  ['整句一次（10 秒，125 帧）', 21.98, 'slate', '(1, 96, 240054)'], ['分块：4 帧 + 25 帧上下文（Qwen3-TTS 开源）', 5.10, 'slate', '(1, 96, 55734)'],
+  ['整句一次（10 秒，125 帧）', 21.98, 'slate', '(1, 96, 240054)'], ['分块重算：4 帧 + 25 帧上下文（12-16 估算口径）', 5.10, 'slate', '(1, 96, 55734)'],
   ['窗口：4 帧 + 8 帧上下文（M5 window）', 2.11, 'slate', '(1, 96, 23094)'], ['带状态：只算新 4 帧（M5 默认）', 0.71, 'slate', '(1, 96, 7734)'],
   ['B：后三级换线性 + 重排', 0.13, 'st', '(1, 768, 182)'], ['C：卷积上采样全换', 0.06, 'st', '(1, 4096, 16)']];
 const STAGE = [

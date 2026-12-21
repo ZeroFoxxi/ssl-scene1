@@ -53,15 +53,15 @@ add("M5-TTS", "推荐", 264, kv(8, 2, 64), 12.5, True,
     local_kv=kv(5, 2, 64) * 16, state=141472 + 1163264,
     state_note="codec 解码器 KV（8 层，滑窗 71 帧）+ 21 个卷积状态（M5 onnx/cached_codec.py）",
     fm=742464 / MB, fm_note="codec 解码带状态流式（M5 官方 ONNX 默认），每包只算新 4 帧；最后一级卷积输入 96 × 7734",
-    note="克隆版第 1 包含 8 帧参考音预热，为 2.11 MB；Qwen3-TTS 开源分块解码同一 codec 为 5.10 MB",
+    note="克隆版第 1 包含 8 帧参考音预热，为 2.11 MB；同一 codec 分块重算（4 + 25 帧）为 5.10 MB",
     basis="实测（M5 codec 权重，PyTorch 前向）")
 add("Hojo-TTS-Light V2", "推荐", 183.5, kv(7, 4, 128), 12.5, True,
     state=82392, state_note="VAE 解码器卷积缓存（发布包 audio_vae_decode_chunk.json 18 个状态）",
     fm=68 * (1920 + 54) / MB, fm_note="VAE 解码最后一级 68 通道 × 1 帧（1920 点）+ 54 点缓存",
     note="每包 1 帧（80 ms）出 1920 点", basis="估算（状态形状为事实）")
 add("Libra-TTS", "推荐", 421, kv(14, 8, 128), 12.5, False,
-    local_kv=kv(5, 8, 128) * 16, state=kv(8, 16, 64) * 72, state_note="codec 解码器 KV（8 层，滑窗 72 帧）+ 卷积历史",
-    fm=0.70, fm_note="codec 解码带状态流式，每包只算新 4 帧", note="talker 2048 维、14 层，每帧算量明显大于 M5【待算】")
+    local_kv=kv(5, 8, 128) * 16, state=141472 + 1163264, state_note="codec 解码器 KV（8 层，71 帧）+ 21 个卷积状态（同一 codec，按 M5 实测形状）",
+    fm=742464 / MB, fm_note="codec 解码带状态流式，每包只算新 4 帧", note="talker 2048 维、14 层，每帧算量明显大于 M5【待算】")
 add("CuteTTS-distill", "备选", 279, kv(7, 8, 128), 6.25, True,
     state=82392 * 1536 / 1088, state_note="VAE 解码器卷积缓存（按 Hojo 形状 × 通道比例）",
     fm=96 * (3840 + 54) / MB, fm_note="VAE 解码最后一级 96 通道 × 1 个 patch（3840 点）")
