@@ -98,6 +98,17 @@ button.all{border-style:dashed;color:var(--slate)}
 ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 .tagf{font-size:12px;border:1px solid var(--rule);padding:0 6px;margin-left:6px;color:var(--mute);font-weight:400}
+.qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:18px 0 10px}
+.qc{background:var(--panel);padding:14px 14px 12px;border-top:4px solid var(--clone);display:flex;flex-direction:column}
+.qc.pre{border-color:var(--preset)}.qc.base{border-color:var(--base)}
+.qc .rl{font-size:13px;font-weight:600;color:var(--mute)}
+.qc h3{font-size:19px;margin:2px 0 8px}
+.qc ul{list-style:none;padding:0;margin:0 0 10px;font-size:14px;flex:1}
+.qc li{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid var(--rule)}
+.qc li i{font-style:normal;font-weight:700;width:1.1em;flex:none}
+.qc li span{color:var(--mute);width:5em;flex:none}
+.qc svg{height:26px;margin:2px 0 8px}
+.qc button{width:100%}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -105,11 +116,10 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <header class="band"><div class="wrap">
 <span class="tab">TTS 小模型选型 · 12-21</span>
 <h1>0.5B 以下、24 kHz 单声道：推荐 Hojo V2、M5、Libra，按要不要克隆二选一</h1>
-<p class="lead"><b>三个推荐相对已分析的三模型都没有新算子。要克隆新音色选 Hojo-TTS-Light V2（0.18B，难句也读对），固定音色选 M5-TTS（0.26B，与 Qwen3-TTS 同结构）；Libra-TTS 公开效果最好但 0.42B、只有预设音色。</b></p>
-<div class="two">
-<div class="case"><h3>A. 需要克隆新音色</h3><ol><li><b>Hojo-TTS-Light V2</b>：0.18 / 0.25B，DiT flow 1 步</li><li>M5-TTS 克隆版：0.26 / 0.32B，无 flow</li><li>备选：CuteTTS-distill 0.28 / 0.39B；ZipVoice-Distill 0.14B（6 个新算子，不能流式）</li></ol><p class="why">大小写“合成部分 / 全部组件”：全部组件另含注册音色时跑一次的参考音编码器。</p></div>
-<div class="case"><h3>B. 固定音色就够</h3><ol><li><b>M5-TTS 预设版</b>：0.26B，无 flow</li><li>Libra-TTS：0.42B，公开指标最好，超 0.3B</li><li>备选：Hojo-TTS-Light-40M-V2 0.08B（暂不支持流式）</li></ol><p class="why">预设音色不需要参考音编码器上板；要不要克隆【待确认】。</p></div>
-</div>
+<p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子：要克隆选 Hojo V2；固定音色选 M5，要效果最好且能接受 0.42B 选 Libra。</b></p>
+<div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>固定音色</span><span><i style="background:var(--base)"></i>对照</span><span>条形 = 大小，虚线 0.3B、实线 0.5B 上限</span><span>✓ 满足 · △ 部分 · ✗ 不满足</span></div>
+<p class="rl" style="margin:14px 0 0;font-weight:600;color:var(--mute)">推荐</p><div class="qk" style="margin-top:6px"><div class="qc "><span class="rl">要克隆 · 首选</span><h3>Hojo-TTS-Light V2</h3><svg data-size="0.18" aria-label="大小 0.18B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.18B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="mid">△</i><span>flow</span>DiT 1 步</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>1.13%</li></ul><button data-src="audio/hojov2_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 首选</span><h3>M5-TTS</h3><svg data-size="0.26" aria-label="大小 0.26B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.26B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="mid">△</i><span>难句</span>吞字 / 重复</li><li><i class="ok">✓</i><span>中文 CER</span>1.26%</li></ul><button data-src="audio/m5_custom_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 效果最好</span><h3>Libra-TTS</h3><svg data-size="0.42" aria-label="大小 0.42B"></svg><ul><li><i class="mid">△</i><span>大小</span>0.42B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>0.98%*</li></ul><button data-src="audio/libra_6.mp3">▶ 听难句<span class="bar"></span></button></div></div><p class="rl" style="margin:4px 0 0;font-weight:600;color:var(--mute)">对照</p><div class="qk" style="margin-top:6px"><div class="qc base"><span class="rl">现在的备选（mentor 12-17：效果差）</span><h3>MOSS-TTS-Nano</h3><svg data-size="0.13" aria-label="大小 0.13B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.13B</li><li><i class="bad">✗</i><span>输出</span>48k 双声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="na">–</i><span>难句</span>未测</li><li><i class="bad">✗</i><span>中文 CER</span>3.13%</li></ul><p class="mute" style="margin:0">本次未生成试听</p></div><div class="qc base"><span class="rl">效果参照（和千问差不多）</span><h3>Qwen3-TTS-0.6B</h3><svg data-size="1.03" aria-label="大小 1.03B"></svg><ul><li><i class="bad">✗</i><span>大小</span>1.03B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="na">–</i><span>新算子</span>基准</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>难句</span>无错字</li><li><i class="ok">✓</i><span>中文 CER</span>0.92%</li></ul><button data-src="audio/qwen_clone_6.mp3">▶ 听难句<span class="bar"></span></button></div></div>
+<p class="note">* Libra 只报了 MiniMax 测试集（同表 Qwen3-0.6B 1.15%），其余为 Seed-TTS-eval。难句 = 本次试听第 6 句（多音字 + 重复词）的自动识别结果。备选：CuteTTS-distill、ZipVoice-Distill（克隆），Hojo-40M-V2（固定音色），见下方“五项要求”。</p>
 <p class="mute" style="margin-top:14px">整条链路是 ASR → 对话 LLM（Qwen3-0.6B）→ TTS，本页只选 TTS。Qwen3-TTS-0.6B 只作效果参照（mentor：“和千问效果差不多”）。Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 可以和对话 LLM 共用同一套 Transformer 算子（判断）。</p>
 </div></header>
 
@@ -350,6 +360,13 @@ drawReq(); drawCards(); drawListen(D.listen.clone, 'lc'); drawListen(D.listen.pr
 const charts = () => { drawMap(); drawMoss(); drawMem(); };
 const ro = new ResizeObserver(charts); ro.observe($('mapc'));
 }
+
+document.querySelectorAll('svg[data-size]').forEach(sv => {
+  const W = sv.clientWidth || 200, v = +sv.dataset.size, mx = 1.1, X = x => 2 + (W - 4) * Math.min(x, mx) / mx;
+  const c = v > 0.5 ? 'var(--bad)' : v > 0.3 ? 'var(--mid)' : 'var(--ok)';
+  sv.innerHTML = `<rect x="2" y="8" width="${W - 4}" height="10" rx="3" fill="var(--rule)"></rect><rect x="2" y="8" width="${X(v) - 2}" height="10" rx="3" fill="${c}"></rect>`
+    + `<line x1="${X(0.3)}" x2="${X(0.3)}" y1="3" y2="23" stroke="var(--ink)" stroke-dasharray="3 2"></line><line x1="${X(0.5)}" x2="${X(0.5)}" y1="3" y2="23" stroke="var(--ink)"></line>`;
+});
 </script>
 </body>
 </html>
