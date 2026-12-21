@@ -24,14 +24,15 @@
 
 ## 1. 筛选
 
-4 条硬条件：总参数 ≤ 0.5B；输出 ≤ 24 kHz 单声道；支持中文音色克隆；许可证可商用。排除下表 12 个（加 12-10 已排除的 Spark-TTS、Fish-Speech），留下 CuteTTS、Hojo-TTS-Light V2、M5-TTS、ZipVoice。
+4 条硬条件：总参数 ≤ 0.5B；输出 ≤ 24 kHz 单声道；支持中文音色克隆；许可证可商用。排除下表 13 个（加 12-10 已排除的 Spark-TTS、Fish-Speech），留下 CuteTTS、Hojo-TTS-Light V2、M5-TTS、ZipVoice。
 
 | 排除的模型 | 卡在哪条 | 具体（事实） |
 |---|---|---|
 | Qwen3-TTS-12Hz-0.6B | 大小 | 标称 0.6B，实际 1.03B（含 0.31B 文本嵌入表、codec 解码器） |
 | CosyVoice3-0.5B | 大小 | 实际约 0.86B（LLM 0.51B + flow DiT 0.33B + HiFT 0.02B） |
 | MOSS-TTS-Nano | 采样率 / 效果 | 48 kHz 双声道；中文 CER 3.13%、SIM 0.64（mentor 12-17：留作备选） |
-| F5-TTS | 许可证 | 336M + Vocos；权重 CC-BY-NC（非商用） |
+| F5-TTS | 许可证 | 336M + Vocos 13.5M，约 0.35B，大小本身合格；但官方权重为 CC-BY-NC（非商用）。效果（中文 CER 1.56% / SIM 0.760）与 ZipVoice 同一档，而 ZipVoice 更小、同属“纯 flow”路线 |
+| LeanTTS | 效果 | 18.9M（ZipVoice 剪枝蒸馏 + MeanFlow 4 步，团队 12-02 调研过），最小；但中文 CER 2.02%、SIM 0.623，音色相似度明显低于候选，达不到“接近 Qwen3-TTS”；权重是否开源【待确认】。作为 ZipVoice 路线压缩到极限的参照 |
 | Audio8-TTS-0.1B | 许可证 / 算子 | 主模型 170M + codec；年营收 ≥ 200 万美元须另签商用许可；主干是 Falcon-H1（含 Mamba2 状态空间层，新算子） |
 | Ming-3.0-tts-0.5B | 采样率 / 大小 | 44.1 kHz；完整包约 1.48B |
 | ZONOS3-Mini | 采样率 / 大小 | 44.1 kHz；0.8–0.886B |
