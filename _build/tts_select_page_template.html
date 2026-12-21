@@ -175,8 +175,8 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 </div></section>
 
 <section class="band" id="chotu"><div class="wrap">
-<h2>Chotu-TTS：80 万参数、0.99 MB、24 kHz，和现网 TTS 同一量级</h2>
-<p class="lead"><b>英文、只有预设音色，不能直接用；但它小的三个原因（一层循环 4 次共享权重、滑窗 + sink 固定 KV、帧率网络 + 逆 FFT 合成波形）都能借鉴：对现网小 TTS 换 DSP 声码器最大张量约降到 1/4，对话 LLM 用滑窗 KV 在 4096 token 时约省 3/4。</b></p>
+<h2>Chotu-TTS：0.99 MB 的 24 kHz 流式 TTS，靠三招做小；最值得借鉴的是声码器</h2>
+<p class="lead"><b>三招：一层网络用 4 次、注意力只看最近一段、声码器用公式合成。只有英文和预设音色，不能直接用；借鉴到现网声码器，最大张量约 ÷4（估算）。</b></p>
 <div class="big">
 <div><b>0.99 MB</b><span>INT8 ONNX 文件</span></div>
 <div><b>80.6 万</b><span>参数（现网 515K）</span></div>
@@ -184,7 +184,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <div><b>24 kHz</b><span>单声道（现网 8 kHz）</span></div>
 <div><b>72×</b><span>单线程 CPU 实时倍数（实测）</span></div>
 </div>
-<p><a href="chotu.html" style="font-size:17px;color:var(--slate);font-weight:600">→ 打开 Chotu-TTS 深入页：数据流与形状、代码实现、内存实测、能用到哪 / 省多少、算子、英文试听</a></p>
+<p><a href="chotu.html" style="font-size:17px;color:var(--slate);font-weight:600">→ 打开 Chotu-TTS 总结页（一屏看完，细节在附录）</a></p>
 </div></section>
 
 <section class="band" id="listen"><div class="wrap">

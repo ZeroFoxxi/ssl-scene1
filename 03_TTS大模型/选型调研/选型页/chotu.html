@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chotu-TTS 深入</title>
+<title>Chotu-TTS 总结</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
 <style>
@@ -78,29 +78,27 @@ details[open]>summary{margin-bottom:6px}
 .use{margin-top:8px;padding:8px 10px;background:var(--panel);font-size:14px}
 .easy3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:14px}
 .easy3 .card p,.easy3 .card li{font-size:14.5px}
+.apx{padding:18px 0 0;border-top:1px solid var(--rule);margin-top:18px}
+.apx h2{font-size:21px}
+#apx details>summary{font-size:16px}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<span class="tab">Chotu-TTS 深入 · 12-21 · <a href="index.html">返回选型页</a></span>
-<h1>Chotu-TTS：80 万参数、0.99 MB、24 kHz 流式 TTS 是怎么做到的，哪些能用到我们的网络上</h1>
-<p class="lead"><b>它小靠三件事：同一层循环 4 次共享权重；滑窗注意力把流式状态固定在 0.21 MB；声码器只在 80 Hz 帧率上跑小网络，最后用一次 512 点逆 FFT 加重叠相加出波形，不做逐级上采样。整个模型 INT8 运行时约 1.3 MB，和现网 TTS（515K 参数、1.8 MB、8 kHz）同一量级，但采样率是 3 倍。</b></p>
-<p class="mute">事实来自 Hugging Face KingNish/Chotu-TTS-v0.3（权重、ONNX、config、模型卡）和 github.com/KingNish24/chotu-tts（源码 <code>predictor.py</code> 518 行、<code>vocoder.py</code> 440 行）；实测为我们在 CPU 上跑官方 ONNX；标“估算”“判断”的需要实验验证。</p>
+<span class="tab">Chotu-TTS 总结 · 12-21 · <a href="index.html">返回选型页</a></span>
+<h1>Chotu-TTS：0.99 MB 的 24 kHz 流式 TTS，靠三招做小；最值得借鉴的是声码器</h1>
+<p class="lead"><b>80 万参数、只有英文，和现网 TTS（515K、1.8 MB、8 kHz）同一量级。不能直接替换，价值在借鉴做法。</b></p>
 <div class="big">
-<div><b>0.99 MB</b><span>INT8 ONNX 文件（FP32 3.69 MB）</span></div>
-<div><b>80.6 万</b><span>可学习参数（另有 9.3 万个固定 DSP 常数）</span></div>
-<div><b>24 kHz</b><span>单声道，80 帧 / 秒，hop 300</span></div>
-<div><b>≈1.3 MB</b><span>INT8 运行时：权重 0.99 + 状态 0.21 + 一包最大张量 0.09</span></div>
-<div><b>0</b><span>新模块类型；FFT 也用矩阵乘实现（见算子）</span></div>
-<div><b>72 倍实时</b><span>实测 CPU 单线程 INT8；首包约 10 ms</span></div>
+<div><b>80.6 万</b><span>参数</span></div>
+<div><b>0.99 MB</b><span>INT8 模型文件</span></div>
+<div><b>≈1.3 MB</b><span>运行时（实测）</span></div>
+<div><b>24 kHz</b><span>单声道，流式</span></div>
+<div><b>72 倍实时</b><span>CPU 单线程（实测）</span></div>
 </div>
 </div></header>
 
-<nav class="nav" aria-label="章节"><a href="#easy">一张图看懂</a><a href="#cmp">和我们的网络比</a><a href="#flow">数据流</a><a href="#code">代码怎么实现</a><a href="#mem">内存实测</a><a href="#use">能用到哪、省多少</a><a href="#ops">算子</a><a href="#effect">效果与限制</a></nav>
-
-<section class="band" id="easy"><div class="wrap">
-<h2>一张图看懂：Chotu 是什么、为什么这么小、对我们有什么用</h2>
-<p class="lead"><b>Chotu 是一个 80 万参数的英文 TTS。前半段把音素变成每 12.5 ms 一组“声音参数”，后半段用很小的网络加经典信号处理公式把参数变成 24 kHz 波形。它小靠三招：一层网络用 4 次、注意力只看最近一段、声码器不逐级上采样。</b></p>
+<section class="band" id="what"><div class="wrap">
+<h2>是什么：音素 → 每 12.5 ms 一组声音参数 → 公式合成波形</h2>
 <div class="flow"><div class="row">
 <div>音素<small>英文，179 个符号</small></div><span>→</span>
 <div class="am">声学模型 45 万参数<small>编码器 → 时长（每个音素几帧）→ 解码器</small></div><span>→</span>
@@ -108,29 +106,51 @@ details[open]>summary{margin-bottom:6px}
 <div class="voc">声码器 35 万参数 + 固定公式<small>小网络修正 → 谐波 + 噪声 → 512 点逆 FFT</small></div><span>→</span>
 <div>24 kHz 波形</div>
 </div></div>
-<p class="mute">整个模型 INT8 0.99 MB，运行时约 1.3 MB（权重 0.99 + 缓存 0.21 + 最大张量 0.09，实测）；现网 TTS 为 515K 参数、1.8 MB、8 kHz，同一量级。</p>
-<div class="easy3">
-<div class="card"><h3>第 1 招：一层网络用 4 次</h3>
-<p>编码器、解码器各只有 1 个 Transformer 层，同一组权重连跑 4 遍，每遍只加一个很小的“第几遍”向量。</p>
-<div class="hb"><div>4 层各自独立</div><div class="tr"><div class="bar" style="width:55.0%;background:var(--const)"></div><span>约 142 万（估算）</span></div><div>1 层循环 4 次</div><div class="tr"><div class="bar" style="width:13.8%;background:var(--am)"></div><span>35.7 万（实际）</span></div></div>
-<p>参数省约 107 万，计算量不变。</p>
-<div class="use"><b>能借鉴到：</b>现网声学模型、大模型的 Transformer 层。要重训；同样计算量下效果一般不如 4 层独立（判断）。</div></div>
-<div class="card"><h3>第 2 招：注意力只看最近一段</h3>
-<p>每个位置只看最近 60 个音素（编码器）或 122 帧 = 1.5 秒（解码器），再加 2 个固定“锚点”（sink）；更早的直接丢掉。</p>
-<div class="blk"><i class="sink"></i><i class="sink"></i><span style="width:8px"></span><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div>
-<div class="leg"><span><i style="background:var(--st)"></i>锚点（一直保留）</span><span><i style="background:var(--const);opacity:.35"></i>窗口外（丢掉）</span><span><i style="background:var(--am)"></i>窗口内（缓存）</span></div>
-<p>缓存固定 0.21 MB，<b>句子再长也不涨</b>。</p>
-<div class="use"><b>能借鉴到：</b>对话 LLM（Qwen3-0.6B）多轮对话的 KV：4096 token 时 224 MB → 约 56 MB，且不再增长（估算）。要评估长对话效果。</div></div>
-<div class="card"><h3>第 3 招：声码器不逐级上采样</h3>
-<p>网络只在每秒 80 帧上算“参数”，波形由“谐波 + 噪声”公式和 512 点逆 FFT 一步合成；24 kHz 处没有宽特征。和 MOSS 线性 + 重排是同一思路。</p>
-<div class="hb"><div>M5 codec（4 级卷积）</div><div class="tr"><div class="bar" style="width:55.0%;background:var(--fm)"></div><span>230 万</span></div><div>Chotu 声码器</div><div class="tr"><div class="bar" style="width:1.5%;background:var(--voc)"></div><span>6.2 万</span></div></div>
-<p class="mute" style="font-size:13px">生成 1 秒音频时声码器里最大的张量（元素数，按形状计算）。</p>
-<div class="use"><b>能借鉴到：</b>现网 8 kHz 声码器换成这种结构，最大张量约降到 1/4（估算，前提是现网 1.8 MB 里声码器占大头【待确认】）。</div></div>
-</div>
-<p class="note" style="margin-top:14px"><b>为什么不能直接拿来用：</b>只有英文；只有 8 个预设音色，不能克隆；个人开发者发布，指标都是作者自测。所以它的价值在借鉴做法，不在直接替换。下面各节是细节，点“展开细节”查看。</p>
 </div></section>
 
-<section class="band" id="cmp"><div class="wrap">
+<section class="band" id="three"><div class="wrap">
+<h2>为什么这么小：三招，各自能借鉴到哪</h2>
+<div class="easy3">
+<div class="card"><h3>第 1 招：一层网络用 4 次</h3>
+<p>编码器、解码器各只有 1 层，同一组权重连跑 4 遍。</p>
+<div class="hb"><div>4 层各自独立</div><div class="tr"><div class="bar" style="width:55.0%;background:var(--const)"></div><span>约 142 万（估算）</span></div><div>1 层循环 4 次</div><div class="tr"><div class="bar" style="width:13.8%;background:var(--am)"></div><span>35.7 万（实际）</span></div></div>
+<div class="use"><b>借鉴到：</b>现网声学模型。这几层参数约 ÷4，计算量不变；要重训。</div></div>
+<div class="card"><h3>第 2 招：注意力只看最近一段</h3>
+<p>只看最近 1.5 秒（加 2 个固定锚点），更早的丢掉。</p>
+<div class="blk"><i class="sink"></i><i class="sink"></i><span style="width:8px"></span><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="old"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div>
+<div class="leg"><span><i style="background:var(--st)"></i>锚点（一直保留）</span><span><i style="background:var(--const);opacity:.35"></i>窗口外（丢掉）</span><span><i style="background:var(--am)"></i>窗口内（缓存）</span></div>
+<p>缓存固定 0.21 MB，<b>句子再长也不涨</b>。</p>
+<div class="use"><b>借鉴到：</b>对话 LLM 多轮 KV：4096 token 时 224 → 约 56 MB，且不再增长（估算）。</div></div>
+<div class="card"><h3>第 3 招：声码器用公式合成</h3>
+<p>网络只在每秒 80 帧上算参数，波形用公式 + 逆 FFT 一步出，不做逐级上采样（同 MOSS 线性重排思路）。</p>
+<div class="hb"><div>M5 codec（4 级卷积）</div><div class="tr"><div class="bar" style="width:55.0%;background:var(--fm)"></div><span>230 万</span></div><div>Chotu 声码器</div><div class="tr"><div class="bar" style="width:1.5%;background:var(--voc)"></div><span>6.2 万</span></div></div>
+<p class="mute" style="font-size:13px">生成 1 秒音频时的最大张量（元素数，按形状计算）</p>
+<div class="use"><b>借鉴到：</b>现网 8 kHz 声码器：最大张量约 ÷4（估算，前提是声码器占大头【待确认】）。</div></div>
+</div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<h2>结论：先拿到现网 1.8 MB 的构成，再决定改声码器还是声学模型</h2>
+<div class="two">
+<div class="box"><h3>建议（判断）</h3><ul>
+<li>拿到现网 1.8 MB 的构成（权重 / 最大 feature map / 缓存）【待确认】</li>
+<li>声码器占大头 → 在现网数据上训一个 8 kHz Chotu 式声码器，与现网、MOSS 式线性头比内存和听感</li>
+<li>大模型 demo → 对话 LLM 加滑窗 + sink，评估多轮对话效果</li>
+</ul></div>
+<div class="box"><h3>为什么不能直接用（事实）</h3><ul>
+<li>只有英文，8 个预设音色，不能克隆</li>
+<li>个人开发者发布，指标都是作者自测</li>
+</ul>
+<p style="margin:10px 0 0;font-size:14px">英文试听：</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+<button data-src="audio/chotu_en1.mp3">▶ 英文 1（5.9 s）</button>
+<button data-src="audio/chotu_en2.mp3">▶ 英文 2（4.6 s）</button>
+</div></div>
+</div>
+</div></section>
+
+<section class="band" id="apx"><div class="wrap">
+<details><summary>附录：和现网的对比表、数据流细节、代码、内存实测、借鉴估算明细、算子、试听说明（点开）</summary>
+<section class="apx" id="cmp"><div class="wrap">
 <h2>和现网 TTS、MOSS、候选大模型放在一起看</h2>
 <p class="lead"><b>Chotu 的规模和现网 TTS 一样是“几十万参数、一两 MB”，结构也同为“时长 + 声学模型 + 声码器”，所以它的做法对现网最有参考价值；对 0.1B 以上的大模型，主要能借鉴滑窗 KV。</b></p>
 <div class="scroll"><table>
@@ -145,11 +165,9 @@ details[open]>summary{margin-bottom:6px}
 </tbody></table></div>
 <p class="note">现网数据见《2027 语音合成技术规划》第 2 页；MOSS、Hojo 数字见选型页“板端内存”（10 秒回复口径）。</p>
 </div></section>
-
-<section class="band" id="flow"><div class="wrap">
+<section class="apx" id="flow"><div class="wrap">
 <h2>数据流：一次调用吃 16 个音素，吐 0.84 秒音频</h2>
 <p class="lead"><b>音素级流式：每次输入“提交 8 个 + 前瞻 8 个”音素，只把提交部分写进缓存并输出波形，前瞻部分下次重算。每一步的形状如下（实测一句 95 个音素的英文，取最大一包）。</b></p>
-<details><summary>展开细节</summary>
 
 <div class="flow">
 <div class="rl">① 声学部分：音素 → 每 12.5 ms 一帧的声码器参数（454K 参数）</div>
@@ -175,13 +193,10 @@ details[open]>summary{margin-bottom:6px}
 <div class="leg"><span><i style="background:light-dark(#d6e6f7,#1d3550)"></i>声学部分（Transformer）</span><span><i style="background:light-dark(#d4f1ea,#173c34)"></i>声码器网络</span><span><i style="background:light-dark(#ececec,#26313a)"></i>固定信号处理（无参数，或只有常数表）</span></div>
 <p class="note">跨调用保存的状态：编码器 KV (4 循环, K/V, 1, 4 头, 60, 24)、解码器 KV (4, 2, 1, 4, 122, 40)、声码器卷积历史 (1, 120, 90) 与 (1, 88, 3)、重叠相加尾巴 212 点、相位与位置计数，共 213,520 个数。</p>
 
-</details>
 </div></section>
-
-<section class="band" id="code"><div class="wrap">
+<section class="apx" id="code"><div class="wrap">
 <h2>代码怎么实现的：五个关键点</h2>
 <p class="lead"><b>没有特殊算子，小是靠结构设计：权重循环用、注意力只看窗口、波形用信号处理公式合成。</b></p>
-<details><summary>展开细节</summary>
 
 <div class="cards">
 
@@ -237,13 +252,10 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 </div>
 </div>
 
-</details>
 </div></section>
-
-<section class="band" id="mem"><div class="wrap">
+<section class="apx" id="mem"><div class="wrap">
 <h2>内存实测：权重 0.99 MB 之外，状态 0.21 MB、一包最大张量 0.09 MB</h2>
 <p class="lead"><b>参数最多的是解码器（26 万）和声码器 ConvNeXt（31 万）；运行时最大的是解码器 KV 缓存（15.6 万个数），一次调用里最大的是解码器注意力分数（4 头 × 100 × 224 = 9.0 万）。</b></p>
-<details><summary>展开细节</summary>
 
 <h3>参数构成（个）</h3>
 <div class="leg"><span><i style="background:var(--am)"></i>声学部分</span><span><i style="background:var(--voc)"></i>声码器</span><span><i style="background:var(--const)"></i>固定常数表（不训练）</span></div>
@@ -253,10 +265,8 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 <svg id="fm" role="img" aria-label="Chotu 状态与最大张量条形图"></svg>
 <p class="note">实测：官方 FP32 ONNX 暴露全部中间结果，ONNX Runtime 跑一句 95 个音素的英文（12 次调用，每次提交 8 个、前瞻 8 个），记录每个张量的最大尺寸。一包最大张量随每包音素数变化；每包 8 + 2 个时更小。速度：INT8 单线程每包 6.8 ms 出约 0.49 s 音频（5.9 s 音频共 82 ms，约 72 倍实时）；每包 8 + 2 个音素时 93 倍实时。</p>
 
-</details>
 </div></section>
-
-<section class="band" id="use"><div class="wrap">
+<section class="apx" id="use"><div class="wrap">
 <h2>能不能用到我们的网络上、能省多少</h2>
 <p class="lead"><b>对现网小 TTS，最直接的是换 DSP 声码器（最大张量约降到 1/4）和循环共享权重；对大模型 demo，最大的收益是给对话 LLM 用滑窗 + sink 固定 KV（4096 token 时从 224 MB 降到约 56 MB，且不再增长）。都需要重训或评估，先要拿到现网 1.8 MB 的构成。</b></p>
 <div class="scroll"><table>
@@ -282,11 +292,9 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 </div>
 <p class="note">估算口径：Qwen3-0.6B 为 28 层、8 个 KV 头、头维 128，每 token K+V 共 57,344 个数；4096 token 为假设的多轮累积长度。8 kHz 声码器三种结构的数字沿用《MOSS 线性重排上采样：代码实现与移植分析》的示意配置（主干 128 通道、100 帧 / 秒）；Chotu 式按每帧 3 × 129 个输出、80 帧 / 秒计。</p>
 </div></section>
-
-<section class="band" id="ops"><div class="wrap">
+<section class="apx" id="ops"><div class="wrap">
 <h2>算子：全是基础算子，没有 FFT、LSTM、转置卷积</h2>
 <p class="lead"><b>模块层面都是已分析过的类型（线性、注意力、LayerNorm、深度卷积、逐元素）；ONNX 图里另有 CumSum、Round、Floor、Mod 几个整数 / 前缀和小算子，用于时长展开和相位累加，芯片是否支持【待确认】。</b></p>
-<details><summary>展开细节</summary>
 
 <div class="scroll"><table>
 <thead><tr><th>类别</th><th>ONNX 算子（FP32 图中的个数）</th><th>用在哪</th></tr></thead>
@@ -301,19 +309,17 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 </tbody></table></div>
 <p class="note">统计自官方 chotu_tts_v0_3_fp32.onnx。复数全部拆成实部、虚部两路实数运算。</p>
 
-</details>
 </div></section>
-
-<section class="band" id="effect"><div class="wrap">
+<section class="apx" id="effect"><div class="wrap">
 <h2>效果：英文听感可用，中文不能测</h2>
 <p class="lead"><b>只有英文，没法放进我们的 8 句中文试听；下面是用官方 INT8 ONNX、af_heart 音色生成的两句英文（每包提交 8 个音素），供听音质。</b></p>
-<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
-<button data-src="audio/chotu_en1.mp3">▶ 英文 1（5.9 s）</button>
-<button data-src="audio/chotu_en2.mp3">▶ 英文 2（4.6 s）</button>
-</div>
+
 <p class="mute">英文 1：Hello! This is a tiny text to speech model, running in real time on a single CPU core.<br>英文 2：The weather is nice today, so let's take a walk in the park after lunch.</p>
 <p class="mute">自动检查（不代表听感）：两句有声帧占 59–66%，F0 中位数约 200 Hz，与女声预设一致，没有静音或噪声输出。</p>
 <p class="note">音素序列按 misaki 的美式音标手写（云端装不上 misaki 依赖），可能与官方 G2P 略有出入。作者自测：UTMOS 4.35、MCD 3.28 dB、单核 CPU 约 100 倍实时；训练数据由 Kokoro-82M 合成，效果上限即 Kokoro。</p>
+</div></section>
+<p class="note">事实来自 Hugging Face KingNish/Chotu-TTS-v0.3（权重、ONNX、config、模型卡）和 github.com/KingNish24/chotu-tts（源码 predictor.py、vocoder.py）；实测为在 CPU 上跑官方 ONNX；标“估算”“判断”的需要实验验证。</p>
+</details>
 </div></section>
 
 <div class="tip" id="tip"></div>
