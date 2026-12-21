@@ -2,7 +2,7 @@
  "scenario": "10 秒回复：文本 50 token；克隆类另加 3 秒参考音 + 15 字参考文本；INT8",
  "models": [
   {
-   "name": "Qwen3-TTS-0.6B（现用）",
+   "name": "Qwen3-TTS-0.6B（效果对照）",
    "group": "对照",
    "weights_mb": 982.3,
    "ctx_tokens": 228,
@@ -130,11 +130,11 @@
    "kv_mb": 0.0,
    "local_kv_mb": 0.0,
    "state_mb": 0.2,
-   "state_note": "固定大小：编码器 KV 60 + 解码器 KV 122 帧 + 声码器卷积缓存（config.json io_schema）",
-   "fm_mb": 0.1,
-   "fm_note": "一包 8 个音素，量级估计",
+   "state_note": "固定大小：编码器 KV 60 + 解码器 KV 122 帧 + 声码器卷积缓存与重叠尾巴（ONNX 输入）",
+   "fm_mb": 0.09,
+   "fm_note": "实测最大一包（提交 8 + 前瞻 8 个音素）：解码器注意力分数 (1, 4, 100, 224)",
    "note": "滑窗注意力 + 固定缓存：内存不随句长增长",
-   "basis": "状态为事实，feature map 为估算"
+   "basis": "状态与 feature map 均为 ONNX Runtime 实测"
   }
  ]
 }

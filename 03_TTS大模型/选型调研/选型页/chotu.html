@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chotu-TTS 深入</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mute:light-dark(#555c63,#9fb0ba);--red:light-dark(#e3120b,#ff6b5e);--slate:light-dark(#2e6f8e,#7fb8d4);--panel:light-dark(#e3ecf0,#1b2830);--rule:light-dark(#c9d5db,#2c3c46);
+--am:light-dark(#257de0,#338ced);--voc:light-dark(#00b894,#00a888);--const:light-dark(#7d848c,#8d969f);--st:light-dark(#f2a600,#d28e05);--fm:light-dark(#ee7fac,#e24d8b);
+--ok:light-dark(#008a17,#0aac23);--bad:light-dark(#d0312d,#ff6b5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4","Songti SC","Noto Serif CJK SC",serif;font-weight:600;line-height:1.15;margin:0 0 12px}
+h1{font-size:clamp(30px,4.6vw,44px)}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:20px;margin-top:20px}
+p{margin:0 0 10px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;padding:2px 10px;margin-bottom:14px}
+.tab a{color:#fff}
+.lead{font-size:18px;max-width:62em}
+.mute{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);font-size:14px}
+.nav a{flex:none;color:var(--slate);text-decoration:none;padding:6px 0}
+.nav a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{border-top:1px solid var(--rule)}
+html{scroll-padding-top:56px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.big div{background:var(--panel);padding:14px}
+.big b{display:block;font-family:"Source Serif 4",serif;font-size:28px;line-height:1.1}
+.big span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+td.m{font-weight:600}
+td small{display:block;color:var(--mute);font-size:12px}
+.hl{background:light-dark(#fff6dc,#2c2610)}
+.flow{display:grid;gap:6px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.row>div{padding:8px 11px;font-size:14px;line-height:1.35;border-radius:3px;background:var(--panel)}
+.row>div small{display:block;font-size:12px;color:var(--mute)}
+.row>div.am{background:light-dark(#d6e6f7,#1d3550)}.row>div.voc{background:light-dark(#d4f1ea,#173c34)}.row>div.dsp{background:light-dark(#ececec,#26313a)}
+.row>span{align-self:center;color:var(--mute)}
+.rl{font-size:13px;font-weight:600;color:var(--mute);margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:13px Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--ink)}
+svg .ax{fill:var(--mute);font-size:12px}
+svg .grid{stroke:var(--rule);stroke-width:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:14px}
+.card{border-top:3px solid var(--slate);padding-top:12px}
+.card.voc{border-color:var(--voc)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p,.card li{font-size:15px}
+.card ul{margin:4px 0 8px;padding-left:1.2em}
+pre{background:var(--panel);padding:10px 12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:8px 0;white-space:pre}
+code{font:13px ui-monospace,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--panel);padding:14px 16px}
+.box h3{margin-top:0;font-size:18px}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:4px 0;font-size:15px}
+.k{display:inline-block;font-size:12px;border:1px solid var(--rule);padding:0 6px;margin-left:4px;color:var(--mute);font-weight:400;white-space:nowrap}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--slate);min-height:44px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--slate);color:var(--bg)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;max-width:300px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="tab">Chotu-TTS 深入 · 12-21 · <a href="index.html">返回选型页</a></span>
+<h1>Chotu-TTS：80 万参数、0.99 MB、24 kHz 流式 TTS 是怎么做到的，哪些能用到我们的网络上</h1>
+<p class="lead"><b>它小靠三件事：同一层循环 4 次共享权重；滑窗注意力把流式状态固定在 0.21 MB；声码器只在 80 Hz 帧率上跑小网络，最后用一次 512 点逆 FFT 加重叠相加出波形，不做逐级上采样。整个模型 INT8 运行时约 1.3 MB，和现网 TTS（515K 参数、1.8 MB、8 kHz）同一量级，但采样率是 3 倍。</b></p>
+<p class="mute">事实来自 Hugging Face KingNish/Chotu-TTS-v0.3（权重、ONNX、config、模型卡）和 github.com/KingNish24/chotu-tts（源码 <code>predictor.py</code> 518 行、<code>vocoder.py</code> 440 行）；实测为我们在 CPU 上跑官方 ONNX；标“估算”“判断”的需要实验验证。</p>
+<div class="big">
+<div><b>0.99 MB</b><span>INT8 ONNX 文件（FP32 3.69 MB）</span></div>
+<div><b>80.6 万</b><span>可学习参数（另有 9.3 万个固定 DSP 常数）</span></div>
+<div><b>24 kHz</b><span>单声道，80 帧 / 秒，hop 300</span></div>
+<div><b>≈1.3 MB</b><span>INT8 运行时：权重 0.99 + 状态 0.21 + 一包最大张量 0.09</span></div>
+<div><b>0</b><span>新模块类型；FFT 也用矩阵乘实现（见算子）</span></div>
+<div><b>72 倍实时</b><span>实测 CPU 单线程 INT8；首包约 10 ms</span></div>
+</div>
+</div></header>
+
+<nav class="nav" aria-label="章节"><a href="#cmp">和我们的网络比</a><a href="#flow">数据流</a><a href="#code">代码怎么实现</a><a href="#mem">内存实测</a><a href="#use">能用到哪、省多少</a><a href="#ops">算子</a><a href="#effect">效果与限制</a></nav>
+
+<section class="band" id="cmp"><div class="wrap">
+<h2>和现网 TTS、MOSS、候选大模型放在一起看</h2>
+<p class="lead"><b>Chotu 的规模和现网 TTS 一样是“几十万参数、一两 MB”，结构也同为“时长 + 声学模型 + 声码器”，所以它的做法对现网最有参考价值；对 0.1B 以上的大模型，主要能借鉴滑窗 KV。</b></p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>现网 TTS（NPU 方案）</th><th>Chotu-TTS v0.3</th><th>MOSS-TTS-Nano</th><th>Hojo-TTS-Light V2</th></tr></thead>
+<tbody>
+<tr><td class="m">参数</td><td>515K</td><td class="hl">806K<small>声学 454K + 声码器 352K</small></td><td>0.13B</td><td>0.18B</td></tr>
+<tr><td class="m">板端内存（INT8）</td><td>1.8 MB<small>构成【待确认】</small></td><td class="hl">≈1.3 MB<small>权重 0.99 + 状态 0.21 + 张量 0.09</small></td><td>134 + 11.6 MB<small>权重 + 10 秒回复运行时</small></td><td>175 + 1.8 MB<small>同左</small></td></tr>
+<tr><td class="m">输出</td><td>8 kHz</td><td class="hl">24 kHz 单声道</td><td>48 kHz 双声道</td><td>24 kHz 单声道</td></tr>
+<tr><td class="m">结构</td><td>AI 声学模型 + AI 声码器</td><td class="hl">时长预测 + 非自回归帧解码 + DSP 声码器</td><td>自回归 LM + codec</td><td>自回归 LM + DiT flow + VAE</td></tr>
+<tr><td class="m">语言 / 音色</td><td>中文，固定音色</td><td class="hl">英文，8 个预设</td><td>中英，克隆</td><td>中文，克隆</td></tr>
+<tr><td class="m">内存随句长增长</td><td>【待确认】</td><td class="hl">不增长（窗口固定）</td><td>KV 每秒 +0.22 MB</td><td>KV 每秒 +0.085 MB</td></tr>
+</tbody></table></div>
+<p class="note">现网数据见《2027 语音合成技术规划》第 2 页与 mentor 12-16 说明；MOSS、Hojo 数字见选型页“板端内存”（10 秒回复口径）。</p>
+</div></section>
+
+<section class="band" id="flow"><div class="wrap">
+<h2>数据流：一次调用吃 16 个音素，吐 0.84 秒音频</h2>
+<p class="lead"><b>音素级流式：每次输入“提交 8 个 + 前瞻 8 个”音素，只把提交部分写进缓存并输出波形，前瞻部分下次重算。每一步的形状如下（实测一句 95 个音素的英文，取最大一包）。</b></p>
+<div class="flow">
+<div class="rl">① 声学部分：音素 → 每 12.5 ms 一帧的声码器参数（454K 参数）</div>
+<div class="row">
+<div>音素 id<small>(1, 16)</small></div><span>→</span>
+<div class="am">Embedding 179×96<small>+ 音色向量前 96 维</small></div><span>→</span>
+<div class="am">编码器：1 层循环 4 次<small>96 维 4 头，滑窗 60 音素 + 前瞻 2</small></div><span>→</span>
+<div class="am">时长头<small>Linear 96→32→1，取 round(exp(·))</small></div><span>→</span>
+<div class="am">按时长展开到帧<small>(1, 100, 96+6 位置特征)</small></div><span>→</span>
+<div class="am">解码器：1 层循环 4 次<small>160 维 4 头，滑窗 122 帧（1.5 s）+ 前瞻 4，音色 FiLM</small></div><span>→</span>
+<div class="am">输出头 160→88<small>F0、清浊、mcep 48、bap 5、latent 32、能量</small></div>
+</div>
+<div class="rl">② 声码器：帧参数 → 波形（352K 参数 + 固定 DSP 表）</div>
+<div class="row">
+<div class="voc">ConvNeXt 4 块（因果）<small>120 维，dw k7 膨胀 1/2/4/8，只在 80 Hz 帧率上</small></div><span>→</span>
+<div class="voc">head2 48→771<small>(1, 67, 771) = 257 点复增益 ×2 + 噪声幅度</small></div><span>→</span>
+<div class="dsp">谐波源（闭式公式）<small>按 F0 直接算 512 点带限脉冲</small></div><span>→</span>
+<div class="dsp">× 谱包络 × 复增益 + 噪声谱<small>mcep × 48×514 矩阵 → 幅度 + 最小相位</small></div><span>→</span>
+<div class="dsp">512 点逆 FFT · 加窗<small>每帧 512 点</small></div><span>→</span>
+<div class="dsp">重叠相加，步长 300<small>(1, 20100) 即 0.84 s</small></div>
+</div>
+</div>
+<div class="leg"><span><i style="background:light-dark(#d6e6f7,#1d3550)"></i>声学部分（Transformer）</span><span><i style="background:light-dark(#d4f1ea,#173c34)"></i>声码器网络</span><span><i style="background:light-dark(#ececec,#26313a)"></i>固定信号处理（无参数，或只有常数表）</span></div>
+<p class="note">跨调用保存的状态：编码器 KV (4 循环, K/V, 1, 4 头, 60, 24)、解码器 KV (4, 2, 1, 4, 122, 40)、声码器卷积历史 (1, 120, 90) 与 (1, 88, 3)、重叠相加尾巴 212 点、相位与位置计数，共 213,520 个数。</p>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+<h2>代码怎么实现的：五个关键点</h2>
+<p class="lead"><b>没有特殊算子，小是靠结构设计：权重循环用、注意力只看窗口、波形用信号处理公式合成。</b></p>
+<div class="cards">
+
+<div class="card"><h3>1. 一层循环 4 次（权重共享）</h3>
+<p>编码器、解码器各只有一个 Transformer 块，前向时同一组 qkv / FFN 权重跑 4 遍；每一遍只多一个可学习的 <code>loop_emb</code> 和一组 sink K/V，让各遍能做不同的事。</p>
+<pre>for loop_idx in range(self.num_loops):          # 4
+    h_in = film(norm1(h + loop_emb[loop_idx]))   # 每遍不同的偏置
+    q, k, v = qkv(h_in) ...                      # 同一组权重
+    h = h + out_proj(attn(q, k, v))
+    h = h + ffn(norm2(h))</pre>
+<p class="mute">效果：编码器 + 解码器 35.7 万参数；若 4 层各自独立约 142 万，全模型会从 80 万变成约 187 万（估算）。计算量不变。</p>
+</div>
+
+<div class="card"><h3>2. 滑窗注意力 + 2 个 sink：缓存固定</h3>
+<p>每个位置只看前面 60 个（编码器）/ 122 个（解码器）位置和后面 2 / 4 个前瞻；另有 2 个可学习的 sink K/V 永远可见（不加 RoPE），保证窗口滑走后注意力仍稳定。KV 缓存按窗口长度定死，像环形缓冲一样只保留最近的。</p>
+<pre>k_full = cat(sink_k, k_cache, k_chunk)      # 2 + 122 + 本包
+scores = q @ k_full.T * scale + mask        # 窗外为 -1e9
+...
+# 只把“提交”的 c 个写回缓存，前瞻部分下次重算
+k_new = cat(k_cache[:, :, c:], k_chunk[:, :, :c])</pre>
+<p class="mute">效果：说多长都只存 4 循环 × 窗口的 KV，解码器 15.6 万个数（0.15 MB INT8）。另有 XSA：注意力输出减去在自身 v 方向上的投影 <code>y − (y·v)/|v|² · v</code>，零参数，几个逐元素运算。</p>
+</div>
+
+<div class="card"><h3>3. 时长展开：音素 → 帧</h3>
+<p>时长头预测每个音素的帧数，按帧数把音素向量复制展开，并给每帧加 6 个位置特征（在音素内的位置、离首尾多远、时长对数、全局位置）。和 FastSpeech 一类非自回归 TTS 相同，不需要自回归逐帧生成。</p>
+<pre>durs = round(exp(clamp(log_dur, 0, 4.5)))    # 每音素 1~90 帧
+idx  = repeat_interleave(arange(P), durs)     # ONNX: CumSum + Gather
+exp_enc = enc[:, idx, :]
+pos_feats = [frac, frac², pos_start, pos_end, log(dur), tanh(t/300)]</pre>
+</div>
+
+<div class="card voc"><h3>4. 声码器：网络只出“参数”，波形由公式合成</h3>
+<p>ConvNeXt 在 80 Hz 帧率上预测每帧的修正量；真正生成波形的是经典的“源 − 滤波器”模型：</p>
+<ul>
+<li><b>源</b>：按 F0 用闭式公式一次算出 512 点带限谐波脉冲（等比级数求和，不逐个谐波循环），相位跨帧累加</li>
+<li><b>滤波器</b>：48 维 mcep 乘固定矩阵 48×514，得到 257 点对数幅度包络和最小相位；再乘网络预测的复增益修正</li>
+<li><b>噪声</b>：从 64 帧预存噪声谱里轮流取，幅度由 bap（5 个频带的非周期度）和网络控制</li>
+</ul>
+<pre>y = H_harm · G(env, Δg, φ_min) + N_noise · n_mag     # 每帧 257 个复数
+frame = irfft(y, 512) * w_sqrt                         # 每帧 512 点
+out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相加</pre>
+</div>
+
+<div class="card voc"><h3>5. 和 MOSS“线性层 + 重排”是同一类做法</h3>
+<p>MOSS：每个位置 <code>Linear(256→240)</code> 后重排，直接给出 240 个采样点，段间不重叠（等价于核长 = 步长的转置卷积）。</p>
+<p>Chotu：每帧 514 个谱值经过一次<b>固定</b>的逆 DFT（线性映射 514→512）得到 512 点，按步长 300 重叠相加（等价于核长 512、步长 300 的转置卷积，核是傅里叶基，不用学）。</p>
+<p class="mute">共同点（判断）：×300 的上采样一步完成，宽特征只出现在帧率上，整条链路没有“采样率长度 × 多通道”的张量；区别是 Chotu 的核固定、有重叠（需缓存 212 点尾巴），并显式用了 F0，所以网络可以很小。</p>
+</div>
+
+<div class="card voc"><h3>6. FFT 不用 FFT 算子</h3>
+<p>导出的 ONNX 里没有 DFT 算子。512 点 FFT 拆成 16 点和 32 点两级小 DFT（Cooley-Tukey），每级是一次小矩阵乘，常量矩阵 <code>f16_re/im</code>（16×16）和 <code>f32_re/im</code>（32×32）共 2,560 个数，中间乘旋转因子。</p>
+<p class="mute">意义（判断）：只要芯片支持 MatMul 和逐元素乘，就能跑 FFT / 逆 FFT，不需要专门的 FFT 单元。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="mem"><div class="wrap">
+<h2>内存实测：权重 0.99 MB 之外，状态 0.21 MB、一包最大张量 0.09 MB</h2>
+<p class="lead"><b>参数最多的是解码器（26 万）和声码器 ConvNeXt（31 万）；运行时最大的是解码器 KV 缓存（15.6 万个数），一次调用里最大的是解码器注意力分数（4 头 × 100 × 224 = 9.0 万）。</b></p>
+<h3>参数构成（个）</h3>
+<div class="leg"><span><i style="background:var(--am)"></i>声学部分</span><span><i style="background:var(--voc)"></i>声码器</span><span><i style="background:var(--const)"></i>固定常数表（不训练）</span></div>
+<svg id="par" role="img" aria-label="Chotu 各部分参数量条形图"></svg>
+<h3>运行时张量（元素数 = INT8 字节数）</h3>
+<div class="leg"><span><i style="background:var(--st)"></i>跨调用保存的状态</span><span><i style="background:var(--fm)"></i>一次调用里的临时张量（取最大一包）</span></div>
+<svg id="fm" role="img" aria-label="Chotu 状态与最大张量条形图"></svg>
+<p class="note">实测：官方 FP32 ONNX 暴露全部中间结果，ONNX Runtime 跑一句 95 个音素的英文（12 次调用，每次提交 8 个、前瞻 8 个），记录每个张量的最大尺寸。一包最大张量随每包音素数变化；每包 8 + 2 个时更小。速度：INT8 单线程每包 6.8 ms 出约 0.49 s 音频（5.9 s 音频共 82 ms，约 72 倍实时）；每包 8 + 2 个音素时 93 倍实时。</p>
+</div></section>
+
+<section class="band" id="use"><div class="wrap">
+<h2>能不能用到我们的网络上、能省多少</h2>
+<p class="lead"><b>对现网小 TTS，最直接的是换 DSP 声码器（最大张量约降到 1/4）和循环共享权重；对大模型 demo，最大的收益是给对话 LLM 用滑窗 + sink 固定 KV（4096 token 时从 224 MB 降到约 56 MB，且不再增长）。都需要重训或评估，先要拿到现网 1.8 MB 的构成。</b></p>
+<div class="scroll"><table>
+<thead><tr><th>手段</th><th>Chotu 里怎么做（事实）</th><th>用到哪</th><th>能省多少（估算）</th><th>代价 / 风险（判断）</th></tr></thead>
+<tbody>
+<tr><td class="m">滑窗注意力 + sink</td><td>编码器窗口 60 音素，解码器 122 帧；状态 0.21 MB 与句长无关</td><td>对话 LLM（Qwen3-0.6B）全双工多轮；TTS 的自回归 LM</td><td>Qwen3-0.6B 每 token KV 56 KB（INT8）：多轮累积 4096 token 时 224 MB → 窗口 1024 + 4 sink 约 56 MB，<b>÷4 且不再增长</b>。TTS 候选 10 秒回复 KV 本来只有 0.5–1.6 MB，收益小</td><td>窗口外的上文丢失，长程记忆变差；StreamingLLM（ICLR 2024）报告不重训加 sink 即可稳定生成，需在我们的对话上评估</td></tr>
+<tr><td class="m">DSP 声码器（帧率网络 + 闭式谐波源 + 逆 FFT 重叠相加）</td><td>ConvNeXt 只在 80 Hz 上跑；声码器 35 万参数，24 kHz 下每秒最大张量 6.2 万</td><td>现网 AI 声码器（8 kHz）</td><td>8 kHz、hop 100、256 点 FFT 示意：每秒最大张量 卷积逐级上采样 12.8 万 → Chotu 式约 3.1 万（<b>约 1/4</b>）；MOSS 式线性头 1.28 万（约 1/10）</td><td>要重训；声学模型要多输出 F0 与谱包络（mcep），若现网输出 mel 需改；8 kHz 下音质要试</td></tr>
+<tr><td class="m">一层循环多次</td><td>1 层跑 4 次，每遍只多 loop_emb + sink；省掉约 107 万参数</td><td>现网声学模型；大模型的 Transformer 栈</td><td>共享部分权重 ÷ 循环次数，计算量不变；现网权重 INT8 约 0.5 MB，最多省其中一部分</td><td>要重训；同样计算量下效果一般不如独立层；1.8 MB 里权重以外的部分不受影响</td></tr>
+<tr><td class="m">音素级流式 + 前瞻重算</td><td>每包提交 8 个音素、前瞻 8 个；首包 10 ms</td><td>现网若整句推理</td><td>最大张量与句长无关（本模型一包 0.09 MB）</td><td>前瞻部分重复计算；包边界韵律要听</td></tr>
+<tr><td class="m">大模型合成数据蒸馏</td><td>训练数据全部由 Kokoro-82M 合成；已有人照此做了韩语版</td><td>训中文 24 kHz 小模型</td><td>不省内存，但让 0.8M 量级做到 24 kHz（作者自测 UTMOS 4.35）</td><td>效果上限是老师模型；老师模型输出与音色能否商用【待确认】</td></tr>
+</tbody></table></div>
+<div class="two">
+<div class="box"><h3>建议先做（判断）</h3><ul>
+<li>拿到现网 1.8 MB 的逐项构成（权重 / 最大 feature map / 缓存）【待确认】，决定先改声码器还是声学模型</li>
+<li>若声码器占大头：在现网数据上训一个 8 kHz Chotu 式声码器，与现网、MOSS 式线性头对比内存、MCD 和听感</li>
+<li>大模型 demo：评估对话 LLM 加 sink + 滑窗后多轮对话效果，KV 上限按窗口定</li>
+</ul></div>
+<div class="box"><h3>为什么不能直接拿来用（事实）</h3><ul>
+<li>只支持英文：音素表 179 个符号，用英文 G2P（misaki）</li>
+<li>公开的 v0.3 只有 8 个英文预设音色；GitHub 简介称已做到 v0.5、支持零样本克隆，权重未公开【待确认】</li>
+<li>个人开发者（KingNish），11-14 至 11-26 两周发了 3 版，指标都是作者自测</li>
+</ul></div>
+</div>
+<p class="note">估算口径：Qwen3-0.6B 为 28 层、8 个 KV 头、头维 128，每 token K+V 共 57,344 个数；4096 token 为假设的多轮累积长度。8 kHz 声码器三种结构的数字沿用《MOSS 线性重排上采样：代码实现与移植分析》的示意配置（主干 128 通道、100 帧 / 秒）；Chotu 式按每帧 3 × 129 个输出、80 帧 / 秒计。</p>
+</div></section>
+
+<section class="band" id="ops"><div class="wrap">
+<h2>算子：全是基础算子，没有 FFT、LSTM、转置卷积</h2>
+<p class="lead"><b>模块层面都是已分析过的类型（线性、注意力、LayerNorm、深度卷积、逐元素）；ONNX 图里另有 CumSum、Round、Floor、Mod 几个整数 / 前缀和小算子，用于时长展开和相位累加，芯片是否支持【待确认】。</b></p>
+<div class="scroll"><table>
+<thead><tr><th>类别</th><th>ONNX 算子（FP32 图中的个数）</th><th>用在哪</th></tr></thead>
+<tbody>
+<tr><td class="m">矩阵乘 / 卷积</td><td>MatMul 79、Gemm 5、Conv 4</td><td>qkv、FFN、注意力、各输出头、FFT 的两级小矩阵乘；Conv 只有声码器的 4 个深度卷积（stem 卷积导出成了 MatMul）</td></tr>
+<tr><td class="m">归一化</td><td>LayerNormalization 16、ReduceMean 12、Sqrt 15、Div 41</td><td>Transformer 的 LayerNorm；声码器 ChannelNorm 展开为均值 / 方差</td></tr>
+<tr><td class="m">激活与注意力</td><td>Sigmoid 20、Softmax 8、Erf 1、Tanh 1、Exp 4、Log 1</td><td>SiLU = x·sigmoid(x)；GELU（Erf）；时长 exp；位置特征 tanh</td></tr>
+<tr><td class="m">三角函数</td><td>Cos 6、Sin 3</td><td>RoPE；谐波源闭式公式；最小相位的 cos / sin</td></tr>
+<tr><td class="m">整数与前缀和</td><td>CumSum 2、Round 1、Floor 4、Mod 2、Clip 23</td><td>时长取整与展开、相位累加取模、噪声表轮转</td></tr>
+<tr><td class="m">形状与搬运</td><td>Gather 136、Slice 120、Unsqueeze 116、Concat 90、Transpose 77、Reshape 39、Pad 1</td><td>KV 拼接与滑窗、按时长取帧、重叠相加拼接</td></tr>
+<tr><td class="m">逐元素</td><td>Mul 204、Add 169、Sub 59</td><td>FiLM、XSA、复数乘法（实部虚部分开算）</td></tr>
+</tbody></table></div>
+<p class="note">统计自官方 chotu_tts_v0_3_fp32.onnx。复数全部拆成实部、虚部两路实数运算。</p>
+</div></section>
+
+<section class="band" id="effect"><div class="wrap">
+<h2>效果：英文听感可用，中文不能测</h2>
+<p class="lead"><b>只有英文，没法放进我们的 8 句中文试听；下面是用官方 INT8 ONNX、af_heart 音色生成的两句英文（每包提交 8 个音素），供听音质。</b></p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+<button data-src="audio/chotu_en1.mp3">▶ 英文 1（5.9 s）</button>
+<button data-src="audio/chotu_en2.mp3">▶ 英文 2（4.6 s）</button>
+</div>
+<p class="mute">英文 1：Hello! This is a tiny text to speech model, running in real time on a single CPU core.<br>英文 2：The weather is nice today, so let's take a walk in the park after lunch.</p>
+<p class="mute">自动检查（不代表听感）：两句有声帧占 59–66%，F0 中位数约 200 Hz，与女声预设一致，没有静音或噪声输出。</p>
+<p class="note">音素序列按 misaki 的美式音标手写（云端装不上 misaki 依赖），可能与官方 G2P 略有出入。作者自测：UTMOS 4.35、MCD 3.28 dB、单核 CPU 约 100 倍实时；训练数据由 Kokoro-82M 合成，效果上限即 Kokoro。</p>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const PAR = [
+  ['音素 Embedding', 17184, 'am'], ['编码器（1 层 × 4 循环）', 95328, 'am'], ['时长头', 3137, 'am'],
+  ['解码器输入 + 音色投影 + FiLM', 60944, 'am'], ['解码器（1 层 × 4 循环）', 261280, 'am'], ['输出头 + 音色表', 15960, 'am'],
+  ['声码器 ConvNeXt（stem + 4 块 + FiLM）', 308184, 'voc'], ['声码器输出头', 44000, 'voc'],
+  ['固定常数（包络矩阵、噪声谱、窗）', 92773, 'const']];
+const FM = [
+  ['解码器 KV 缓存', 156160, 'st', '(4, 2, 1, 4, 122, 40)'], ['编码器 KV 缓存', 46080, 'st', '(4, 2, 1, 4, 60, 24)'],
+  ['声码器卷积历史 + 重叠尾巴', 11276, 'st', '(1,120,90) + (1,88,3) + 212'],
+  ['解码器注意力分数', 89600, 'fm', '(1, 4, 100, 224)'], ['解码器 FFN 中间层', 64000, 'fm', '(1, 100, 640)'],
+  ['声码器 head2 输出', 51657, 'fm', '(1, 67, 771)'], ['解码器 qkv', 48000, 'fm', '(1, 100, 480)']];
+const tip = document.getElementById('tip');
+function bars(id, data, fmt, sub) {
+  const svg = document.getElementById(id), W = svg.clientWidth || 800, narrow = W < 560;
+  const L = narrow ? 0 : 250, R = 70, rh = narrow ? 44 : 30, top = 6;
+  const max = Math.max(...data.map(d => d[1])), X = v => L + (W - L - R) * v / max;
+  let s = '';
+  data.forEach((d, i) => {
+    const y = top + i * rh, by = narrow ? y + 18 : y + 4;
+    s += narrow ? `<text x="0" y="${y + 13}">${d[0]}</text>` : `<text x="${L - 10}" y="${y + 17}" text-anchor="end">${d[0]}</text>`;
+    s += `<rect data-t="${d[0]}：${d[1].toLocaleString()}${sub && d[3] ? ' ' + d[3] : ''}" x="${L}" y="${by}" width="${Math.max(2, X(d[1]) - L)}" height="18" rx="3" fill="var(--${d[2]})"></rect>`;
+    s += `<text x="${X(d[1]) + 6}" y="${by + 13}">${fmt(d[1])}</text>`;
+  });
+  svg.setAttribute('height', top + data.length * rh + 6);
+  svg.innerHTML = s;
+  svg.querySelectorAll('rect').forEach(r => {
+    r.addEventListener('mousemove', e => { tip.style.display = 'block'; tip.textContent = r.dataset.t; tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + 'px'; tip.style.top = e.clientY + 12 + 'px'; });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+const k = v => (v / 1000).toFixed(v < 10000 ? 1 : 0) + 'K';
+function draw() { bars('par', PAR, k); bars('fm', FM, k, true); }
+draw(); addEventListener('resize', draw);
+const au = new Audio(); let cur = null;
+document.querySelectorAll('button[data-src]').forEach(b => b.addEventListener('click', () => {
+  if (cur === b && !au.paused) { au.pause(); b.classList.remove('on'); return; }
+  if (cur) cur.classList.remove('on');
+  cur = b; au.src = b.dataset.src; au.play(); b.classList.add('on');
+}));
+au.addEventListener('ended', () => cur && cur.classList.remove('on'));
+</script>
+</body>
+</html>

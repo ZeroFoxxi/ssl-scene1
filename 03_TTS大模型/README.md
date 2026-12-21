@@ -56,7 +56,7 @@
 | T15 | 小模型候选（mentor 12-17：效果接近 Qwen3-TTS，0.3B 以内、最多 0.5B，≤ 24 kHz 单声道，新算子少；按实际组件定大小，flow 要画出来） | 12-21 按 Hugging Face 权重重定大小后更新：推荐 M5-TTS（0.26 / 0.32B，0 新算子，克隆 / 预设两种）、Libra-TTS（0.42B，0 新算子，只有预设音色，中文 0.98%）、Hojo-TTS-Light V2（0.18 / 0.25B，0 新算子，克隆，DiT flow 1 步，CER 1.13%）；备选 CuteTTS-distill（0.28 / 0.39B）、ZipVoice-Distill（0.14B，6 个新算子）、Hojo-40M-V2（0.08B）；是否需要克隆【待确认】。12-21 统一试听 8 句：难句上 Hojo V2、Libra、ZipVoice、Qwen 对照无错字，M5、CuteTTS、Hojo-40M 有吞字 / 重复字 | `选型调研/TTS小模型选型_总结.md`（给 mentor 的一页版）、`选型调研/TTS小模型候选_0.5B以下.md`（详细版）、`选型调研/选型页/`（试听页）、`code/tts_llm/listening_test/`、`_build/build_tts_select_page.py`、`选型调研/图/`；`_build/tts_small_candidates_data.py`、`_build/plot_tts_small_candidates.py` |
 | T16 | MOSS 线性 + 重排上采样深入（mentor 12-17：代码实现、能否用到我们网络）+ 12-16 追问答疑 | 12-17 完成：Linear + reshape ≡ 核长 = 步长的转置卷积（numpy 验证误差 0）；8 kHz 示意下中间激活比卷积上采样少约 5–10 倍；移植方向与风险 | `算子分析/MOSS线性重排上采样_代码实现与移植分析.md`、`算子分析/MOSS讲解_追问答疑.md`、`code/tts_llm/linear_upsample/` |
 | T17 | 候选模型板端内存估算（沿用 12-16 口径） | 12-21：10 秒回复 INT8 运行时内存（KV + 流式状态 + 最大 feature map）Hojo V2 1.8 MB、M5 5.6 MB（其中 codec 解码 5.1 MB，可改带状态流式）、Libra 6.8 MB、Qwen3 17.7 MB、MOSS 11.6 MB | `_build/tts_small_memory.py`、`选型调研/选型页/内存估算.json`、选型页“板端内存”节 |
-| T18 | Chotu-TTS 总结（mentor 12-21） | 0.99 MB INT8、约 80 万参数、英文、8 个预设音色；不能直接用，压缩手段可借鉴 | 选型页“Chotu-TTS”节 |
+| T18 | Chotu-TTS 深入（mentor 12-17 / 12-21：代码怎么实现、用到我们网络能压多少内存） | 80.6 万参数、0.99 MB INT8、24 kHz，INT8 运行时约 1.3 MB（实测：状态 0.21 MB、一包最大张量 0.09 MB），与现网 515K / 1.8 MB / 8 kHz 同量级。小靠三点：一层循环 4 次共享权重、滑窗 + sink 固定 KV、帧率网络 + 512 点逆 FFT 重叠相加（与 MOSS 线性重排同类）。可借鉴：现网声码器换 DSP 式，最大张量约 1/4（估算）；对话 LLM 滑窗 KV 4096 token 时 224 → 56 MB（估算）。英文、只有预设音色，不能直接用 | `选型调研/选型页/chotu.html` |
 
 ## 4. 决策记录
 

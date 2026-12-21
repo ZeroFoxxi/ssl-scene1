@@ -105,11 +105,12 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <header class="band"><div class="wrap">
 <span class="tab">TTS 小模型选型 · 12-21</span>
 <h1>0.5B 以下、24 kHz 单声道：推荐 Hojo V2、M5、Libra，按要不要克隆二选一</h1>
-<p class="lead"><b>三个推荐相对已分析的三模型都没有新算子。要克隆新音色选 Hojo-TTS-Light V2（0.18B，难句也读对），固定音色选 M5-TTS（0.26B，与现用 Qwen3-TTS 同结构）；Libra-TTS 公开效果最好但 0.42B、只有预设音色。</b></p>
+<p class="lead"><b>三个推荐相对已分析的三模型都没有新算子。要克隆新音色选 Hojo-TTS-Light V2（0.18B，难句也读对），固定音色选 M5-TTS（0.26B，与 Qwen3-TTS 同结构）；Libra-TTS 公开效果最好但 0.42B、只有预设音色。</b></p>
 <div class="two">
 <div class="case"><h3>A. 需要克隆新音色</h3><ol><li><b>Hojo-TTS-Light V2</b>：0.18 / 0.25B，DiT flow 1 步</li><li>M5-TTS 克隆版：0.26 / 0.32B，无 flow</li><li>备选：CuteTTS-distill 0.28 / 0.39B；ZipVoice-Distill 0.14B（6 个新算子，不能流式）</li></ol><p class="why">大小写“合成部分 / 全部组件”：全部组件另含注册音色时跑一次的参考音编码器。</p></div>
 <div class="case"><h3>B. 固定音色就够</h3><ol><li><b>M5-TTS 预设版</b>：0.26B，无 flow</li><li>Libra-TTS：0.42B，公开指标最好，超 0.3B</li><li>备选：Hojo-TTS-Light-40M-V2 0.08B（暂不支持流式）</li></ol><p class="why">预设音色不需要参考音编码器上板；要不要克隆【待确认】。</p></div>
 </div>
+<p class="mute" style="margin-top:14px">整条链路是 ASR → 对话 LLM（Qwen3-0.6B）→ TTS，本页只选 TTS。Qwen3-TTS-0.6B 只作效果参照（mentor：“和千问效果差不多”）。Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 可以和对话 LLM 共用同一套 Transformer 算子（判断）。</p>
 </div></header>
 
 <nav class="nav" aria-label="章节"><a href="#map">选型地图</a><a href="#req">五项要求</a><a href="#models">逐个模型</a><a href="#moss">与 MOSS 对比</a><a href="#mem">板端内存</a><a href="#chotu">Chotu-TTS</a><a href="#listen">试听</a><a href="#todo">待确认</a></nav>
@@ -117,7 +118,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <section class="band" id="map"><div class="wrap">
 <h2>选型地图：越靠左下越好</h2>
 <p class="mute">横轴为实际大小（合成部分，按 Hugging Face 权重计，对数坐标）；纵轴为公开的 Seed-TTS-eval 中文 CER。Libra 只报了 MiniMax 测试集（0.98%，同表 Qwen3-0.6B 1.15%），不在图上。</p>
-<div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>只有预设音色</span><span><i style="background:var(--base)"></i>对照（现用 / MOSS）</span></div>
+<div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>只有预设音色</span><span><i style="background:var(--base)"></i>对照（Qwen3-TTS-0.6B 效果参照 / MOSS）</span></div>
 <svg id="mapc" height="380" role="img" aria-label="各模型实际大小与中文 CER 散点图"></svg>
 <div id="mapk" class="leg"></div>
 <p class="note">CER 来源：各模型论文 / 模型卡、M5-TTS README（Kokoro 为 v1.0 音色、Hojo-40M 版本未注明）、MOSS 为 CuteTTS README 复测、CosyVoice-300M 为第一代零样本（CosyVoice 2 论文）。预设音色的 CER 普遍低于克隆，不能直接比高低。</p>
@@ -164,37 +165,16 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 </div></section>
 
 <section class="band" id="chotu"><div class="wrap">
-<h2>Chotu-TTS：不到 1 MB 的英文流式 TTS，不能直接用，但压缩手段值得借鉴</h2>
-<p class="lead">mentor 12-21 提到的 Chotu-TTS（个人开发者 KingNish，2026-11，Apache-2.0）。0.99 MB 是 v0.3 的 INT8 ONNX 文件大小，约 80 万参数。</p>
+<h2>Chotu-TTS：80 万参数、0.99 MB、24 kHz，和现网 TTS 同一量级</h2>
+<p class="lead"><b>英文、只有预设音色，不能直接用；但它小的三个原因（一层循环 4 次共享权重、滑窗 + sink 固定 KV、帧率网络 + 逆 FFT 合成波形）都能借鉴：对现网小 TTS 换 DSP 声码器最大张量约降到 1/4，对话 LLM 用滑窗 KV 在 4096 token 时约省 3/4。</b></p>
 <div class="big">
-<div><b>0.99 MB</b><span>INT8 ONNX 文件（含 FFT 常量、噪声表；FP32 3.69 MB）</span></div>
-<div><b>79 万</b><span>参数（config 记 80.6 万）</span></div>
-<div><b>~100×</b><span>单核 CPU 实时倍数（作者自测）</span></div>
-<div><b>5 ms</b><span>首包延迟（作者自测）</span></div>
-<div><b>0.20 MB</b><span>全部流式状态，固定大小</span></div>
+<div><b>0.99 MB</b><span>INT8 ONNX 文件</span></div>
+<div><b>80.6 万</b><span>参数（现网 515K）</span></div>
+<div><b>≈1.3 MB</b><span>INT8 运行时合计（现网 1.8 MB）</span></div>
+<div><b>24 kHz</b><span>单声道（现网 8 kHz）</span></div>
+<div><b>72×</b><span>单线程 CPU 实时倍数（实测）</span></div>
 </div>
-<div class="flow">
-<div>英文音素<small>179 个符号</small></div><span>→</span>
-<div class="lm">编码器 96 维<small>同一层循环 4 次，滑窗 60 + 2 个 sink</small></div><span>→</span>
-<div class="lm">时长预测 + 展开<small>80 Hz 帧</small></div><span>→</span>
-<div class="lm">解码器 160 维<small>循环 4 次，滑窗 122，FiLM 音色</small></div><span>→</span>
-<div class="d">源-滤波声码器<small>预测倒谱 48 + 非周期 5 + F0，FFT 用 MatMul 实现</small></div><span>→</span>
-<div>24 kHz<small>帧移 300 点</small></div>
-</div>
-<div class="pc">
-<div class="n"><h4>为什么不能直接用（事实）</h4><ul>
-<li>只支持英文（音素表 179 个英文符号）；已公开的 v0.3 只有 8 个英文预设音色。GitHub 简介称已做到 v0.5、支持零样本克隆，但权重和代码尚未公开【待确认】</li>
-<li>训练数据是 Kokoro-82M 合成的语音，效果上限就是 Kokoro；UTMOS 4.35、MCD 等都是作者自测</li>
-<li>v0.1 到 v0.3 在 11-14 至 11-26 两周内发布，仓库今天仍在更新，非常新</li>
-</ul></div>
-<div class="p"><h4>值得借鉴的四点（判断）</h4><ul>
-<li><b>循环共享权重</b>：同一层跑 4 次，参数约为 4 层的 1/4</li>
-<li><b>滑窗注意力 + sink</b>：KV 固定 182 帧，内存不随句长增长（对比 Qwen3 10 秒 12.6 MB）</li>
-<li><b>预测声码器参数 + FFT 合成</b>：不用多级转置卷积上采样，激活很小；与 MOSS 线性重排上采样一样，都是绕开逐级上采样的大激活</li>
-<li><b>大模型合成数据蒸馏</b>：可以用 Qwen3-TTS / Libra 生成中文数据训练中文小模型；已有人做了韩语版（音色非商用）</li>
-</ul></div>
-</div>
-<p class="note">算子（事实，统计 FP32 ONNX 图）：全部是基础算子，MatMul 79、Conv 4、LayerNorm 16、Softmax 8、CumSum 2、Sin / Cos、Exp 等，没有 FFT、LSTM、转置卷积。来源：Hugging Face KingNish/Chotu-TTS-v0.3（config.json、模型卡）、github.com/KingNish24/chotu-tts（源码、data/README）。</p>
+<p><a href="chotu.html" style="font-size:17px;color:var(--slate);font-weight:600">→ 打开 Chotu-TTS 深入页：数据流与形状、代码实现、内存实测、能用到哪 / 省多少、算子、英文试听</a></p>
 </div></section>
 
 <section class="band" id="listen"><div class="wrap">
@@ -210,7 +190,8 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <h2>待确认与下一步</h2>
 <div class="two">
 <div class="case"><h3>待确认</h3><ul class="plain">
-<li>demo 是否需要克隆新音色；现用 Qwen3-TTS-0.6B 是 Base 还是 CustomVoice 版</li>
+<li>demo 是否需要克隆新音色</li>
+<li>TTS 与对话 LLM（Qwen3-0.6B）的内存预算怎么分：ASR + TTS 约 1B 是否仍按 12-08 的口径</li>
 <li>0.3B / 0.5B 按“合成部分”还是“全部组件”算</li>
 <li>目标芯片算子清单：SnakeBeta、DiT（AdaLN）、Zipformer 系列能否支持</li>
 <li>第 6 句的多音字读音（人耳确认）</li>
@@ -304,7 +285,7 @@ function drawMoss() {
   });
   svg.innerHTML = s;
   const rows = [['结构', '全局 12 层 + 局部 1 层', '主干 8 层 + 局部 MTP 5 层'], ['LM 参数（不含 codec）', '约 100M', '50M'],
-    ['输出', '48 kHz 双声道', '24 kHz 单声道（与现用 Qwen3-TTS 同一 codec）'], ['新算子 / flow', '0 / 无', '0 / 无'],
+    ['输出', '48 kHz 双声道', '24 kHz 单声道（与 Qwen3-TTS 同一 codec）'], ['新算子 / flow', '0 / 无', '0 / 无'],
     ['实际大小', '0.13 / 0.14B', '0.26 / 0.32B（codec 解码器 114M 占大头）'],
     ['10 秒回复 KV + 流式状态', '4.00 + 6.06 MB', '0.46 + 0 MB'], ['流式一包最大 feature map', '1.56 MB', '5.10 MB（带状态解码约 0.70）'],
     ['CPU 流式', '—', 'Xeon 4 核首包 225 ms，RTF 0.653']];
@@ -322,7 +303,7 @@ function drawMem() {
   [0, 5, 10, 15, 20].filter(v => v <= max).forEach(v => s += `<line class="grid" x1="${m.l + X(v)}" x2="${m.l + X(v)}" y1="${m.t}" y2="${H - m.b}"/><text class="ax" x="${m.l + X(v)}" y="${H - 6}" text-anchor="middle">${v} MB</text>`);
   ms.forEach((d, i) => {
     const y = m.t + i * rh + 8; let x = m.l;
-    s += `<text x="${m.l - 10}" y="${y + 15}" text-anchor="end">${esc(d.name.replace('（现用）', '').replace('（英文）', ''))}</text>`;
+    s += `<text x="${m.l - 10}" y="${y + 15}" text-anchor="end">${esc(d.name.replace('（效果对照）', '').replace('（英文）', ''))}</text>`;
     [['kv_mb', 'var(--kv)', 'KV cache'], ['state_mb', 'var(--st)', '流式状态'], ['fm_mb', 'var(--fm)', '最大 feature map']].forEach(([k, c, lab]) => {
       const w = X(d[k]); if (w <= 0) return;
       const t = `${d.name} · ${lab} ${d[k].toFixed(2)} MB` + (k === 'fm_mb' ? `（${d.fm_note}）` : k === 'state_mb' ? `（${d.state_note}）` : `（上下文 ${d.ctx_tokens}，每秒 +${d.kv_per_s_mb} MB）`);
@@ -339,7 +320,7 @@ function drawMem() {
   [[286, '0.3B'], [477, '0.5B']].forEach(([v, lab]) => t += `<line x1="${m.l + XW(v)}" x2="${m.l + XW(v)}" y1="${m.t}" y2="${HH - m.b}" stroke="var(--mid)" stroke-dasharray="5 4"/><text class="ax" x="${m.l + XW(v)}" y="${HH - 6}" text-anchor="middle">${lab}</text>`);
   ms.forEach((d, i) => {
     const y = m.t + i * 30 + 5;
-    t += `<text x="${m.l - 10}" y="${y + 14}" text-anchor="end">${esc(d.name.replace('（现用）', '').replace('（英文）', ''))}</text><rect x="${m.l}" y="${y}" width="${Math.max(XW(d.weights_mb) - 1, 2)}" height="20" rx="3" fill="${MEMG[d.group]}"/><text x="${m.l + Math.max(XW(d.weights_mb), 2) + 6}" y="${y + 14}">${d.weights_mb < 1 ? d.weights_mb.toFixed(2) : Math.round(d.weights_mb)} MB</text>`;
+    t += `<text x="${m.l - 10}" y="${y + 14}" text-anchor="end">${esc(d.name.replace('（效果对照）', '').replace('（英文）', ''))}</text><rect x="${m.l}" y="${y}" width="${Math.max(XW(d.weights_mb) - 1, 2)}" height="20" rx="3" fill="${MEMG[d.group]}"/><text x="${m.l + Math.max(XW(d.weights_mb), 2) + 6}" y="${y + 14}">${d.weights_mb < 1 ? d.weights_mb.toFixed(2) : Math.round(d.weights_mb)} MB</text>`;
   });
   w.innerHTML = t;
 }

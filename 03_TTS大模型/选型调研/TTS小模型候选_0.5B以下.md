@@ -1,6 +1,6 @@
 # TTS 小模型候选：0.5B 以下、24 kHz 单声道
 
-> 要求（mentor 2026-12-17）：MOSS-TTS-Nano 效果差、48 kHz 双声道太大、不好定点化，留作备选（优点是没有新算子）；另找 2–3 个效果接近 Qwen3-TTS 的模型（对照基准是我们现在用的 Qwen3-TTS-12Hz-0.6B）。条件：大小 0.3B 以内，最多不超过 0.5B；输出 ≤ 24 kHz、单声道；新算子尽量少；论文只报可训练参数，冻结部分不算，大小要按实际算。
+> 要求（mentor 2026-12-17）：MOSS-TTS-Nano 效果差、48 kHz 双声道太大、不好定点化，留作备选（优点是没有新算子）；另找 2–3 个效果接近 Qwen3-TTS（“和千问效果差不多”）的模型，效果对照用 Qwen3-TTS-12Hz-0.6B；mentor 说的“LLM qwen0.6b”指对话 LLM（Qwen3-0.6B），与 TTS 是两个部分（用户 12-21 更正）。条件：大小 0.3B 以内，最多不超过 0.5B；输出 ≤ 24 kHz、单声道；新算子尽量少；论文只报可训练参数，冻结部分不算，大小要按实际算。
 >
 > 标注：**事实** = 论文、源码、模型卡或 Hugging Face 权重（参数数取自 safetensors 元数据，或文件字节数 ÷ 每参数字节数）；**估算** = 按源码配置换算；**判断** = 我们的结论。
 
@@ -19,7 +19,7 @@
 | 情况 | 首选 | 第二 | 备选 | 说明（判断） |
 |---|---|---|---|---|
 | **A. 需要克隆**（给一段参考音就换音色，同 Qwen3-TTS Base 的用法） | Hojo-TTS-Light V2（0.25B，CER 1.13%，SIM 0.725） | M5-TTS VoiceClone（0.32B，CER 1.37%，SIM 0.647） | CuteTTS-distill（0.39B，SIM 0.756） | 要带参考音编码器 / 说话人编码器上板，大小按“全部组件”算 |
-| **B. 固定音色就够**（全双工对话常用一个固定音色） | M5-TTS CustomVoice（0.26B，CER 1.26%） | Libra-TTS（0.42B，CER 0.98%，效果最好但超 0.3B） | Hojo-TTS-Light-40M-V2（0.08B，CER 1.78%） | 参考音编码器不用上板；M5、Libra 与现用的 Qwen3-TTS 同结构、同 codec，替换最省事 |
+| **B. 固定音色就够**（全双工对话常用一个固定音色） | M5-TTS CustomVoice（0.26B，CER 1.26%） | Libra-TTS（0.42B，CER 0.98%，效果最好但超 0.3B） | Hojo-TTS-Light-40M-V2（0.08B，CER 1.78%） | 参考音编码器不用上板；M5、Libra 与 Qwen3-TTS 同结构、同 codec，替换最省事 |
 
 - 两种情况下 M5-TTS 都在推荐里（两个权重同结构、同大小），可以先用它跑通流程。
 
@@ -259,7 +259,7 @@
 |---|---|---|---|
 | 结构 | 全局 12 层 + 局部 1 层，自回归 | 主干 8 层 + 局部 MTP 5 层，自回归 | 两者源码 |
 | LM 参数（不含 codec） | 约 100M | 50M | M5 README 评测表 |
-| codec / 输出 | MOSS 自有 tokenizer，48 kHz 双声道 | Qwen3-TTS 12Hz tokenizer，24 kHz 单声道（与我们现用的 Qwen3-TTS 相同） | 模型卡 |
+| codec / 输出 | MOSS 自有 tokenizer，48 kHz 双声道 | Qwen3-TTS 12Hz tokenizer，24 kHz 单声道（与 Qwen3-TTS 相同） | 模型卡 |
 | 新算子 | 0 | 0 | 相对已交三模型 |
 | Seed 中文 CER / SIM | 3.62% / 0.64 | **1.37%** / 0.65 | M5 README（同一评测流程） |
 | Seed 英文 WER / SIM | 4.50% / 0.50 | **2.91%** / 0.53 | 同上 |
@@ -279,9 +279,9 @@
 **待确认**
 
 - **demo 是否需要克隆新音色**。不需要的话，Libra、M5 CustomVoice 可选，上板不用参考音编码器。
-- （已确认 12-21）“LLM qwen0.6b”指我们现在用的大模型是 Qwen3-TTS-0.6B，即效果对照基准，不是对候选结构的要求。M5、Libra 与它同结构、同 codec，换过来最省事。
+- （更正 12-21）“LLM qwen0.6b”指整条链路 ASR → LLM → TTS 里的对话 LLM（Qwen3-0.6B），不是 TTS；此前写成“现用 Qwen3-TTS-0.6B”有误（依据：用户 12-21 说明）。Qwen3-TTS-0.6B 只作效果对照。判断：Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 能和对话 LLM 共用同一套 Transformer 算子。
 - 0.3B / 0.5B 按“合成部分”还是“全部组件”算。
-- 我们现在用的 Qwen3-TTS-12Hz-0.6B 是 Base（克隆）还是 CustomVoice（预设音色）版，这决定了要不要克隆。
+- TTS 与对话 LLM（Qwen3-0.6B）的内存预算怎么分（ASR + TTS 约 1B 是否仍按 12-08 口径）。
 - 目标芯片算子清单（SnakeBeta、DiT、Zipformer 系列能否支持）。
 
 **下一步**

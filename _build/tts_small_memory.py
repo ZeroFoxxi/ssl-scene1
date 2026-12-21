@@ -41,7 +41,7 @@ def add(name, group, params_synth, kv_tok, rate, clone, local_kv=0, state=0, sta
 
 
 # 对照（数字来自 12-16 三模型内存估算表）
-add("Qwen3-TTS-0.6B（现用）", "对照", 1030, kv(28, 8, 128), 12.5, True,
+add("Qwen3-TTS-0.6B（效果对照）", "对照", 1030, kv(28, 8, 128), 12.5, True,
     local_kv=kv(5, 8, 128) * 16, fm=5.10, fm_note="codec 解码 4 级转置卷积（一包 4 帧 + 25 帧左上下文重算）",
     note="改成带状态的流式卷积可降到 0.70 MB")
 add("MOSS-TTS-Nano", "对照", 140, kv(12, 12, 64), 12.5, True,
@@ -68,8 +68,9 @@ add("ZipVoice-Distill", "备选", 136, 0, 0, True,
 add("Hojo-TTS-Light-40M-V2", "备选", 75.6, kv(10, 1, 128), 50, False,
     fm=0, fm_note="codec 解码器源码未公开【待确认】", note="token 率 50 Hz，KV 每秒增长是 12.5 Hz 模型的 4 倍")
 add("Chotu-TTS v0.3（英文）", "参照", 0.81, 0, 0, False,
-    state=213516, state_note="固定大小：编码器 KV 60 + 解码器 KV 122 帧 + 声码器卷积缓存（config.json io_schema）",
-    fm=0.1, fm_note="一包 8 个音素，量级估计", note="滑窗注意力 + 固定缓存：内存不随句长增长", basis="状态为事实，feature map 为估算")
+    state=213520, state_note="固定大小：编码器 KV 60 + 解码器 KV 122 帧 + 声码器卷积缓存与重叠尾巴（ONNX 输入）",
+    fm=89600 / 2**20, fm_note="实测最大一包（提交 8 + 前瞻 8 个音素）：解码器注意力分数 (1, 4, 100, 224)",
+    note="滑窗注意力 + 固定缓存：内存不随句长增长", basis="状态与 feature map 均为 ONNX Runtime 实测")
 
 if __name__ == "__main__":
     OUT.write_text(json.dumps(dict(
