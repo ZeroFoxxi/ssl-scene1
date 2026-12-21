@@ -24,32 +24,49 @@ for name in ["Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "SimHei
 plt.rcParams["axes.unicode_minus"] = False
 
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e3e3e3"
-CAT_COLOR = {"lm": "#134074", "flow": "#7B4FA0", "dec": "#2A9D8F", "ref": "#B9C0CA"}
-ORDER = ["Qwen3-TTS-12Hz-0.6B", "CosyVoice3-0.5B", "CuteTTS-distill", "M5-TTS", "Hojo-TTS-Light V2", "ZipVoice", "MOSS-TTS-Nano"]
+CAT_COLOR = {"whole": "#5C7FA3", "lm": "#134074", "flow": "#7B4FA0", "dec": "#2A9D8F", "ref": "#B9C0CA"}
+# 分组：对照 / 能克隆的候选 / 只有预设音色的候选
+GROUPS = [
+    ("对照", ["Qwen3-TTS-12Hz-0.6B", "CosyVoice3-0.5B", "CosyVoice-300M-SFT", "MOSS-TTS-Nano"]),
+    ("能克隆新音色", ["CuteTTS-distill", "M5-TTS", "Hojo-TTS-Light V2", "ZipVoice-Distill"]),
+    ("只有预设音色", ["Libra-TTS", "Hojo-TTS-Light-40M-V2", "Kokoro-82M-v1.1-zh"]),
+]
+ORDER = [n for _, g in GROUPS for n in g]
+QUAL_ORDER = ["Qwen3-TTS-12Hz-0.6B", "CosyVoice3-0.5B", "MOSS-TTS-Nano", "CuteTTS-distill", "M5-TTS", "Hojo-TTS-Light V2", "ZipVoice-Distill"]
 
 # ---------------------------------------------------------------- 图 1：参数构成
-fig, ax = plt.subplots(figsize=(10.5, 4.6))
-for i, n in enumerate(ORDER):
-    y = len(ORDER) - 1 - i
+rows = []          # (y, name or None, group title)
+y = 0.0
+for gi, (gname, members) in enumerate(reversed(GROUPS)):
+    for n in reversed(members):
+        rows.append((y, n)); y += 1
+    rows.append((y - 0.25, "#" + gname)); y += 0.9
+H_ = y
+fig, ax = plt.subplots(figsize=(10.5, 0.42 * H_ + 0.9))
+for y, n in rows:
+    if n.startswith("#"):
+        ax.text(-0.43, y, n[1:], va="center", ha="left", fontsize=10, fontweight="bold", color="#134074")
+        continue
     x = 0.0
-    for cat in ["lm", "flow", "dec", "ref"]:
+    for cat in ["whole", "lm", "flow", "dec", "ref"]:
         v = sum(p[2] for p in MODELS[n]["parts"] if p[1] == cat) / 1000
         if v > 0:
             ax.barh(y, v, left=x, height=0.62, color=CAT_COLOR[cat], edgecolor="white", linewidth=1.5)
             x += v
-    s, f = totals(n)
-    label = f"合成 {s/1000:.2f}B / 全部 {f/1000:.2f}B" if abs(s - f) > 1 else f"{f/1000:.2f}B"
-    ax.text(x + 0.012, y, label, va="center", ha="left", fontsize=9, color=INK,
+    s_, f_ = totals(n)
+    label = f"合成 {s_/1000:.2f}B / 全部 {f_/1000:.2f}B" if abs(s_ - f_) > 1 else f"{f_/1000:.2f}B"
+    if MODELS[n]["sr"] != "24 kHz 单声道":
+        label += f"（{MODELS[n]['sr']}）"
+    ax.text(x + 0.012, y, label, va="center", ha="left", fontsize=8.8, color=INK,
             bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"))
-    tag = "（对照）" if MODELS[n]["role"] == "对照" else ""
-    ax.text(-0.012, y + 0.13, n + tag, va="center", ha="right", fontsize=9.5, color=INK,
+    ax.text(-0.012, y + 0.14, n, va="center", ha="right", fontsize=9.3, color=INK,
             fontweight="bold" if MODELS[n]["role"] == "候选" else "normal")
-    ax.text(-0.012, y - 0.2, "标称 " + MODELS[n]["nominal"], va="center", ha="right", fontsize=7.8, color=INK2)
+    ax.text(-0.012, y - 0.21, "标称 " + MODELS[n]["nominal"], va="center", ha="right", fontsize=7.6, color=INK2)
 for xv, lab in [(0.3, "0.3B"), (0.5, "0.5B 上限")]:
     ax.axvline(xv, color="#C0392B" if xv == 0.5 else "#E59866", lw=1.2, ls="--", zorder=0)
-    ax.text(xv, len(ORDER) - 0.35, lab, ha="center", va="bottom", fontsize=8.5, color="#C0392B" if xv == 0.5 else "#B9770E")
+    ax.text(xv, H_ - 0.55, lab, ha="center", va="bottom", fontsize=8.5, color="#C0392B" if xv == 0.5 else "#B9770E")
 ax.set_xlim(0, 1.4)
-ax.set_ylim(-0.6, len(ORDER) - 0.1)
+ax.set_ylim(-0.6, H_ - 0.2)
 ax.set_yticks([])
 ax.set_xlabel("参数量（B）", fontsize=9, color=INK2)
 ax.tick_params(axis="x", labelsize=8.5, colors=INK2)
@@ -58,15 +75,15 @@ for sp in ["top", "right", "left"]:
 ax.spines["bottom"].set_color(GRID)
 ax.grid(axis="x", color=GRID, lw=0.6, zorder=0)
 ax.set_axisbelow(True)
-ax.legend(handles=[Patch(color=CAT_COLOR[c], label=CAT_NAME[c]) for c in ["lm", "flow", "dec", "ref"]],
+ax.legend(handles=[Patch(color=CAT_COLOR[c], label=CAT_NAME[c]) for c in ["lm", "flow", "dec", "ref", "whole"]],
           loc="lower right", fontsize=8, frameon=False)
-fig.subplots_adjust(left=0.25, right=0.98, top=0.95, bottom=0.12)
+fig.subplots_adjust(left=0.27, right=0.98, top=0.97, bottom=0.07)
 fig.savefig(f"{OUT}/小模型_参数构成.png", dpi=200, facecolor="white")
 plt.close(fig)
 
 # ---------------------------------------------------------------- 图 2：效果（CER）与大小
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9), gridspec_kw={"wspace": 0.55})
-names = [n for n in ORDER]
+names = QUAL_ORDER
 for k, (metric, idx, xlabel, better) in enumerate([("CER", 0, "中文字错误率 CER（%，越低越好）", "low"),
                                                    ("SIM", 1, "音色相似度 SIM（越高越好）", "high")]):
     ax = axes[k]
@@ -90,7 +107,7 @@ for k, (metric, idx, xlabel, better) in enumerate([("CER", 0, "中文字错误�
     ax.spines["bottom"].set_color(GRID)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-fig.text(0.01, 0.01, "Seed-TTS-eval 中文测试集；数字取自各论文 / README，复测口径略有差异，只作量级比较。深蓝 = 候选，灰 = 对照，红 = MOSS-TTS-Nano；Qwen3-TTS-0.6B 未公布中文 SIM（1.7B 为 0.770）。",
+fig.text(0.01, 0.01, "零样本克隆，Seed-TTS-eval 中文测试集；数字取自各论文 / 模型卡，只作量级比较。深蓝 = 候选，灰 = 对照，红 = MOSS-TTS-Nano；Qwen3-TTS-0.6B 未公布中文 SIM。",
          fontsize=7.6, color=INK2)
 fig.subplots_adjust(left=0.17, right=0.97, top=0.96, bottom=0.22)
 fig.savefig(f"{OUT}/小模型_效果.png", dpi=200, facecolor="white")

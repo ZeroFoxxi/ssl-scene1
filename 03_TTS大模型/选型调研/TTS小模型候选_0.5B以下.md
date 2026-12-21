@@ -2,34 +2,46 @@
 
 > 要求（mentor 2026-12-17）：MOSS-TTS-Nano 效果差、48 kHz 双声道太大、不好定点化，留作备选（优点是没有新算子）；另找 2–3 个效果接近 Qwen3-TTS 的模型。条件：大小 0.3B 以内，最多不超过 0.5B；输出 ≤ 24 kHz、单声道；新算子尽量少；论文只报可训练参数，冻结部分不算，大小要按实际算。
 >
-> 标注：**事实** = 论文、源码或权重元数据；**估算** = 我们按源码配置累加；**判断** = 我们的结论。
+> 标注：**事实** = 论文、源码、模型卡或 Hugging Face 权重（参数数取自 safetensors 元数据，或文件字节数 ÷ 每参数字节数）；**估算** = 按源码配置换算；**判断** = 我们的结论。
 
 ## 0. 结论
 
-**推荐 3 个：CuteTTS（首选）、M5-TTS（没有新算子）、ZipVoice（最小）。实际大小 0.14–0.37B，都是 24 kHz 单声道，中文字错误率约 1.4%，同一测试集上 Qwen3-TTS-0.6B 为 0.92%。**
+**推荐 3 个，都是 24 kHz 单声道、相对已交三模型 0 个新算子：M5-TTS（0.26B，克隆 / 预设两种都有）、Libra-TTS（0.42B，效果最好，只有预设音色）、Hojo-TTS-Light V2（0.21 / 0.28B，克隆音色最像且在 0.3B 内）。选哪个先要定 demo 是否需要克隆新音色【待确认】。**
 
-| 模型 | 实际大小（合成 / 全部） | 标称 | 中文 CER / SIM | flow | 相对已分析三模型的新算子 | 定位（判断） |
+| 推荐 | 实际大小 | 中文 CER | 音色 | flow | 新算子 | 理由（判断） |
 |---|---|---|---|---|---|---|
-| **CuteTTS-distill**（OPPO） | 0.28 / 0.37B | 0.2B | 1.47% / 0.756 | 有：DiT 头，每步 4 次 | 1 个（Snake） | 首选：音色相似度最接近大模型；已有人把整个模型放上 NPU |
-| **M5-TTS**（西工大 ASLP） | 0.26 / 0.32B | 50M | 1.37% / 0.647 | 无 | **0 个** | 结构就是缩小版 Qwen3-TTS；音色相似度偏低 |
-| **ZipVoice**（小米 k2） | 0.14 / 0.14B | 123M | 1.40% / 0.751 | 整个模型就是 flow，16 步 | 6 个（Zipformer） | 最小；整句非自回归，不能边生成边播 |
-| 备选：Hojo-TTS-Light V2 | 0.20 / 0.29B | 约 100M | 1.19% / 0.754 | 有：DiT 头 | 1 个（Snake） | 与 CuteTTS 同一套代码和 VAE，LM 剪到 86.5M；12-13 刚发布，未见第三方复测 |
-| 对照：Qwen3-TTS-12Hz-0.6B | 1.03 / 1.09B | 0.6B | 0.92% / — | 无 | — | 效果标杆，但超 0.5B |
-| 对照：CosyVoice3-0.5B | 0.86 / 0.86B | 0.5B | 1.16% / 0.780 | 有 | — | 超 0.5B |
-| 对照：MOSS-TTS-Nano | 0.13 / 0.14B | 0.1B | 3.13% / 0.643 | 无 | — | 备选；48 kHz 双声道 |
+| **M5-TTS**（西工大 ASLP） | 预设 0.26B；克隆 0.26 / 0.32B | 预设 1.26%；克隆 1.37% | 预设 + 克隆（两个权重，同结构同大小） | 无 | **0**（结构 = 缩小版 Qwen3-TTS） | 唯一同时满足 0.3B 以内、0 新算子、两种模式都有的；克隆音色相似度偏低（0.647） |
+| **Libra-TTS**（个人开源） | 0.42B | 0.98%（MiniMax 测试集；同表 Qwen3-TTS-0.6B 1.15%） | 只有 8 个预设音色 | 无 | **0**（由 Qwen3-TTS-1.7B 低秩分解蒸馏，codec 同 Qwen3-TTS） | 效果最接近 Qwen3-TTS；有带状态的流式 codec 解码；超 0.3B 但在 0.5B 内；数字为作者自测 |
+| **Hojo-TTS-Light V2**（HojoAI） | 0.21 / 0.28B | 1.13%（SIM 0.725） | 克隆 | 有：DiT 头 1 步 | **0**（Snake = SnakeBeta 取 β = α） | 克隆效果好且全部组件在 0.3B 内；12-13 刚发布，未见第三方复测 |
 
-- **大小口径**：“合成”= 每句都要跑的部分；“全部”= 再加上只在注册音色时跑一次的参考音编码器、说话人编码器。按“全部”算都在 0.5B 以内；0.3B 以内的是 ZipVoice（0.14B）和 Hojo（0.29B），CuteTTS、M5 的合成部分也在 0.3B 以内。
-- **CER / SIM**：Seed-TTS-eval 中文测试集（test-zh），CER 越低越好，SIM 越高越好；数字取自各论文 / README，复测口径略有差异，只作量级比较。Qwen3-TTS-0.6B 的中文 SIM 论文未给。
-- **“新算子”**：指不在已交的《TTS大模型推理算子分析》（CosyVoice3 / Qwen3-TTS / MOSS-TTS-Nano）算子表里的算子。
+- **大小口径**：“A / B”= 合成部分 / 全部组件。合成部分是每句都要跑的；全部组件再加只在注册新音色时跑一次的参考音编码器、说话人编码器。只用预设音色时，这部分不用上板。
+- **备选**：
+  - CuteTTS-distill（0.28 / 0.39B，SIM 0.756 为候选中最高）：和 Hojo V2 同一套代码，组件更大，已有第三方把整个模型放上 AX650 NPU。
+  - ZipVoice-Distill（0.14B，CER 1.39%）：能克隆的模型里最小，但有 6 个新算子，而且整句生成，不能边生成边播。
+  - Hojo-TTS-Light-40M-V2（0.08B，CER 1.78%）：最小的预设音色方案。
+- **与上一版的差别**：
+  - 改用 Hugging Face 权重定大小。CuteTTS 的说话人编码器实际 26.2M（上一版估 10M），全部组件 0.39B。
+  - 发布版 Hojo V2 带 Patch 编码器（31.0M），VAE 是缩小版（65.6M，上一版按 CuteTTS 的 127.9M 算），全部组件 0.28B。
+  - Hojo V2 发布的是 1 步蒸馏版，CER 1.13%。
+  - Snake 能直接用表里已有的 SnakeBeta 实现，不再算新算子。
+  - 首选因此从 CuteTTS 改为 Hojo V2，并新增预设音色一类。
 
 ## 1. 筛选
 
-4 条硬条件：总参数 ≤ 0.5B；输出 ≤ 24 kHz 单声道；支持中文音色克隆；许可证可商用。排除下表 13 个（加 12-10 已排除的 Spark-TTS、Fish-Speech），留下 CuteTTS、Hojo-TTS-Light V2、M5-TTS、ZipVoice。
+硬条件：总参数 ≤ 0.5B；输出 ≤ 24 kHz 单声道；支持中文；许可证可商用。按是否能克隆新音色分两类（mentor 未要求克隆，是否需要【待确认】）。
+
+| 类别 | 通过的模型 |
+|---|---|
+| 能克隆新音色 | CuteTTS-distill、Hojo-TTS-Light V2、M5-TTS（VoiceClone）、ZipVoice / ZipVoice-Distill |
+| 只有预设音色 | Libra-TTS、M5-TTS（CustomVoice）、Hojo-TTS-Light-40M-V2、Kokoro-82M-v1.1-zh |
+
+排除（另有 12-10 已因非商用排除的 Spark-TTS、Fish-Speech）：
 
 | 排除的模型 | 卡在哪条 | 具体（事实） |
 |---|---|---|
-| Qwen3-TTS-12Hz-0.6B | 大小 | 标称 0.6B，实际 1.03B（含 0.31B 文本嵌入表、codec 解码器） |
+| Qwen3-TTS-12Hz-0.6B | 大小 | 标称 0.6B，权重 0.91B + codec 0.17B = 1.09B（含 0.31B 文本嵌入表） |
 | CosyVoice3-0.5B | 大小 | 实际约 0.86B（LLM 0.51B + flow DiT 0.33B + HiFT 0.02B） |
+| CosyVoice-300M-SFT | 采样率 / 效果 | 22.05 kHz；LLM + flow + HiFT 约 0.44B；第一代 CosyVoice 零样本中文 CER 3.63% |
 | MOSS-TTS-Nano | 采样率 / 效果 | 48 kHz 双声道；中文 CER 3.13%、SIM 0.64（mentor 12-17：留作备选） |
 | F5-TTS | 许可证 | 336M + Vocos 13.5M，约 0.35B，大小本身合格；但官方权重为 CC-BY-NC（非商用）。效果（中文 CER 1.56% / SIM 0.760）与 ZipVoice 同一档，而 ZipVoice 更小、同属“纯 flow”路线 |
 | LeanTTS | 效果 | 18.9M（ZipVoice 剪枝蒸馏 + MeanFlow 4 步，团队 12-02 调研过），最小；但中文 CER 2.02%、SIM 0.623，音色相似度明显低于候选，达不到“接近 Qwen3-TTS”；权重是否开源【待确认】。作为 ZipVoice 路线压缩到极限的参照 |
@@ -39,54 +51,48 @@
 | VoxCPM2 | 大小 / 采样率 | 2B；48 kHz |
 | dots.tts | 大小 | 2B |
 | PilotTTS | 大小 | 仅 flow DiT 就 0.3B，再加 AR LM |
-| Kokoro-82M | 功能 | 不支持音色克隆 |
-| Pocket TTS | 功能 | 不支持中文克隆 |
+| Pocket TTS | 语言 | 不支持中文 |
 
 ## 2. 大小：标称 vs 实际
 
-**论文和模型名只报主干：冻结的 codec / VAE、说话人编码器、文本嵌入表都不算。按全部组件算，M5 标称 50M，实际 0.32B；Qwen3-TTS 标称 0.6B，实际 1.09B。**
+**论文和模型名只报主干：冻结的 codec / VAE、说话人编码器、文本嵌入表都不算。按 Hugging Face 权重算，M5 标称 50M，实际 0.26B（预设）/ 0.32B（克隆）；Libra 标称 0.3B，加 codec 解码器是 0.42B；Qwen3-TTS 标称 0.6B，实际 1.09B。**
 
 ![各模型参数构成](图/小模型_参数构成.png)
 
-| 模型 | 主干 LM | flow | 波形解码器 | 参考音 / 说话人编码 | 合成 / 全部 | 来源 |
+| 模型 | 主干 / 声学模型 | flow | 波形解码器 | 参考音 / 说话人编码 | 合成 / 全部 | 依据（事实） |
 |---|---|---|---|---|---|---|
-| CuteTTS-distill | LM 126.9M + Patch 编码器 31.0M | DiT 73.6M | VAE 解码器 45.8M | VAE 编码器 82.1M + 说话人编码器约 10M | 0.28 / 0.37B | 事实：论文表 8（VAE 127.9M）、表 9（主干 231.8M）；VAE 按源码逐层累加与论文一致；说话人编码器为估算 |
-| Hojo-TTS-Light V2 | LM 86.5M | DiT 70.5M | VAE 解码器 45.8M | VAE 编码器 82.1M + 说话人编码器约 10M | 0.20 / 0.29B | 事实：论文表 1；VAE 与 CuteTTS 同一份代码（估算按同配置） |
-| M5-TTS | 主干 30.4M + 局部 MTP 19.0M + 码本嵌入 / 头 33.9M + 文本嵌入表约 65.7M | 无 | Qwen3-TTS 12Hz codec 解码器约 0.11B | codec 编码器约 0.06B | 0.26 / 0.32B | 主干 / 局部按源码配置累加；文本嵌入表 = Llama 3 词表 128256 × 512（估算）；codec 按 Qwen3-TTS tokenizer（估算） |
-| ZipVoice | 文本编码器（含在 122.7M 内） | FM 解码器（含在 122.7M 内） | Vocos 13.5M | 无（直接用参考音的 mel） | 0.14 / 0.14B | 事实：论文、源码 |
+| M5-TTS | 149.9M（主干 8 层 + 局部 5 层 + 文本 / 码本嵌入 + 码本头） | 无 | Qwen3-TTS codec 解码器 114.0M | codec 编码器 56.6M（仅克隆） | 0.26 / 0.32B | M5 两个权重的 safetensors 元数据均为 149.85M；codec 170.6M（元数据），其中解码器 114M（Libra 模型卡） |
+| Libra-TTS | 307.1M（talker 14 层低秩 + 残差码本预测 5 层） | 无 | Qwen3-TTS codec 解码器 114.0M | 无 | 0.42B | safetensors 元数据；模型卡 |
+| Hojo-TTS-Light V2 | LM 86.8M + Patch 编码器 31.0M + 适配层 0.07M | DiT 73.6M | VAE 解码器 23.0M（1088 通道） | VAE 编码器 42.6M（92 通道）+ 说话人编码器 26.2M | 0.21 / 0.28B | 发布包 export_meta.json；VAE 按配置逐层累加 = 65.6M，与 fp32 文件 262.4 MB 一致；说话人编码器按 fp32 文件 104.8 MB |
+| CuteTTS-distill | LM 126.9M + Patch 编码器 31.0M | DiT 73.6M | VAE 解码器 45.8M（1536 通道） | VAE 编码器 82.1M + 说话人编码器 26.2M | 0.28 / 0.39B | 论文表 8、9；VAE 127.9M 与 fp32 文件 511.6 MB 一致；说话人编码器同上 |
+| ZipVoice-Distill | 文本编码器 + flow 解码器 122.8M | （含在左列） | Vocos 13.5M | 无（直接用参考音 mel） | 0.14B | fp32 权重 491.2 MB；与原版大小相同，只是步数少 |
+| Hojo-TTS-Light-40M-V2 | LM 31.3M + 细码本局部模型 13.3M | 无 | codec 解码器 30.9M | 无 | 0.08B | 模型卡参数表 |
+| Kokoro-82M-v1.1-zh | 81.8M（文本编码 + 时长 / 韵律预测 + iSTFTNet 声码器） | 无 | （含在左列） | 无 | 0.08B | fp32 权重 327.2 MB |
 
 ## 3. 效果
 
-**候选的中文 CER 1.19–1.47%、SIM 0.65–0.76，与 CosyVoice3-0.5B 同一档；MOSS-TTS-Nano 两项都明显落后（3.13% / 0.64），与试听结论一致。**
+**能克隆的候选中文 CER 1.13–1.47%、SIM 0.65–0.76，与 CosyVoice3-0.5B 同一档；预设音色的 Libra 中文 0.98%，同一测试中略好于 Qwen3-TTS-0.6B（1.15%）；MOSS-TTS-Nano 明显落后（3.13% / 0.64）。**
 
-![中文 CER 与 SIM](图/小模型_效果.png)
+![中文 CER 与 SIM（零样本克隆）](图/小模型_效果.png)
 
-- 这些是公开测试集上的客观指标，不等于听感。要用同一参考音、同一文本让各模型生成后对比试听（见 §7）。
-- M5-TTS 的 SIM 0.647 来自 Hojo 论文的复测；M5 论文报中文 CER 1.37%。
-- MOSS-TTS-Nano 的中文 CER 在不同论文中为 2.97–3.62%，都明显高于其他候选。
+预设音色模型（测试集、评测方各不相同，只能各自看，不与上图的克隆数字比）：
+
+| 模型 | 测试集 | 中文 CER | 来源 |
+|---|---|---|---|
+| Libra-TTS | MiniMax 多语言测试集 | **0.98%** | Libra 模型卡；同表 Qwen3-TTS-0.6B 1.15%、1.7B 0.75% |
+| M5-TTS（CustomVoice） | Seed-TTS-eval 中文 / MiniMax | 1.26% / 1.16% | M5-TTS README |
+| Kokoro（中文音色） | Seed-TTS-eval 中文 / MiniMax | 1.40% / 1.03% | M5-TTS README（测的是 v1.0 的音色 zf_xiaobei，v1.1-zh 未见测试） |
+| Hojo-TTS-Light-40M | Seed-TTS-eval 中文 | 1.78% | M5-TTS README（未注明 V1 / V2） |
+
+- 预设音色的 CER 普遍比克隆低，因为不用模仿一段陌生的参考音；不能拿来说预设模型“更好”。
+- 所有数字都是公开测试集上的客观指标，不等于听感；要用同一文本自己生成后对比试听（见 §7）。
+- Libra 的数字是作者自测，没找到第三方复测。
 
 ## 4. 推理流程与 flow（逐层图）
 
 图例：绿框 = 模块；浅紫框 = flow（流匹配，多步迭代）；灰框 = 一层算子；黄标签 = 输出维度；橙框 = 重复结构；自下而上执行。维度取自论文配置表与推理源码，只画推理。
 
-### 4.1 CuteTTS-distill（首选）
-
-**CuteTTS = 7 层 Qwen3 结构的 LM + 4 层 DiT flow 头 + 因果卷积 VAE 解码。LM 每 160 ms 走 1 步，flow 头每步 4 次 Euler，VAE 还原 24 kHz 波形。**
-
-![CuteTTS-distill 推理流程](图/workflow_CuteTTS-distill.png)
-
-- **数据流（事实）**：VAE 把 24 kHz 波形压成 64 维、12.5 Hz 的 latent。每 2 帧拼成 1 个 patch，所以 LM 每秒走 6.25 步。LM 输出的隐状态作为条件，DiT 头用流匹配生成下一个 patch 的 2 帧 latent；这 2 帧再经 Patch 编码器送回 LM。VAE 解码器每帧上采样 1920 倍（16 × 8 × 5 × 3）得到波形。
-- **结构（事实）**：
-  - Patch 编码器：2 层，1024 维，GQA 16 / 2 头，FFN 4096。
-  - LM：Qwen3 结构，7 层，1024 维，16 / 8 头，FFN 3072。
-  - DiT 头：4 层，1024 维，16 / 2 头，FFN 4096，按说话人做 AdaLN-Zero 调制。
-  - VAE：DAC 式因果卷积。编码器 128 通道，步长 3 / 5 / 8 / 16；解码器 1536 通道，步长 16 / 8 / 5 / 3（转置卷积核长 = 2 × 步长、深度卷积、Snake、Tanh）。
-  - 说话人编码器：ECAPA 结构，704 通道。
-- **flow（事实）**：蒸馏版每个 patch 跑 4 步，单路；基础版 10 步 × 2 路 CFG，采用 Sway 采样。
-- **板端先例（事实）**：第三方（AXERA-TECH/CuteTTS.AXERA）把 9 个子图全部放到 AX650 NPU（U16 激活 / S8 权重）。流式首包 0.48 s，RTF 0.47–0.63；VAE 解码用 80 帧 latent 的滑动窗口。
-- **Hojo-TTS-Light V2（事实）**：同一份代码，去掉 Patch 编码器，每个 12.5 Hz 帧对应 1 个 LM 步；LM 从 Qwen3-0.6B 剪枝到 7 层，1024 维，16 / 4 头，FFN 1536（86.5M）；DiT 4 层（70.5M）。Xeon CPU 上 ONNX 首包 105 ms、RTF 0.71。
-
-### 4.2 M5-TTS（没有新算子）
+### 4.1 M5-TTS（0 新算子，克隆 / 预设两种）
 
 **M5-TTS 就是缩小版 Qwen3-TTS：两级自回归（主干 + 局部 MTP），codec 就是 Qwen3-TTS 的 12Hz tokenizer。LM 缩到 512 维、8 + 5 层，没有 flow。**
 
@@ -97,40 +103,111 @@
   - 主干：Llama 结构，8 层，512 维，8 / 2 头，FFN 2048。
   - 局部 MTP：5 层，结构同主干。
   - 文本分词用 Llama 3 词表（128256）。
-- **与 Qwen3-TTS 的差别（事实）**：主干用普通 RoPE，没有 mRoPE，也没有 Q / K 归一化。codec 相同：训练用的 token 由 Qwen3-TTS-Tokenizer-12Hz 编码（16 码本，12.5 Hz），推理用仓库内的 Qwen3TTSTokenizer 代码，权重默认从 ASLP-lab/M5-TTS-Audio-Tokenizer 加载。
-- **部署（事实）**：官方 ONNX 在 Xeon 4 核上首包 225 ms、RTF 0.653；有 Android ONNX 示例。
-- **短板**：SIM 0.647，明显低于 CuteTTS（0.756）；权重许可证【待确认】（代码里的 Qwen3-TTS codec 为 Apache-2.0）。
+- **两种模式（事实）**：
+  - VoiceClone 权重：输入参考音 + 参考文本，需要 codec 编码器。
+  - CustomVoice 权重：只输入说话人 ID，不需要参考音。
+  - 两者参数数相同（149.85M），要分别加载。
+- **与 Qwen3-TTS 的差别（事实）**：
+  - 主干用普通 RoPE，没有 mRoPE，也没有 Q / K 归一化。
+  - codec 相同：训练用的 token 由 Qwen3-TTS-Tokenizer-12Hz 编码（16 码本，12.5 Hz）；推理用仓库内的 Qwen3TTSTokenizer 代码，权重从 ASLP-lab/M5-TTS-Audio-Tokenizer 加载。
+- **部署（事实）**：官方 ONNX 在 Xeon 4 核上首包 225 ms、RTF 0.653；有 Android ONNX 示例；Hugging Face 上有第三方 AXERA NPU 移植（AXERA-TECH/M5-TTS.AXERA，细节未核）。
+- **许可证（事实）**：两个权重都是 Apache-2.0。
+- **短板**：克隆时 SIM 0.647，明显低于 Hojo V2（0.725）和 CuteTTS（0.756）。
 
-### 4.3 ZipVoice（最小）
+### 4.2 Libra-TTS（效果最好，只有预设音色）
 
-**ZipVoice 整句非自回归：文本编码一次，flow 解码器整句迭代 16 步，Vocos 出波形。0.14B 最小，但要等整句生成完才能播，Zipformer 带来 6 个新算子。**
+**Libra-TTS 由 Qwen3-TTS-1.7B 蒸馏而来：结构仍是 Qwen3-TTS 的 talker + 残差码本预测 + 12Hz codec，只是把线性层低秩分解（一个 Linear 拆成两个小 Linear）。没有 flow，没有新算子。**
+
+- **结构（事实，config.json 与推理源码）**：
+  - talker：14 层，2048 维，16 / 8 头（head_dim 128），FFN 6144，线性层低秩分解。
+  - 残差码本预测：5 层，1024 维，FFN 3072。
+  - 16 码本，12.5 Hz；codec 解码器即 Qwen3-TTS 12Hz 解码器（114M，含 SnakeBeta、因果卷积、转置卷积）。
+  - 逐层画法同已交算子分析中的 Qwen3-TTS 图，不另画。
+- **音色与语言（事实）**：8 个预设音色，16 种语言（含中文），12 种说话风格；不支持克隆。
+- **流式（事实）**：推理库的 codec 解码器保留卷积历史和注意力 KV（最近 71 帧），分块解码与整句解码结果一致。这正是 12-16 内存估算里提到的“带状态的流式卷积”（Qwen3-TTS 开源代码没有）。
+- **部署（事实）**：有 ONNX（CPU 上 2.4 倍实时）、MLX、CUDA 三种后端；Hugging Face 上有第三方 INT8 ONNX、RK3588 移植（细节未核）。
+- **风险（判断）**：
+  - 个人开源，效果数字为作者自测。
+  - talker 2048 维，每步计算量比 M5 大得多，上板速度要实测。
+  - 大小 0.42B 超出 0.3B。
+
+### 4.3 Hojo-TTS-Light V2 / CuteTTS-distill（克隆，带 flow）
+
+**两者是同一套代码：7 层 Qwen3 结构的 LM + 2 层 Patch 编码器 + 4 层 DiT flow 头 + 因果卷积 VAE。LM 每 160 ms 走 1 步，flow 头每步迭代 1 次（Hojo V2）或 4 次（CuteTTS），VAE 还原 24 kHz 波形。下图按 CuteTTS 的维度画，Hojo V2 的差别列在图后。**
+
+![CuteTTS-distill 推理流程](图/workflow_CuteTTS-distill.png)
+
+- **数据流（事实）**：
+  - VAE 把 24 kHz 波形压成 64 维、12.5 Hz 的 latent，每 2 帧拼成 1 个 patch，所以 LM 每秒走 6.25 步。
+  - LM 输出的隐状态作为条件，DiT 头用流匹配生成下一个 patch 的 2 帧 latent；这 2 帧再经 Patch 编码器送回 LM。
+  - VAE 解码器每帧上采样 1920 倍（16 × 8 × 5 × 3）得到波形。
+- **CuteTTS-distill 结构（事实）**：
+  - Patch 编码器：2 层，1024 维，GQA 16 / 2 头，FFN 4096。
+  - LM：7 层，1024 维，16 / 8 头，FFN 3072。
+  - DiT 头：4 层，1024 维，16 / 2 头，FFN 4096，按说话人做 AdaLN-Zero 调制。
+  - VAE：DAC 式因果卷积。编码器 128 通道，步长 3 / 5 / 8 / 16；解码器 1536 通道，步长 16 / 8 / 5 / 3（转置卷积核长 = 2 × 步长、深度卷积、Snake、Tanh）。
+  - 说话人编码器：ECAPA 结构，1152 通道，输出 256 维。
+- **Hojo V2 的差别（事实，发布包配置）**：
+  - LM：7 层，FFN 1536，16 / 4 头（从 Qwen3-0.6B 剪枝）。
+  - VAE：编码器 92 通道，解码器 1088 通道。
+  - flow 默认 1 步（引导强度 2.0 作为输入嵌入，不跑两路 CFG）。
+  - Patch 编码器、DiT、说话人编码器与 CuteTTS 相同。
+- **flow 步数（事实）**：
+  - Hojo V2：1 步。
+  - CuteTTS-distill：4 步，单路。
+  - CuteTTS 基础版：10 步 × 2 路 CFG。
+- **部署（事实）**：
+  - CuteTTS：第三方（AXERA-TECH/CuteTTS.AXERA）把 9 个子图全部放到 AX650 NPU（U16 激活 / S8 权重），流式首包 0.48 s，RTF 0.47–0.63。
+  - Hojo V2：官方 ONNX 在 Xeon CPU 上首包 105 ms、RTF 0.71；Hugging Face 上也有第三方 AXERA 移植（细节未核）。
+
+### 4.4 ZipVoice-Distill（备选：能克隆里最小）
+
+**ZipVoice 整句非自回归：文本编码一次，flow 解码器整句迭代（原版 16 步，Distill 4 步），Vocos 出波形。0.14B 最小，但要等整句生成完才能播，Zipformer 带来 6 个新算子。**
 
 ![ZipVoice 推理流程](图/workflow_ZipVoice.png)
 
 - **数据流（事实）**：
   1. 文本编码器把文本 token 按语速平均展开到 mel 帧数。
-  2. flow 解码器把“噪声 + 文本条件 + 参考音 mel”一起迭代 16 步，得到 100 维 mel（24 kHz，帧移 256，93.75 帧 / 秒）。
+  2. flow 解码器把“噪声 + 文本条件 + 参考音 mel”一起迭代，得到 100 维 mel（24 kHz，帧移 256，93.75 帧 / 秒）。
   3. Vocos 用 iSTFT 还原波形。
 - **结构（事实）**：
   - 文本编码器：Zipformer，4 层，192 维。
   - flow 解码器：Zipformer，5 段，时间降采样 1 / 2 / 4 / 2 / 1，每段 2 / 2 / 4 / 4 / 4 层，512 维，FFN 1536，4 头，深度卷积核 31 / 15 / 7。
   - Vocos：8 层 ConvNeXt，512 维，iSTFT 1024 / 256。
-- **flow（事实）**：整句一起迭代 16 步，蒸馏版 4–8 步。
+- **原版 vs Distill（事实，论文表 I、II）**：
+  - 两者大小相同（都约 0.136B），区别只在步数。
+  - 中文 CER / SIM：原版 16 步 1.40% / 0.751，Distill 4 步 1.39% / 0.748，几乎一样。
+  - CPU RTF：原版 9.55，Distill 1.22，计算量约为原版的 1/4。
+  - **判断**：上板用 Distill。
 - **短板（判断）**：整句一次生成，不能边生成边播；用于全双工交互要按句切分，首包延迟随句长增加。
+
+### 4.5 最小的预设音色方案（0.08B，参照）
+
+- **Hojo-TTS-Light-40M-V2（事实）**：
+  - 结构：Qwen3 结构 LM（10 层，512 维，4 / 1 头）+ 细码本局部模型 + X-Codec-2.0 式 codec 解码器（输出频谱，iSTFT 还原）。
+  - token 率 50 Hz；中文 4 个预设音色；支持用 `<zh_tian1>` 这样的拼音标记纠正读音。
+  - codec 解码器内部算子没拿到源码【待确认】。
+- **Kokoro-82M-v1.1-zh（事实）**：
+  - 结构：StyleTTS 2 / iSTFTNet，ALBERT 文本编码 + 双向 LSTM 时长 / 韵律预测 + AdaIN 声码器。
+  - 100 个中文说话人；整句非自回归，不能流式。
+  - 相对三模型新增 3 个算子：LSTM、InstanceNorm（AdaIN）、按预测时长展开。
 
 ## 5. 算子：相对已分析的三模型
 
-**M5-TTS 新增 0 个、CuteTTS 新增 1 个（Snake）、ZipVoice 新增 6 个。**
+**推荐的 3 个（M5、Libra、Hojo V2）和备选 CuteTTS 都不加新算子；ZipVoice 新增 6 个，Kokoro 新增 3 个。**
 
-| 模块 | M5-TTS | CuteTTS-distill / Hojo | ZipVoice |
-|---|---|---|---|
-| LM / 主干 | Llama：Embedding、RMSNorm、GQA 注意力、RoPE、SwiGLU、Linear（同 Qwen3-TTS） | Qwen3：同左，加 Q / K RMSNorm（同 Qwen3-TTS） | 无 LM |
-| flow | 无 | DiT：AdaLN-Zero、正弦时间嵌入、Euler 更新、CFG（基础版）（同 CosyVoice3 flow） | Zipformer：**BiasNorm、SwooshL / SwooshR、NonlinAttention、相对位置注意力、时间降 / 升采样、Bypass**；Euler 更新、CFG |
-| 波形解码 | Qwen3-TTS codec 解码器（原样） | 因果卷积、转置卷积、深度卷积、**Snake**、Tanh | Vocos：ConvNeXt（深度卷积、LayerNorm、GELU）、iSTFT（同 CosyVoice3 HiFT） |
-| 参考音 | Qwen3-TTS codec 编码器 | VAE 编码器（跨步卷积）+ ECAPA 说话人编码器（与 CosyVoice3 的 CAM++ 同类） | 直接用参考音 mel（STFT + mel 滤波） |
-| **新增个数** | **0** | **1**：Snake（= 不带 β 的 SnakeBeta，x + sin²(αx)/α） | **6** |
+| 模块 | M5-TTS / Libra-TTS | Hojo V2 / CuteTTS | ZipVoice-Distill | Kokoro |
+|---|---|---|---|---|
+| LM / 主干 | Qwen3-TTS 同款：Embedding、RMSNorm、GQA 注意力、RoPE、SwiGLU、Linear（Libra 的低秩 = 两个 Linear） | Qwen3：同左，加 Q / K RMSNorm | 无 LM | ALBERT（LayerNorm、GELU、注意力）+ **双向 LSTM** |
+| flow | 无 | DiT：AdaLN-Zero、正弦时间嵌入、Euler 更新（同 CosyVoice3 flow） | Zipformer：**BiasNorm、SwooshL / SwooshR、NonlinAttention、相对位置注意力、时间降 / 升采样、Bypass**；Euler 更新 | 无 |
+| 波形解码 | Qwen3-TTS codec 解码器（SnakeBeta、因果卷积、转置卷积、注意力） | 因果卷积、转置卷积、深度卷积、Snake、Tanh | Vocos：ConvNeXt、iSTFT | **AdaIN（InstanceNorm）**、Snake、谐波源 SineGen、iSTFT（同 CosyVoice3 HiFT） |
+| 参考音 | M5 克隆：codec 编码器；Libra：无 | VAE 编码器 + ECAPA 说话人编码器（与 CosyVoice3 的 CAM++ 同类） | 参考音 mel | 无 |
+| 其他 | — | — | 按语速平均展开文本 | **按预测时长展开** |
+| **新增个数** | **0** | **0** | **6** | **3** |
 
-- 加粗的是新算子。芯片能否支持，要等国内同事的目标芯片算子清单再逐项对照【待确认】。
+- 加粗的是新算子。
+- Snake（x + sin²(αx)/α）就是 SnakeBeta（x + sin²(αx)/β）取 β = α，能用已有的 SnakeBeta 实现，不算新算子。
+- 芯片能否支持，要等国内同事的目标芯片算子清单再逐项对照【待确认】。
 - ZipVoice 的 6 个：
   - **BiasNorm**：x / RMS(x − b) · exp(γ)（b、γ 可学习），替代 LayerNorm。
   - **SwooshL / SwooshR**：SwooshL = log(1 + eˣ⁻⁴) − 0.08x − 0.035，SwooshR = log(1 + eˣ⁻¹) − 0.08x − 0.313261687，替代 Swish。
@@ -141,36 +218,42 @@
 
 ## 6. 与 MOSS-TTS-Nano（备选）的关系
 
-- **MOSS（事实）**：没有新算子（相对已交三模型），0.14B，但输出 48 kHz 双声道，中文 CER 3.13%，mentor 12-17 定为备选。
+- **MOSS（事实）**：没有新算子，0.14B，但输出 48 kHz 双声道，中文 CER 3.13%；mentor 12-17 定为备选。
 - **判断**：
-  - 如果最看重“不加算子”，M5-TTS 是比 MOSS 更好的同类替代：同样 0 个新算子，中文 CER 从 3.13% 降到 1.37%，输出 24 kHz 单声道。代价是大小从 0.14B 到 0.32B。
-  - 如果最看重效果，选 CuteTTS：加 1 个 Snake 算子，SIM 0.756。
+  - M5-TTS 是 MOSS 的直接替代：同样 0 新算子，中文 CER 从 3.13% 降到 1.37%（克隆）/ 1.26%（预设），输出 24 kHz 单声道，大小 0.26–0.32B。
+  - 三个推荐都是 24 kHz 单声道、无新算子，在“不加算子”这一点上和 MOSS 一样。
 
 ## 7. 待确认与下一步
 
 **待确认**
 
-- 0.3B / 0.5B 按“合成部分”还是“全部组件”算（参考音 / 说话人编码器只在注册音色时跑一次）。
-- “LLM 用 Qwen 0.6B”的含义。是否指 LM 用 Qwen3-0.6B 结构？CuteTTS / Hojo 的 LM 正是 Qwen3 结构，Hojo 的 LM 由 Qwen3-0.6B 剪枝而来。
-- M5-TTS 权重许可证【待确认】。Hojo V2 刚发布，效果待复测。
-- 目标芯片算子清单（Snake、Zipformer 系列能否支持）。
+- **demo 是否需要克隆新音色**。不需要的话，Libra、M5 CustomVoice 可选，上板不用参考音编码器。
+- 0.3B / 0.5B 按“合成部分”还是“全部组件”算。
+- “LLM 用 Qwen 0.6B”的含义。M5、Libra 结构就是 Qwen3-TTS；Hojo V2 / CuteTTS 的 LM 是 Qwen3 结构，Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来。
+- 目标芯片算子清单（SnakeBeta、DiT、Zipformer 系列能否支持）。
 
 **下一步**
 
-1. **统一试听**：同一段中文参考音 + 同 5 句文本，CuteTTS / M5 / ZipVoice / Qwen3-TTS 各生成一遍，统一 24 kHz 单声道、同响度后对比。
-2. **测板端代价**：每个模型按流式一包算最大 feature map、KV 缓存、权重（沿用 12-16 内存估算方法）。
+1. **统一试听**：
+   - 克隆类：同一段中文参考音 + 同 5 句文本，Hojo V2 / CuteTTS / M5 / Qwen3-TTS 各生成一遍。
+   - 预设类：Libra / M5 CustomVoice 用同 5 句文本。
+   - 统一 24 kHz 单声道、同响度后对比。
+2. **测板端代价**：每个模型按流式一包算最大 feature map、KV 缓存、权重（沿用 12-16 内存估算方法）。Libra 的 2048 维 talker 计算量要单独看。
 3. **定 1 个深挖**：按试听 + 内存 + 算子定一个，补逐层算子表和 flow 公式。
 
 ## 8. 来源
 
 | 模型 | 来源 |
 |---|---|
-| CuteTTS | arXiv:2608.08638（表 8 VAE 127.9M；表 9 主干 228.6M / 蒸馏 231.8M；Seed-TTS-eval 结果）；github.com/OPPO-Mente-Lab/CuteTTS（Apache-2.0） |
-| CuteTTS 板端 | github.com/AXERA-TECH/CuteTTS.AXERA（docs/implementation.md、docs/npu2.md） |
-| Hojo-TTS-Light V2 | arXiv:2612.20795（表 1 LM 86.5M、DiT 70.5M；效果表）；github.com/HojoAI/Hojo-TTS-Light-V2（LICENSE 为 Apache-2.0） |
-| M5-TTS | arXiv:2611.10162；github.com/ASLP-lab/M5-TTS（README、m5/model/flavors.py、m5/codec_qwen12hz：Qwen 12Hz codec 实现为 Apache-2.0） |
-| ZipVoice | arXiv:2506.13053；github.com/k2-fsa/ZipVoice（Apache-2.0） |
-| Qwen3-TTS / CosyVoice3 / MOSS | arXiv:2601.15621、arXiv:2505.17589；HF 权重元数据；已交《TTS大模型推理算子分析》 |
-| 排除项 | Audio8_TTS 仓库 guides/models/preview-0.1b.md（许可证）；ZONOS3-Mini arXiv:2611.16525；VoxCPM2 arXiv:2606.06928；dots.tts arXiv:2606.07080；PilotTTS arXiv:2605.27258 |
+| M5-TTS | arXiv:2611.10162；github.com/ASLP-lab/M5-TTS（README 评测表、m5/model/flavors.py、m5/codec_qwen12hz）；Hugging Face ASLP-lab/M5-TTS-50M-VoiceClone、-CustomVoice、M5-TTS-Audio-Tokenizer（safetensors 元数据、模型卡，Apache-2.0） |
+| Libra-TTS | Hugging Face Ekam/Libra-TTS（模型卡、config.json、safetensors 元数据，Apache-2.0）；github.com/ekambrar100/Libra-TTS（推理源码） |
+| Hojo-TTS-Light V2 | arXiv:2612.20795；github.com/HojoAI/Hojo-TTS-Light-V2；Hugging Face HojoAI/Hojo-TTS-Light-V2（模型卡、config.json、export_meta.json、各组件配置，Apache-2.0） |
+| CuteTTS | arXiv:2608.08638（表 8 VAE 127.9M；表 9 主干 228.6M / 蒸馏 231.8M）；github.com/OPPO-Mente-Lab/CuteTTS；Hugging Face OPPOer/CuteTTS-distill（配置、权重文件大小，Apache-2.0）；github.com/AXERA-TECH/CuteTTS.AXERA |
+| ZipVoice | arXiv:2506.13053（表 I 效果、表 II 速度）；github.com/k2-fsa/ZipVoice；Hugging Face k2-fsa/ZipVoice（权重文件大小） |
+| Hojo-TTS-Light-40M-V2 | Hugging Face HojoAI/Hojo-TTS-Light-40M-V2（模型卡参数表、config.json）；github.com/HojoAI/Hojo-TTS-Light |
+| Kokoro-82M-v1.1-zh | Hugging Face hexgrad/Kokoro-82M-v1.1-zh（模型卡、权重文件大小）；github.com/hexgrad/kokoro（modules.py、istftnet.py） |
+| CosyVoice-300M-SFT | Hugging Face FunAudioLLM/CosyVoice-300M-SFT（权重文件大小）；CosyVoice 2 论文 arXiv:2412.10117（第一代零样本中文 CER 3.63%） |
+| Qwen3-TTS / CosyVoice3 / MOSS | arXiv:2601.15621、arXiv:2505.17589；Hugging Face 权重元数据；已交《TTS大模型推理算子分析》 |
+| 排除项 | Audio8_TTS 仓库 guides/models/preview-0.1b.md（许可证）；ZONOS3-Mini arXiv:2611.16525；VoxCPM2 arXiv:2606.06928；dots.tts arXiv:2606.07080；PilotTTS arXiv:2605.27258；F5-TTS arXiv:2410.06885 |
 
 图与数据生成脚本：`_build/tts_small_candidates_data.py`（参数构成、效果、新算子、逐层 workflow 规格）、`_build/plot_tts_small_candidates.py`（出图）。
