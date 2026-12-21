@@ -68,6 +68,8 @@ code{font:13px ui-monospace,Menlo,Consolas,monospace}
 button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--slate);min-height:44px;padding:6px 12px;cursor:pointer}
 button.on{background:var(--slate);color:var(--bg)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;max-width:300px;display:none;z-index:9}
+details>summary{cursor:pointer;color:var(--slate);font-weight:600;font-size:15px;padding:8px 0;min-height:44px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -107,6 +109,8 @@ button.on{background:var(--slate);color:var(--bg)}
 <section class="band" id="flow"><div class="wrap">
 <h2>数据流：一次调用吃 16 个音素，吐 0.84 秒音频</h2>
 <p class="lead"><b>音素级流式：每次输入“提交 8 个 + 前瞻 8 个”音素，只把提交部分写进缓存并输出波形，前瞻部分下次重算。每一步的形状如下（实测一句 95 个音素的英文，取最大一包）。</b></p>
+<details><summary>展开细节</summary>
+
 <div class="flow">
 <div class="rl">① 声学部分：音素 → 每 12.5 ms 一帧的声码器参数（454K 参数）</div>
 <div class="row">
@@ -130,11 +134,15 @@ button.on{background:var(--slate);color:var(--bg)}
 </div>
 <div class="leg"><span><i style="background:light-dark(#d6e6f7,#1d3550)"></i>声学部分（Transformer）</span><span><i style="background:light-dark(#d4f1ea,#173c34)"></i>声码器网络</span><span><i style="background:light-dark(#ececec,#26313a)"></i>固定信号处理（无参数，或只有常数表）</span></div>
 <p class="note">跨调用保存的状态：编码器 KV (4 循环, K/V, 1, 4 头, 60, 24)、解码器 KV (4, 2, 1, 4, 122, 40)、声码器卷积历史 (1, 120, 90) 与 (1, 88, 3)、重叠相加尾巴 212 点、相位与位置计数，共 213,520 个数。</p>
+
+</details>
 </div></section>
 
 <section class="band" id="code"><div class="wrap">
 <h2>代码怎么实现的：五个关键点</h2>
 <p class="lead"><b>没有特殊算子，小是靠结构设计：权重循环用、注意力只看窗口、波形用信号处理公式合成。</b></p>
+<details><summary>展开细节</summary>
+
 <div class="cards">
 
 <div class="card"><h3>1. 一层循环 4 次（权重共享）</h3>
@@ -188,11 +196,15 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 <p class="mute">意义（判断）：只要芯片支持 MatMul 和逐元素乘，就能跑 FFT / 逆 FFT，不需要专门的 FFT 单元。</p>
 </div>
 </div>
+
+</details>
 </div></section>
 
 <section class="band" id="mem"><div class="wrap">
 <h2>内存实测：权重 0.99 MB 之外，状态 0.21 MB、一包最大张量 0.09 MB</h2>
 <p class="lead"><b>参数最多的是解码器（26 万）和声码器 ConvNeXt（31 万）；运行时最大的是解码器 KV 缓存（15.6 万个数），一次调用里最大的是解码器注意力分数（4 头 × 100 × 224 = 9.0 万）。</b></p>
+<details><summary>展开细节</summary>
+
 <h3>参数构成（个）</h3>
 <div class="leg"><span><i style="background:var(--am)"></i>声学部分</span><span><i style="background:var(--voc)"></i>声码器</span><span><i style="background:var(--const)"></i>固定常数表（不训练）</span></div>
 <svg id="par" role="img" aria-label="Chotu 各部分参数量条形图"></svg>
@@ -200,6 +212,8 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 <div class="leg"><span><i style="background:var(--st)"></i>跨调用保存的状态</span><span><i style="background:var(--fm)"></i>一次调用里的临时张量（取最大一包）</span></div>
 <svg id="fm" role="img" aria-label="Chotu 状态与最大张量条形图"></svg>
 <p class="note">实测：官方 FP32 ONNX 暴露全部中间结果，ONNX Runtime 跑一句 95 个音素的英文（12 次调用，每次提交 8 个、前瞻 8 个），记录每个张量的最大尺寸。一包最大张量随每包音素数变化；每包 8 + 2 个时更小。速度：INT8 单线程每包 6.8 ms 出约 0.49 s 音频（5.9 s 音频共 82 ms，约 72 倍实时）；每包 8 + 2 个音素时 93 倍实时。</p>
+
+</details>
 </div></section>
 
 <section class="band" id="use"><div class="wrap">
@@ -232,6 +246,8 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 <section class="band" id="ops"><div class="wrap">
 <h2>算子：全是基础算子，没有 FFT、LSTM、转置卷积</h2>
 <p class="lead"><b>模块层面都是已分析过的类型（线性、注意力、LayerNorm、深度卷积、逐元素）；ONNX 图里另有 CumSum、Round、Floor、Mod 几个整数 / 前缀和小算子，用于时长展开和相位累加，芯片是否支持【待确认】。</b></p>
+<details><summary>展开细节</summary>
+
 <div class="scroll"><table>
 <thead><tr><th>类别</th><th>ONNX 算子（FP32 图中的个数）</th><th>用在哪</th></tr></thead>
 <tbody>
@@ -244,6 +260,8 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 <tr><td class="m">逐元素</td><td>Mul 204、Add 169、Sub 59</td><td>FiLM、XSA、复数乘法（实部虚部分开算）</td></tr>
 </tbody></table></div>
 <p class="note">统计自官方 chotu_tts_v0_3_fp32.onnx。复数全部拆成实部、虚部两路实数运算。</p>
+
+</details>
 </div></section>
 
 <section class="band" id="effect"><div class="wrap">
@@ -292,6 +310,7 @@ function bars(id, data, fmt, sub) {
 const k = v => (v / 1000).toFixed(v < 10000 ? 1 : 0) + 'K';
 function draw() { bars('par', PAR, k); bars('fm', FM, k, true); }
 draw(); addEventListener('resize', draw);
+document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', draw));
 const au = new Audio(); let cur = null;
 document.querySelectorAll('button[data-src]').forEach(b => b.addEventListener('click', () => {
   if (cur === b && !au.paused) { au.pause(); b.classList.remove('on'); return; }
