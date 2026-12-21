@@ -208,14 +208,15 @@ wav = y.reshape(-1)           # (60·T,) = 24 kHz
 <thead><tr><th>手段</th><th>怎么做</th><th>一包最大张量</th><th>参数变化</th><th>代价 / 风险（判断）</th></tr></thead>
 <tbody>
 <tr><td class="m">A. 带状态流式解码<small>M5 已实现（事实）</small></td><td>卷积存历史、转置卷积存尾巴、Transformer 存 71 帧 KV；每包只算新 4 帧</td><td><b>5.10 → 0.71 MB</b>（实测；整句 22 MB）</td><td>不变</td><td>不用重训，结果一致；多 1.24 MB 常驻状态。Qwen3-TTS、Libra、M5 同一 codec 都能直接用</td></tr>
-<tr class="hl"><td class="m">B. 后三级换线性 + 重排<small>估算</small></td><td>保留到第 1 级（768 通道、400 Hz），之后 <code>Linear(768 → 60)</code> + 重排直接出 24 kHz</td><td><b>0.71 → 0.13 MB</b>（÷5.3）</td><td>−8.3M（去掉 3 级 8.31M，加 4.6 万）</td><td>要重训 codec 解码器；码本不变，LM 不用动。MOSS 最后一步正是 400 Hz 一次出 240 点，有先例；高频细节与音质要听</td></tr>
+<tr class="hl"><td class="m">B. 后三级换线性 + 重排<small>估算</small></td><td>保留到第 1 级（768 通道、400 Hz），之后 <code>Linear(768 → 60)</code> + 重排直接出 24 kHz</td><td><b>0.71 → 0.13 MB</b>（÷5.3）</td><td>−8.3M（去掉 3 级 8.31M，加 4.6 万）；<b>计算量约 −73%</b>（codec 解码器 31 → 约 8.3 GMAC/s，按层形状统计）</td><td>要重训 codec 解码器；码本不变，LM 不用动。MOSS 最后一步正是 400 Hz 一次出 240 点，有先例；高频细节与音质要听</td></tr>
 <tr><td class="m">C. 卷积上采样全换<small>估算</small></td><td>50 Hz、1024 通道后直接 <code>Linear(1024 → 480)</code> + 重排</td><td>0.71 → 0.06 MB（最大变成 ConvNeXt 的 4 倍扩张 4096 × 16）</td><td>−52M（codec 解码器 114M → 约 62M）</td><td>一步出 480 点，容量明显不够；大概率要在 50 Hz 上加几层 Transformer 补回（参数会加回一部分），相当于改成 MOSS 式解码器，重训量大</td></tr>
 <tr><td class="m">D. iSTFT 头（Vocos / Chotu 式）<small>备选</small></td><td>在 400 Hz 或 50 Hz 输出幅度谱 + 相位，逆 FFT 重叠相加</td><td>与 B / C 相同（最大张量仍在保留的层里；谱输出 400 Hz 时 242 × 128 ≈ 3.1 万）</td><td>400 Hz 头 Linear(768 → 242) 约 19 万；50 Hz 头约 197 万</td><td>多一个 FFT（ONNX 里可写成矩阵乘，见 Chotu 页）；有重叠相加，要缓存尾巴</td></tr>
 </tbody></table></div>
 <div class="two">
 <div class="box"><h3>放在整体里看（估算，INT8）</h3><ul>
 <li>M5 预设版：权重约 252 MB；运行时 LM KV 0.46 MB（10 秒回复）+ codec KV 1.11 MB + 卷积缓存 0.13 MB + 单个最大张量 0.71 MB ≈ 2.4 MB，真实峰值还要加同时存活的输入输出、残差和临时工作区，需在目标芯片工具链上测【待确认】</li>
-<li>激活内存在 A 之后已经不到 1 MB；<b>继续用 B 压激活，省的是片上 / 缓存这一层的峰值</b>，对总内存影响小</li>
+<li>激活内存在 A 之后已经不到 1 MB；继续用 B 压激活只省约 0.58 MB，对总内存影响小</li>
+<li><b>B 的主要收益在计算量</b>：codec 解码器每秒音频约 31 GMAC，后三级占 73%（第 2、3、4 级各 8.3 / 8.3 / 6.2，按层形状统计，<code>code/tts_llm/m5/count_codec_macs.py</code>）；LM 约 4 GMAC/s（参数 × 帧率估算）。值不值得重训，要看板上实时率是否卡在 codec 解码器【待上板实测】</li>
 <li>总内存的大头是权重：卷积上采样 52M（方案 C 动这里）、文本 Embedding 66M（Llama 3 整个词表，中文场景可裁词表【待评估】）</li>
 </ul></div>
 <div class="box"><h3>对现网小 TTS（已交 MOSS 分析的结论）</h3><ul>
