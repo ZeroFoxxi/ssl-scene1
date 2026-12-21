@@ -1,6 +1,6 @@
 # TTS 小模型统一试听：生成与测评脚本
 
-产出：`03_TTS大模型/选型调研/试听/`（`index.html` 试听页、`audio/*.mp3`、`客观测评.json`），页面由 `_build/build_tts_listen_page.py` 生成。
+产出：`03_TTS大模型/选型调研/选型页/`（`index.html` 试听页、`audio/*.mp3`、`客观测评.json`），页面由 `_build/build_tts_select_page.py` 生成。
 
 ## 目录约定
 
@@ -23,4 +23,4 @@ Python 3.13，torch 2.7.1（Hojo V2 需要 `torch.jit.script`，新版 torch 已
 2. 后 3 句难句：`run_hard.sh`（`START=5`）。
 3. `post.py`：转单声道 24 kHz、-20 LUFS、峰值 0.95。
 4. `asr.py`（Paraformer-zh 识别）→ `pyerr.py`（逐字比对，同音字不算错）；`sim.py`（WavLM-base-plus-sv 余弦）。
-5. ffmpeg 转 MP3 128 kbps 放到 `试听/audio/`，结果汇总到 `试听/客观测评.json`，再运行 `_build/build_tts_listen_page.py`。
+5. ffmpeg 转 MP3 128 kbps 放到 `选型页/audio/`，结果汇总到 `选型页/客观测评.json`，再运行 `_build/build_tts_select_page.py`。
