@@ -155,7 +155,8 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <svg id="mossc" height="250" role="img" aria-label="M5 与 MOSS 四个测试集错误率对比"></svg>
 <p class="note">同一评测流程，来自 M5-TTS README；错误率越低越好。</p>
 <div class="scroll"><table id="mosst"></table></div>
-<p class="note">其他候选与 MOSS：Hojo V2、Libra、CuteTTS、ZipVoice 的公开中文 CER 都在 1.5% 以内，MOSS 为 3.13%；MOSS 权重最小（0.14B），但它的 tokenizer 流式环形 KV 有 6.05 MB，比所有候选的流式状态都大。</p>
+<p class="note">MOSS 参数不到 M5 一半，运行内存却更大：① LM 的 12 个头都存 K、V，M5 用分组注意力只存 2 个头，每个 token 的 KV 是 M5 的 9 倍；② MOSS 的 codec 解码器全是注意力，在 50 / 100 / 200 / 400 Hz 上各开 10 / 8 / 6 / 4 秒窗口，环形 KV 共 635 万个数，400 Hz 一段就占一半；M5 的注意力只在 12.5 Hz，后面是卷积，卷积状态只有 14 万个数。参数小不等于运行内存小；可借鉴的是 MOSS 最后一步的“线性层 + 重排”，不是它的高帧率注意力。</p>
+<p class="note">其他候选与 MOSS：Hojo V2、Libra、CuteTTS、ZipVoice 的公开中文 CER 都在 1.5% 以内，MOSS 为 3.13%（MOSS 自报；上图按 M5 README 同一流程为 3.62%）；MOSS 权重最小（0.14B），但它的 tokenizer 流式环形 KV 有 6.05 MB，比所有候选的流式状态都大。</p>
 </div></section>
 
 <section class="band" id="mem"><div class="wrap">
@@ -297,7 +298,7 @@ function drawMoss() {
   const rows = [['结构', '全局 12 层 + 局部 1 层', '主干 8 层 + 局部 MTP 5 层'], ['LM 参数（不含 codec）', '约 100M', '50M'],
     ['输出', '48 kHz 双声道', '24 kHz 单声道（与 Qwen3-TTS 同一 codec）'], ['新算子 / flow', '0 / 无', '0 / 无'],
     ['实际大小', '0.13 / 0.14B', '0.26 / 0.32B（codec 解码器 114M 占大头）'],
-    ['10 秒回复 KV + 流式状态', '4.00 + 6.06 MB', '0.46 + 1.24 MB'], ['流式一包最大 feature map', '1.56 MB', '0.71 MB（带状态流式，实测）'],
+    ['10 秒回复 KV + 流式状态', '4.00 + 6.05 MB', '0.46 + 1.24 MB'], ['流式一包最大 feature map', '1.56 MB（一包 8 帧，400 Hz 段注意力分数；一包 4 帧约 0.78 MB）', '0.71 MB（一包 4 帧，带状态流式，实测）'],
     ['CPU 流式', '—', 'Xeon 4 核首包 225 ms，RTF 0.653']];
   $('mosst').innerHTML = '<thead><tr><th></th><th>MOSS-TTS-Nano</th><th>M5-TTS</th></tr></thead><tbody>' + rows.map(r => `<tr><td class="m">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';
 }

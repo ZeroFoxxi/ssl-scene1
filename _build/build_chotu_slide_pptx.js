@@ -44,8 +44,10 @@ async function icon(Comp) {
   const T = (o) => Object.assign({ fontFace: FONT, lang: LANG, isTextBox: true }, o);
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("TTS 大模型 demo · 小模型参照 · 2026-12-21", { placeholder: "kicker", lang: LANG });
-  s.addText("Chotu-TTS：80 万参数、0.99 MB 做到 24 kHz 流式，和现网 TTS 同一量级；只有英文不能直接用，可借鉴声码器做法和训练数据来源",
-    { placeholder: "title", lang: LANG });
+  s.addText([
+    { text: "Chotu-TTS：80 万参数、0.99 MB 做到 24 kHz 流式，与现网 TTS 同一量级", options: { breakLine: true } },
+    { text: "小在声码器只在帧率上算、一层网络用 4 次；效果靠大模型合成数据训练" },
+  ], { placeholder: "title", lang: LANG });
 
   // ---------- 左：怎么做到的
   const LX = 0.6, LW = 7.3;
@@ -73,7 +75,7 @@ async function icon(Comp) {
     [FaHistory, HEX.am, "注意力只看最近 1.5 秒：", "更早的直接丢掉，流式缓存固定 0.21 MB（实测），句子再长也不增长"],
     [FaDatabase, HEX.data, "训练数据由大模型合成：", "音频和对齐全部来自 Kokoro-82M（8200 万参数）；效果上限就是这个老师模型"],
   ];
-  const ry0 = 3.28, rh = 0.76;
+  const ry0 = 3.25, rh = 0.74;
   for (let i = 0; i < rows.length; i++) {
     const [Ic, col, head, body] = rows[i];
     const y = ry0 + i * rh;
@@ -83,38 +85,31 @@ async function icon(Comp) {
       T({ x: LX + 0.65, y, w: LW - 0.65, h: 0.66, fontSize: 13, valign: "middle", margin: 0, objectName: "row-" + i }));
   }
 
-  // ---------- 右上：和现网比
+  // ---------- 右：0.99 MB 花在哪（实测）
   const RX = 8.25, RW = 4.48;
-  s.addText("和现网 TTS 比", T({ x: RX, y: 1.72, w: RW, h: 0.35, fontSize: 15, bold: true, color: C.text2, margin: 0 }));
-  const hd = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: HEX.navy }, fontFace: FONT, lang: LANG } });
-  const cell = (t, i, o = {}) => ({ text: t, options: Object.assign({ fill: { color: i % 2 ? "FFFFFF" : HEX.pale }, color: HEX.ink, fontFace: FONT, lang: LANG }, o) });
-  const tbl = [
-    [hd(""), hd("现网 TTS"), hd("Chotu-TTS v0.3")],
-    ...[["参数", "515K", "80.6 万"], ["板端内存", "1.8 MB", "≈1.3 MB（实测）"], ["采样率", "8 kHz", "24 kHz"], ["语言 / 音色", "中文，固定音色", "英文，8 个预设"]]
-      .map((r, i) => [cell(r[0], i, { bold: true }), cell(r[1], i), cell(r[2], i, { bold: true, color: HEX.voc })]),
-  ];
-  s.addTable(tbl, { x: RX, y: 2.17, w: RW, colW: [1.12, 1.48, 1.88], rowH: 0.3, fontSize: 11, valign: "middle",
-    border: { type: "solid", pt: 0.5, color: "FFFFFF" }, margin: [0.03, 0.06, 0.03, 0.08], autoPage: false, objectName: "compare-table" });
-
-  // ---------- 右下：能借鉴到现网声码器（估算）
-  s.addText("借鉴到现网 8 kHz 声码器（估算）", T({ x: RX, y: 3.9, w: RW, h: 0.35, fontSize: 15, bold: true, color: C.text2, margin: 0 }));
-  s.addChart(pres.ChartType.bar, [{ name: "每秒最大张量（万个数）", labels: ["卷积逐级上采样", "Chotu 式", "MOSS 式线性头"], values: [12.8, 3.9, 1.28] }], {
-    x: RX, y: 4.22, w: RW, h: 1.62, barDir: "bar", catAxisOrientation: "maxMin",
-    chartColors: [HEX.gray, HEX.voc, HEX.moss], showLegend: false,
-    showTitle: true, title: "每秒最大张量（万个数）", titleFontSize: 11, titleColor: HEX.muted, titleFontFace: "+mn-lt",
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0#", dataLabelFontSize: 11, dataLabelColor: HEX.ink, dataLabelFontFace: "+mn-lt",
+  s.addText("0.99 MB 花在哪（实测）", T({ x: RX, y: 1.72, w: RW, h: 0.35, fontSize: 15, bold: true, color: C.text2, margin: 0 }));
+  const barOpts = (y, title, colors, fmt, max) => ({
+    x: RX, y, w: RW, h: 1.85, barDir: "bar", catAxisOrientation: "maxMin", chartColors: colors, showLegend: false,
+    showTitle: true, title, titleFontSize: 11, titleColor: HEX.muted, titleFontFace: "+mn-lt",
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: fmt, dataLabelFontSize: 11, dataLabelColor: HEX.ink, dataLabelFontFace: "+mn-lt",
     catAxisLabelFontSize: 11, catAxisLabelColor: HEX.ink, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: false,
-    valAxisHidden: true, valAxisMaxVal: 15, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    barGapWidthPct: 45, objectName: "vocoder-chart",
+    valAxisHidden: true, valAxisMaxVal: max, valGridLine: { style: "none" }, catGridLine: { style: "none" }, barGapWidthPct: 45,
   });
-  s.addText("8 kHz 示意配置；Chotu 式约 ÷3、MOSS 式约 ÷10。前提：现网声码器占大头【待确认】；需重训",
-    T({ x: RX, y: 5.88, w: RW, h: 0.45, fontSize: 10, color: HEX.muted, margin: 0, valign: "top" }));
+  s.addChart(pres.ChartType.bar, [{ name: "参数（万个）", labels: ["声学模型", "声码器网络", "固定信号处理常数"], values: [45.4, 35.2, 9.3] }],
+    Object.assign(barOpts(2.1, "参数构成（万个）", [HEX.am, HEX.voc, HEX.gray], "0.0", 56), { objectName: "param-chart" }));
+  s.addChart(pres.ChartType.bar, [{ name: "INT8 运行时（MB）", labels: ["权重", "流式缓存", "一包最大张量"], values: [0.99, 0.21, 0.09] }],
+    Object.assign(barOpts(4.05, "INT8 运行时内存（MB），合计约 1.3", [HEX.navy], "0.00", 1.25), { objectName: "runtime-chart" }));
+  s.addText("缓存与句长无关；现网 TTS 为 515K 参数、1.8 MB、8 kHz",
+    T({ x: RX, y: 5.92, w: RW, h: 0.3, fontSize: 10, color: HEX.muted, margin: 0, valign: "top" }));
 
   // ---------- 底部：结论
   s.addText([
     { text: "结论（判断）：", options: { bold: true, color: HEX.navy } },
-    { text: "不能直接用（只有英文、8 个预设音色，个人开发者发布，UTMOS 4.35 为作者自测）。建议先拿到现网 1.8 MB 的构成，再决定是否试训 8\u00A0kHz 帧率声码器；也可用 Qwen3-TTS / M5 合成中文数据照此训练小模型（老师模型输出能否商用【待确认】）。" },
-  ], T({ x: 0.6, y: 6.5, w: 12.13, h: 0.62, fontSize: 12, color: HEX.ink, fill: { color: HEX.pale }, margin: [4, 8, 4, 8], valign: "middle", objectName: "conclusion" }));
+    { text: "不能直接用（只有英文、8 个预设音色，个人开发者发布，UTMOS 4.35 为作者自测）。", options: { breakLine: true } },
+    { text: "可借鉴：", options: { bold: true, color: HEX.navy } },
+    { text: "① 现网声码器改成“帧率网络 + 公式”，8\u00A0kHz 示意估算最大张量约 ÷3（MOSS 式线性头约 ÷10），前提是现网声码器占大头【待确认】；", options: { breakLine: true } },
+    { text: "② 用 Qwen3-TTS / M5 合成中文数据，照此训练小模型（老师模型输出能否商用【待确认】）。" },
+  ], T({ x: 0.6, y: 6.34, w: 12.13, h: 0.76, fontSize: 12, color: HEX.ink, fill: { color: HEX.pale }, margin: [4, 8, 4, 8], valign: "middle", objectName: "conclusion" }));
   s.addText("实测：CPU 跑官方 INT8 ONNX；现网数据：《2027 语音合成技术规划》第 2 页；来源链接与推导见备注",
     T({ x: 0.6, y: 7.14, w: 12.13, h: 0.26, fontSize: 10, color: HEX.muted, margin: 0, valign: "middle" }));
 
