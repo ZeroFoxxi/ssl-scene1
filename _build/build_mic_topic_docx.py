@@ -27,6 +27,8 @@ DOCS = [
 ]
 FONT = "Microsoft YaHei"
 HEAD, ALT = "134074", "EAF2F8"
+# 按图片说明文字（alt）结尾缩小：附录 8 结构框图、附录 3 摄像头图
+SHRINK = {"框图": 0.6, "会议竞品的摄像头怎么跟人": 0.6}
 
 
 def set_run_font(run, size=None, bold=None, color=None):
@@ -294,7 +296,7 @@ def add_links(doc, anchors):
     return n, missing
 
 
-def convert(src, out, title, page_break_h1=False):
+def convert(src, out, title, page_break_h1=False, small_sources=False):
     """Markdown → 按本仓库规范排版的 Word。page_break_h1：每个一级标题（第一个除外）前分页。"""
     src, out = Path(src), Path(out)
     tmp = out.with_name("_tmp_" + out.stem + ".docx")
@@ -313,8 +315,14 @@ def convert(src, out, title, page_break_h1=False):
 
     style_styles(doc)
     sizes = {"Title": 18, "Heading 1": 16, "Heading 2": 14, "Heading 3": 12}
+    in_src = False
     for p in doc.paragraphs:
-        size = sizes.get(p.style.name, 10.5)
+        if p.style.name.startswith("Heading"):
+            in_src = small_sources and p.text.strip() == "来源"
+        size = sizes.get(p.style.name, 8 if in_src else 10.5)
+        if in_src and not p.style.name.startswith("Heading"):  # 来源列表行距收紧
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(1)
         note = p.text.startswith("标注：")  # 首页底部的标注说明用小字
         for r in p.runs:
             set_run_font(r, size=8 if note else size, color="5A6B7D" if note else None)
@@ -326,6 +334,10 @@ def convert(src, out, title, page_break_h1=False):
     for shp in doc.inline_shapes:
         ratio = shp.height / shp.width
         w = int(usable)
+        descr = shp._inline.docPr.get("descr") or ""
+        for key, frac in SHRINK.items():  # 会议中屏压缩篇幅：指定图片按比例缩小
+            if descr.endswith(key):
+                w = int(usable * frac)
         if w * ratio > max_h:
             w = int(max_h / ratio)
         shp.width = w
@@ -349,20 +361,20 @@ def convert(src, out, title, page_break_h1=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 附录、论文证据对照、正文第 1 节从新的一页开始
+    # 附录、论文证据对照、正文第 1 节从新的一页开始（会议中屏压缩版的附录紧接正文，不另起一页）
+    starts = ("论文证据对照", "1 为什么做") if small_sources else ("附录 1　", "论文证据对照", "1 为什么做")
     for p in doc.paragraphs:
-        if p.style.name.startswith("Heading") and (
-            p.text.startswith(("附录 1　", "论文证据对照", "1 为什么做"))
-        ):
+        if p.style.name.startswith("Heading") and p.text.startswith(starts):
             p.paragraph_format.page_break_before = True
     # 图片前一段（小标题、说明）与图片同页；标题与下一段同页
     paras = doc.paragraphs
     for prev, nxt in zip(paras, paras[1:]):
-        if nxt._p.findall(".//" + qn("w:drawing")) or prev.style.name.startswith("Heading"):
-            prev.paragraph_format.keep_with_next = True
+        prev_img = bool(prev._p.findall(".//" + qn("w:drawing")))
+        if (nxt._p.findall(".//" + qn("w:drawing")) and not (small_sources and prev_img)) or prev.style.name.startswith("Heading"):
+            prev.paragraph_format.keep_with_next = True  # 压缩版：连续两张图之间允许分页
     # 小表（≤ 10 行）不跨页，且与前一段（小标题、引导语）同页
     for t in doc.tables:
-        if len(t.rows) > 10:
+        if len(t.rows) > (6 if small_sources else 10):  # 压缩版：7 行以上的表允许跨页，减少页底空白
             continue
         for row in t.rows[:-1]:
             for c in row.cells:
@@ -383,8 +395,9 @@ def convert(src, out, title, page_break_h1=False):
 
 
 def main():
-    for src, title in DOCS:
-        convert(src, src.with_suffix(".docx"), title)
+    for k, (src, title) in enumerate(DOCS):
+        # 会议中屏版本压到 30 页以内（12-18），来源列表用 8 号字
+        convert(src, src.with_suffix(".docx"), title, small_sources=(k == 0))
 
 
 if __name__ == "__main__":
