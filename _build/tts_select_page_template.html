@@ -116,9 +116,9 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <header class="band"><div class="wrap">
 <span class="tab">TTS 小模型选型 · 12-21</span>
 <h1>0.5B 以下、24 kHz 单声道：首选 M5-TTS，克隆和固定音色两种情况都覆盖</h1>
-<p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子。M5 克隆版和预设版同结构同大小、无 flow，试听难句读对；Hojo V2 最小（0.18B）但有机械噪声；Libra 公开效果最好但 0.42B、只有预设音色。</b></p>
+<p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子。M5 克隆版和预设版同结构同大小、无 flow，试听难句读对；Hojo V2 最小（0.18B）但有机械噪声；Libra 公开指标最好，但 0.42B、只有预设音色，试听把“重视”读成 chóng shì。</b></p>
 <div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>固定音色</span><span><i style="background:var(--base)"></i>对照</span><span>条形 = 大小，虚线 0.3B、实线 0.5B 上限</span><span>✓ 满足 · △ 部分 · ✗ 不满足</span></div>
-<p class="rl" style="margin:14px 0 0;font-weight:600;color:var(--mute)">推荐</p><div class="qk" style="margin-top:6px"><div class="qc "><span class="rl">克隆、固定音色 · 都首选</span><h3>M5-TTS</h3><svg data-size="0.26" aria-label="大小 0.26B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.26B（克隆版全部 0.32B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>1.26% / 1.37%</li></ul><button data-src="audio/m5_clone_6.mp3">▶ 听难句（克隆版）<span class="bar"></span></button></div><div class="qc "><span class="rl">要克隆 · 第二（最小）</span><h3>Hojo-TTS-Light V2</h3><svg data-size="0.18" aria-label="大小 0.18B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.18B（全部 0.25B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="mid">△</i><span>flow</span>DiT 1 步</li><li><i class="mid">△</i><span>试听</span>读对，有机械噪声</li><li><i class="ok">✓</i><span>中文 CER</span>1.13%</li></ul><button data-src="audio/hojov2_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 效果最好</span><h3>Libra-TTS</h3><svg data-size="0.42" aria-label="大小 0.42B"></svg><ul><li><i class="mid">△</i><span>大小</span>0.42B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>0.98%*</li></ul><button data-src="audio/libra_6.mp3">▶ 听难句<span class="bar"></span></button></div></div><p class="rl" style="margin:4px 0 0;font-weight:600;color:var(--mute)">对照</p><div class="qk" style="margin-top:6px"><div class="qc base"><span class="rl">现在的备选（效果偏差）</span><h3>MOSS-TTS-Nano</h3><svg data-size="0.13" aria-label="大小 0.13B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.13B</li><li><i class="bad">✗</i><span>输出</span>48k 双声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="na">–</i><span>试听</span>未测</li><li><i class="bad">✗</i><span>中文 CER</span>3.13%</li></ul><p class="mute" style="margin:0">本次未生成试听</p></div><div class="qc base"><span class="rl">效果参照：目标是效果与它接近</span><h3>Qwen3-TTS-0.6B</h3><svg data-size="1.03" aria-label="大小 1.03B"></svg><ul><li><i class="bad">✗</i><span>大小</span>1.03B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="na">–</i><span>新算子</span>基准</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>0.92%</li></ul><button data-src="audio/qwen_clone_6.mp3">▶ 听难句<span class="bar"></span></button></div></div>
+<p class="rl" style="margin:14px 0 0;font-weight:600;color:var(--mute)">推荐</p><div class="qk" style="margin-top:6px"><div class="qc "><span class="rl">克隆、固定音色 · 都首选</span><h3>M5-TTS</h3><svg data-size="0.26" aria-label="大小 0.26B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.26B（克隆版全部 0.32B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>1.26% / 1.37%</li></ul><button data-src="audio/m5_clone_6.mp3">▶ 听难句（克隆版）<span class="bar"></span></button><a href="m5.html" style="display:block;margin-top:8px;font-weight:600;color:var(--slate)">→ 结构、代码与内存深入</a></div><div class="qc "><span class="rl">要克隆 · 第二（最小）</span><h3>Hojo-TTS-Light V2</h3><svg data-size="0.18" aria-label="大小 0.18B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.18B（全部 0.25B）</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="mid">△</i><span>flow</span>DiT 1 步</li><li><i class="mid">△</i><span>试听</span>读对，有机械噪声</li><li><i class="ok">✓</i><span>中文 CER</span>1.13%</li></ul><button data-src="audio/hojov2_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc pre"><span class="rl">固定音色 · 公开指标最好</span><h3>Libra-TTS</h3><svg data-size="0.42" aria-label="大小 0.42B"></svg><ul><li><i class="mid">△</i><span>大小</span>0.42B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="mid">△</i><span>试听</span>“重视”读成 chóng</li><li><i class="ok">✓</i><span>中文 CER</span>0.98%*</li></ul><button data-src="audio/libra_6.mp3">▶ 听难句<span class="bar"></span></button></div></div><p class="rl" style="margin:4px 0 0;font-weight:600;color:var(--mute)">对照</p><div class="qk" style="margin-top:6px"><div class="qc base"><span class="rl">现在的备选（效果偏差）</span><h3>MOSS-TTS-Nano</h3><svg data-size="0.13" aria-label="大小 0.13B"></svg><ul><li><i class="ok">✓</i><span>大小</span>0.13B</li><li><i class="bad">✗</i><span>输出</span>48k 双声道</li><li><i class="ok">✓</i><span>新算子</span>0</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="na">–</i><span>试听</span>见下方试听</li><li><i class="bad">✗</i><span>中文 CER</span>3.13%</li></ul><button data-src="audio/moss_6.mp3">▶ 听难句<span class="bar"></span></button></div><div class="qc base"><span class="rl">效果参照：目标是效果与它接近</span><h3>Qwen3-TTS-0.6B</h3><svg data-size="1.03" aria-label="大小 1.03B"></svg><ul><li><i class="bad">✗</i><span>大小</span>1.03B</li><li><i class="ok">✓</i><span>输出</span>24k 单声道</li><li><i class="na">–</i><span>新算子</span>基准</li><li><i class="ok">✓</i><span>flow</span>无</li><li><i class="ok">✓</i><span>试听</span>难句读对</li><li><i class="ok">✓</i><span>中文 CER</span>0.92%</li></ul><button data-src="audio/qwen_clone_6.mp3">▶ 听难句<span class="bar"></span></button></div></div>
 <p class="note">* Libra 只报了 MiniMax 测试集（同表 Qwen3-0.6B 1.15%），其余为 Seed-TTS-eval。试听 = 本次第 6 句（多音字 + 重复词）人耳复听结果。备选：CuteTTS-distill、ZipVoice-Distill（克隆），Hojo-40M-V2（固定音色），见下方“五项要求”。</p>
 <p class="mute" style="margin-top:14px">整条链路是 ASR → 对话 LLM（Qwen 0.6B）→ TTS，本页只选 TTS。目标是找效果与 Qwen3-TTS 接近、体积小得多的 TTS，所以 Qwen3-TTS-0.6B 在本页只作效果参照。Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 可以和对话 LLM 共用同一套 Transformer 算子（判断）。</p>
 </div></header>
@@ -159,14 +159,14 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 </div></section>
 
 <section class="band" id="mem"><div class="wrap">
-<h2>板端内存：除权重外 Hojo V2 最省（1.8 MB）；M5 的大头在 codec 解码，可以改</h2>
+<h2>板端内存：除权重外 Hojo V2 最省（1.8 MB），M5 其次（2.4 MB）</h2>
 <p class="lead">沿用 12-16 三模型估算的口径（INT8，流式一包）。场景：<span id="scen"></span>。</p>
 <div class="leg"><span><i class="sq" style="background:var(--kv)"></i>KV cache（10 秒回复）</span><span><i class="sq" style="background:var(--st)"></i>流式状态（卷积缓存 / 环形 KV）</span><span><i class="sq" style="background:var(--fm)"></i>单个最大 feature map</span></div>
 <svg id="memc" height="420" role="img" aria-label="各模型运行时内存堆叠条形图"></svg>
 <h3 style="margin-top:28px">权重（INT8，可放片外按层读入）</h3>
 <svg id="wc" height="380" role="img" aria-label="各模型权重大小条形图"></svg>
 <ul class="plain">
-<li><b>M5 的 5.10 MB 来自 codec 解码</b>：它沿用 Qwen3 codec 的开源分块解码（每包 4 帧 + 25 帧左上下文重算）。换成 Libra 那样带状态的流式解码，可降到约 0.70 MB（估算），M5 的运行时内存会是候选里最小的。</li>
+<li><b>M5 的 codec 解码已是带状态流式</b>：官方 ONNX 默认 cached 模式，一包最大张量 0.71 MB（用 M5 codec 权重实测，与整句解码结果一致）；同一 codec 用 Qwen3-TTS 开源分块解码（每包 4 帧 + 25 帧左上下文重算）要 5.10 MB。再把后三级卷积上采样换成线性 + 重排，估算可到约 0.13 MB（需重训），<a href="m5.html">见 M5 深入页</a>。</li>
 <li><b>ZipVoice 没有 KV，但整句一次算</b>：10 秒句（含 3 秒参考音）的注意力分数 5.67 MB，句子越长平方增长。</li>
 <li><b>Hojo V2 的 VAE 每帧流式</b>：18 个卷积缓存共 8.2 万个元素（发布包 audio_vae_decode_chunk.json），一包只出 80 ms。</li>
 <li>KV 每秒增长：Qwen3 0.68 MB、Libra 0.34、MOSS 0.22、Hojo-40M 0.12（50 Hz）、Hojo V2 0.085、M5 0.024。</li>
@@ -189,10 +189,10 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 
 <section class="band" id="listen"><div class="wrap">
 <h2>试听：同 8 句中文、同一段参考音</h2>
-<p class="lead"><b>日常句都读对。第 6 句（多音字 + 重复词）人耳复听：CuteTTS 把“行长”读成 xíng zhǎng；自动识别对 M5 两版、Hojo-40M 报的吞字 / 重复是误报，它们都读对。音质上 Hojo V2 能听出明显的机械噪声。</b></p>
-<p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选。克隆类共用参考音：Audio8_TTS 仓库公开样例（Apache-2.0）。第 6 句以人耳复听为准：自动识别（Paraformer，同音字不算错）对 M5 两版、Hojo-40M 报了吞字 / 重复，复听确认是识别误报；多音字读错自动识别查不出，CuteTTS 的“行长”误读是人耳发现的。CPU fp32、官方推理代码和默认参数。</p>
+<p class="lead"><b>日常句都读对。第 6 句（多音字 + 重复词）人耳复听：CuteTTS 把“行长”读成 xíng zhǎng，Libra 把“重视”读成 chóng shì；自动识别对 M5 两版、Hojo-40M 报的吞字 / 重复是误报，它们都读对。音质上 Hojo V2 能听出明显的机械噪声。</b></p>
+<p class="mute">统一 24 kHz 单声道、-20 LUFS；每句只生成一次，没有挑选。克隆类共用参考音：Audio8_TTS 仓库公开样例（Apache-2.0）。第 6 句以人耳复听为准：自动识别（Paraformer，同音字不算错）对 M5 两版、Hojo-40M 报了吞字 / 重复，复听确认是识别误报；多音字读错自动识别查不出，CuteTTS、Libra 的误读是人耳发现的。CPU fp32、官方推理代码和默认参数。</p>
 <div style="margin:12px 0"><button data-src="audio/ref.mp3" id="refb">▶ 参考音（8.7 s）<span class="bar"></span></button> <span class="mute">又顺着床沿摸到了台灯的开关，按了下去，屋子里仍然漆黑一片。</span></div>
-<h3>A. 能克隆</h3><div id="lc"></div>
+<h3>A. 能克隆</h3><p class="mute">MOSS-TTS-Nano 原生输出 48 kHz 双声道，为同条件对比按同一流程转成 24 kHz 单声道；其余模型原生即 24 kHz 单声道。</p><div id="lc"></div>
 <h3 style="margin-top:24px">B. 只有预设音色</h3><p class="mute">M5 说话人 1、Libra aliya、Hojo-40M hojo_zh_f_01。</p><div id="lp"></div>
 </div></section>
 
@@ -208,7 +208,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <div class="case"><h3>下一步</h3><ul class="plain">
 <li>M5：逐层算子表 + 8 比特量化试验（结构同 Qwen3-TTS，已有算子分析可复用）</li>
 <li>Hojo V2：机械噪声是否来自 1 步 DiT，与多步、官方 ONNX 结果对比</li>
-<li>M5 / Libra：codec 解码改成带状态流式，复核 0.70 MB</li>
+<li>M5：codec 解码器后三级换线性 + 重排，小规模试训（冻结码本和 LM），对比听感与一包内存</li>
 <li>Chotu 路线：评估用 Qwen3-TTS 生成中文数据蒸馏一个小模型的可行性</li>
 </ul></div>
 </div>
@@ -297,7 +297,7 @@ function drawMoss() {
   const rows = [['结构', '全局 12 层 + 局部 1 层', '主干 8 层 + 局部 MTP 5 层'], ['LM 参数（不含 codec）', '约 100M', '50M'],
     ['输出', '48 kHz 双声道', '24 kHz 单声道（与 Qwen3-TTS 同一 codec）'], ['新算子 / flow', '0 / 无', '0 / 无'],
     ['实际大小', '0.13 / 0.14B', '0.26 / 0.32B（codec 解码器 114M 占大头）'],
-    ['10 秒回复 KV + 流式状态', '4.00 + 6.06 MB', '0.46 + 0 MB'], ['流式一包最大 feature map', '1.56 MB', '5.10 MB（带状态解码约 0.70）'],
+    ['10 秒回复 KV + 流式状态', '4.00 + 6.06 MB', '0.46 + 1.24 MB'], ['流式一包最大 feature map', '1.56 MB', '0.71 MB（带状态流式，实测）'],
     ['CPU 流式', '—', 'Xeon 4 核首包 225 ms，RTF 0.653']];
   $('mosst').innerHTML = '<thead><tr><th></th><th>MOSS-TTS-Nano</th><th>M5-TTS</th></tr></thead><tbody>' + rows.map(r => `<tr><td class="m">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';
 }

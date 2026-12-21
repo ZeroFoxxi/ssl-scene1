@@ -34,13 +34,13 @@ REQ_COLS = ["实际大小", "输出", "新算子", "公开中文效果", "难句
 REQ = [
     ("M5-TTS", "推荐", [("ok", "0.26 / 0.32B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "CER 1.37%"), ("ok", "读对"), ("ok", "支持"), ("na", "克隆 + 预设")]),
     ("Hojo-TTS-Light V2", "推荐", [("ok", "0.18 / 0.25B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "CER 1.13%"), ("mid", "读对，有机械噪声"), ("ok", "支持"), ("na", "克隆")]),
-    ("Libra-TTS", "推荐", [("mid", "0.42B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "MiniMax 0.98%"), ("ok", "读对"), ("ok", "带状态流式"), ("na", "8 个预设")]),
-    ("CuteTTS-distill", "备选", [("mid", "0.28 / 0.39B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "CER 1.47%"), ("bad", "“行长”读成 xíng"), ("ok", "支持"), ("na", "克隆")]),
+    ("Libra-TTS", "推荐", [("mid", "0.42B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "MiniMax 0.98%"), ("mid", "“重视”读成 chóng"), ("ok", "带状态流式"), ("na", "8 个预设")]),
+    ("CuteTTS-distill", "备选", [("mid", "0.28 / 0.39B"), ("ok", "24k 单声道"), ("ok", "0"), ("ok", "CER 1.47%"), ("mid", "“行长”读成 xíng"), ("ok", "支持"), ("na", "克隆")]),
     ("ZipVoice-Distill", "备选", [("ok", "0.14B"), ("ok", "24k 单声道"), ("bad", "6"), ("ok", "CER 1.39%"), ("ok", "读对"), ("bad", "整句生成"), ("na", "克隆")]),
     ("Hojo-TTS-Light-40M-V2", "备选", [("ok", "0.08B"), ("ok", "24k 单声道"), ("na", "待确认"), ("mid", "CER 1.78%"), ("ok", "读对"), ("bad", "暂不支持"), ("na", "预设（中文 4 个）")]),
     ("Kokoro-82M-v1.1-zh", "不推荐", [("ok", "0.08B"), ("ok", "24k 单声道"), ("mid", "3"), ("ok", "CER 1.40%"), ("na", "未测"), ("bad", "整句生成"), ("na", "预设")]),
     ("CosyVoice-300M-SFT", "不推荐", [("mid", "0.44B"), ("ok", "22.05k 单声道"), ("na", "未细查"), ("bad", "CER 3.63%"), ("na", "未测"), ("ok", "支持"), ("na", "预设")]),
-    ("MOSS-TTS-Nano", "对照", [("ok", "0.13 / 0.14B"), ("bad", "48k 双声道"), ("ok", "0"), ("bad", "CER 3.13%"), ("na", "未测"), ("ok", "支持"), ("na", "克隆")]),
+    ("MOSS-TTS-Nano", "对照", [("ok", "0.13 / 0.14B"), ("bad", "48k 双声道"), ("ok", "0"), ("bad", "CER 3.13%"), ("na", "见试听"), ("ok", "支持"), ("na", "克隆")]),
     ("Qwen3-TTS-0.6B（效果对照）", "对照", [("bad", "1.03 / 1.09B"), ("ok", "24k 单声道"), ("na", "基准"), ("ok", "CER 0.92%"), ("ok", "读对"), ("ok", "支持"), ("na", "克隆 / 预设")]),
 ]
 
@@ -54,9 +54,10 @@ CARDS = [
          ref="克隆版：参考音 → Qwen3 codec 编码器 56.6M；预设版不需要",
          nums=[("0.26 / 0.32B", "预设 / 克隆全部组件"), ("0", "新算子"), ("1.37%", "克隆 CER（预设 1.26%）"), ("0.46 MB", "10 秒回复 KV cache")],
          pros=["与 Qwen3-TTS 同结构、同 codec，算子和数据流都已分析过", "KV cache 最小：每秒只增 0.024 MB",
-               "Xeon 4 核 CPU 首包 225 ms、RTF 0.653；已有第三方 AXERA NPU 移植"],
+               "Xeon 4 核 CPU 首包 225 ms、RTF 0.653；已有第三方 AXERA NPU 移植",
+               "官方 ONNX 默认带状态流式 codec 解码：一包最大张量 0.71 MB（实测），与整句解码结果一致"],
          cons=["论文自报中文难句是短板（Seed 难句 CER 17.48%）；本次第 6 句两版人耳听都读对", "克隆相似度偏低（SIM 0.647）",
-               "沿用 Qwen3 codec 的开源分块解码，一包最大激活 5.10 MB；换成带状态流式解码可降到约 0.70 MB"],
+               "codec 解码器 0.11B 占一半体积，其中卷积上采样 52M（可用线性 + 重排压缩，见 M5 深入页）"],
          img="img/workflow_M5-TTS.png", img_note="逐层图", listen="m5_clone"),
     dict(id="hojo", name="Hojo-TTS-Light V2", tag="推荐 · 克隆第二（最小）", org="HojoAI · 2026-12 · Apache-2.0",
          one="能流式的克隆模型里最小的一个；LM 每 80 ms 出一帧连续 latent，DiT 一步还原，VAE 逐帧出声。试听能听出机械噪声。",
@@ -69,16 +70,16 @@ CARDS = [
          cons=["试听能听出明显的机械噪声，音质不如 M5 和 Qwen3 对照", "12-13 刚发布，没有第三方复测", "有 flow（DiT 头），量化后效果要实测",
                "发布包带的 31M Patch 编码器推理不用（源码“No LocEnc”路径），大小以实际推理为准"],
          img="img/workflow_CuteTTS-distill.png", img_note="逐层图按 CuteTTS 画；Hojo V2 去掉 Patch 编码器、LM 每帧一步、FFN 1536、VAE 缩小", listen="hojov2"),
-    dict(id="libra", name="Libra-TTS", tag="推荐 · 固定音色效果最好", org="个人开源 · Apache-2.0",
+    dict(id="libra", name="Libra-TTS", tag="推荐 · 固定音色，公开指标最好", org="个人开源 · Apache-2.0",
          one="由 Qwen3-TTS-1.7B 低秩分解蒸馏，结构和 codec 都同 Qwen3-TTS；公开指标最好，并且自带带状态的流式 codec 解码。",
          flow=[("文本", "Qwen 分词", "t"), ("talker 14 层", "2048 维，低秩线性层", "lm"), ("残差码本预测 5 层", "帧内出 16 个码本", "lm"),
                ("Qwen3 codec 解码", "带状态流式", "d"), ("24 kHz", "", "t")],
          ref="不支持克隆：8 个预设音色（含中文），12 种说话风格",
          nums=[("0.42B", "全部组件"), ("0", "新算子"), ("0.98%", "MiniMax 中文 CER（同表 Qwen3-0.6B 1.15%）"), ("0.70 MB", "流式一包最大激活")],
          pros=["公开中文指标好于 Qwen3-TTS-0.6B", "codec 解码保留卷积历史和最近 71 帧 KV，分块与整句结果一致，正是 12-16 内存估算里想要的“带状态流式卷积”",
-               "试听难句读对；ONNX CPU 2.4 倍实时"],
-         cons=["只有预设音色，不能克隆", "0.42B，超出 0.3B", "个人开源、作者自测；talker 2048 维，每帧算量明显大于 M5【待算】"],
-         img="", img_note="结构同 Qwen3-TTS，沿用已交算子分析中的图", listen="libra"),
+               "ONNX CPU 2.4 倍实时"],
+         cons=["试听第 6 句把“重视”读成 chóng shì", "只有预设音色，不能克隆", "0.42B，超出 0.3B", "个人开源、作者自测；talker 2048 维，每帧算量明显大于 M5【待算】"],
+         img="img/workflow_Qwen3-TTS.png", img_note="结构同 Qwen3-TTS，图为已交算子分析中的 Qwen3-TTS 逐层图；Libra 的 talker 为 14 层、低秩线性层", listen="libra"),
     dict(id="cute", name="CuteTTS-distill", tag="备选 · 克隆", org="OPPO · 2026-08 · Apache-2.0",
          one="与 Hojo V2 同一套代码的大一号版本：多一个 Patch 编码器，每 160 ms 一步，DiT 走 4 步。",
          flow=[("文本", "Qwen 分词", "t"), ("LM 7 层 + Patch 编码器", "每 160 ms 一步", "lm"), ("DiT flow 头 4 层", "4 步", "f"),
@@ -121,7 +122,7 @@ TEXTS = [
 ]
 KIND = ["日常"] * 5 + ["难句：多音字", "难句：绕口令", "难句：长指令"]
 LISTEN = dict(
-    clone=[("qwen_clone", "Qwen3-0.6B（对照）"), ("hojov2", "Hojo V2"), ("m5_clone", "M5 克隆"), ("cute", "CuteTTS"), ("zipvoice", "ZipVoice")],
+    clone=[("qwen_clone", "Qwen3-0.6B（对照）"), ("moss", "MOSS-Nano（对照）"), ("hojov2", "Hojo V2"), ("m5_clone", "M5 克隆"), ("cute", "CuteTTS"), ("zipvoice", "ZipVoice")],
     preset=[("m5_custom", "M5 预设"), ("libra", "Libra"), ("hojo40m", "Hojo-40M")],
 )
 # 人耳复听（12-21）：自动识别报错但实际读对的、以及识别不出的读音错误；c: ok=读对 bad=读错
@@ -130,6 +131,7 @@ HUMAN = {
     "m5_custom": {"6": dict(c="ok", t="人耳复听读对，自动识别误报")},
     "hojo40m": {"6": dict(c="ok", t="人耳复听读对，自动识别误报")},
     "cute": {"6": dict(c="bad", t="人耳复听：“行长”读成 xíng zhǎng")},
+    "libra": {"6": dict(c="bad", t="人耳复听：“重视”读成 chóng shì")},
 }
 ERR = {k: dict(err=v["err"], bad={i: b["hyp"] for i, b in v["bad"].items()}) for k, v in EVAL["errors"].items()}
 

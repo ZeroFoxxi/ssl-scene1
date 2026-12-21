@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5-TTS 深入</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mute:light-dark(#555c63,#9fb0ba);--red:light-dark(#e3120b,#ff6b5e);--slate:light-dark(#2e6f8e,#7fb8d4);--panel:light-dark(#e3ecf0,#1b2830);--rule:light-dark(#c9d5db,#2c3c46);
+--am:light-dark(#257de0,#338ced);--voc:light-dark(#00b894,#00a888);--const:light-dark(#7d848c,#8d969f);--st:light-dark(#f2a600,#d28e05);--fm:light-dark(#ee7fac,#e24d8b);
+--ok:light-dark(#008a17,#0aac23);--bad:light-dark(#d0312d,#ff6b5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4","Songti SC","Noto Serif CJK SC",serif;font-weight:600;line-height:1.15;margin:0 0 12px}
+h1{font-size:clamp(30px,4.6vw,44px)}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:20px;margin-top:20px}
+p{margin:0 0 10px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;padding:2px 10px;margin-bottom:14px}
+.tab a{color:#fff}
+.lead{font-size:18px;max-width:62em}
+.mute{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);font-size:14px}
+.nav a{flex:none;color:var(--slate);text-decoration:none;padding:6px 0}
+.nav a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{border-top:1px solid var(--rule)}
+html{scroll-padding-top:56px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.big div{background:var(--panel);padding:14px}
+.big b{display:block;font-family:"Source Serif 4",serif;font-size:28px;line-height:1.1}
+.big span{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+td.m{font-weight:600}
+td small{display:block;color:var(--mute);font-size:12px}
+.hl{background:light-dark(#fff6dc,#2c2610)}
+.flow{display:grid;gap:6px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.row>div{padding:8px 11px;font-size:14px;line-height:1.35;border-radius:3px;background:var(--panel)}
+.row>div small{display:block;font-size:12px;color:var(--mute)}
+.row>div.am{background:light-dark(#d6e6f7,#1d3550)}.row>div.voc{background:light-dark(#d4f1ea,#173c34)}.row>div.dsp{background:light-dark(#ececec,#26313a)}
+.row>span{align-self:center;color:var(--mute)}
+.rl{font-size:13px;font-weight:600;color:var(--mute);margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:13px Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--ink)}
+svg .ax{fill:var(--mute);font-size:12px}
+svg .grid{stroke:var(--rule);stroke-width:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:14px}
+.card{border-top:3px solid var(--slate);padding-top:12px}
+.card.voc{border-color:var(--voc)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p,.card li{font-size:15px}
+.card ul{margin:4px 0 8px;padding-left:1.2em}
+pre{background:var(--panel);padding:10px 12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:8px 0;white-space:pre}
+code{font:13px ui-monospace,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--panel);padding:14px 16px}
+.box h3{margin-top:0;font-size:18px}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:4px 0;font-size:15px}
+.k{display:inline-block;font-size:12px;border:1px solid var(--rule);padding:0 6px;margin-left:4px;color:var(--mute);font-weight:400;white-space:nowrap}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--slate);min-height:44px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--slate);color:var(--bg)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;max-width:300px;display:none;z-index:9}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="tab">M5-TTS 深入 · 12-21 · <a href="index.html">返回选型页</a></span>
+<h1>M5-TTS：结构、代码、内存在哪，用 MOSS 式“线性 + 重排”还能压多少</h1>
+<p class="lead"><b>M5 就是缩小版 Qwen3-TTS：LM 只有 8 + 5 层、512 维，占 0.15B；另一半是和 Qwen3-TTS 完全相同的 codec 解码器（0.11B）。运行时最大的张量在 codec 解码器最后一级卷积（96 通道 × 24 kHz）。M5 官方 ONNX 已默认用带状态流式解码，稳态一包最大张量 0.71 MB（实测，比 Qwen3-TTS 开源分块解码的 5.10 MB 小 7 倍，结果与整句解码一致）；再把后三级卷积上采样换成 MOSS 式“线性 + 重排”，估算可降到约 0.13 MB，需要重训 codec 解码器。</b></p>
+<p class="mute">事实来自 github.com/ASLP-lab/M5-TTS（<code>m5/model/flavors.py</code>、<code>onnx/cached_codec.py</code>、<code>infer_onnx.py</code>，提交 7b82cec）、Hugging Face 上 M5 的 codec 权重与 config、论文 arXiv:2611.10162，以及 Qwen3-TTS 开源代码 <code>modeling_qwen3_tts_tokenizer_v2.py</code>；内存数字用 M5 codec 权重在 PyTorch 里实测。</p>
+<div class="big">
+<div><b>0.26 / 0.32B</b><span>预设 / 克隆（多一个 codec 编码器 56.6M）</span></div>
+<div><b>0</b><span>新算子（与 Qwen3-TTS 相同）</span></div>
+<div><b>0.71 MB</b><span>流式稳态一包最大张量（实测，INT8 计）</span></div>
+<div><b>1.24 MB</b><span>codec 流式状态（KV 1.11 + 卷积 0.13，实测形状）</span></div>
+<div><b>225 ms</b><span>首包（官方 ONNX，Xeon 4 核，RTF 0.653）</span></div>
+</div>
+</div></header>
+<nav class="nav"><a href="#flow">数据流</a><a href="#par">参数</a><a href="#mem">内存在哪</a><a href="#code">代码怎么实现</a><a href="#use">能压多少</a><a href="#ops">算子</a><a href="#effect">效果</a><a href="#todo">待确认</a></nav>
+
+<section class="band" id="flow"><div class="wrap">
+<h2>数据流：每 80 ms 走一遍 LM 出 16 个码本号，codec 解码器把它还原成 1920 个采样点</h2>
+<p class="lead"><b>LM 只在 12.5 Hz 上跑（每秒 12.5 步主干 + 187.5 步局部 MTP），算量小；宽的特征全在 codec 解码器里，从 50 Hz、1536 通道逐级上采样到 24 kHz、96 通道。</b></p>
+<div class="flow">
+<div class="rl">LM（0.15B）：每 80 ms 一帧</div>
+<div class="row"><div>文本<small>Llama 3 分词，词表 128,256</small></div><span>→</span><div class="am">文本 Embedding<small>128,256 × 512，查表</small></div><span>→</span><div class="am">主干 8 层<small>Llama 层：512 维、8 头 / 2 KV 头、FFN 2048；出第 1 个码本</small></div><span>→</span><div class="am">局部 MTP 5 层<small>同样的层，帧内依次出另外 15 个码本</small></div><span>→</span><div>16 个码本号<small>每个 0–2047</small></div></div>
+<div class="rl">codec 解码器（0.11B，与 Qwen3-TTS-Tokenizer-12Hz 相同）</div>
+<div class="row"><div class="voc">16 码本查表求和<small>512 维</small></div><span>→</span><div class="voc">pre_conv + 8 层 Transformer<small>512 维，滑窗 72 帧</small></div><span>→</span><div class="voc">2 × [转置卷积 ×2 + ConvNeXt]<small>1024 通道，12.5 → 50 Hz</small></div><span>→</span><div class="dsp">Conv 1024 → 1536<small>k7</small></div></div>
+<div class="row"><div class="dsp">第 1 级 ×8<small>768 通道，400 Hz</small></div><span>→</span><div class="dsp">第 2 级 ×5<small>384 通道，2 kHz</small></div><span>→</span><div class="dsp">第 3 级 ×4<small>192 通道，8 kHz</small></div><span>→</span><div class="dsp">第 4 级 ×3<small>96 通道，24 kHz</small></div><span>→</span><div class="dsp">SnakeBeta + Conv 96 → 1<small>clamp 到 ±1</small></div><span>→</span><div>24 kHz 单声道</div></div>
+<div class="rl">每一级 = SnakeBeta → 因果转置卷积（核长 2r、步长 r）→ 3 个残差单元（SnakeBeta、空洞卷积 k7 d = 1 / 3 / 9、SnakeBeta、1 × 1 卷积）</div>
+</div>
+<div class="leg"><span><i style="background:light-dark(#d6e6f7,#1d3550)"></i>LM</span><span><i style="background:light-dark(#d4f1ea,#173c34)"></i>codec 前段（低帧率）</span><span><i style="background:light-dark(#ececec,#26313a)"></i>codec 卷积上采样（宽特征都在这里）</span></div>
+<p class="mute">克隆版另有参考音 → codec 编码器（56.6M，Mimi 结构）→ 参考音的码本号，拼在文本后面作为提示；预设版不需要。</p>
+<img src="img/workflow_M5-TTS.png" alt="M5-TTS 逐层推理 workflow" style="width:100%;margin-top:10px;border:1px solid var(--rule)">
+<p class="note">逐层图与已交《Qwen3-TTS 算子分析》同一画法；M5 与 Qwen3-TTS 的区别只在 LM：层数、宽度和文本分词（Qwen3-TTS-0.6B：主干 28 层、1024 维、Qwen 分词；M5：8 层、512 维、Llama 3 分词）；codec 完全相同。</p>
+</div></section>
+
+<section class="band" id="par"><div class="wrap">
+<h2>参数：LM 和 codec 解码器各占一半；文本 Embedding 66M、卷积上采样 52M 是两个大块</h2>
+<p class="lead"><b>预设版 0.26B = LM 149M + codec 解码器 114M。codec 解码器里，从 1536 通道开始的 4 级卷积上采样共 52.4M，其中第 1 级就有 33M。</b></p>
+<div class="leg"><span><i style="background:var(--am)"></i>LM</span><span><i style="background:var(--voc)"></i>codec 前段</span><span><i style="background:var(--fm)"></i>codec 卷积上采样</span><span><i style="background:var(--const)"></i>codec 编码器（仅克隆版）</span></div>
+<svg id="parsvg" role="img" aria-label="M5 各部分参数量条形图"></svg>
+<p class="note">codec 部分为权重文件逐张量求和（实测）；LM 部分按 config 计算（Llama 层 512 维、8 头 / 2 KV 头、FFN 2048）。文本 Embedding 只是查表，每步读一行，不参与矩阵乘。</p>
+</div></section>
+
+<section class="band" id="mem"><div class="wrap">
+<h2>内存在哪：最大的张量是最后一级卷积的输入（96 通道 × 采样点数）</h2>
+<p class="lead"><b>同一个 codec 解码器，解码方式不同，最大张量差 30 倍：整句一次 22 MB → Qwen3-TTS 开源分块 5.10 MB → M5 默认的带状态流式 0.71 MB。LM 的 KV 很小（10 秒回复 0.46 MB）。</b></p>
+<h3>一次解码调用里的最大张量（MB，INT8 计）</h3>
+<div class="leg"><span><i style="background:var(--slate)"></i>实测（M5 codec 权重，PyTorch 前向钩子记录每个张量）</span><span><i style="background:var(--st)"></i>估算（换 MOSS 式线性 + 重排后，按张量形状计算）</span></div>
+<svg id="modesvg" role="img" aria-label="不同解码方式的最大张量"></svg>
+<h3>带状态流式一包（4 帧 = 320 ms）里各级的最大张量（元素数）</h3>
+<div class="leg"><span><i style="background:var(--voc)"></i>方案 B 保留</span><span><i style="background:var(--fm)"></i>方案 B 换成线性 + 重排</span></div>
+<svg id="stagesvg" role="img" aria-label="各级最大张量"></svg>
+<p class="note">每级最大的是残差单元里空洞卷积（d = 9）的输入：当前块 + 54 列历史。最后一级 96 × (7680 + 54) = 742,464，与实测一致；前几级按形状计算。整句 10 秒 = 125 帧；分块 = 每包 4 帧 + 25 帧左上下文重算（Qwen3-TTS 开源流式）；窗口 = 4 帧 + 8 帧左上下文（M5 的 window 模式）；带状态 = 只算新 4 帧，第 1 包要先过 8 帧参考音预热（克隆版第 1 包 12 帧，2.11 MB）。</p>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+<h2>代码怎么实现的：三段关键代码</h2>
+<div class="cards">
+<div class="card"><h3>① 一级上采样（Qwen3-TTS / M5 codec 解码器）</h3>
+<pre>block = [SnakeBeta(in_dim),
+         CausalTransConv(in_dim, out_dim,
+                         kernel=2*r, stride=r)]   # r = 8/5/4/3
+for d in (1, 3, 9):
+    block.append(ResidualUnit(out_dim, d))
+# ResidualUnit: x + Conv1x1(Snake(Conv_k7_d(Snake(x))))
+# SnakeBeta:    x + 1/e^β · sin²(e^α · x)
+# CausalTransConv: ConvTranspose1d 后裁掉右侧 k−s 个点</pre>
+<p>转置卷积核长是步长的 2 倍，相邻帧的输出重叠相加；所以流式时要记住上一包末尾 k − s 个点。通道每级减半，长度乘 r，<b>元素数每级反而变大</b>（×8 级后 4 倍、×5 级后 2.5 倍……），最后一级最宽。</p></div>
+<div class="card voc"><h3>② 带状态流式（M5 <code>onnx/cached_codec.py</code>）</h3>
+<pre># 因果卷积：把上一包最后 (k−1)·d 列拼到前面
+hidden = cat(state, hidden); new_state = hidden[..., -pad:]
+# 转置卷积：本包尾部 k−s 列（去掉 bias）留给下一包
+out = conv_t(hidden)
+new_tail = out[..., -pad:] - bias
+out = cat(out[..., :pad] + prev_tail, out[..., pad:-pad])
+# Transformer：只保留最近 71 帧 K/V（滑窗 72）</pre>
+<p>共 21 个卷积状态 141,472 个数 + 8 层 KV 1,163,264 个数；每包只算新的 4 帧。<b>实测与整句解码逐点一致</b>（120 帧、超过滑窗，最大误差 1.4 × 10⁻⁵）。<code>infer_onnx.py</code> 默认 <code>codec_mode="cached"</code>。</p></div>
+<div class="card"><h3>③ MOSS 式“线性 + 重排”（替换方案）</h3>
+<pre># x: (T, 768)，400 Hz，来自第 1 级输出
+y = Linear(768, 60)(x)        # (T, 60)
+wav = y.reshape(-1)           # (60·T,) = 24 kHz
+# 等价于 ConvTranspose1d(768→1, k=60, s=60)：
+# 核长 = 步长，不重叠，没有尾巴要缓存</pre>
+<p>MOSS 解码器最后一步就是这样：400 Hz、<code>Linear(256 → 240)</code> 一次出 240 个点（48 kHz 双声道）。已交分析里验证过线性 + 重排与 k = s 的转置卷积数学等价（误差 0）。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="use"><div class="wrap">
+<h2>能不能用到我们的网络上、能省多少</h2>
+<p class="lead"><b>第一步不用重训：把 M5 的带状态解码直接用在 Qwen3-TTS（同一个解码器类），一包 5.10 → 0.71 MB。第二步要重训 codec 解码器：后三级换成线性 + 重排，0.71 → 约 0.13 MB、参数少 8.3M；全部卷积上采样都换，参数少约 52M（M5 预设 0.26B → 约 0.21B），但效果风险大。</b></p>
+<div class="scroll"><table>
+<thead><tr><th>手段</th><th>怎么做</th><th>一包最大张量</th><th>参数变化</th><th>代价 / 风险（判断）</th></tr></thead>
+<tbody>
+<tr><td class="m">A. 带状态流式解码<small>M5 已实现（事实）</small></td><td>卷积存历史、转置卷积存尾巴、Transformer 存 71 帧 KV；每包只算新 4 帧</td><td><b>5.10 → 0.71 MB</b>（实测）</td><td>不变</td><td>不用重训，结果一致；多 1.24 MB 常驻状态。Qwen3-TTS、Libra、M5 同一 codec 都能直接用</td></tr>
+<tr class="hl"><td class="m">B. 后三级换线性 + 重排<small>估算</small></td><td>保留到第 1 级（768 通道、400 Hz），之后 <code>Linear(768 → 60)</code> + 重排直接出 24 kHz</td><td><b>0.71 → 0.13 MB</b>（÷5.3）</td><td>−8.3M（去掉 3 级 8.31M，加 4.6 万）</td><td>要重训 codec 解码器；码本不变，LM 不用动。MOSS 最后一步正是 400 Hz 一次出 240 点，有先例；高频细节与音质要听</td></tr>
+<tr><td class="m">C. 卷积上采样全换<small>估算</small></td><td>50 Hz、1024 通道后直接 <code>Linear(1024 → 480)</code> + 重排</td><td>0.71 → 0.06 MB（最大变成 ConvNeXt 的 4 倍扩张 4096 × 16）</td><td>−52M（codec 解码器 114M → 约 62M）</td><td>一步出 480 点，容量明显不够；大概率要在 50 Hz 上加几层 Transformer 补回（参数会加回一部分），相当于改成 MOSS 式解码器，重训量大</td></tr>
+<tr><td class="m">D. iSTFT 头（Vocos / Chotu 式）<small>备选</small></td><td>在 400 Hz 或 50 Hz 输出幅度谱 + 相位，逆 FFT 重叠相加</td><td>与 B、C 同量级</td><td>与 B、C 同量级</td><td>多一个 FFT（ONNX 里可写成矩阵乘，见 Chotu 页）；有重叠相加，要缓存尾巴</td></tr>
+</tbody></table></div>
+<div class="two">
+<div class="box"><h3>放在整体里看（估算，INT8）</h3><ul>
+<li>M5 预设版：权重约 252 MB、LM KV 0.46 MB（10 秒回复）、codec 状态 1.24 MB、一包最大张量 0.71 MB</li>
+<li>激活内存在 A 之后已经不到 1 MB；<b>继续用 B 压激活，省的是片上 / 缓存这一层的峰值</b>，对总内存影响小</li>
+<li>总内存的大头是权重：卷积上采样 52M（方案 C 动这里）、文本 Embedding 66M（Llama 3 整个词表，中文场景可裁词表【待评估】）</li>
+</ul></div>
+<div class="box"><h3>对现网小 TTS（已交 MOSS 分析的结论）</h3><ul>
+<li>声码器若是 HiFi-GAN 式逐级转置卷积，最大 feature map 同样在最后一级；换线性 + 重排约降一个数量级（8 kHz 示意配置 ÷10）</li>
+<li>前提是现网 1.8 MB 里最大的是声码器 feature map【待确认现网构成】</li>
+</ul></div>
+</div>
+<p class="note">估算口径：方案 B、C 按每包 4 帧计；B 的最大张量为第 1 级残差单元空洞卷积输入 768 × (128 + 54) = 139,776；C 为上采样 ConvNeXt 的 pwconv1 输出 4096 × 16 = 65,536。参数：第 2–4 级 6.50M + 1.48M + 0.33M；第 0 层卷积 + 4 级共 52.4M（权重文件实测）。</p>
+</div></section>
+
+<section class="band" id="ops"><div class="wrap">
+<h2>算子：与 Qwen3-TTS 完全相同，0 个新算子</h2>
+<div class="scroll"><table>
+<thead><tr><th>部分</th><th>算子</th></tr></thead>
+<tbody>
+<tr><td class="m">LM（主干 + MTP）</td><td>Gather（Embedding 查表）、Linear、RMSNorm、RoPE、MatMul + Softmax（GQA 注意力）、SiLU（SwiGLU）、Add、ArgMax / 采样</td></tr>
+<tr><td class="m">codec 前段</td><td>Gather（16 码本查表）+ Sum、Conv1d、Transformer（同上，滑窗掩码）、ConvTranspose1d、深度卷积、LayerNorm、GELU</td></tr>
+<tr><td class="m">codec 卷积上采样</td><td>ConvTranspose1d、Conv1d（空洞 d = 1 / 3 / 9、1 × 1）、SnakeBeta（Exp、Sin、Mul、Add）、Clip</td></tr>
+</tbody></table></div>
+<p class="note">逐层的形状与算子见已交《Qwen3-TTS 算子分析》；M5 只改层数和宽度。SnakeBeta 里的 sin 是量化敏感点【待量化试验】。</p>
+</div></section>
+
+<section class="band" id="effect"><div class="wrap">
+<h2>效果：中文 CER 比 Qwen3-TTS-0.6B 略高；难句是论文自报的短板，本次人耳试听读对</h2>
+<p class="lead"><b>Seed 中文 CER：克隆 1.37%、预设 1.26%（Qwen3-TTS-0.6B 0.92%）；Seed 难句 17.48%；克隆相似度 0.647（偏低）。本次第 6 句（多音字）克隆、预设两版人耳听都读对。</b></p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
+<button data-src="audio/m5_clone_6.mp3">▶ M5 克隆 · 第 6 句（多音字）</button>
+<button data-src="audio/m5_custom_6.mp3">▶ M5 预设 · 第 6 句</button>
+<button data-src="audio/m5_clone_7.mp3">▶ M5 克隆 · 第 7 句（绕口令）</button>
+<button data-src="audio/m5_clone_8.mp3">▶ M5 克隆 · 第 8 句（长指令）</button>
+<button data-src="audio/qwen_clone_6.mp3">▶ 对照：Qwen3-0.6B · 第 6 句</button>
+<button data-src="audio/moss_6.mp3">▶ 对照：MOSS-Nano · 第 6 句</button>
+</div>
+<p class="mute">第 6 句：银行行长说，这家银行的发展前景很长远，我们会一直重视客户的需求。<br>第 7 句：吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮。<br>第 8 句：请把客厅的灯调暗一点，然后把空调温度设到二十六度，再播放一首轻松的音乐，十分钟以后提醒我出门。</p>
+<p class="note">全部 8 句与其他候选的并排试听见选型页“试听”一节；音频统一转 24 kHz 单声道、响度 −20 LUFS。</p>
+</div></section>
+
+<section class="band" id="todo"><div class="wrap">
+<h2>待确认与下一步</h2>
+<div class="two">
+<div class="box"><h3>下一步（判断）</h3><ul>
+<li>M5 官方 ONNX（cached 模式）做 8 比特量化，测 CER 与听感，先看 SnakeBeta 和 codec 最后几级</li>
+<li>方案 B 小规模试训：冻结码本和 LM，只训 codec 解码器后段，对比 MOS / 听感与一包内存</li>
+<li>把 A（带状态解码）直接用到现用的 Qwen3-TTS 流程上，核对一包内存与延迟</li>
+</ul></div>
+<div class="box"><h3>待确认</h3><ul>
+<li>板上 NPU 对 ConvTranspose1d、Sin、Exp 的支持与精度【待确认】</li>
+<li>片上内存给 TTS 激活留多少，决定 B 是否值得重训【待确认】</li>
+<li>中文场景裁剪文本词表能省多少、是否影响读音【待评估】</li>
+</ul></div>
+</div>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const PAR = [
+  ['文本 Embedding（Llama 3 词表）', 65.7, 'am'], ['主干 8 层', 30.4, 'am'], ['局部 MTP 5 层', 19.0, 'am'], ['音频 Embedding + 输出头', 33.9, 'am'],
+  ['16 码本表 + 投影', 8.95, 'voc'], ['pre_conv', 1.57, 'voc'], ['codec Transformer 8 层', 30.43, 'voc'], ['2 × [转置卷积 ×2 + ConvNeXt]', 21.0, 'voc'],
+  ['Conv 1024 → 1536', 11.01, 'fm'], ['第 1 级 ×8', 33.05, 'fm'], ['第 2 级 ×5', 6.50, 'fm'], ['第 3 级 ×4', 1.48, 'fm'], ['第 4 级 ×3 + 输出卷积', 0.33, 'fm'],
+  ['codec 编码器（仅克隆）', 56.6, 'const']];
+const MODE = [
+  ['整句一次（10 秒，125 帧）', 21.98, 'slate', '(1, 96, 240054)'], ['分块：4 帧 + 25 帧上下文（Qwen3-TTS 开源）', 5.10, 'slate', '(1, 96, 55734)'],
+  ['窗口：4 帧 + 8 帧上下文（M5 window）', 2.11, 'slate', '(1, 96, 23094)'], ['带状态：只算新 4 帧（M5 默认）', 0.71, 'slate', '(1, 96, 7734)'],
+  ['B：后三级换线性 + 重排', 0.13, 'st', '(1, 768, 182)'], ['C：卷积上采样全换', 0.06, 'st', '(1, 4096, 16)']];
+const STAGE = [
+  ['ConvNeXt 4 倍扩张（50 Hz）', 65536, 'voc', '4096 × 16'], ['第 1 级后（768 通道，400 Hz）', 139776, 'voc', '768 × (128 + 54)'],
+  ['第 2 级后（384 通道，2 kHz）', 266496, 'fm', '384 × (640 + 54)'], ['第 3 级后（192 通道，8 kHz）', 501888, 'fm', '192 × (2560 + 54)'],
+  ['第 4 级后（96 通道，24 kHz）', 742464, 'fm', '96 × (7680 + 54)，实测']];
+const tip = document.getElementById('tip');
+function bars(id, data, fmt) {
+  const svg = document.getElementById(id), W = svg.clientWidth || 800, narrow = W < 600;
+  const L = narrow ? 0 : 300, R = 80, rh = narrow ? 44 : 30, top = 6;
+  const max = Math.max(...data.map(d => d[1])), X = v => L + (W - L - R) * v / max;
+  let s = '';
+  data.forEach((d, i) => {
+    const y = top + i * rh, by = narrow ? y + 18 : y + 4;
+    s += narrow ? `<text x="0" y="${y + 13}">${d[0]}</text>` : `<text x="${L - 10}" y="${y + 17}" text-anchor="end">${d[0]}</text>`;
+    s += `<rect data-t="${d[0]}：${fmt(d[1])}${d[3] ? '，' + d[3] : ''}" x="${L}" y="${by}" width="${Math.max(2, X(d[1]) - L)}" height="18" rx="3" fill="var(--${d[2]})"></rect>`;
+    s += `<text x="${X(d[1]) + 6}" y="${by + 13}">${fmt(d[1])}</text>`;
+  });
+  svg.setAttribute('height', top + data.length * rh + 6);
+  svg.innerHTML = s;
+  svg.querySelectorAll('rect').forEach(r => {
+    r.addEventListener('mousemove', e => { tip.style.display = 'block'; tip.textContent = r.dataset.t; tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + 'px'; tip.style.top = e.clientY + 12 + 'px'; });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+function draw() {
+  bars('parsvg', PAR, v => v.toFixed(v < 10 ? 2 : 1) + 'M');
+  bars('modesvg', MODE, v => v.toFixed(2) + ' MB');
+  bars('stagesvg', STAGE, v => (v / 1000).toFixed(0) + 'K');
+}
+draw(); addEventListener('resize', draw);
+const au = new Audio(); let cur = null;
+document.querySelectorAll('button[data-src]').forEach(b => b.addEventListener('click', () => {
+  if (cur === b && !au.paused) { au.pause(); b.classList.remove('on'); return; }
+  if (cur) cur.classList.remove('on');
+  cur = b; au.src = b.dataset.src; au.play(); b.classList.add('on');
+}));
+au.addEventListener('ended', () => cur && cur.classList.remove('on'));
+</script>
+</body>
+</html>
