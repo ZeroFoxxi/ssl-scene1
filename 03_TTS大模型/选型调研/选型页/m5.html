@@ -68,6 +68,17 @@ code{font:13px ui-monospace,Menlo,Consolas,monospace}
 button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--slate);min-height:44px;padding:6px 12px;cursor:pointer}
 button.on{background:var(--slate);color:var(--bg)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;max-width:300px;display:none;z-index:9}
+.blk{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:6px 0 2px}
+.blk i{display:inline-block;width:11px;height:20px;border-radius:2px}
+.blk i.ctx{background:var(--const);opacity:.5}.blk i.new{background:var(--slate)}.blk i.state{background:var(--st);width:30px}
+.blk em{font-style:normal;font-size:14px;margin-left:8px}
+.lbl{font-size:14px;font-weight:600;margin-top:12px}
+.stg{display:grid;grid-template-columns:minmax(0,11.5em) 1fr;gap:5px 10px;align-items:center;font-size:14px;margin:6px 0}
+.stg .tr{display:flex;align-items:center;gap:6px}.stg .bar{flex:none;height:18px;border-radius:3px}.stg .tr span{font-size:12.5px;line-height:1.3}
+.rs{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;font-size:14px;align-items:center;margin:8px 0}
+.rs .v{display:flex;gap:1px}.rs .v i{display:inline-block;width:5px;height:16px;background:var(--voc);border-radius:1px}
+.sum3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:17px;margin:16px 0 4px}
+.sum3 b{font-family:"Source Serif 4",serif;font-size:26px}
 </style>
 
 </head>
@@ -85,7 +96,7 @@ button.on{background:var(--slate);color:var(--bg)}
 <div><b>225 ms</b><span>首包（官方 ONNX，Xeon 4 核，RTF 0.653）</span></div>
 </div>
 </div></header>
-<nav class="nav"><a href="#flow">数据流</a><a href="#par">参数</a><a href="#mem">内存在哪</a><a href="#code">代码怎么实现</a><a href="#use">能压多少</a><a href="#ops">算子</a><a href="#effect">效果</a><a href="#todo">待确认</a></nav>
+<nav class="nav"><a href="#flow">数据流</a><a href="#par">参数</a><a href="#mem">内存在哪</a><a href="#how">两种压法</a><a href="#code">代码怎么实现</a><a href="#use">能压多少</a><a href="#ops">算子</a><a href="#effect">效果</a><a href="#todo">待确认</a></nav>
 
 <section class="band" id="flow"><div class="wrap">
 <h2>数据流：每 80 ms 走一遍 LM 出 16 个码本号，codec 解码器把它还原成 1920 个采样点</h2>
@@ -122,6 +133,39 @@ button.on{background:var(--slate);color:var(--bg)}
 <div class="leg"><span><i style="background:var(--voc)"></i>方案 B 保留</span><span><i style="background:var(--fm)"></i>方案 B 换成线性 + 重排</span></div>
 <svg id="stagesvg" role="img" aria-label="各级最大张量"></svg>
 <p class="note">“最大张量”指单个张量；实际峰值还要加上同时存活的残差和卷积输出，约 2–3 个同尺寸张量（判断）。每级最大的是残差单元里空洞卷积（d = 9）的输入：当前块 + 54 列历史。最后一级 96 × (7680 + 54) = 742,464，与实测一致；前几级按形状计算。整句 10 秒 = 125 帧；分块重算 = 每包 4 帧 + 25 帧左上下文（12-16 估算 Qwen3-TTS 时用的口径，25 帧取自开源 chunked_decode；Qwen3-TTS 开源包本身没有流式生成，只整句解码）；窗口 = 4 帧 + 8 帧左上下文（M5 的 window 模式）；带状态 = 只算新 4 帧，第 1 包要先过 8 帧参考音预热（克隆版第 1 包 12 帧，2.11 MB）。</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>两种压法一张图看懂：先“只算新的”，再“少一些宽特征”</h2>
+<div class="sum3"><span>一包最大张量</span><b>5.10 MB</b><span>→ 带状态流式（不用重训）→</span><b>0.71 MB</b><span>→ 后三级换线性 + 重排（要重训）→</span><b>≈0.13 MB</b></div>
+<p class="mute">两件事互相独立，可以叠加：前者换一种跑法、模型不变；后者改模型结构。</p>
+<div class="cards">
+<div class="card"><h3>① 带状态流式：每包只算新的 4 帧，记住上一包的尾巴</h3>
+<p>LM 每出 4 帧（320 ms）就交给 codec 解码出声。卷积要往回看（最后一级空洞卷积看前 54 个点），单独解一包，包头缺前文，拼接处会有咔哒声。</p>
+<div class="lbl">分块重算（不带状态）：每包连同前 25 帧一起重算，再扔掉前 25 帧的输出</div>
+<div class="blk"><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="ctx"></i><i class="new"></i><i class="new"></i><i class="new"></i><i class="new"></i><em>算 29 帧、用 4 帧 → <b>5.10 MB</b></em></div>
+<div class="lbl">带状态：只算新的 4 帧，把上一包留下的“状态”拼在前面</div>
+<div class="blk"><i class="state"></i><i class="new"></i><i class="new"></i><i class="new"></i><i class="new"></i><em>只算 4 帧 → <b>0.71 MB</b>（实测）</em></div>
+<div class="leg"><span><i style="background:var(--const);opacity:.5"></i>上下文帧（重算后丢弃）</span><span><i style="background:var(--slate)"></i>新的 4 帧</span><span><i style="background:var(--st)"></i>状态（1.24 MB，常驻）</span></div>
+<ul>
+<li>状态存三样：每层卷积上一包输入的最后 (核长 − 1) × 空洞 列；转置卷积上一包输出的尾巴（加到下一包开头）；Transformer 最近 71 帧的 K/V</li>
+<li><b>结果与整句一次解码完全一样</b>（实测误差 1.4 × 10⁻⁵），模型不改、不用重训；M5 代码已实现，Qwen3-TTS 同一解码器可直接用</li>
+<li>类比：分块重算像每读一页都把前 6 页重读一遍；带状态是记住上一页最后一行接着读</li>
+</ul></div>
+<div class="card voc"><h3>② 后三级换线性 + 重排：24 kHz 处不再有 96 通道的宽特征</h3>
+<p>现在每级通道减半、长度乘 5 / 4 / 3，<b>元素数越往后越大</b>，最大的在最后一级（一包 4 帧的元素数）：</p>
+<div class="lbl">现在：4 级卷积上采样</div>
+<div class="stg"><div>第 1 级 ×8（400 Hz）</div><div><div class="tr"><div class="bar" style="width:10.4%;background:var(--voc)"></div><span>14 万</span></div></div><div>第 2 级 ×5（2 kHz）</div><div><div class="tr"><div class="bar" style="width:19.7%;background:var(--fm)"></div><span>27 万</span></div></div><div>第 3 级 ×4（8 kHz）</div><div><div class="tr"><div class="bar" style="width:37.2%;background:var(--fm)"></div><span>50 万</span></div></div><div>第 4 级 ×3（24 kHz）</div><div><div class="tr"><div class="bar" style="width:55.0%;background:var(--fm)"></div><span>74 万 = 0.71 MB ← 最大</span></div></div></div>
+<div class="lbl">换成 MOSS 式：保留第 1 级，后三级（合起来 ×60）换成一个线性层 + 重排</div>
+<div class="stg"><div>第 1 级 ×8（400 Hz）</div><div><div class="tr"><div class="bar" style="width:10.4%;background:var(--voc)"></div><span>14 万 = 0.13 MB ← 最大</span></div></div><div>Linear(768→60) + 重排</div><div><div class="tr"><div class="bar" style="width:0.8%;background:var(--st)"></div><span>输出就是波形，宽度 1</span></div></div></div>
+<div class="lbl">重排怎么出波形：每帧 768 个数 → 线性层变成 60 个数 → 按时间顺序排开（小方块为示意）</div>
+<div class="rs"><div>第 0 帧</div><div class="v"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>60 个数 → 采样点 0 – 59</div><div>第 1 帧</div><div class="v"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>60 个数 → 采样点 60 – 119</div><div>第 2 帧</div><div class="v"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div>60 个数 → 采样点 120 – 179</div><div>…</div><div></div><div>每秒 400 帧 × 60 = 24,000 个点，就是 24 kHz 波形</div></div>
+<ul>
+<li>估算：一包最大张量 0.71 → 约 0.13 MB；参数删 8.31M、加 4.6 万</li>
+<li><b>要重训</b>：新线性层没有现成权重；解码器的输入（码本号）不变，LM 和码本不动，只训解码器后段（数据 = codec 编码出的码本号 + 原始音频）</li>
+<li>风险（判断）：一层一次出 60 个点，高频细节可能变差，要听；MOSS 自己就是 400 Hz 一次出 240 个点，有先例</li>
+</ul></div>
+</div>
 </div></section>
 
 <section class="band" id="code"><div class="wrap">
