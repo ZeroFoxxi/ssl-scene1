@@ -3,7 +3,7 @@
 依赖：Chotu 官方仓库 src（REPO_SRC）、misaki[en]（英文注音，Python 3.12 + spacy 3.8 / thinc 8.3）、onnxruntime、soundfile。
 用法：OMP_NUM_THREADS=1 python gen_samples.py <输出目录> <音色 .bin 所在目录>
 2026-12-22 结果（服务器 CPU 单线程）：8 条首包 8.3–9.7 ms，99–141 倍实时，峰值 0.55–0.77 无削波；
-Whisper small.en 转写每个词都对（数字写成阿拉伯数字除外）。选出 4 条放在 03_TTS大模型/选型调研/Chotu试听/。
+Whisper small.en 转写每个词都对（数字写成阿拉伯数字除外）。其中女声长指令、男声问候放在 03_TTS大模型/选型调研/Chotu试听/（5、6 号）；与官网同句对比见 compare_official.py。
 """
 import sys, glob, time, json, numpy as np, soundfile as sf
 REPO_SRC = 'chotu/repo/src'  # Chotu 官方仓库 clone 位置
