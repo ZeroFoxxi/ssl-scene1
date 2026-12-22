@@ -1,6 +1,6 @@
 ﻿Chotu-TTS 试听
 
-直接打开 Chotu_TTS_listen.html（单个文件，音频已内嵌，网页内各条统一了响度）。
+直接打开 Chotu_TTS_listen.html（单个文件约 0.7 MB，音频以 64 kbps MP3 内嵌，各条统一了响度）。
 
 本文件夹的 wav 为原始输出（24 kHz、单声道、16 bit，未做后处理）：
   1_official_female.wav / 3_official_male.wav   Chotu 官网样例（作者生成）

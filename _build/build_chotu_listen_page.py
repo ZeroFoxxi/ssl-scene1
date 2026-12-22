@@ -1,9 +1,11 @@
-"""生成 Chotu 试听单文件网页（音频以 base64 内嵌，双击即可打开播放）。
+"""生成 Chotu 试听单文件网页（音频为 64 kbps MP3，以 base64 内嵌，双击即可打开播放；整页约 0.7 MB）。
+
+MP3 失真核对（2_ours_female，梅尔倒谱失真）：WAV vs MP3 64k 6.61、48k 12.1、80k 5.24 dB；Chotu vs Kokoro 同句 25.81，Chotu 官网 vs 我们 12.58。
 
 输入：03_TTS大模型/选型调研/Chotu试听/ 下的 wav（Chotu 官网样例、Chotu INT8 我们生成、Kokoro-82M 我们生成）
 输出：03_TTS大模型/选型调研/Chotu试听/Chotu_TTS_listen.html
 """
-import base64, html, io, pathlib, numpy as np, soundfile as sf
+import base64, html, io, pathlib, subprocess, numpy as np, soundfile as sf
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 D = ROOT / "03_TTS大模型/选型调研/Chotu试听"
@@ -21,6 +23,7 @@ ROWS = [  # (句子, 音色, Kokoro, Chotu 官网, Chotu 我们)
 ]
 
 
+MP3_KBPS = "64k"  # 控制整页 <1 MB：部分预览器只加载前约 1 MB（4.2 MB 的 WAV 版只显示出第一句）
 TARGET_DB = -20.0  # 有声段 RMS 统一到 -20 dBFS（只改音量，不做其他处理）
 
 
@@ -39,8 +42,11 @@ def clip(name, label):
     y, sr = sf.read(str(D / name), dtype="float32")
     dur = len(y) / sr
     buf = io.BytesIO(); sf.write(buf, loudness_match(y), sr, format="WAV", subtype="PCM_16")
-    b64 = base64.b64encode(buf.getvalue()).decode()
-    return f'<td data-label="{label}"><audio controls preload="none" src="data:audio/wav;base64,{b64}"></audio><span class="dur">{dur:.1f} 秒</span></td>'
+    mp3 = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "wav", "-i", "pipe:0",
+                          "-c:a", "libmp3lame", "-b:a", MP3_KBPS, "-f", "mp3", "pipe:1"],
+                         input=buf.getvalue(), capture_output=True, check=True).stdout
+    b64 = base64.b64encode(mp3).decode()
+    return f'<td data-label="{label}"><audio controls preload="none" src="data:audio/mpeg;base64,{b64}"></audio><span class="dur">{dur:.1f} 秒</span></td>'
 
 
 rows = []
@@ -91,7 +97,22 @@ button:hover {{ background:var(--pale); }}
 }}
 .notes {{ font-size:13px; color:var(--muted); margin-top:18px; }}
 .notes li {{ margin:2px 0; }}
-</style></head><body><main>
+</style>
+<script>
+// 放在页首：即使预览器只加载了前一部分，按钮也不会报错
+document.addEventListener("play", e => document.querySelectorAll("audio").forEach(b => {{ if (b !== e.target) b.pause(); }}), true);
+function playRow(i) {{
+  const all = document.querySelectorAll("audio");
+  all.forEach(a => {{ a.pause(); a.currentTime = 0; a.onended = null; }});
+  const row = document.querySelectorAll("tbody tr")[i];
+  if (!row) return;
+  const list = [...row.querySelectorAll("audio")];
+  let k = 0;
+  const next = () => {{ if (k >= list.length) return; const a = list[k++]; a.onended = () => setTimeout(next, 400); a.play(); }};
+  next();
+}}
+</script>
+</head><body><main>
 <h1>Chotu-TTS 试听：0.99 MB 的小模型 vs 它的老师模型 Kokoro-82M</h1>
 <p class="key">同一音色、同一句话：Chotu 的参数只有 Kokoro 的约 1/100，第三方盲听偏好分 50.5 对 81.3；我们用 0.99 MB 的 INT8 版生成的音频，与官网样例的时长、频谱基本一致（实测）。</p>
 
@@ -113,7 +134,7 @@ button:hover {{ background:var(--pale); }}
 </tbody></table></div>
 
 <ul class="notes">
-<li>格式：24 kHz、单声道、16 bit。为公平对比，各条统一到相同响度（有声段 RMS −20 dBFS），未做其他处理。模型只支持英文。</li>
+<li>格式：24 kHz、单声道。为公平对比，各条统一到相同响度（有声段 RMS −20 dBFS）；为控制文件大小，网页内为 64&nbsp;kbps MP3，压缩带来的频谱差别约为 Chotu 与 Kokoro 之间差别的 1/4（实测）。模型只支持英文。</li>
 <li>Chotu（我们生成）：官方 INT8 ONNX、官方推理代码默认流式设置，服务器 CPU 单线程；英文语音识别（Whisper small.en）转写每个词都对。</li>
 <li>Kokoro：官方 kokoro 0.9.4 推理包、官方权重 v1.0，同名音色，同一台服务器 CPU 单线程；语音识别转写每个词都对。</li>
 <li>Chotu 官网样例与我们生成的同一句：时长差不超过 0.05 秒，频谱差别（梅尔倒谱失真）与我们自己换设置（整句 / 流式、FP32 / INT8）相当（实测）。</li>
@@ -121,18 +142,6 @@ button:hover {{ background:var(--pale); }}
 <li>来源：huggingface.co/KingNish/Chotu-TTS-v0.3（Apache-2.0）；huggingface.co/hexgrad/Kokoro-82M（Apache-2.0）；github.com/5uck1ess/tts-bench。在线试用：huggingface.co/spaces/KingNish/Chotu-TTS</li>
 </ul>
 </main>
-<script>
-const rows = [...document.querySelectorAll("tbody tr")];
-let stopAll = () => document.querySelectorAll("audio").forEach(a => {{ a.pause(); a.currentTime = 0; }});
-document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () => document.querySelectorAll("audio").forEach(b => {{ if (b !== a) b.pause(); }})));
-function playRow(i) {{
-  stopAll();
-  const list = [...rows[i].querySelectorAll("audio")];
-  let k = 0;
-  const next = () => {{ if (k >= list.length) return; const a = list[k++]; a.onended = () => setTimeout(next, 400); a.play(); }};
-  next();
-}}
-</script>
 </body></html>
 '''
 OUT.write_text(page, encoding="utf-8")
