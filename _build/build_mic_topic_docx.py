@@ -383,6 +383,12 @@ def convert(src, out, title, page_break_h1=False, small_sources=False):
         prev = t._element.getprevious()
         if prev is not None and prev.tag == qn("w:p"):
             Paragraph(prev, None).paragraph_format.keep_with_next = True
+    if not small_sources:  # 完整版：表格行不在行内拆页（跨页时整行移到下一页）
+        for t in doc.tables:
+            for row in t.rows:
+                trPr = row._tr.get_or_add_trPr()
+                if trPr.find(qn("w:cantSplit")) is None:
+                    trPr.append(OxmlElement("w:cantSplit"))
     anchors = add_bookmarks(doc)
     n_links, missing = add_links(doc, anchors)
     print(f"  链接 {n_links} 个；书签 {len(anchors)} 个；未找到目标：{sorted(missing) or '无'}")
