@@ -148,3 +148,7 @@ function playRow(i) {{
 '''
 OUT.write_text(page, encoding="utf-8")
 print(OUT, round(OUT.stat().st_size / 1e6, 2), "MB")
+# 选型页内的副本：加返回链接
+SEL = ROOT / "03_TTS大模型/选型调研/选型页/chotu_listen.html"
+SEL.write_text(page.replace("<main>\n<h1>", '<main>\n<p style="margin:0 0 8px;font-size:14px"><a href="chotu.html">← Chotu 总结页</a> · <a href="index.html">选型页</a></p>\n<h1>', 1), encoding="utf-8")
+print(SEL)

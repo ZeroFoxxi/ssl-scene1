@@ -85,9 +85,9 @@ details[open]>summary{margin-bottom:6px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<span class="tab">Chotu-TTS 总结 · 12-21 · <a href="index.html">返回选型页</a></span>
+<span class="tab">Chotu-TTS 总结 · 12-22 · <a href="index.html">返回选型页</a></span>
 <h1>Chotu-TTS：0.99 MB 的 24 kHz 流式 TTS，靠三招做小；最值得借鉴的是声码器</h1>
-<p class="lead"><b>80 万参数、只有英文，和现网 TTS（515K、1.8 MB、8 kHz）同一量级。不能直接替换，价值在借鉴做法。</b></p>
+<p class="lead"><b>80 万参数、只有英文，和现网 TTS（515K、1.8 MB、8 kHz）同一量级。第三方盲听偏好分 50.5，明显低于老师模型 Kokoro-82M（81.3）。不能直接替换，价值在借鉴做法。</b></p>
 <div class="big">
 <div><b>80.6 万</b><span>参数</span></div>
 <div><b>0.99 MB</b><span>INT8 模型文件</span></div>
@@ -139,12 +139,10 @@ details[open]>summary{margin-bottom:6px}
 </ul></div>
 <div class="box"><h3>为什么不能直接用（事实）</h3><ul>
 <li>只有英文，8 个预设音色，不能克隆</li>
-<li>个人开发者发布，指标都是作者自测</li>
+<li>音质明显低于老师模型：第三方盲听偏好分 50.5，Kokoro-82M 81.3（tts-bench，60 个模型中约第 30、第 3）</li>
+<li>个人开发者发布；作者宣传的 125 倍实时、UTMOS 4.35 对应的不是 0.99 MB 这个文件</li>
 </ul>
-<p style="margin:10px 0 0;font-size:14px">英文试听：</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">
-<button data-src="audio/chotu_en1.mp3">▶ 英文 1（5.9 s）</button>
-<button data-src="audio/chotu_en2.mp3">▶ 英文 2（4.6 s）</button>
-</div></div>
+<p style="margin:12px 0 0;font-size:15px"><a href="chotu_listen.html" style="font-weight:600;color:var(--slate)">→ 试听：同一句话，老师 Kokoro-82M / 官网样例 / 官方 0.99 MB 文件</a></p></div>
 </div>
 </div></section>
 
@@ -311,12 +309,16 @@ out[t·300 : t·300+300] = frame[:300] + 上一帧尾巴 212 点   # 重叠相�
 
 </div></section>
 <section class="apx" id="effect"><div class="wrap">
-<h2>效果：英文听感可用，中文不能测</h2>
-<p class="lead"><b>只有英文，没法放进我们的 8 句中文试听；下面是用官方 INT8 ONNX、af_heart 音色生成的两句英文（每包提交 8 个音素），供听音质。</b></p>
-
-<p class="mute">英文 1：Hello! This is a tiny text to speech model, running in real time on a single CPU core.<br>英文 2：The weather is nice today, so let's take a walk in the park after lunch.</p>
-<p class="mute">自动检查（不代表听感）：两句有声帧占 59–66%，F0 中位数约 200 Hz，与女声预设一致，没有静音或噪声输出。</p>
-<p class="note">音素序列按 misaki 的美式音标手写（云端装不上 misaki 依赖），可能与官方 G2P 略有出入。作者自测：UTMOS 4.35、MCD 3.28 dB、单核 CPU 约 100 倍实时；训练数据由 Kokoro-82M 合成，效果上限即 Kokoro。</p>
+<h2>效果：明显低于老师模型 Kokoro-82M，中文不能测</h2>
+<p class="lead"><b>第三方盲听偏好分 50.5，老师模型 81.3；但 UTMOS 反而略高，说明 UTMOS 主要反映干净程度，不代表自然度。</b></p>
+<div class="scroll"><table>
+<thead><tr><th>第三方 tts-bench（4 句英文）</th><th>盲听偏好分（0–100）</th><th>UTMOS</th><th>词错误率</th></tr></thead>
+<tbody>
+<tr><td class="m">Chotu-TTS v0.3（0.99 MB）</td><td>50.5（60 个模型中约第 30）</td><td>4.44</td><td>5.8%</td></tr>
+<tr><td class="m">Kokoro-82M（老师，327 MB）</td><td>81.3（第 3）</td><td>4.30</td><td>6.5%</td></tr>
+</tbody></table></div>
+<p class="mute">试听页（<a href="chotu_listen.html">chotu_listen.html</a>）：4 句英文，每句三个版本——老师 Kokoro-82M、官网样例、官方 0.99 MB 文件（我们运行生成）。同一句的官网样例与 0.99 MB 文件生成的音频，时长差不超过 0.05 秒，频谱差别与我们自己换设置（整句 / 流式、FP32 / INT8）相当（实测），即 8 比特量化对音质影响不大。</p>
+<p class="note">盲听偏好分由 tts-bench 用盲听 A/B 投票训练的评分模型给出（github.com/5uck1ess/tts-bench，2026-12-16）。官网共 4 个模型文件：PyTorch 4.40 MB、FP32 ONNX 3.69 MB、只量化矩阵乘的 INT8 1.25 MB、全部量化的 INT8 0.99 MB；作者宣传的 125 倍实时、UTMOS 4.35 对应 1.25 MB 和 FP32 两个版本（tts-bench 核对），0.99 MB 文件按其配置文件为 110 倍、UTMOS 4.31。作者在线演示还列出 v0.5（1.30 MB）和支持克隆的 v0.6，模型尚未公开。</p>
 </div></section>
 <p class="note">事实来自 Hugging Face KingNish/Chotu-TTS-v0.3（权重、ONNX、config、模型卡）和 github.com/KingNish24/chotu-tts（源码 predictor.py、vocoder.py）；实测为在 CPU 上跑官方 ONNX；标“估算”“判断”的需要实验验证。</p>
 </details>

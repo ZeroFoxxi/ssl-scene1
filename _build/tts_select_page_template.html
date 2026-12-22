@@ -117,7 +117,7 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<span class="tab">TTS 小模型选型 · 12-21</span>
+<span class="tab">TTS 小模型选型 · 12-22</span>
 <h1>0.5B 以下、24 kHz 单声道：首选 M5-TTS，克隆和固定音色两种情况都覆盖</h1>
 <p class="lead"><b>三个推荐都是 24 kHz 单声道、0 个新算子。M5 克隆版和预设版同结构同大小、无 flow，试听难句读对，首选；短板是克隆相似度偏低（SIM 0.647）、8 比特量化未验证。Hojo V2 最小（0.18B）但有机械噪声；Libra 公开指标最好，但 0.42B、只有预设音色，试听把“重视”读成 chóng shì。</b></p>
 <div class="leg"><span><i style="background:var(--clone)"></i>能克隆</span><span><i style="background:var(--preset)"></i>固定音色</span><span><i style="background:var(--base)"></i>对照</span><span>条形 = 大小，虚线 0.3B、实线 0.5B 上限</span><span>✓ 满足 · △ 部分 · ✗ 不满足</span></div>
@@ -126,7 +126,39 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <p class="mute" style="margin-top:14px">整条链路是 ASR → 对话 LLM（Qwen 0.6B）→ TTS，本页只选 TTS。目标是找效果与 Qwen3-TTS 接近、体积小得多的 TTS，所以 Qwen3-TTS-0.6B 在本页只作效果参照。Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 可以和对话 LLM 共用同一套 Transformer 算子（判断）。</p>
 </div></header>
 
-<nav class="nav" aria-label="章节"><a href="#map">选型地图</a><a href="#req">五项要求</a><a href="#models">逐个模型</a><a href="#moss">与 MOSS 对比</a><a href="#mem">板端内存</a><a href="#chotu">Chotu-TTS</a><a href="#listen">试听</a><a href="#todo">待确认</a></nav>
+<nav class="nav" aria-label="章节"><a href="#discuss">本次讨论</a><a href="#map">选型地图</a><a href="#req">五项要求</a><a href="#models">逐个模型</a><a href="#moss">与 MOSS 对比</a><a href="#mem">板端内存</a><a href="#chotu">Chotu-TTS</a><a href="#listen">试听</a><a href="#todo">待确认</a></nav>
+
+<section class="band" id="discuss"><div class="wrap">
+<h2>本次讨论：三条结论、四个要确认的问题</h2>
+<div class="two">
+<div class="case"><h3>结论</h3><ol>
+<li><b>首选 M5-TTS</b>：0.26B（克隆版 0.32B）、24&nbsp;kHz 单声道、0 个新算子，试听难句读对。短板：克隆相似度在候选里最低（SIM 0.647），8 比特量化未验证。</li>
+<li><b>M5 上板</b>：除权重外运行时约 2.4&nbsp;MB（估算下限），权重 INT8 约 252&nbsp;MB 放片外。计算量大头在 codec 解码器，每秒音频约 31&nbsp;GMAC，后三级占 73%（按层形状统计）。</li>
+<li><b>Chotu 不能直接用</b>：0.99&nbsp;MB，但只有英文、不能克隆；第三方盲听偏好分 50.5，老师模型 Kokoro-82M 为 81.3。可借鉴两点：声码器“帧率网络 + 公式合成”；用大模型合成数据训练小模型。</li>
+</ol></div>
+<div class="case"><h3>要确认的问题</h3><ol>
+<li><b>现网 1.8&nbsp;MB 怎么构成</b>：声学模型权重、声码器、文本处理、缓存各占多少；按 INT8 还是 FP32 算（515K 参数按 INT8 约 0.5&nbsp;MB，按 FP32 约 2&nbsp;MB）；整句推理还是带状态流式。决定旧网络值不值得改声码器。</li>
+<li><b>板上内存和算力预算</b>：决定 M5 要不要改 codec 解码器后三级（要重训；省计算约 73%，单个最大张量 0.71 → 约 0.13&nbsp;MB）。</li>
+<li><b>demo 要不要克隆新音色</b>：决定用 M5 克隆版还是预设版。</li>
+<li><b>下面的优先级是否认可</b>。</li>
+</ol></div>
+</div>
+<h3 style="margin-top:24px">旧网络可借鉴的三条路（最后按实测的峰值内存、计算量、延迟和音质定）</h3>
+<div class="scroll"><table>
+<thead><tr><th>借鉴自</th><th>做法</th><th>重训</th><th>前提和风险</th></tr></thead>
+<tbody>
+<tr><td class="m">M5：分块 + 存历史状态</td><td>每次只算一小段，卷积和注意力的历史存成固定大小的状态</td><td>不用</td><td>各层只看过去或感受野有限；整句双向 LSTM、整句归一化不能直接改；现网若已是带状态流式则没有收益</td></tr>
+<tr><td class="m">MOSS：线性层 + 重排</td><td>最后几级上采样换成一个线性层，输出直接重排成波形</td><td>要</td><td>只需重训声码器；MOSS 前面有长上下文 Transformer 兜底；小网络建议只换最后几级、保留前面的卷积</td></tr>
+<tr><td class="m">Chotu：小网络 + 公式合成</td><td>网络只在帧率上算基频、频谱包络等参数，波形由公式合成</td><td>要</td><td>声学模型要改输出（不再是 Mel）或另加基频估计；音质受公式限制</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">优先级</h3>
+<ol class="plain" style="padding-left:1.4em">
+<li><b>M5 验证</b>：8 比特量化 + 中文音质，先在 CPU 上模拟；首包、实时率、实际内存要在板上或芯片工具链上测【待确认】。</li>
+<li><b>问清现网 1.8&nbsp;MB 的构成</b>：与第 1 项同时进行。</li>
+<li><b>旧网络对比实验</b>：先做带状态分块（不重训）作基线，再做线性 + 重排；需要训练数据和 GPU【待确认】。</li>
+<li><b>暂不重训 M5</b>：先看板上实时率，若卡在 codec 解码器，再试后三级改造。</li>
+</ol>
+</div></section>
 
 <section class="band" id="map"><div class="wrap">
 <h2>选型地图：越靠左下越好</h2>
@@ -181,15 +213,16 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 
 <section class="band" id="chotu"><div class="wrap">
 <h2>Chotu-TTS：0.99 MB 的 24 kHz 流式 TTS，靠三招做小；最值得借鉴的是声码器</h2>
-<p class="lead"><b>三招：一层网络用 4 次、注意力只看最近一段、声码器用公式合成。只有英文和预设音色，不能直接用；声码器做法可借鉴，但现网能省多少要先确认 1.8 MB 里声码器占多少。</b></p>
+<p class="lead"><b>三招：一层网络用 4 次、注意力只看最近一段、声码器用公式合成。只有英文和预设音色，第三方盲听偏好分 50.5，明显低于老师模型 Kokoro-82M（81.3），不能直接用；声码器做法可借鉴，但现网能省多少要先确认 1.8 MB 里声码器占多少。</b></p>
 <div class="big">
 <div><b>0.99 MB</b><span>INT8 ONNX 文件</span></div>
 <div><b>80.6 万</b><span>参数（现网 515K）</span></div>
 <div><b>≈1.3 MB</b><span>INT8 运行时合计（现网 1.8 MB）</span></div>
 <div><b>24 kHz</b><span>单声道（现网 8 kHz）</span></div>
-<div><b>72×</b><span>单线程 CPU 实时倍数（实测）</span></div>
+<div><b>50.5 / 81.3</b><span>盲听偏好分：Chotu / 老师 Kokoro（第三方 tts‑bench）</span></div>
 </div>
 <p><a href="chotu.html" style="font-size:17px;color:var(--slate);font-weight:600">→ 打开 Chotu-TTS 总结页（一屏看完，细节在附录）</a></p>
+<p><a href="chotu_listen.html" style="font-size:17px;color:var(--slate);font-weight:600">→ 试听：同一句话，老师 Kokoro-82M / Chotu 官网样例 / 官方 0.99 MB 文件</a></p>
 </div></section>
 
 <section class="band" id="listen"><div class="wrap">
@@ -218,11 +251,13 @@ ul.plain{padding-left:1.2em}ul.plain li{margin:4px 0}
 <li>M5 量化：同结构的 Qwen3-TTS-0.6B 有量化后停不下来的公开个人实测，要重点看</li>
 <li>现网 1.8 MB 的构成：声学模型权重、声码器、文本处理、缓存各占多少（515K 参数按 INT8 约 0.5 MB、按 FP32 约 2 MB，1.8 MB 是哪种口径）；不确认就不能承诺改声码器能省多少</li>
 </ul></div>
-<div class="case"><h3>下一步</h3><ul class="plain">
-<li>M5：逐层算子表 + 8 比特量化试验（结构同 Qwen3-TTS，已有算子分析可复用）</li>
-<li>Hojo V2：机械噪声是否来自 1 步 DiT，与多步、官方 ONNX 结果对比</li>
-<li>M5：codec 解码器后三级换线性 + 重排，小规模试训（冻结码本和 LM），对比听感与一包内存</li>
-<li>Chotu 路线：评估用 Qwen3-TTS 生成中文数据蒸馏一个小模型的可行性</li>
+<div class="case"><h3>下一步（按优先级）</h3><ul class="plain">
+<li>① M5：8 比特量化 + 中文音质（CPU 上先模拟）；逐层算子表（结构同 Qwen3-TTS，已有算子分析可复用）；首包、实时率、实际内存上板测</li>
+<li>② 问清现网 1.8 MB 的构成，再定旧网络方案</li>
+<li>③ 旧网络：带状态分块（不重训）作基线，再与线性 + 重排对比</li>
+<li>④ M5 codec 解码器后三级改造：看板上实时率是否卡在 codec 解码器再定</li>
+<li>⑤ Hojo V2：机械噪声是否来自 1 步 DiT，与多步、官方 ONNX 结果对比</li>
+<li>⑥ Chotu 路线：用 Qwen3-TTS / M5 合成中文数据训练小模型（老师模型输出能否商用【待确认】）</li>
 </ul></div>
 </div>
 </div></section>
