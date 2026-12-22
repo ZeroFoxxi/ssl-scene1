@@ -129,11 +129,11 @@ DOA_ARCH = [
      "Mamba 算子要芯片支持；只报了 5 麦圆阵；预训练版直接用 13–29%"),
 ]
 BEAM_ARCH = [
-    (("预设波束组", "1991 · 经典 · 三个方案共用"),
+    (("预设波束组", "1991 · 经典 · 方案 1、2"),
      "预先算好 5 个方向的权重，按测向结果选用", "无参数，权重查表",
      "算力最低；比连续指向只少 0.2–0.5@dB",
      "不自适应，双讲时只 +1.0@dB"),
-    (("稳健 MVDR", "经典 · 升级项"),
+    (("稳健 MVDR", "经典 · 方案 2、3"),
      "按噪声协方差自适应压干扰，白噪声增益约束防止压到说话人", "无参数；每帧 6@×@6 求逆",
      "比预设波束多 2.2–4.6@dB；CHiME-8 会议评测前三名前端都用",
      "要双讲检测；两人同时说只多压 2.0@dB；求逆留 16 位"),
@@ -147,38 +147,31 @@ BEAM_ARCH = [
      "多数只有仿真结果；6 麦时算力约为 IPDnet2-Tiny 的十几到上百倍【估算】"),
 ]
 
-# 从架构总结得出的讨论点
-POINTS = [
-    ("① 要不要同时测两人？", "小网络剩余错误 81.7% 是抢话；要测两人就选学直达声相位差的一族（方案 3）"),
-    ("② 芯片支持哪些算子？", "支持 Mamba → IPDnet2-Tiny；只有卷积 + GRU → SRP-DNN（算力 11–38 倍）或我们的 CRNN"),
-    ("③ 能否接受换摆法要重训？", "装哪边未定前经典方法不受影响；网络方法要按最终摆法重训、重测"),
-    ("④ 波束做到哪一档？", "预设波束 → 稳健 MVDR（+2.2–4.6@dB，要双讲检测）→ 神经网络波束（算力高十几到上百倍）"),
+# 讨论点：每个问题的回答对应选哪个方案（与技术方案文档"要讨论的点"一致）
+DEC_COLS = ["讨论点", "现在知道的", "是 →", "否 →"]
+DEC_W = [2.75, 4.6, 2.6, 2.58]
+DECISIONS = [
+    ("① 要同时测两人吗？", "小网络剩余错误 81.7% 是抢话；GEVD-MUSIC 两人同时说误差约 22°【仿真】",
+     "方案 3", "方案 2（方案 1 作基线）"),
+    ("② 芯片支持 Mamba 算子吗？", "【待确认】",
+     "方案 3 用 IPDnet2-Tiny", "方案 3 换 SRP-DNN（算力 11–38 倍）或停在方案 2"),
+    ("③ 扬声器位置、上 / 下边框定了吗？", "未定；网络只认训练时的摆法",
+     "网络按最终摆法重训、重测", "先用方案 1、2 的现有结果，定了再训"),
+    ("④ 双讲时要多压干扰吗？", "双讲时预设波束 +1.0@dB，稳健 MVDR +5.6@dB【仿真】",
+     "稳健 MVDR（要双讲检测）", "5 个预设波束"),
 ]
-
-OPTIONS = ["方案 1　经典信号处理", "方案 2　单声源小网络（已有原型）", "方案 3　多声源网络（IPDnet2-Tiny）"]
-OPT_COLORS = [GRAY, BLUE, ORANGE]
-
-MATRIX = [
-    ("做法", [
-        "GEVD-MUSIC / SRP-PHAT 按麦克风坐标算方向；不用训练，换摆法只改坐标",
-        "卷积 + 双向 GRU 小网络（0.28@M 参数），由麦对相位差直接判方向",
-        "网络估直达声相位差、按几何算方向；最多同时给 2 个声源（0.5@M 参数）",
-    ]),
-    ("效果", [
-        "误差 ≤@10°：GEVD-MUSIC 仿真 84%、实录 70%；SRP-PHAT 53% / 62%",
-        "仿真 95%；实录 87%（按 RealMAN 阵列重训 + 实录微调）",
-        "论文：RealMAN 两声源平均误差 1.6°；我们还没在自己的阵列上重训",
-    ]),
-    ("技术挑战", [
-        "混响、换人时易错；两人同时说偏到两人中间（误差 20.9–37.0°）",
-        "只给一个方向，剩余错误 81.7% 是抢话；换摆法要重训；17.5@cm 阵列还没有实录",
-        "预训练版直接用只有 13–29%，要按 6 麦线阵会议室重训；论文只报了 5 麦圆阵",
-    ]),
-    ("算力挑战", [
-        "无参数；GEVD 每帧 6 × 6 复矩阵特征分解，要 32 位或块浮点，定点化难（SRP-PHAT 16 位即可）",
-        "每次判决约 2.7 亿次乘加；8 比特权重约 270@KB，模拟 8 比特准确率不变；卷积、GRU 易定点",
-        "0.2@G FLOPs/s；Mamba 扫描算子芯片是否支持【待确认】；8 比特影响无公开数据",
-    ]),
+# 三个方案的链路（与 figures/plan_meeting_options.png 同一组数据）
+CHAIN_COLS = ["阵列", "测向", "波束", "能测几人", "能做什么、难在哪"]
+CHAINS = [
+    ("方案 1　经典信号处理", "不用训练 · 已实现", GRAY, "6 麦横向线阵\n孔径 17.5@cm", "GEVD-MUSIC\n无参数",
+     "5 个预设波束\n无参数", "1 人",
+     ["效果：仿真 84%，实录 70%", "难点：换人、混响时易错", "算力：特征分解难定点化"]),
+    ("方案 2　单声源小网络", "原型已训练", BLUE, "6 麦横向线阵\n孔径 17.5@cm", "CRNN 小网络\n0.28@M",
+     "预设波束\n→ 稳健 MVDR", "1 人",
+     ["效果：仿真 95%，实录 87%", "难点：抢话测不出；换摆法要重训", "算力：2.7 亿次乘加 / 次，易定点"]),
+    ("方案 3　多声源网络", "待重训", ORANGE, "6 麦横向线阵\n孔径 17.5@cm", "IPDnet2-Tiny\n0.5@M",
+     "稳健 MVDR", "2 人",
+     ["效果：论文两声源 1.6°", "难点：要按我们的阵列重训", "算力：0.2@G FLOPs/s；Mamba 待确认"]),
 ]
 
 
@@ -268,48 +261,64 @@ def page1(prs):
               "IPDnet2 的 1.6° 为论文平均误差。详见技术方案文档第 8 节与附录 6、8。")
 
 
+def chain_box(s, x, y, w, h, text, color, fill="FFFFFF", bold=True, tcolor=TEXT, name=None):
+    rect(s, x, y, w, h, fill, shape=MSO_SHAPE.ROUNDED_RECTANGLE, line=color, name=name + "框")
+    lines = text.split("\n")
+    textbox(s, x, y, w, h, [[(nb(t), 9.5, bold and k == 0, tcolor)] for k, t in enumerate(lines)],
+            anchor=MSO_ANCHOR.MIDDLE, name=name)
+    for para in s.shapes[-1].text_frame.paragraphs:
+        para.alignment = PP_ALIGN.CENTER
+        para.space_after = Pt(0)
+
+
 def page2(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "会议中屏声源定位 + 波束：讨论点与可选方案", "2 / 2",
-           "三个方案共用 6 麦线阵和预设波束，差别在测向；选哪个取决于要不要同时测两人、芯片支持哪些算子。")
-    textbox(s, 0.4, 1.33, 12.53, 0.3, [[
-        ("共用基础：", 9.5, True, NAVY),
-        (nb("6 麦横向线阵，孔径 17.5@cm（竞品中屏 4–24 麦、中位 8；6 麦误转 3.1 对 4 麦 5.3 次 / 分【仿真】）；5 个预设波束按测向切换，可升级稳健 MVDR。"), 9.5, False, TEXT),
-    ]], name="共用基础")
-    bw, bg, by, bh = 3.06, 0.1, 1.7, 0.92
-    for k, (title, body) in enumerate(POINTS):
-        x = 0.4 + k * (bw + bg)
-        rect(s, x, by, bw, bh, "FFFFFF", line="C9CFD6", name=f"讨论点{k + 1}框")
-        rect(s, x, by, 0.06, bh, ORANGE, name=f"讨论点{k + 1}竖条")
-        textbox(s, x + 0.14, by + 0.05, bw - 0.2, bh - 0.08,
-                [[(title, 10, True, NAVY)], [(nb(body), 9, False, TEXT)]], name=f"讨论点{k + 1}")
-    ty = 2.78
-    heights = [0.36, 0.6, 0.55, 0.64, 0.72]
-    cw = (12.53 - 1.0) / 3
-    tbl = add_table(s, 0.4, ty, [1.0, cw, cw, cw], heights, "可选方案对比表")
-    cell_paras(tbl.cell(0, 0), [[("", 10, True, "FFFFFF")]], NAVY)
-    for j, name in enumerate(OPTIONS, 1):
-        cell_paras(tbl.cell(0, j), [[(name, 11, True, "FFFFFF")]], NAVY)
-    for i, (label, texts) in enumerate(MATRIX, 1):
+    header(s, "会议中屏声源定位 + 波束：可选方案与讨论点", "2 / 2",
+           "三个方案都用 6 麦线阵，差别在测向，波束随之配套；回答下面 4 个问题即可选定方案。")
+    xs = [2.5, 4.05, 5.95, 7.7, 8.8]
+    ws = [1.4, 1.75, 1.6, 0.95, 4.13]
+    for x, w, c in zip(xs, ws, CHAIN_COLS):
+        tb = textbox(s, x, 1.3, w, 0.26, [[(c, 10, True, NAVY)]], anchor=MSO_ANCHOR.MIDDLE, name="列名" + c)
+        tb.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER if c != CHAIN_COLS[-1] else PP_ALIGN.LEFT
+    rh, gap = 0.74, 0.1
+    for k, (name, status, col, arr, doa, bf, n, notes) in enumerate(CHAINS):
+        y = 1.6 + k * (rh + gap)
+        rect(s, 0.4, y, 1.95, rh, col, shape=MSO_SHAPE.ROUNDED_RECTANGLE, name=f"方案{k + 1}标签")
+        tb = textbox(s, 0.4, y, 1.95, rh, [[(nb(name.replace("　", " ")), 10.5, True, "FFFFFF")], [(status, 9, False, "FFFFFF")]],
+                     anchor=MSO_ANCHOR.MIDDLE, name=f"方案{k + 1}名称")
+        for para in tb.text_frame.paragraphs:
+            para.alignment = PP_ALIGN.CENTER
+        for j, t in enumerate([arr, doa, bf]):
+            chain_box(s, xs[j], y + 0.04, ws[j], rh - 0.08, t, col, name=f"方案{k + 1}{CHAIN_COLS[j]}")
+            if j < 2:
+                ar = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(xs[j] + ws[j] + 0.03), Inches(y + rh / 2 - 0.06),
+                                        Inches(xs[j + 1] - xs[j] - ws[j] - 0.06), Inches(0.12))
+                ar.fill.solid(); ar.fill.fore_color.rgb = rgb("9AA5B1"); ar.line.fill.background()
+                st = ar._element.find(qn("p:style"))
+                if st is not None:
+                    ar._element.remove(st)
+                ar.name = f"方案{k + 1}箭头{j + 1}"
+        chain_box(s, xs[3], y + 0.04, ws[3], rh - 0.08, n, col, fill=LIGHT, tcolor=NAVY, name=f"方案{k + 1}能测几人")
+        textbox(s, xs[4], y, ws[4], rh, [[(nb(t), 9.5, False, TEXT)] for t in notes],
+                anchor=MSO_ANCHOR.MIDDLE, name=f"方案{k + 1}效果与挑战")
+    ty = 1.6 + 3 * (rh + gap) + 0.05
+    heights = [0.32] + [0.42] * len(DECISIONS)
+    tbl = add_table(s, 0.4, ty, DEC_W, heights, "讨论点决策表")
+    for j, c in enumerate(DEC_COLS):
+        cell_paras(tbl.cell(0, j), [[(c, 10.5, True, "FFFFFF")]], NAVY)
+    for i, row in enumerate(DECISIONS, 1):
         fill = LIGHT if i % 2 else "FFFFFF"
-        cell_paras(tbl.cell(i, 0), [[(label, 10.5, True, NAVY)]], fill)
-        for j, t in enumerate(texts, 1):
-            cell_paras(tbl.cell(i, j), [[(t, 9.5, False, TEXT)]], fill)
-    for j, c in enumerate(OPT_COLORS):
-        rect(s, 0.4 + 1.0 + j * cw, ty - 0.06, cw, 0.06, c, name=f"方案{j + 1}色标")
-    yb = ty + sum(heights) + 0.13
-    card(s, 0.4, yb, 6.2, 7.0 - yb, "建议与下一步【判断】", BLUE, [
-        "方案 2 作演示原型和对比基准；方案 1 作基线",
-        "方案 3 按 6 麦线阵会议室重训，同一测试集对比，不低于方案 2 才替换",
-        "补 8 比特量化后的角度误差；做离线原型：录音 → 方位 + 置信度 → 选波束",
-    ], "建议")
-    card(s, 6.73, yb, 12.53 - 6.33, 7.0 - yb, "待确认", GRAY, [
-        "芯片 NPU 能否跑 Mamba、比特数与片上内存 → 方案 3 能否上",
-        "扬声器装在哪 → 线阵装上 / 下边框；摄像头配置 → 精度要求",
-        "有无 6 麦样机录音 → 实录验证",
-    ], "待确认")
+        for j, t in enumerate(row):
+            cell_paras(tbl.cell(i, j), [[(nb(t), 10 if j == 0 else 9.5, j == 0, NAVY if j == 0 else TEXT)]], fill)
+    yb = ty + sum(heights) + 0.1
+    rect(s, 0.4, yb, 0.06, 0.5, BLUE, name="建议竖条")
+    textbox(s, 0.55, yb, 12.38, 0.5, [[
+        ("建议【判断】：", 10.5, True, BLUE),
+        (nb("方案 2 作演示原型和对比基准，方案 1 作基线；方案 3 按 6 麦线阵会议室重训，同一测试集不低于方案 2 才替换。"
+            "下一步：8 比特量化后的角度误差；离线原型（录音 → 方位 + 置信度 → 选波束）。"), 10, False, TEXT),
+    ]], anchor=MSO_ANCHOR.MIDDLE, name="建议")
     footer(s, "效果为误差 ≤ 10° 的比例（开口后 0.5 s 判决）。【仿真】我们的 6 麦线阵会议室仿真；实录为我们在公开实录集 RealMAN 上的评测；"
-              "【判断】我们的判断。详见会议中屏声源定位与波束技术方案文档。")
+              "【论文】论文原文；【判断】我们的判断。详见会议中屏声源定位与波束技术方案文档。")
 
 
 def main():

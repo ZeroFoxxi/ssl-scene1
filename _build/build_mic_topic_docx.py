@@ -361,8 +361,8 @@ def convert(src, out, title, page_break_h1=False, small_sources=False):
         h1 = [p for p in doc.paragraphs if p.style.name == "Heading 1"]
         for p in h1[1:]:
             p.paragraph_format.page_break_before = True
-    # 附录、论文证据对照、正文第 1 节从新的一页开始（会议中屏压缩版的附录紧接正文，不另起一页）
-    starts = ("论文证据对照", "1 为什么做") if small_sources else ("附录 1　", "论文证据对照", "1 为什么做")
+    # 正文第 1 节、附录从新的一页开始；论文证据对照紧接调研汇总（会议中屏压缩版的附录也紧接正文）
+    starts = ("1 为什么做",) if small_sources else ("附录 1　", "1 为什么做")
     for p in doc.paragraphs:
         if p.style.name.startswith("Heading") and p.text.startswith(starts):
             p.paragraph_format.page_break_before = True
