@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """把 Markdown 讲义排版成 PDF（Chromium 打印）。
 
-用法：python _build/build_md_pdf.py 记录/xxx.md [记录/yyy.md ...]
+用法：python _build/build_md_pdf.py [--brief] 记录/xxx.md [记录/yyy.md ...]（--brief：无封面、各节不分页，用于给 mentor 的短文档）
 输出：同目录同名 .pdf。依赖：pip install markdown；Playwright + Chromium。
 """
 import os
@@ -87,7 +87,7 @@ def tagify(html):
     return re.sub(r"【([^【】<>]{1,24})】", rep, html)
 
 
-def build(md_path):
+def build(md_path, brief=False):
     md_path = os.path.abspath(md_path)
     src = open(md_path, encoding="utf-8").read()
     title_m = re.search(r"^# (.+)$", src, re.M)
@@ -124,6 +124,9 @@ def build(md_path):
 <div class="meta">{meta_html}</div>
 <div class="meta legend">标注：<span class="tag t-fact">事实</span>查到的　<span class="tag t-sim">仿真</span>我们算的
 <span class="tag t-judge">判断</span>我们的看法　<span class="tag t-todo">待确认</span>需要确认</div></section>"""
+    if brief:  # 汇报材料：不加封面，各节不强制分页，标题显示在正文开头
+        cover = f'<h1 style="display:block;font-size:19pt;color:#134074;margin:0 0 3mm">{title}</h1>'
+        html = html.replace("<h2>", '<h2 class="nobreak">')
     doc = f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>{title}</title><style>{CSS}</style></head><body>{cover}{html}</body></html>'
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:
         f.write(doc)
@@ -146,5 +149,7 @@ const { chromium } = require('playwright');
 
 
 if __name__ == "__main__":
+    brief = "--brief" in sys.argv
     for p in sys.argv[1:]:
-        build(p)
+        if p != "--brief":
+            build(p, brief)
