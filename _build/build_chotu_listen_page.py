@@ -38,7 +38,7 @@ def loudness_match(y):
 
 def clip(name, label):
     if not name:
-        return f'<td class="na" data-label="{label}">官网没有这句</td>'
+        return f'<td class="na" data-label="{label}">官网样例只有作者选的句子，没有这句</td>'
     y, sr = sf.read(str(D / name), dtype="float32")
     dur = len(y) / sr
     buf = io.BytesIO(); sf.write(buf, loudness_match(y), sr, format="WAV", subtype="PCM_16")
@@ -140,7 +140,8 @@ function playRow(i) {{
 <li>Kokoro：官方 kokoro 0.9.4 推理包、官方权重 v1.0，同名音色，同一台服务器 CPU 单线程；语音识别转写每个词都对。</li>
 <li>Chotu 官网样例与我们生成的同一句：时长差不超过 0.05 秒，频谱差别（梅尔倒谱失真）与我们自己换设置（整句 / 流式、FP32 / INT8）相当（实测）。</li>
 <li>盲听偏好分：第三方评测 tts-bench（2026-12-16），由盲听 A/B 投票训练的评分模型给出，按其 4 句英文测试句平均。</li>
-<li>来源：huggingface.co/KingNish/Chotu-TTS-v0.3（Apache-2.0）；huggingface.co/hexgrad/Kokoro-82M（Apache-2.0）；github.com/5uck1ess/tts-bench。在线试用：huggingface.co/spaces/KingNish/Chotu-TTS</li>
+<li>来源：huggingface.co/KingNish/Chotu-TTS-v0.3（Apache-2.0）；huggingface.co/hexgrad/Kokoro-82M（Apache-2.0）；github.com/5uck1ess/tts-bench。</li>
+<li>在线试用（可自己输入英文）：<a href="https://huggingface.co/spaces/KingNish/Chotu-TTS" target="_blank">huggingface.co/spaces/KingNish/Chotu-TTS</a>，默认加载的就是上表的 0.99&nbsp;MB 文件，在浏览器本地运行。页面上还列出了 v0.5（1.30&nbsp;MB）和支持克隆的 v0.6，这两个版本的模型尚未公开，本页为 v0.3。</li>
 </ul>
 </main>
 </body></html>
