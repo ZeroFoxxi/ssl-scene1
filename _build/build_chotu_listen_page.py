@@ -2,7 +2,7 @@
 
 MP3 失真核对（2_ours_female，梅尔倒谱失真）：WAV vs MP3 64k 6.61、48k 12.1、80k 5.24 dB；Chotu vs Kokoro 同句 25.81，Chotu 官网 vs 我们 12.58。
 
-输入：03_TTS大模型/选型调研/Chotu试听/ 下的 wav（Chotu 官网样例、Chotu INT8 我们生成、Kokoro-82M 我们生成）
+输入：03_TTS大模型/选型调研/Chotu试听/ 下的 wav（Chotu 官网样例、官方 INT8 文件我们运行生成、Kokoro-82M 我们生成）
 输出：03_TTS大模型/选型调研/Chotu试听/Chotu_TTS_listen.html
 """
 import base64, html, io, pathlib, subprocess, numpy as np, soundfile as sf
@@ -54,7 +54,7 @@ for i, (text, tag, k, off, ours) in enumerate(ROWS):
     rows.append(f'''<tr>
 <td class="txt"><div class="tag">{html.escape(tag)}</div><div class="en">{html.escape(text)}</div>
 <button onclick="playRow({i})">依次播放这一行</button></td>
-{clip(k, 'Kokoro-82M（老师）')}{clip(off, 'Chotu 官网样例')}{clip(ours, 'Chotu INT8（我们生成）')}</tr>''')
+{clip(k, 'Kokoro-82M（老师）')}{clip(off, 'Chotu 官网样例（作者生成）')}{clip(ours, 'Chotu 0.99 MB（官方 INT8 文件，我们运行生成）')}</tr>''')
 
 page = f'''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -114,7 +114,7 @@ function playRow(i) {{
 </script>
 </head><body><main>
 <h1>Chotu-TTS 试听：0.99 MB 的小模型 vs 它的老师模型 Kokoro-82M</h1>
-<p class="key">同一音色、同一句话：Chotu 的参数只有 Kokoro 的约 1/100，第三方盲听偏好分 50.5 对 81.3；我们用 0.99 MB 的 INT8 版生成的音频，与官网样例的时长、频谱基本一致（实测）。</p>
+<p class="key">同一音色、同一句话：Chotu 的参数只有 Kokoro 的约 1/100，第三方盲听偏好分 50.5 对 81.3；用官方 0.99 MB 的 INT8 文件生成的音频，与官网样例的时长、频谱基本一致（实测）。</p>
 
 <div class="tiles">
 <div class="tile"><h2>Chotu-TTS v0.3（学生）</h2><div class="big">80 万参数 · 0.99 MB</div>
@@ -128,14 +128,15 @@ function playRow(i) {{
 <b>代价：</b>只支持英文、8 个预设音色、不能克隆，音质低于老师模型。</div>
 
 <div class="scroll"><table>
-<thead><tr><th>句子</th><th>Kokoro-82M<small>老师模型，我们生成</small></th><th>Chotu 官网样例<small>作者生成，未写精度</small></th><th>Chotu INT8 0.99 MB<small>我们生成</small></th></tr></thead>
+<thead><tr><th>句子</th><th>Kokoro-82M<small>老师模型，我们生成</small></th><th>Chotu 官网样例<small>作者生成，未写用的哪个模型文件</small></th><th>Chotu 0.99 MB<small>官方 INT8 文件，我们运行生成</small></th></tr></thead>
 <tbody>
 {"".join(rows)}
 </tbody></table></div>
 
 <ul class="notes">
 <li>格式：24 kHz、单声道。为公平对比，各条统一到相同响度（有声段 RMS −20 dBFS）；为控制文件大小，网页内为 64&nbsp;kbps MP3，压缩带来的频谱差别约为 Chotu 与 Kokoro 之间差别的 1/4（实测）。模型只支持英文。</li>
-<li>Chotu（我们生成）：官方 INT8 ONNX、官方推理代码默认流式设置，服务器 CPU 单线程；英文语音识别（Whisper small.en）转写每个词都对。</li>
+<li>官网提供 4 个模型文件：PyTorch 4.40&nbsp;MB、FP32 ONNX 3.69&nbsp;MB、只量化矩阵乘的 INT8 ONNX 1.25&nbsp;MB、全部量化的 INT8 ONNX 0.99&nbsp;MB。我们没有自己量化，直接用官方的 0.99&nbsp;MB 文件。</li>
+<li>Chotu（我们运行生成）：官方推理代码默认流式设置，服务器 CPU 单线程；英文语音识别（Whisper small.en）转写每个词都对。</li>
 <li>Kokoro：官方 kokoro 0.9.4 推理包、官方权重 v1.0，同名音色，同一台服务器 CPU 单线程；语音识别转写每个词都对。</li>
 <li>Chotu 官网样例与我们生成的同一句：时长差不超过 0.05 秒，频谱差别（梅尔倒谱失真）与我们自己换设置（整句 / 流式、FP32 / INT8）相当（实测）。</li>
 <li>盲听偏好分：第三方评测 tts-bench（2026-12-16），由盲听 A/B 投票训练的评分模型给出，按其 4 句英文测试句平均。</li>
