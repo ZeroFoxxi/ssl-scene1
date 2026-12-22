@@ -402,8 +402,8 @@ def convert(src, out, title, page_break_h1=False, small_sources=False):
 
 def main():
     for k, (src, title) in enumerate(DOCS):
-        # 会议中屏版本压到 30 页以内（12-18），来源列表用 8 号字
-        convert(src, src.with_suffix(".docx"), title, small_sources=(k == 0))
+        # 两份交付版都压到 30 页以内（会议 12-18、耳机 12-22），来源列表用 8 号字；完整版另存（完整版）文件
+        convert(src, src.with_suffix(".docx"), title, small_sources=True)
 
 
 if __name__ == "__main__":
