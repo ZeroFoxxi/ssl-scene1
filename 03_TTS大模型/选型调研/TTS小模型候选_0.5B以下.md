@@ -280,7 +280,7 @@
 
 **待确认**
 
-- **demo 是否需要克隆新音色**。不需要的话，Libra、M5 CustomVoice 可选，上板不用参考音编码器。
+- ~~demo 是否需要克隆新音色~~：**需要克隆（12-23）**，只看能克隆的模型。原备选：不需要的话，Libra、M5 CustomVoice 可选，上板不用参考音编码器。
 - （更正 12-21）“LLM qwen0.6b”指整条链路 ASR → LLM → TTS 里的对话 LLM（Qwen3-0.6B），不是 TTS；此前写成“现用 Qwen3-TTS-0.6B”有误（依据：用户 12-21 说明）。Qwen3-TTS-0.6B 只作效果对照。判断：Hojo V2 的 LM 由 Qwen3-0.6B 剪枝而来，M5、Libra 与 Qwen3-TTS 同结构，TTS 能和对话 LLM 共用同一套 Transformer 算子。
 - 0.3B / 0.5B 按“合成部分”还是“全部组件”算。
 - TTS 与对话 LLM（Qwen3-0.6B）的内存预算怎么分（ASR + TTS 约 1B 是否仍按 12-08 口径）。

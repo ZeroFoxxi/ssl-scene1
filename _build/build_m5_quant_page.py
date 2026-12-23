@@ -1,6 +1,6 @@
 """生成 M5 浮点版 vs 量化版试听对比单文件网页（音频为 64 kbps MP3 内嵌，双击即可播放）。
 
-用法：python _build/build_m5_quant_page.py <试听 wav 目录（含 float/ quant/ preset/）> <结果 json>
+用法：python _build/build_m5_quant_page.py <试听 wav 目录（含 float/ quant/ preset/ clone/）> <结果 json>
 输出：03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html
 结果 json 由 code/tts_llm/m5/quant/ 下的脚本汇总。
 """
@@ -57,6 +57,9 @@ dia = RES["dialect"]
 drows = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in x) + "</tr>" for x in dia["rows"])
 dclips = "".join(f'<tr><td class="txt"><div class="t">{html.escape(t)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
                  + clip("preset", a, "1 号声音") + clip("preset", b, "3 号声音") + "</tr>" for t, a, b in dia["clips"])
+clones = "".join(f'<tr><td class="txt"><div class="t">{html.escape(who)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
+                 + clip("clone", f"{k}_ref", "参考录音") + clip("clone", f"{k}_float", "浮点版") + clip("clone", f"{k}_full", "全部量化版") + "</tr>"
+                 for k, who in RES["clone"]["rows"])
 tiles = "".join(f'<div class="tile"><h2>{h}</h2><div class="big">{b}</div><div class="sub">{s}</div></div>' for h, b, s in RES["tiles"])
 mods = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in RES["modules"])
 page = f'''<!DOCTYPE html>
@@ -110,7 +113,10 @@ function playRow(btn) {{
 <h1>M5-TTS：浮点版与量化版效果对比</h1>
 <p class="key">{RES["key"]}</p>
 <div class="tiles">{tiles}</div>
-<h2 class="sec">试听：同一句话、同一参考音、同一随机种子</h2>
+<h2 class="sec">试听：克隆 3 个人的声音</h2>
+<p>{RES["clone"]["note"]}</p>
+<table class="cards" id="clone"><thead><tr><th>说话人</th><th>参考录音</th><th>浮点版<small>官方 FP32</small></th><th>全部量化版<small>含编码器</small></th></tr></thead><tbody>{clones}</tbody></table>
+<h2 class="sec">试听：普通话、方言、英文（同一参考音、同一随机种子）</h2>
 <table class="cards" id="clips"><thead><tr><th>句子</th><th>浮点版<small>官方 FP32</small></th><th>量化版<small>第三方 8 比特</small></th></tr></thead><tbody>
 {"".join(rows)}
 </tbody></table>
