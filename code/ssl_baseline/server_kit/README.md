@@ -36,6 +36,7 @@ SCENE=general ARRAY=lin6_3cm SIZES="s l" bash server_kit/start.sh
 | RealMAN 实录微调 + 评测（需 `work/realman_val/`） | `bash server_kit/finetune_realman.sh "<起点模型模式>"` | `out/server_models_realman.txt` |
 | 会议室模型检查：连续会议仿真（验证会议选门限 → 报告会议评测一次）+ 置信度 + 8 比特量化（主要用 CPU） | `bash server_kit/meeting_model_check.sh work/models/<模型>.pt` | `out/meeting_check_<模型>.txt` |
 | 会议中屏两人版（同时输出新发言人与仍在说话的上一位；12,000 / 60,000 两份数据 × 2 个种子，已有数据直接复用） | `bash server_kit/two_speaker.sh` | `out/two_speaker_server.txt` |
+| 会议中屏方案 3：IPDnet2-Tiny 按 6 麦线阵从零训练（先自动做小规模检查；可与上一项同时跑） | `bash server_kit/ipdnet2.sh` | `out/meeting_compare.txt`（各方法对比表，也可单独运行 `python3 server_kit/compare_meeting.py`） |
 | 实录数据量与房间数（多个起点模型；GPU；需 `work/realman_val/`） | `bash server_kit/data_amount.sh` | `out/realman_data_amount_server.txt` |
 
 ## 0. 需要什么

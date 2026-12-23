@@ -126,6 +126,14 @@ def make_general_scene(rng):
         return [L, W, H], c, people, azs, ia, ib, spk, vent
 
 
+FRAME = 1600                                                                   # 0.1 s，与 IPDnet2 的输出帧一致
+
+
+def frame_active(s):
+    """干声逐 0.1 s 是否有声：帧功率 > 0.01（语音已按有声段归一化到单位功率，即低于平均 20 dB 以内算在说话）。"""
+    return (np.mean(s[: N // FRAME * FRAME].reshape(-1, FRAME) ** 2, 1) > 0.01).astype(np.uint8)
+
+
 def pick(rng, exclude_spk):
     while True:
         spk, x, onset = _SPEECH[rng.integers(len(_SPEECH))]
@@ -176,9 +184,11 @@ def make_room(args):
             fade = np.linspace(1, 0, int(0.02 * FS)); sA[end - len(fade): end] *= fade; sA[end:] = 0
         y = R.conv(H[ib], sB, N) + R.conv(H[ia], sA, N)
         bpow = R.band_power(y - R.conv(H[ia], sA, N), ON, N) + 1e-12             # B 在开口后 0.5 s 的带内功率
+        act = [frame_active(sA), frame_active(sB), np.zeros(N // FRAME, np.uint8)]          # 逐 0.1 s 是否在说话：A、B、远端扬声器（IPDnet2 训练用）
         if cond == "C3 远端扬声器":
             _, xf, _ = pick(rng, {spk_a, spk_b}); st = rng.integers(0, max(1, len(xf) - N))
             sF = np.pad(xf[st: st + N], (0, max(0, N - len(xf[st: st + N]))))
+            act[2] = frame_active(sF)
             yF = R.conv(H[6], sF, N); y = y + yF * np.sqrt(bpow / (R.band_power(yF, ON, N) + 1e-12) / 10 ** (rng.uniform(-5, 5) / 10))
         if cond == "C4 空调噪声":
             yV = R.conv(H[7], R.ac_noise(N, rng), N)
@@ -193,7 +203,8 @@ def make_room(args):
         scale = float(np.max(np.abs(y)) / 32000.0 + 1e-12)
         xs.append(np.round(y / scale).astype(np.int16))
         meta.append({"scale": scale, "az": float((azs[ib] + 180) % 360 - 180), "az_prev": float((azs[ia] + 180) % 360 - 180),
-                     "cond": CONDS.index(cond), "rt60": rt60, "wall": R.WALL_D, "room": room_idx})
+                     "cond": CONDS.index(cond), "rt60": rt60, "wall": R.WALL_D, "room": room_idx,
+                     "az_spk": float((R.az_of(spk_pos, c) + 180) % 360 - 180), "act": np.stack(act)})
     return xs, meta
 
 
