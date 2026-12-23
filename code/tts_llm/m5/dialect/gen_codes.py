@@ -3,7 +3,7 @@
 
 用法：python gen_codes.py <引擎> <官方仓库> <模型路径> <任务 jsonl> <输出目录> [第几份 共几份]
   引擎 torch 的模型路径写成 "模型文件夹,codec 文件夹"。
-任务每行：{"id","cond","text","accent","lang","ref","ref_text","speaker","seed"}；ref 为空表示用预设音色 speaker；可选 "temperature"（只对 torch 有效，默认 0.9）。
+任务每行：{"id","cond","text","accent","lang","ref","ref_text","speaker","seed"}；ref 为空表示用预设音色 speaker；可选 "temperature"、"topk"（只对 torch 有效，默认 0.9、10）。
 输出：<输出目录>/<id>.npz（codes、eos），已有的跳过。
 """
 import contextlib
@@ -91,7 +91,7 @@ else:
         cache, alive = DynamicCache(config=net.backbone.config), list(range(n))
         codes, eos = [[] for _ in ts], [False] * n
         for step in range(MAX_FRAMES):
-            y = net.generate_frame(x, m, cache, pos, ts[0].get("temperature", 0.9), 10, need_finish=step > 6, do_sample=True)
+            y = net.generate_frame(x, m, cache, pos, ts[0].get("temperature", 0.9), ts[0].get("topk", 10), need_finish=step > 6, do_sample=True)
             keep = (y != 0).any(1)
             for j, k in enumerate(alive):
                 if keep[j]:
