@@ -56,7 +56,7 @@ for name, accent, lang, text in SENTENCES:
 dia = RES["dialect"]
 drows = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in x) + "</tr>" for x in dia["rows"])
 dclips = "".join(f'<tr><td class="txt"><div class="t">{html.escape(t)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
-                 + clip("preset", a, "音色 1") + clip("preset", b, "音色 3") + "</tr>" for t, a, b in dia["clips"])
+                 + clip("preset", a, "1 号声音") + clip("preset", b, "3 号声音") + "</tr>" for t, a, b in dia["clips"])
 tiles = "".join(f'<div class="tile"><h2>{h}</h2><div class="big">{b}</div><div class="sub">{s}</div></div>' for h, b, s in RES["tiles"])
 mods = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in RES["modules"])
 page = f'''<!DOCTYPE html>
@@ -118,8 +118,8 @@ function playRow(btn) {{
 <p class="key">{dia["key"]}</p>
 <table class="cards"><thead><tr><th>念粤语的方式</th><th>念完后拖长的比例</th></tr></thead><tbody>{drows}</tbody></table>
 <p class="notes" style="padding-left:0">{dia["note"]}</p>
-<h2 class="sec">试听：固定音色念粤语（官方 PyTorch 浮点版）</h2>
-<table class="cards" id="preset"><thead><tr><th>句子</th><th>固定音色 1</th><th>固定音色 3</th></tr></thead><tbody>{dclips}</tbody></table>
+<h2 class="sec">试听：M5 自带的声音念粤语（官方 PyTorch 浮点版，未量化）</h2>
+<table class="cards" id="preset"><thead><tr><th>句子</th><th>1 号声音<small>M5 自带</small></th><th>3 号声音<small>M5 自带</small></th></tr></thead><tbody>{dclips}</tbody></table>
 <h2 class="sec">逐个模块看：量化后和浮点差多少</h2>
 <table class="cards"><thead><tr><th>模块</th><th>文件大小</th><th>量化方式</th><th>和浮点版的差别（实测）</th></tr></thead><tbody>{mods}</tbody></table>
 <h2 class="sec">说明</h2>
