@@ -41,7 +41,7 @@ status)
   done < <(jobs_list)
   if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then echo "排队程序：运行中"; else echo "排队程序：没有运行（bash server_kit/queue.sh 启动）"; fi
   echo; echo "===== 已有结果 ====="
-  for f in out/two_speaker_server*.txt out/ipdnet2*redecide.txt ../earbud_ssl/out/earbud_v4.txt; do
+  for f in out/two_speaker_server*.txt out/ipdnet2*redecide.txt out/meeting_compare.txt ../earbud_ssl/out/earbud_v4.txt; do
     [ -f "$f" ] && { echo "--- $f"; cat "$f"; }
   done
   exit 0 ;;

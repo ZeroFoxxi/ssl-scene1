@@ -1,14 +1,18 @@
 # 训练排队清单：bash server_kit/queue.sh 按顺序自动跑；GPU 空出来就开始下一个。
 # 每行：名称|GPU 块数|依赖（逗号分隔，可空）|说明|命令（在 code/ssl_baseline 下执行）
 # 名称只用英文、数字、下划线；新任务加在末尾即可，排队程序每分钟重读一次。
-# 正在运行的脚本不能直接覆盖（会读乱），更新包里的新版先放 server_kit/pending/，由用到它的任务换上。
+# 正在运行的脚本不能直接覆盖（会读乱），更新包里的新版先放 server_kit/pending/，由 install_scripts 在旧版跑完后换上。
 
 # —— 等今天已启动的任务训完（不占 GPU）——
 wait_ipdnet2|0||等 IPDnet2-Tiny 6 万数据训完|while [ -f work/logs/ipdnet2.pid ] && kill -0 "$(cat work/logs/ipdnet2.pid)" 2>/dev/null; do sleep 60; done
 wait_earbud|0||等耳机 v4 训完|while [ -f ../earbud_ssl/work/logs/earbud.pid ] && kill -0 "$(cat ../earbud_ssl/work/logs/earbud.pid)" 2>/dev/null; do sleep 60; done
+install_scripts|0|wait_ipdnet2|旧版 IPDnet2 脚本跑完后换上新版|if [ -f server_kit/pending/ipdnet2.sh ]; then mv server_kit/pending/ipdnet2.sh server_kit/ipdnet2.sh; fi
 
-# —— 会议中屏 ——
+# —— 会议中屏（耗时长的排前面，GPU 先给它们）——
 meeting_summary|1|wait_ipdnet2|IPDnet2-Tiny 按轨迹重新判决 + 各方法对比表|python3 server_kit/redecide_ipdnet2.py && python3 server_kit/compare_meeting.py
-crnn2_l_60k|2||两人版小网络放大版（l），6 万数据 × 2 个种子：看模型大小能否把抢话两人都对提高到 85% 以上|SIZE=l TAGS=_60k bash server_kit/two_speaker.sh
-ipdnet2_small_60k|2|meeting_summary|IPDnet2-Small（1.26 M，开发版），6 万数据 × 2 个种子：看放大后的上限|[ -f server_kit/pending/ipdnet2.sh ] && mv server_kit/pending/ipdnet2.sh server_kit/ipdnet2.sh; SIZE=small TAGS=_60k_act BS=32 bash server_kit/ipdnet2.sh
+crnn2_l_60k|2||两人版小网络放大版（l，2.2 M），6 万数据 × 2 个种子：模型变大能否让抢话两人都对稳定超过 85%|SIZE=l TAGS=_60k bash server_kit/two_speaker.sh
+ipdnet2_small_60k|2|install_scripts,meeting_summary|IPDnet2-Small（1.26 M，放大版），6 万数据 × 2 个种子：放大后的上限|SIZE=small TAGS=_60k_act BS=32 bash server_kit/ipdnet2.sh
+ipdnet2_tiny_e60|2|install_scripts,meeting_summary|IPDnet2-Tiny 6 万数据训 60 轮（原 30 轮）：端侧大小的模型是否还没训够|SIZE=tiny TAGS=_60k_act EPOCHS=60 NAME_SFX=_e60 bash server_kit/ipdnet2.sh
+crnn2_m_60k|2||两人版小网络中号（m），6 万数据 × 2 个种子：补齐模型大小与效果的关系|SIZE=m TAGS=_60k bash server_kit/two_speaker.sh
 small_summary|1|ipdnet2_small_60k|IPDnet2-Small 按轨迹重新判决|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_small*seed*" --name ipdnet2_small_redecide && python3 server_kit/compare_meeting.py
+tiny_e60_summary|1|ipdnet2_tiny_e60|IPDnet2-Tiny 60 轮按轨迹重新判决|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_tiny*_e60_seed*" --name ipdnet2_tiny_e60_redecide && python3 server_kit/compare_meeting.py

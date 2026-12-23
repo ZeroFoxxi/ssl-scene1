@@ -27,6 +27,7 @@ WORKERS=${WORKERS:-32}
 BS=${BS:-64}                         # 每批样本数；64 约占 15–20 GB 显存，显存不够时设 32
 DEVICE=${DEVICE:-cuda}
 SMOKE_N=${SMOKE_N:-1920}
+NAME_SFX=${NAME_SFX:-}                # 模型名后缀，区分同一大小的不同训练设置（如 _e60）
 SIZE=${SIZE:-tiny}                  # tiny（0.39 M）/ small（1.26 M，显存约两倍，用 BS=32）
 VAL_ROOMS=${VAL_ROOMS:-100}
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
@@ -42,7 +43,7 @@ gen "$FIRST"
 
 log "2/4 小规模检查（$SMOKE_N 个样本训练 1 轮）"
 mapfile -t G < <(free_gpus); [ "${#G[@]}" -gt 0 ] || { log "没有空闲 GPU，已停止"; exit 1; }
-CUDA_VISIBLE_DEVICES=${G[0]} $PY scripts/train_ipdnet2.py --data "train_data$FIRST" --device "$DEVICE" --size "$SIZE" --epochs 1 --bs "$BS" --limit "$SMOKE_N" --name ipdnet2_check --no-test
+CUDA_VISIBLE_DEVICES=${G[0]} $PY scripts/train_ipdnet2.py --data "train_data$FIRST" --device "$DEVICE" --size "$SIZE" --epochs 1 --bs "$BS" --limit "$SMOKE_N" --name "ipdnet2_check_${SIZE}${NAME_SFX}" --no-test
 log "检查通过"
 
 log "3/4 其余数据"
@@ -54,7 +55,7 @@ mapfile -t G < <(free_gpus); [ "${#G[@]}" -gt 0 ] || { log "没有空闲 GPU，�
 log "空闲 GPU：${G[*]}"
 i=0; PIDS=()
 for t in $TAGS; do for s in $SEEDS; do
-  g=${G[$(( i % ${#G[@]} ))]}; name=ipdnet2_${SIZE}${t%_act}_seed${s}
+  g=${G[$(( i % ${#G[@]} ))]}; name=ipdnet2_${SIZE}${t%_act}${NAME_SFX}_seed${s}
   log "  启动 $name → GPU $g（日志 work/logs/train_${name}.log）"
   CUDA_VISIBLE_DEVICES=$g $PY scripts/train_ipdnet2.py --data "train_data$t" --seed "$s" --size "$SIZE" --epochs "$EPOCHS" --bs "$BS" --device "$DEVICE" --name "$name" > "work/logs/train_${name}.log" 2>&1 &
   PIDS+=($!); i=$((i + 1))
