@@ -79,7 +79,7 @@ python M5-TTS/infer_onnx.py --model models/quant --text "你好，今天天气�
 | 编码器 `codec_encoder.onnx`（只处理参考音） | 190.6 MB，FP32 | 第三方没有；自己补：73.7 MB，MatMul 8 比特，卷积和码本 FP16 存储 |
 | 音频嵌入表 | 67.2 MB，FP32 | 第三方没有；自己补：16.9 MB，8 比特（脚本里解开成 npy，数值是量化后的） |
 
-两边三个主要 ONNX 的输入输出名称、形状完全一致，所以官方 `infer_onnx.py` 不用改。中间激活值仍是浮点，只有权重是 8 比特。
+两边三个主要 ONNX 的输入输出名称、形状完全一致，所以官方 `infer_onnx.py` 不用改。存下来的只有权重是 8 比特，模块之间传递的数据仍是浮点；矩阵乘法时 ONNX Runtime 按当时的数据临时把输入转成 8 比特（`accuracy_level=4`），没有事先校准的固定范围，和芯片上的定点计算不同。
 
 ## 其余脚本
 
