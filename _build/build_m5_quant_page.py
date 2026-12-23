@@ -1,6 +1,6 @@
 """生成 M5 浮点版 vs 量化版试听对比单文件网页（音频为 64 kbps MP3 内嵌，双击即可播放）。
 
-用法：python _build/build_m5_quant_page.py <试听 wav 目录（含 float/ quant/）> <结果 json>
+用法：python _build/build_m5_quant_page.py <试听 wav 目录（含 float/ quant/ preset/）> <结果 json>
 输出：03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html
 结果 json 由 code/tts_llm/m5/quant/ 下的脚本汇总。
 """
@@ -50,9 +50,13 @@ for name, accent, lang, text in SENTENCES:
     tag = "英文" if lang == "English" else TAG[accent]
     note = RES["clips"][name]
     rows.append(f'<tr><td class="txt"><div class="tag">{tag}{" · " + html.escape(note) if note else ""}</div>'
-                f'<div class="t">{html.escape(text)}</div><button onclick="playRow({len(rows)})">依次播放这一行</button></td>'
+                f'<div class="t">{html.escape(text)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
                 + clip("float", name, "浮点版") + clip("quant", name, "量化版") + "</tr>")
 
+dia = RES["dialect"]
+drows = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in x) + "</tr>" for x in dia["rows"])
+dclips = "".join(f'<tr><td class="txt"><div class="t">{html.escape(t)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
+                 + clip("preset", a, "音色 1") + clip("preset", b, "音色 3") + "</tr>" for t, a, b in dia["clips"])
 tiles = "".join(f'<div class="tile"><h2>{h}</h2><div class="big">{b}</div><div class="sub">{s}</div></div>' for h, b, s in RES["tiles"])
 mods = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in RES["modules"])
 page = f'''<!DOCTYPE html>
@@ -93,10 +97,9 @@ button:hover {{ background:var(--pale); }}
 </style>
 <script>
 document.addEventListener("play", e => document.querySelectorAll("audio").forEach(b => {{ if (b !== e.target) b.pause(); }}), true);
-function playRow(i) {{
+function playRow(btn) {{
   document.querySelectorAll("audio").forEach(a => {{ a.pause(); a.onended = null; }});
-  const row = document.querySelectorAll("#clips tbody tr")[i];
-  if (!row) return;
+  const row = btn.closest("tr");
   const list = [...row.querySelectorAll("audio")];
   let k = 0;
   const next = () => {{ if (k >= list.length) return; const a = list[k++]; a.currentTime = 0; a.onended = () => setTimeout(next, 400); a.play(); }};
@@ -111,6 +114,12 @@ function playRow(i) {{
 <table class="cards" id="clips"><thead><tr><th>句子</th><th>浮点版<small>官方 FP32</small></th><th>量化版<small>第三方 8 比特</small></th></tr></thead><tbody>
 {"".join(rows)}
 </tbody></table>
+<h2 class="sec">粤语：固定音色版稳定，克隆版容易拖长</h2>
+<p class="key">{dia["key"]}</p>
+<table class="cards"><thead><tr><th>念粤语的方式</th><th>念完后拖长的比例</th></tr></thead><tbody>{drows}</tbody></table>
+<p class="notes" style="padding-left:0">{dia["note"]}</p>
+<h2 class="sec">试听：固定音色念粤语（官方 PyTorch 浮点版）</h2>
+<table class="cards" id="preset"><thead><tr><th>句子</th><th>固定音色 1</th><th>固定音色 3</th></tr></thead><tbody>{dclips}</tbody></table>
 <h2 class="sec">逐个模块看：量化后和浮点差多少</h2>
 <table class="cards"><thead><tr><th>模块</th><th>文件大小</th><th>量化方式</th><th>和浮点版的差别（实测）</th></tr></thead><tbody>{mods}</tbody></table>
 <h2 class="sec">说明</h2>
