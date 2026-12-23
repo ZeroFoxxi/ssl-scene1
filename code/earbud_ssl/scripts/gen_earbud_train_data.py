@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""耳机双耳定位小网络第一版：生成训练 / 验证 / 测试特征（刚性球头部模型，两耳 4 麦）。
+
+场景（与算法选型 run_algo_selection.py 同一套仿真：刚性球头部模型直达声 + 扩散混响尾 + 扩散噪声）：
+  - 目标说话人开口前不说话；唇动给出开口时刻（±0.1 s 误差）；网络取开口前 0.5 s + 开口后 0.5 s。
+  - 训练 / 验证【设计】：目标在 360° 任意方位、0.8–2.5 m；0–2 个干扰说话人（任意方位、与目标相隔 ≥ 20°、1–3.5 m，
+    全程说话，SIR 0–10 dB）；RT60 0.2–0.9 s，DRR −4–4 dB，SNR 0–20 dB。
+  - 测试：与算法选型相同的 4 个条件 S1–S4（目标在前方 ±60°、1–2 m），每条件 N 个；
+    同一批样本上同时算 GEVD-MUSIC 5° 网格（纯声学）和 GEVD-MUSIC 5° + 视觉软融合，作同口径对比。
+  - 人声：LibriSpeech dev-clean（40 人）训练；test-clean 前 20 人验证、后 20 人测试（说话人不重叠）。
+用法：python scripts/gen_earbud_train_data.py --n-train 10000 --n-val 1000 --n-test 200
+输出：work/feat/{train,val,test}.npy（float16 特征）与 .npz（标签、条件、基线结果）
+"""
+import argparse, glob, json, os, sys, time
+from multiprocessing import Pool
+import numpy as np
+import soundfile as sf
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from earbud_ssl.sphere import sphere_tf, earbud_mics, azimuth_points, fibonacci_sphere
+from earbud_ssl.sim import stft, ltas, render_source, diffuse_noise, highpass, NFFT, HOP
+from earbud_ssl import methods as M
+from earbud_ssl.nn_doa_bin import features_stft, N_PRE, N_POST, wrap180
+from run_algo_selection import CONDS, VIS, SOFT, lip_score, place
+
+FS = 16000
+WORK = os.path.join(ROOT, "work")
+LIBRI = os.path.join(ROOT, "..", "ssl_baseline", "work", "librispeech", "LibriSpeech")
+PRE_S = 0.7                      # 信号里目标开口前的长度（≥ 0.5 s + 开口误差）
+N_TOT = int(1.3 * FS)
+SEED = {"train": 100_000, "val": 200_000, "test": 300_000}
+_C = {}
+
+
+def load_split(split):
+    sub = "dev-clean" if split == "train" else "test-clean"
+    spks = sorted(os.listdir(os.path.join(LIBRI, sub)))
+    if split == "val":
+        spks = spks[:20]
+    elif split == "test":
+        spks = spks[20:]
+    utts = []
+    for s in spks:
+        for f in sorted(glob.glob(os.path.join(LIBRI, sub, s, "*", "*.flac"))):
+            x, fs = sf.read(f, dtype="float32")
+            assert fs == FS
+            if len(x) < 2 * FS:
+                continue
+            x = highpass(x.astype(float), FS)
+            utts.append(x / (np.sqrt(np.mean(x ** 2)) + 1e-9))
+    return spks, utts
+
+
+def pick(utts, n, rng):
+    while True:
+        x = utts[rng.integers(len(utts))]
+        if len(x) < n:
+            continue
+        s = rng.integers(0, len(x) - n + 1)
+        seg = x[s:s + n]
+        fr = seg[: n // 512 * 512].reshape(-1, 512)
+        e = 10 * np.log10(np.mean(fr ** 2, 1) + 1e-12)
+        if np.mean(e > e.max() - 30) > 0.5:
+            return seg
+
+
+def _init(split):
+    freqs = np.fft.rfftfreq(NFFT, 1 / FS)
+    mics = earbud_mics()
+    spks, utts = load_split(split)
+    grid5 = np.arange(-180, 180, 5.0)
+    _C.update(split=split, freqs=freqs, mics=mics, utts=utts, spks=spks,
+              H_diff=sphere_tf(fibonacci_sphere(32, 2.0), mics, freqs), psd=ltas(np.concatenate(utts[:200]), FS),
+              fmask=(freqs >= 200) & (freqs <= 7000), grid5=grid5, Hgrid5=sphere_tf(azimuth_points(grid5, 1.5), mics, freqs))
+
+
+def draw_cond(rng, split, idx):
+    if split == "test":
+        names = list(CONDS)
+        name = names[idx % len(names)]
+        rt60, drr, snr, n_int, sir = CONDS[name]
+        return dict(cond=names.index(name), rt60=rt60, drr=drr, snr=snr, n_int=n_int, sirs=[sir] * n_int,
+                    az_t=rng.uniform(-60, 60), d_t=rng.uniform(1.0, 2.0), d_i=(1.5, 3.0))
+    n_int = int(rng.choice([0, 1, 2], p=[0.3, 0.35, 0.35]))
+    return dict(cond=-1, rt60=rng.uniform(0.2, 0.9), drr=rng.uniform(-4, 4), snr=rng.uniform(0, 20), n_int=n_int,
+                sirs=list(rng.uniform(0, 10, n_int)), az_t=rng.uniform(-180, 180), d_t=rng.uniform(0.8, 2.5), d_i=(1.0, 3.5))
+
+
+def make_one(idx):
+    split = _C["split"]
+    rng = np.random.default_rng(SEED[split] + idx)
+    c = draw_cond(rng, split, idx)
+    freqs, mics, H_diff, utts = _C["freqs"], _C["mics"], _C["H_diff"], _C["utts"]
+    n_pre = int(PRE_S * FS)
+    sig_t = np.zeros(N_TOT); sig_t[n_pre:] = pick(utts, N_TOT - n_pre, rng)
+    S_t = stft(sig_t)
+    H_t = sphere_tf(azimuth_points([c["az_t"]], c["d_t"]), mics, freqs)[0]
+    tgt = render_source(S_t, H_t, H_diff, rng, c["rt60"], c["drr"])
+    act = np.abs(S_t).sum(0) > 0
+    p_dir = np.mean(np.abs(H_t[:, :, None] * S_t[None])[:, :, act] ** 2)
+    y = tgt.copy()
+    az_i = place(rng, c["n_int"], [c["az_t"]])
+    for a, sir in zip(az_i, c["sirs"]):
+        d_i = rng.uniform(*c["d_i"])
+        S_i = stft(pick(utts, N_TOT, rng))
+        H_i = sphere_tf(azimuth_points([a], d_i), mics, freqs)[0]
+        p_i = np.mean(np.abs(H_i[:, :, None] * S_i[None]) ** 2)
+        S_i = S_i * np.sqrt(p_dir / p_i * 10 ** (-sir / 10))
+        y += render_source(S_i, H_i, H_diff, rng, c["rt60"], c["drr"] - 20 * np.log10(d_i / c["d_t"]))
+    noise = diffuse_noise(H_diff, y.shape[2], rng, _C["psd"])
+    p_s = np.mean(np.abs(tgt[:, :, act]) ** 2)
+    y += noise * np.sqrt(p_s / np.mean(np.abs(noise) ** 2) * 10 ** (-c["snr"] / 10))
+
+    k_on = int(round((PRE_S + rng.uniform(-0.1, 0.1)) * FS / HOP))      # 唇动给出的开口时刻（±0.1 s）
+    win = y[:, :, k_on - N_PRE: k_on + N_POST]
+    feat = features_stft(win).astype(np.float16)
+    out = dict(az=float(c["az_t"]), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"])
+    if split == "test":                                                  # 同一样本上的 GEVD-MUSIC 基线（与网络同一窗口）
+        fm, G5, Hg5 = _C["fmask"], _C["grid5"], _C["Hgrid5"]
+        Yd = y[:, :, k_on: k_on + N_POST]
+        Yb = y[:, :, k_on - N_PRE: k_on - int(0.15 * FS / HOP)]
+        e = M.frame_energy_db(Yd, fm)
+        spec = M.music(M.covariance(Yd, fm, M.onset_weights(e, e.max() - 30)), Hg5, fm,
+                       M.covariance(Yb, fm, np.ones(Yb.shape[2])))
+        faces = []
+        bystander = place(rng, 1, [c["az_t"]] + az_i, -60, 60)[0]
+        for a, speaking in [(c["az_t"], True)] + [(a, True) for a in az_i] + [(bystander, False)]:
+            if abs(a) <= VIS["fov"] and rng.random() < VIS["p_detect"]:
+                faces.append((a + rng.normal(0, VIS["az_sigma"]), lip_score(rng, speaking)))
+        out["gevd5"] = float(M.peak(spec, G5, 5.0))
+        out["gevd5_soft"] = float(M.fuse_soft(spec, G5, faces, **SOFT))
+    return idx, feat, out
+
+
+def build(split, n, workers):
+    os.makedirs(os.path.join(WORK, "feat"), exist_ok=True)
+    path = os.path.join(WORK, "feat", f"{split}.npy")
+    t0 = time.time()
+    with Pool(workers, initializer=_init, initargs=(split,)) as p:
+        mm, meta = None, []
+        for k, (idx, feat, out) in enumerate(p.imap_unordered(make_one, range(n), chunksize=8)):
+            if mm is None:
+                mm = np.lib.format.open_memmap(path, mode="w+", dtype=np.float16, shape=(n,) + feat.shape)
+            mm[idx] = feat; meta.append((idx, out))
+            if (k + 1) % 500 == 0:
+                print(f"[{split}] {k + 1}/{n} {time.time() - t0:.0f}s", flush=True)
+        mm.flush()
+    meta = [o for _, o in sorted(meta, key=lambda t: t[0])]
+    keys = meta[0].keys()
+    np.savez(os.path.join(WORK, "feat", f"{split}_meta.npz"), **{k: np.array([o[k] for o in meta]) for k in keys})
+    print(f"[{split}] 完成 {n} 个，{time.time() - t0:.0f}s", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n-train", type=int, default=10000)
+    ap.add_argument("--n-val", type=int, default=1000)
+    ap.add_argument("--n-test", type=int, default=200, help="每个条件的测试样本数")
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--splits", default="test,val,train")
+    a = ap.parse_args()
+    n = {"train": a.n_train, "val": a.n_val, "test": a.n_test * len(CONDS)}
+    for s in a.splits.split(","):
+        build(s, n[s], a.workers)
+    info = {"array": "两耳 4 麦（每耳 2 麦，间距 1.5 cm），刚性球头部模型", "n": n, "pre_post_s": [0.5, 0.5],
+            "train_val_scene": __doc__.strip().splitlines()[3:6], "test_conditions": {k: list(v) for k, v in CONDS.items()},
+            "speech": "LibriSpeech dev-clean（训练）/ test-clean 前 20 人（验证）/ 后 20 人（测试），CC BY 4.0"}
+    json.dump(info, open(os.path.join(WORK, "feat", "info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
