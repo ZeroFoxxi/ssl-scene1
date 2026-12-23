@@ -94,6 +94,25 @@ if torch is not None:
             z = self.pooled(x)
             return self.out(z), (self.vad(z)[:, 0] if self.vad is not None else None)
 
+    class CRNN2(CRNN):
+        """两人版：骨架与 CRNN 相同，多一个输出头。
+        头 1（91 类）= 新发言人方位；头 2（91 + 1 类）= 仍在说话的上一位的方位，最后一类 = 没有第二个人。
+        两个头各有自己的注意力池化。两个输出的角色固定（新 / 旧发言人），训练时不需要做排列匹配。"""
+
+        def __init__(self, in_ch: int = 11, n_out: int = len(AZ_GRID), ch=(32, 64, 64), d_frame: int = 128, d_rnn: int = 64):
+            super().__init__(in_ch, n_out, ch, d_frame, d_rnn)
+            self.att2 = nn.Linear(2 * d_rnn, 1)
+            self.out2 = nn.Linear(2 * d_rnn, n_out + 1)
+
+        def forward(self, x):
+            h = self.conv(x)
+            B, c, f, T = h.shape
+            h = F.relu(self.proj(h.permute(0, 3, 1, 2).reshape(B, T, c * f)))
+            h, _ = self.rnn(h)
+            z1 = (torch.softmax(self.att(h), dim=1) * h).sum(1)
+            z2 = (torch.softmax(self.att2(h), dim=1) * h).sum(1)
+            return self.out(z1), self.out2(z2)                  # B x 91，B x 92
+
     def count_macs(model, in_ch=11, T=94):
         """前向一次的乘加次数（卷积、线性层、GRU），用于和端侧算力对比。"""
         macs, f, c0 = 0, 128, in_ch
