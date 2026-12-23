@@ -1,0 +1,121 @@
+"""生成 M5 浮点版 vs 量化版试听对比单文件网页（音频为 64 kbps MP3 内嵌，双击即可播放）。
+
+用法：python _build/build_m5_quant_page.py <试听 wav 目录（含 float/ quant/）> <结果 json>
+输出：03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html
+结果 json 由 code/tts_llm/m5/quant/ 下的脚本汇总。
+"""
+import base64
+import html
+import io
+import json
+import pathlib
+import subprocess
+import sys
+
+import numpy as np
+import soundfile as sf
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code/tts_llm/m5/quant"))
+from sentences import SENTENCES  # noqa: E402
+
+WAV, RES = pathlib.Path(sys.argv[1]), json.load(open(sys.argv[2], encoding="utf-8"))
+OUT = ROOT / "03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html"
+OUT.parent.mkdir(parents=True, exist_ok=True)
+TAG = {None: "普通话", "yue": "粤语", "chuan": "四川话"}
+
+
+def level(y):
+    """有声段响度统一到 -20 dBFS，只改音量。"""
+    fr = y[: len(y) // 480 * 480].reshape(-1, 480)
+    e = np.sqrt((fr ** 2).mean(1) + 1e-12)
+    act = e[e > e.max() * 0.01]
+    return y * min(0.1 / np.sqrt((act ** 2).mean()), 0.95 / np.abs(y).max())
+
+
+def clip(version, name, label):
+    y, sr = sf.read(str(WAV / version / f"{name}.wav"), dtype="float32")
+    buf = io.BytesIO()
+    sf.write(buf, level(y), sr, format="WAV", subtype="PCM_16")
+    mp3 = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-c:a", "libmp3lame",
+                          "-b:a", "64k", "-f", "mp3", "pipe:1"], input=buf.getvalue(), capture_output=True, check=True).stdout
+    return (f'<td data-label="{label}"><audio controls preload="none" src="data:audio/mpeg;base64,'
+            f'{base64.b64encode(mp3).decode()}"></audio><span class="dur">{len(y) / sr:.1f} 秒</span></td>')
+
+
+rows = []
+for name, accent, lang, text in SENTENCES:
+    if name not in RES["clips"]:
+        continue
+    tag = "英文" if lang == "English" else TAG[accent]
+    note = RES["clips"][name]
+    rows.append(f'<tr><td class="txt"><div class="tag">{tag}{" · " + html.escape(note) if note else ""}</div>'
+                f'<div class="t">{html.escape(text)}</div><button onclick="playRow({len(rows)})">依次播放这一行</button></td>'
+                + clip("float", name, "浮点版") + clip("quant", name, "量化版") + "</tr>")
+
+tiles = "".join(f'<div class="tile"><h2>{h}</h2><div class="big">{b}</div><div class="sub">{s}</div></div>' for h, b, s in RES["tiles"])
+mods = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in RES["modules"])
+page = f'''<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5-TTS 浮点版与量化版对比</title>
+<style>
+:root {{ --navy:#134074; --pale:#EAF2F8; --ink:#1d2733; --muted:#566272; --line:#d6dee8; }}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; color:var(--ink); background:#fff; line-height:1.6; }}
+main {{ max-width:1000px; margin:0 auto; padding:28px 20px 40px; }}
+h1 {{ font-size:22px; margin:0 0 6px; color:var(--navy); }}
+h2.sec {{ font-size:17px; margin:26px 0 8px; color:var(--navy); }}
+.key {{ font-weight:700; font-size:16px; margin:0 0 18px; }}
+.tiles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }}
+.tile {{ background:var(--pale); border-radius:10px; padding:12px 14px; }}
+.tile h2 {{ font-size:14px; margin:0 0 4px; color:var(--navy); }}
+.tile .big {{ font-size:21px; font-weight:700; }}
+.tile .sub {{ font-size:13px; color:var(--muted); }}
+table {{ border-collapse:collapse; width:100%; font-size:14px; }}
+th {{ background:var(--navy); color:#fff; padding:8px 10px; text-align:left; }}
+th small {{ display:block; font-weight:400; opacity:.9; }}
+td {{ padding:10px; vertical-align:top; border-bottom:1px solid var(--line); }}
+tr:nth-child(even) td {{ background:var(--pale); }}
+td.txt {{ width:38%; }}
+.tag,.dur {{ font-size:12px; color:var(--muted); }}
+.t {{ margin:2px 0 6px; }}
+audio {{ width:100%; min-width:200px; height:36px; display:block; }}
+button {{ font:inherit; font-size:13px; padding:3px 10px; border:1px solid var(--navy); color:var(--navy); background:#fff; border-radius:6px; cursor:pointer; }}
+button:hover {{ background:var(--pale); }}
+.notes {{ font-size:13px; color:var(--muted); padding-left:20px; }}
+@media (max-width:700px) {{
+  .cards thead {{ display:none; }}
+  .cards, .cards tbody, .cards tr, .cards td {{ display:block; width:100% !important; }}
+  .cards tr {{ border:1px solid var(--line); border-radius:10px; margin-bottom:12px; overflow:hidden; }}
+  .cards td {{ border-bottom:none; padding:8px 12px; }}
+  .cards td[data-label]::before {{ content:attr(data-label); display:block; font-size:12px; font-weight:700; color:var(--navy); }}
+}}
+</style>
+<script>
+document.addEventListener("play", e => document.querySelectorAll("audio").forEach(b => {{ if (b !== e.target) b.pause(); }}), true);
+function playRow(i) {{
+  document.querySelectorAll("audio").forEach(a => {{ a.pause(); a.onended = null; }});
+  const row = document.querySelectorAll("#clips tbody tr")[i];
+  if (!row) return;
+  const list = [...row.querySelectorAll("audio")];
+  let k = 0;
+  const next = () => {{ if (k >= list.length) return; const a = list[k++]; a.currentTime = 0; a.onended = () => setTimeout(next, 400); a.play(); }};
+  next();
+}}
+</script>
+</head><body><main>
+<h1>M5-TTS：浮点版与量化版效果对比</h1>
+<p class="key">{RES["key"]}</p>
+<div class="tiles">{tiles}</div>
+<h2 class="sec">试听：同一句话、同一参考音、同一随机种子</h2>
+<table class="cards" id="clips"><thead><tr><th>句子</th><th>浮点版<small>官方 FP32</small></th><th>量化版<small>第三方 8 比特</small></th></tr></thead><tbody>
+{"".join(rows)}
+</tbody></table>
+<h2 class="sec">逐个模块看：量化后和浮点差多少</h2>
+<table class="cards"><thead><tr><th>模块</th><th>文件大小</th><th>量化方式</th><th>和浮点版的差别（实测）</th></tr></thead><tbody>{mods}</tbody></table>
+<h2 class="sec">说明</h2>
+<ul class="notes">{"".join(f"<li>{n}</li>" for n in RES["notes"])}</ul>
+</main></body></html>
+'''
+OUT.write_text(page, encoding="utf-8")
+print(OUT, round(OUT.stat().st_size / 1e6, 2), "MB")
