@@ -60,11 +60,36 @@ dclips = "".join(f'<tr><td class="txt"><div class="t">{html.escape(t)}</div><but
 clones = "".join(f'<tr><td class="txt"><div class="t">{html.escape(who)}</div><button onclick="playRow(this)">依次播放这一行</button></td>'
                  + clip("clone", f"{k}_ref", "参考录音") + clip("clone", f"{k}_float", "浮点版") + clip("clone", f"{k}_full", "全部量化版") + "</tr>"
                  for k, who in RES["clone"]["rows"])
+
+
+def tbl(block, cls="cards"):
+    head = "".join(f"<th>{h}</th>" for h in block["head"])
+    body = "".join("<tr>" + "".join(f'<td data-label="{block["head"][i]}">{c}</td>' for i, c in enumerate(r)) + "</tr>"
+                   for r in block["rows"])
+    return f'<table class="{cls}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def sect(key, title):
+    b = RES.get(key)
+    if not b:
+        return ""
+    out = f'<h2 class="sec">{title}</h2>'
+    if b.get("key"):
+        out += f'<p class="key">{b["key"]}</p>'
+    if b.get("lead"):
+        out += f'<p>{b["lead"]}</p>'
+    if b.get("head"):
+        out += tbl(b)
+    if b.get("note"):
+        out += f'<p class="notes" style="padding-left:0">{b["note"]}</p>'
+    return out
+
+
 tiles = "".join(f'<div class="tile"><h2>{h}</h2><div class="big">{b}</div><div class="sub">{s}</div></div>' for h, b, s in RES["tiles"])
 mods = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in RES["modules"])
 page = f'''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M5-TTS 浮点版与量化版对比</title>
+<title>M5-TTS 量化效果对比</title>
 <style>
 :root {{ --navy:#134074; --pale:#EAF2F8; --ink:#1d2733; --muted:#566272; --line:#d6dee8; }}
 * {{ box-sizing:border-box; }}
@@ -90,6 +115,9 @@ audio {{ width:100%; min-width:200px; height:36px; display:block; }}
 button {{ font:inherit; font-size:13px; padding:3px 10px; border:1px solid var(--navy); color:var(--navy); background:#fff; border-radius:6px; cursor:pointer; }}
 button:hover {{ background:var(--pale); }}
 .notes {{ font-size:13px; color:var(--muted); padding-left:20px; }}
+a {{ color:var(--navy); }}
+td.no {{ color:#9b2226; font-weight:700; }}
+td.ok {{ color:#1b5e20; font-weight:700; }}
 @media (max-width:700px) {{
   .cards thead {{ display:none; }}
   .cards, .cards tbody, .cards tr, .cards td {{ display:block; width:100% !important; }}
@@ -110,25 +138,32 @@ function playRow(btn) {{
 }}
 </script>
 </head><body><main>
-<h1>M5-TTS：浮点版与量化版效果对比</h1>
+<h1>M5-TTS 量化效果对比（含上板可行性）</h1>
 <p class="key">{RES["key"]}</p>
 <div class="tiles">{tiles}</div>
-<h2 class="sec">试听：克隆 3 个人的声音</h2>
+{sect("versions","一、测了哪几个版本（容易混，先看这张表）")}
+{sect("method","二、怎么做的")}
+{sect("links","三、用到的模型、测试集和工具（都可点开）")}
+{sect("size","四、结果：大小和运行时内存")}
+{sect("acc","五、结果：念得准不准")}
+{sect("chip","六、结果：按芯片的做法压，能不能用")}
+{sect("chipmod","六之二、哪一块怕 8 位")}
+<h2 class="sec">七、试听：克隆 3 个人的声音</h2>
 <p>{RES["clone"]["note"]}</p>
 <table class="cards" id="clone"><thead><tr><th>说话人</th><th>参考录音</th><th>浮点版<small>官方 FP32</small></th><th>全部量化版<small>含编码器</small></th></tr></thead><tbody>{clones}</tbody></table>
-<h2 class="sec">试听：普通话、方言、英文（同一参考音、同一随机种子）</h2>
+<h2 class="sec">八、试听：普通话、方言、英文（同一参考音、同一随机种子）</h2>
 <table class="cards" id="clips"><thead><tr><th>句子</th><th>浮点版<small>官方 FP32</small></th><th>量化版<small>第三方 8 比特</small></th></tr></thead><tbody>
 {"".join(rows)}
 </tbody></table>
-<h2 class="sec">粤语：固定音色版稳定，克隆版容易拖长</h2>
+<h2 class="sec">九、粤语：固定音色版稳定，克隆版容易拖长</h2>
 <p class="key">{dia["key"]}</p>
 <table class="cards"><thead><tr><th>念粤语的方式</th><th>念完后拖长的比例</th></tr></thead><tbody>{drows}</tbody></table>
 <p class="notes" style="padding-left:0">{dia["note"]}</p>
-<h2 class="sec">试听：M5 自带的声音念粤语（官方 PyTorch 浮点版，未量化）</h2>
+<h2 class="sec">十、试听：M5 自带的声音念粤语（官方 PyTorch 浮点版，未量化）</h2>
 <table class="cards" id="preset"><thead><tr><th>句子</th><th>1 号声音<small>M5 自带</small></th><th>3 号声音<small>M5 自带</small></th></tr></thead><tbody>{dclips}</tbody></table>
-<h2 class="sec">逐个模块看：量化后和浮点差多少</h2>
+<h2 class="sec">十一、逐个模块看：量化后和浮点差多少</h2>
 <table class="cards"><thead><tr><th>模块</th><th>文件大小</th><th>量化方式</th><th>和浮点版的差别（实测）</th></tr></thead><tbody>{mods}</tbody></table>
-<h2 class="sec">说明</h2>
+<h2 class="sec">十二、说明与待确认</h2>
 <ul class="notes">{"".join(f"<li>{n}</li>" for n in RES["notes"])}</ul>
 </main></body></html>
 '''
