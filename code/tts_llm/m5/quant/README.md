@@ -9,8 +9,10 @@
 1. 装 Python 包
 
    ```bash
-   pip install onnxruntime numpy scipy soundfile tokenizers huggingface_hub
+   pip install onnxruntime numpy scipy soundfile "tokenizers<1" huggingface_hub
    ```
+
+   `tokenizers` 要小于 1：1.0.0 去掉了官方代码用到的接口，会报 `no attribute 'get_vocab_size'`。
 
 2. 下载官方推理代码
 
@@ -40,6 +42,21 @@ python M5-TTS/infer_onnx.py --model models/quant --text "你好，今天天气�
 
 （官方脚本会做数字转写，另需 `pip install WeTextProcessing==1.3.0 pynini==2.1.7`；Windows 上不好装时用 `run_compare.py`，它会自动跳过这一步。）
 
+## 结果（2026-12-23，4 核服务器 CPU）
+
+试听网页：`03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html`
+
+| | 浮点版 | 量化版 |
+|---|---|---|
+| 大小（固定音色，不含编码器和音频表） | 1142 MB | 370 MB |
+| 普通话错字率，100 句 2040 字 | 1.27%（26 字） | 1.62%（33 字） |
+| 音色相似度 | 0.943 | 0.943 |
+| 生成 1 秒语音的计算时间 | 1.61 秒 | 1.18 秒 |
+| 首包 | 735 ms | 614 ms |
+| 粤语念完后拖长（超过 8 秒），2 句 × 40 个种子 | 15 / 80 | 15 / 80 |
+
+错字率之差的 95% 区间为 −0.95～2.28 个百分点，包含 0：没有测出明显变差，但 100 句不足以证明完全一样。
+
 ## 模型
 
 | | 浮点版 | 量化版 |
@@ -58,3 +75,5 @@ python M5-TTS/infer_onnx.py --model models/quant --text "你好，今天天气�
 - `compare_modules.py`：固定输入，逐个模块比浮点和量化的输出（不受随机采样影响）。
 - `run_seedtts.py` + `score.py`：Seed-TTS-Eval 中文子集上算错字率（Paraformer-zh）和音色相似度（WavLM-base-plus-sv，与官方所用模型不同，只作两版相对比较）。
 - `repeat_seeds.py`：同一句换多个随机种子，看长短和停止是否稳定。
+- `repeat_seedtts.py`：测试集里某一句换多个随机种子，看漏字是压缩造成的还是随机的。
+- `speed.py`：测实时率和首包（参考音只编码一次，流式输出）。
