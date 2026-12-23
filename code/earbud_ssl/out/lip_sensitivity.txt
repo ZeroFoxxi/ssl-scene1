@@ -1,0 +1,25 @@
+四个场景平均，误差 ≤10° 的比例（%）；只用声音：GEVD-MUSIC 90.8，小网络 v3-xs 89.3
+
+嘴动判错的概率
+  0.0：GEVD-MUSIC 95.2，小网络 v3-xs 94.2
+  0.1：GEVD-MUSIC 95.1，小网络 v3-xs 93.9
+  0.2：GEVD-MUSIC 95.0，小网络 v3-xs 93.5
+  0.3：GEVD-MUSIC 95.0，小网络 v3-xs 93.3
+  0.5：GEVD-MUSIC 94.4，小网络 v3-xs 93.3
+
+人脸方位误差（°）
+  2.0：GEVD-MUSIC 95.1，小网络 v3-xs 93.9
+  5.0：GEVD-MUSIC 92.8，小网络 v3-xs 89.6
+  10.0：GEVD-MUSIC 90.5，小网络 v3-xs 88.2
+
+人脸检测到的概率
+  0.95：GEVD-MUSIC 95.1，小网络 v3-xs 93.9
+  0.8：GEVD-MUSIC 93.3，小网络 v3-xs 92.0
+  0.6：GEVD-MUSIC 93.1，小网络 v3-xs 91.1
+
+前方有 3 个不说话的人、最近相隔 12°：嘴动判错的概率
+  0.0：GEVD-MUSIC 95.0，小网络 v3-xs 93.7
+  0.1：GEVD-MUSIC 94.4，小网络 v3-xs 91.5
+  0.2：GEVD-MUSIC 94.2，小网络 v3-xs 90.3
+  0.3：GEVD-MUSIC 94.0，小网络 v3-xs 90.0
+  0.5：GEVD-MUSIC 93.6，小网络 v3-xs 89.5
