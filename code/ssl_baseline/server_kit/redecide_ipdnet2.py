@@ -60,7 +60,7 @@ def line(r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu"); ap.add_argument("--models", default="ipdnet2_tiny*seed*")
+    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu"); ap.add_argument("--models", default="ipdnet2_tiny*seed*"); ap.add_argument("--name", default="ipdnet2_redecide", help="结果文件名 out/<name>.txt")
     a = ap.parse_args(); tmpl = I.templates(T.MIC_Y, T.AZ).to(a.device); te = T.load_test(); L, out = [], {}
     for ck in sorted(glob.glob(f"work/models/{a.models}.pt")):
         n = os.path.basename(ck)[:-3]
@@ -73,8 +73,8 @@ def main():
             s, l, t = tune(va, rule(V)); rv, rt = T.evaluate(va, *rule(V)(l, t))[0], T.evaluate(te, *rule(E)(l, t))[0]
             out[f"{n} | {name}"] = {"lam": l, "th": t, "val": rv, "test": rt}
             L.append(f"{n} | {name}（λ {l}，门限 {t}）\n  验证：{line(rv)}\n  测试：{line(rt)}"); print(L[-1], flush=True)
-    open("out/ipdnet2_redecide.txt", "w", encoding="utf-8").write("\n".join(L) + "\n")
-    json.dump(out, open("out/ipdnet2_redecide.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(f"out/{a.name}.txt", "w", encoding="utf-8").write("\n".join(L) + "\n")
+    json.dump(out, open(f"out/{a.name}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

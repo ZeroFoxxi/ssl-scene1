@@ -29,6 +29,8 @@ SCENE=general ARRAY=lin6_3cm SIZES="s l" bash server_kit/start.sh
 
 生成"通用房间"仿真数据（声源在前方 ±80°、1–4 m）到 `work/train_data_general_lin6_3cm/`，训练 s、l 两档 × 两个种子。没有会议室固定测试集，汇总里只列验证集结果；实录微调与评测需要 RealMAN 数据，另见说明。
 
+**训练排队（推荐）**：`bash server_kit/queue.sh` 启动后，按 `server_kit/queue.txt` 的顺序自动接着跑，GPU 空出来就开始下一个，人不在也继续；`bash server_kit/queue.sh status` 看每个任务的状态和已有结果。新任务加在 `queue.txt` 末尾即可。只用空闲的 GPU；`KEEP_FREE=2 bash server_kit/queue.sh` 可再给别人留 2 块。服务器重启后重新运行一次，已完成的任务不会重跑。
+
 **其他后台任务**（都会自动转到后台，各有日志）：
 
 | 任务 | 命令 | 结果 |

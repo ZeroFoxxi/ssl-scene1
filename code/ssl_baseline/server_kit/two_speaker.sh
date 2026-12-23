@@ -5,6 +5,7 @@
 # 用法（在 code/ssl_baseline 下）：
 #   bash server_kit/two_speaker.sh                              默认：12,000 与 60,000 两份数据 × 种子 0、1，共 4 个实验
 #   TAGS="none" SEEDS="0" bash server_kit/two_speaker.sh        只跑 12,000（none = 无后缀的 work/train_data）
+#   SIZE=l TAGS="_60k" bash server_kit/two_speaker.sh          放大版（结果在 out/two_speaker_server_l.txt）
 # 看进度：tail -f work/logs/two_speaker.log      结果：cat out/two_speaker_server.txt
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,6 +25,8 @@ SEEDS=${SEEDS:-"0 1"}
 EPOCHS=${EPOCHS:-30}
 WORKERS=${WORKERS:-32}
 DEVICE=${DEVICE:-cuda}
+SIZE=${SIZE:-s}                      # s（0.29 M）/ m / l（放大版）
+SFX=""; [ "$SIZE" = s ] || SFX="_$SIZE"
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 
 log "1/3 数据与特征（已有的跳过）；硬盘："; df -h work | tail -1
@@ -41,7 +44,7 @@ for t in $TAGS; do
 done
 
 log "2/3 训练：数据 [$TAGS] × 种子 [$SEEDS]，$EPOCHS 轮"
-if [ "$DEVICE" = cpu ]; then FREE=(""); else
+if [ -n "${GPUS:-}" ]; then FREE=($GPUS); elif [ "$DEVICE" = cpu ]; then FREE=(""); else
   mapfile -t FREE < <(nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits | awk -F', *' '$2<1000 && $3<10 {print $1}')
 fi
 if [ "${#FREE[@]}" -eq 0 ]; then log "没有空闲 GPU，已停止；等有空卡时重跑（数据不会重新生成）"; exit 1; fi
@@ -50,9 +53,9 @@ i=0; PIDS=(); NAMES=()
 for t in $TAGS; do
   [ "$t" = none ] && tag="" || tag="$t"
   for s in $SEEDS; do
-    g=${FREE[$(( i % ${#FREE[@]} ))]}; name=crnn_2spk${tag}_seed${s}
+    g=${FREE[$(( i % ${#FREE[@]} ))]}; name=crnn_2spk${tag}${SFX}_seed${s}
     log "  启动 $name → GPU ${g:-无（CPU）}（日志 work/logs/train_${name}.log）"
-    CUDA_VISIBLE_DEVICES=$g $PY scripts/train_doa_2spk.py --data "train_data$tag" --seed "$s" --epochs "$EPOCHS" --device "$DEVICE" --threads 8 \
+    CUDA_VISIBLE_DEVICES=$g $PY scripts/train_doa_2spk.py --data "train_data$tag" --seed "$s" --epochs "$EPOCHS" --size "$SIZE" --device "$DEVICE" --threads 8 \
       --name "$name" > "work/logs/train_${name}.log" 2>&1 &
     PIDS+=($!); NAMES+=("$name"); i=$((i + 1))
   done
@@ -61,8 +64,8 @@ FAIL=0
 for p in "${PIDS[@]}"; do wait "$p" || FAIL=$((FAIL + 1)); done
 log "训练结束，失败 $FAIL 个"
 
-log "3/3 汇总 → out/two_speaker_server.txt"
-$PY - "${NAMES[@]}" <<'PY' | tee out/two_speaker_server.txt
+log "3/3 汇总 → out/two_speaker_server${SFX}.txt"
+$PY - "${NAMES[@]}" <<'PY' | tee "out/two_speaker_server${SFX}.txt"
 import json, os, sys
 p = lambda v: f"{v * 100:.1f}%"
 print("会议中屏两人版小网络：固定测试集（仿真 800 个样本，开口后 0.5 s 判决，误差 ≤10° 的比例）")

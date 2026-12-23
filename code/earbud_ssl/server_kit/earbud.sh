@@ -28,7 +28,7 @@ NEED_GB=${NEED_GB:-60}
 FEAT=feat_v4
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1      # 生成数据时每个进程只用 1 个线程
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
-free_gpus() { if [ "$DEVICE" = cpu ]; then echo 0; else nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits | awk -F', *' '$2<1000 && $3<10 {print $1}'; fi; }
+free_gpus() { if [ -n "${GPUS:-}" ]; then printf '%s\n' $GPUS; elif [ "$DEVICE" = cpu ]; then echo 0; else nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits | awk -F', *' '$2<1000 && $3<10 {print $1}'; fi; }
 
 for s in dev-clean test-clean; do
   [ -d "../ssl_baseline/work/librispeech/LibriSpeech/$s" ] || { log "缺少人声数据 LibriSpeech/$s，已停止"; exit 1; }
