@@ -35,11 +35,11 @@ def label2(az_prev, cond):
 
 
 def predict(model, feat, bs=128):
-    model.eval(); a, b = [], []
+    model.eval(); a, b = [], []; dev = next(model.parameters()).device
     with torch.no_grad():
         for i in range(0, len(feat), bs):
-            l1, l2 = model(torch.from_numpy(feat[i:i + bs].astype(np.float32)))
-            a.append(l1.numpy()); b.append(torch.softmax(l2, 1).numpy())
+            l1, l2 = model(torch.from_numpy(feat[i:i + bs].astype(np.float32)).to(dev))
+            a.append(l1.cpu().numpy()); b.append(torch.softmax(l2, 1).cpu().numpy())
     l1, p2 = np.concatenate(a), np.concatenate(b)
     return decode(l1), decode(np.log(p2[:, :NONE] + 1e-12)), p2[:, NONE] < 0.5      # 第二个人的总概率 > 0.5 才报出
 
@@ -69,20 +69,24 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--size", choices=list(SIZES), default="s")
     ap.add_argument("--name", default="crnn_2spk")
+    ap.add_argument("--data", default="train_data", help="work/ 下的会议室数据目录，如 train_data_60k（须为 6 麦线阵 17.5 cm）")
+    ap.add_argument("--device", default="cpu", help="cpu / cuda / auto（有 GPU 就用）")
     ap.add_argument("--smoke", action="store_true", help="只用少量样本检查流程，不读测试集")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed); torch.set_num_threads(a.threads)
-    va = build_features("val")
+    dev = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if a.device == "auto" else a.device)
+    print("设备：", dev, flush=True)
+    va = build_features("val", a.data)
     if a.smoke:
         va = {k: v[:64] for k, v in va.items()}; tr = te = va
     else:
-        tr, te = build_features("train"), build_features("test")
+        tr, te = build_features("train", a.data), build_features("test")
     C, T = tr["feat"].shape[1], tr["feat"].shape[3]
-    model = CRNN2(in_ch=C, **SIZES[a.size])
+    model = CRNN2(in_ch=C, **SIZES[a.size]).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
     macs = count_macs(model, C, T) + model.att2.in_features * T + model.out2.in_features * model.out2.out_features
     print(f"参数量 {n_params}，每次判决乘加 {macs / 1e6:.0f} M", flush=True)
-    y1, y2 = torch.from_numpy(soft_label(tr["az"])), torch.from_numpy(label2(tr["az_prev"], tr["cond"]))
+    y1, y2 = torch.from_numpy(soft_label(tr["az"])).to(dev), torch.from_numpy(label2(tr["az_prev"], tr["cond"])).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-3)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=a.epochs * int(np.ceil(len(y1) / a.bs)), pct_start=0.1)
     os.makedirs(os.path.join(ROOT, "work", "models"), exist_ok=True)
@@ -91,14 +95,14 @@ def main():
         model.train(); t0 = time.time(); perm = np.random.permutation(len(y1)); tot = 0.0
         for i in range(0, len(perm), a.bs):
             idx = perm[i:i + a.bs]
-            l1, l2 = model(torch.from_numpy(tr["feat"][idx].astype(np.float32)))
+            l1, l2 = model(torch.from_numpy(tr["feat"][idx].astype(np.float32)).to(dev))
             loss = -(y1[idx] * F.log_softmax(l1, 1)).sum(1).mean() - a.w2 * (y2[idx] * F.log_softmax(l2, 1)).sum(1).mean()
             opt.zero_grad(); loss.backward(); opt.step(); sched.step(); tot += loss.item() * len(idx)
         r, score = evaluate(va, *predict(model, va["feat"]))
         log.append({"epoch": ep + 1, "train_loss": round(tot / len(perm), 4), "val_score": round(score, 4), "val": r, "sec": round(time.time() - t0, 1)})
         print(log[-1], flush=True)
         if score > best:
-            best = score; torch.save(model.state_dict(), ck)
+            best = score; torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ck)
     if a.smoke:
         print("流程检查通过"); return
     model.load_state_dict(torch.load(ck, map_location="cpu"))
@@ -106,7 +110,7 @@ def main():
     res = {"平均": evaluate(te, *e)[0]}
     for rt in sorted(set(te["rt60"].tolist())):
         res[f"RT60={rt}"] = evaluate(te, *e, mask=te["rt60"] == rt)[0]
-    out = {"model": a.name, "size": a.size, "params": n_params, "macs_per_decision": macs, "best_val_score": round(best, 4),
+    out = {"model": a.name, "size": a.size, "data": a.data, "n_train": len(y1), "seed": a.seed, "epochs": a.epochs, "device": str(dev), "params": n_params, "macs_per_decision": macs, "best_val_score": round(best, 4),
            "train_minutes": round((time.time() - t_all) / 60, 1), "test": res}
     json.dump(log, open(os.path.join(ROOT, "out", f"nn_train_log_{a.name}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(out, open(os.path.join(ROOT, "out", f"nn_test_results_{a.name}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
