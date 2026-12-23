@@ -65,12 +65,12 @@ def pick(utts, n, rng):
             return seg
 
 
-def _init(split):
+def _init(split, fv=1):
     freqs = np.fft.rfftfreq(NFFT, 1 / FS)
     mics = earbud_mics()
     spks, utts = load_split(split)
     grid5 = np.arange(-180, 180, 5.0)
-    _C.update(split=split, freqs=freqs, mics=mics, utts=utts, spks=spks,
+    _C.update(split=split, fv=fv, freqs=freqs, mics=mics, utts=utts, spks=spks,
               H_diff=sphere_tf(fibonacci_sphere(32, 2.0), mics, freqs), psd=ltas(np.concatenate(utts[:200]), FS),
               fmask=(freqs >= 200) & (freqs <= 7000), grid5=grid5, Hgrid5=sphere_tf(azimuth_points(grid5, 1.5), mics, freqs))
 
@@ -89,7 +89,7 @@ def draw_cond(rng, split, idx):
 
 def make_one(idx):
     split = _C["split"]
-    rng = np.random.default_rng(SEED[split] + idx)
+    rng = np.random.default_rng(SEED[split] + idx)      # 训练集追加样本时 idx 接着往后编，种子不重复
     c = draw_cond(rng, split, idx)
     freqs, mics, H_diff, utts = _C["freqs"], _C["mics"], _C["H_diff"], _C["utts"]
     n_pre = int(PRE_S * FS)
@@ -114,8 +114,9 @@ def make_one(idx):
 
     k_on = int(round((PRE_S + rng.uniform(-0.1, 0.1)) * FS / HOP))      # 唇动给出的开口时刻（±0.1 s）
     win = y[:, :, k_on - N_PRE: k_on + N_POST]
-    feat = features_stft(win).astype(np.float16)
-    out = dict(az=float(c["az_t"]), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"])
+    feat = features_stft(win, version=_C.get("fv", 1)).astype(np.float16)
+    out = dict(az=float(c["az_t"]), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"],
+               az_i0=az_i[0] if len(az_i) > 0 else np.nan, az_i1=az_i[1] if len(az_i) > 1 else np.nan)
     if split == "test":                                                  # 同一样本上的 GEVD-MUSIC 基线（与网络同一窗口）
         fm, G5, Hg5 = _C["fmask"], _C["grid5"], _C["Hgrid5"]
         Yd = y[:, :, k_on: k_on + N_POST]
@@ -133,22 +134,23 @@ def make_one(idx):
     return idx, feat, out
 
 
-def build(split, n, workers):
-    os.makedirs(os.path.join(WORK, "feat"), exist_ok=True)
-    path = os.path.join(WORK, "feat", f"{split}.npy")
+def build(split, n, workers, fv=1, out="feat", offset=0):
+    os.makedirs(os.path.join(WORK, out), exist_ok=True)
+    tag = split if offset == 0 else f"{split}_{offset}"
+    path = os.path.join(WORK, out, f"{tag}.npy")
     t0 = time.time()
-    with Pool(workers, initializer=_init, initargs=(split,)) as p:
+    with Pool(workers, initializer=_init, initargs=(split, fv)) as p:
         mm, meta = None, []
-        for k, (idx, feat, out) in enumerate(p.imap_unordered(make_one, range(n), chunksize=8)):
+        for k, (idx, feat, o) in enumerate(p.imap_unordered(make_one, range(offset, offset + n), chunksize=8)):
             if mm is None:
                 mm = np.lib.format.open_memmap(path, mode="w+", dtype=np.float16, shape=(n,) + feat.shape)
-            mm[idx] = feat; meta.append((idx, out))
+            mm[idx - offset] = feat; meta.append((idx, o))
             if (k + 1) % 500 == 0:
                 print(f"[{split}] {k + 1}/{n} {time.time() - t0:.0f}s", flush=True)
         mm.flush()
     meta = [o for _, o in sorted(meta, key=lambda t: t[0])]
     keys = meta[0].keys()
-    np.savez(os.path.join(WORK, "feat", f"{split}_meta.npz"), **{k: np.array([o[k] for o in meta]) for k in keys})
+    np.savez(os.path.join(WORK, out, f"{tag}_meta.npz"), **{k: np.array([o[k] for o in meta]) for k in keys})
     print(f"[{split}] 完成 {n} 个，{time.time() - t0:.0f}s", flush=True)
 
 
@@ -159,14 +161,18 @@ def main():
     ap.add_argument("--n-test", type=int, default=200, help="每个条件的测试样本数")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--splits", default="test,val,train")
+    ap.add_argument("--fv", type=int, default=1, help="特征版本：1 = 14 通道；2 = 再加开口增量通道")
+    ap.add_argument("--out", default="feat", help="work/ 下的输出目录")
+    ap.add_argument("--offset", type=int, default=0, help="训练集追加样本：从第 offset 个样本编号开始（文件名带 _offset）")
     a = ap.parse_args()
     n = {"train": a.n_train, "val": a.n_val, "test": a.n_test * len(CONDS)}
     for s in a.splits.split(","):
-        build(s, n[s], a.workers)
+        build(s, n[s], a.workers, a.fv, a.out, a.offset if s == "train" else 0)
     info = {"array": "两耳 4 麦（每耳 2 麦，间距 1.5 cm），刚性球头部模型", "n": n, "pre_post_s": [0.5, 0.5],
             "train_val_scene": __doc__.strip().splitlines()[3:6], "test_conditions": {k: list(v) for k, v in CONDS.items()},
             "speech": "LibriSpeech dev-clean（训练）/ test-clean 前 20 人（验证）/ 后 20 人（测试），CC BY 4.0"}
-    json.dump(info, open(os.path.join(WORK, "feat", "info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    info["feature_version"] = a.fv
+    json.dump(info, open(os.path.join(WORK, a.out, f"info{'' if a.offset == 0 else '_' + str(a.offset)}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

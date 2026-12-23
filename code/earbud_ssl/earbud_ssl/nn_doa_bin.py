@@ -30,8 +30,14 @@ SIZES = {"s": dict(ch=(32, 64, 64), d_frame=128, d_rnn=64),      # 照搬会议�
          "xs": dict(ch=(16, 32, 32), d_frame=128, d_rnn=64)}     # 卷积通道减半
 
 
-def features_stft(Y: np.ndarray, pairs=PAIRS) -> np.ndarray:
-    """Y: (4, 257, T) 复数 STFT（已截取 61 帧）→ (2·len(pairs) + 2, 224, T) float32 特征。"""
+GAP = 9                                     # 背景段在开口前留 0.15 s 间隔（与 GEVD-MUSIC 基线一致）
+
+
+def features_stft(Y: np.ndarray, pairs=PAIRS, version: int = 1) -> np.ndarray:
+    """Y: (4, 257, T) 复数 STFT（已截取 61 帧，前 N_PRE 帧在开口前）→ float32 特征 (C, 224, T)。
+    version 1：2·len(pairs) + 2 个通道（相位差、耳间电平差、能量）；
+    version 2：再加 1 个"开口增量"通道：每个时频点相对开口前背景（各频点平均功率）的对数功率比，
+               让网络直接看到哪些时频点是新开口的人带来的（相当于 GEVD-MUSIC 用背景段做归一化的简化版）。"""
     X = Y[:, F_LO:F_HI, :]
     chans = []
     for i, j in pairs:
@@ -43,7 +49,12 @@ def features_stft(Y: np.ndarray, pairs=PAIRS) -> np.ndarray:
     ild = np.clip(10 * np.log10((pl + 1e-10) / (pr + 1e-10)) / 10, -3, 3)
     logp = np.log(np.abs(X[0]) ** 2 + 1e-10)
     logp = (logp - logp.mean()) / (logp.std() + 1e-6)
-    return np.stack(chans + [ild, logp], 0).astype(np.float32)
+    extra = []
+    if version >= 2:
+        p0 = (np.abs(X) ** 2).mean(0)          # 4 麦平均功率
+        bg = p0[:, : N_PRE - GAP].mean(1, keepdims=True) + 1e-10
+        extra.append(np.clip(10 * np.log10(p0 / bg + 1e-10) / 10, -3, 3))
+    return np.stack(chans + [ild, logp] + extra, 0).astype(np.float32)
 
 
 def wrap180(a):

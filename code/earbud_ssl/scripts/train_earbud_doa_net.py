@@ -20,11 +20,17 @@ WORK = os.path.join(ROOT, "work")
 CONDS = ["S1 混响，无干扰说话人", "S2 混响 + 2 个干扰（SIR 6 dB）", "S3 强混响 + 嘈杂 + 2 个干扰（SIR 6 dB）", "S4 混响 + 2 个干扰（SIR 0 dB）"]
 
 
-def load(split, chans=None):
-    x = np.load(os.path.join(WORK, "feat", f"{split}.npy"), mmap_mode="r")
-    m = dict(np.load(os.path.join(WORK, "feat", f"{split}_meta.npz")))
-    x = np.ascontiguousarray(x[:, chans] if chans is not None else x)
-    return x, m
+def load(split, chans=None, feat="feat"):
+    """读 work/<feat>/ 下的特征；训练集会把追加生成的 train_<offset>.npy 一起读进来。"""
+    d = os.path.join(WORK, feat)
+    tags = [split] + (sorted([f[:-4] for f in os.listdir(d) if f.startswith(split + "_") and f.endswith(".npy")]) if split == "train" else [])
+    xs, ms = [], []
+    for tg in tags:
+        x = np.load(os.path.join(d, f"{tg}.npy"), mmap_mode="r")
+        xs.append(np.ascontiguousarray(x[:, chans] if chans is not None else x))
+        ms.append(dict(np.load(os.path.join(d, f"{tg}_meta.npz"))))
+    keys = set.intersection(*[set(m) for m in ms])
+    return (xs[0] if len(xs) == 1 else np.concatenate(xs)), {k: np.concatenate([m[k] for m in ms]) for k in keys}
 
 
 def angerr(est, az):
@@ -53,11 +59,13 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--feat", default="feat", help="work/ 下的特征目录")
+    ap.add_argument("--tag", default="", help="模型名后缀，区分不同实验")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed); torch.set_num_threads(a.threads)
-    name = f"earbud_crnn_{a.size}"
+    name = f"earbud_crnn_{a.size}" + (f"_{a.tag}" if a.tag else "")
     chans = None
-    tr, mtr = load("train", chans); va, mva = load("val", chans); te, mte = load("test", chans)
+    tr, mtr = load("train", chans, a.feat); va, mva = load("val", chans, a.feat); te, mte = load("test", chans, a.feat)
     print(f"训练 {tr.shape}，验证 {va.shape}，测试 {te.shape}", flush=True)
     model = CRNN(in_ch=tr.shape[1], n_freq=tr.shape[2], **SIZES[a.size])
     n_params = sum(p.numel() for p in model.parameters()); macs = count_macs(model, tr.shape[1], tr.shape[3])
@@ -83,7 +91,7 @@ def main():
             best = va_s["acc10"]; torch.save(model.state_dict(), ck)
     model.load_state_dict(torch.load(ck))
     t1 = time.time(); est = decode(predict(model, te)); ms = (time.time() - t1) / len(te) * 1000
-    res = {"model": name, "params": n_params, "macs_per_decision": macs, "best_val_acc10": best,
+    res = {"model": name, "feat": a.feat, "n_train": int(len(tr)), "epochs": a.epochs, "params": n_params, "macs_per_decision": macs, "best_val_acc10": best,
            "train_minutes": round((time.time() - t_all) / 60, 1), "cpu_ms_per_decision_batched": round(ms, 2), "by_cond": {}}
     for c, cname in enumerate(CONDS):
         k = mte["cond"] == c
