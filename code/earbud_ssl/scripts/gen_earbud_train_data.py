@@ -7,6 +7,7 @@
     全程说话，SIR 0–10 dB）；RT60 0.2–0.9 s，DRR −4–4 dB，SNR 0–20 dB。
   - 测试：与算法选型相同的 4 个条件 S1–S4（目标在前方 ±60°、1–2 m），每条件 N 个；
     同一批样本上同时算 GEVD-MUSIC 5° 网格（纯声学）和 GEVD-MUSIC 5° + 视觉软融合，作同口径对比。
+  - 开发集 dev：条件与测试集相同、说话人与验证集相同，只用来调"网络 + 唇动"的融合权重。
   - 人声：LibriSpeech dev-clean（40 人）训练；test-clean 前 20 人验证、后 20 人测试（说话人不重叠）。
 用法：python scripts/gen_earbud_train_data.py --n-train 10000 --n-val 1000 --n-test 200
 输出：work/feat/{train,val,test}.npy（float16 特征）与 .npz（标签、条件、基线结果）
@@ -29,14 +30,14 @@ WORK = os.path.join(ROOT, "work")
 LIBRI = os.path.join(ROOT, "..", "ssl_baseline", "work", "librispeech", "LibriSpeech")
 PRE_S = 0.7                      # 信号里目标开口前的长度（≥ 0.5 s + 开口误差）
 N_TOT = int(1.3 * FS)
-SEED = {"train": 100_000, "val": 200_000, "test": 300_000}
+SEED = {"train": 100_000, "val": 200_000, "test": 300_000, "dev": 400_000}
 _C = {}
 
 
 def load_split(split):
-    sub = "dev-clean" if split == "train" else "test-clean"
+    sub = "dev-clean" if split == "train" else "test-clean"      # dev（调融合权重）用验证集的 20 人
     spks = sorted(os.listdir(os.path.join(LIBRI, sub)))
-    if split == "val":
+    if split in ("val", "dev"):
         spks = spks[:20]
     elif split == "test":
         spks = spks[20:]
@@ -76,7 +77,7 @@ def _init(split, fv=1):
 
 
 def draw_cond(rng, split, idx):
-    if split == "test":
+    if split in ("test", "dev"):
         names = list(CONDS)
         name = names[idx % len(names)]
         rt60, drr, snr, n_int, sir = CONDS[name]
@@ -89,6 +90,8 @@ def draw_cond(rng, split, idx):
 
 def make_one(idx):
     split = _C["split"]
+    if split == "train" and idx >= 100_000:
+        raise ValueError("训练样本编号不能超过 10 万（会与验证集种子重复）")
     rng = np.random.default_rng(SEED[split] + idx)      # 训练集追加样本时 idx 接着往后编，种子不重复
     c = draw_cond(rng, split, idx)
     freqs, mics, H_diff, utts = _C["freqs"], _C["mics"], _C["H_diff"], _C["utts"]
@@ -117,7 +120,7 @@ def make_one(idx):
     feat = features_stft(win, version=_C.get("fv", 1)).astype(np.float16)
     out = dict(az=float(c["az_t"]), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"],
                az_i0=az_i[0] if len(az_i) > 0 else np.nan, az_i1=az_i[1] if len(az_i) > 1 else np.nan)
-    if split == "test":                                                  # 同一样本上的 GEVD-MUSIC 基线（与网络同一窗口）
+    if split in ("test", "dev"):                                         # 同一样本上的 GEVD-MUSIC 基线（与网络同一窗口）
         fm, G5, Hg5 = _C["fmask"], _C["grid5"], _C["Hgrid5"]
         Yd = y[:, :, k_on: k_on + N_POST]
         Yb = y[:, :, k_on - N_PRE: k_on - int(0.15 * FS / HOP)]
@@ -129,6 +132,9 @@ def make_one(idx):
         for a, speaking in [(c["az_t"], True)] + [(a, True) for a in az_i] + [(bystander, False)]:
             if abs(a) <= VIS["fov"] and rng.random() < VIS["p_detect"]:
                 faces.append((a + rng.normal(0, VIS["az_sigma"]), lip_score(rng, speaking)))
+        ff = np.full((5, 2), np.nan)
+        ff[:len(faces)] = np.array(faces).reshape(-1, 2)                 # 人脸（方位、唇动分数），给网络 + 唇动融合用
+        out["faces"] = ff; out["gevd5_spec"] = spec.astype(np.float32)
         out["gevd5"] = float(M.peak(spec, G5, 5.0))
         out["gevd5_soft"] = float(M.fuse_soft(spec, G5, faces, **SOFT))
     return idx, feat, out
@@ -159,13 +165,14 @@ def main():
     ap.add_argument("--n-train", type=int, default=10000)
     ap.add_argument("--n-val", type=int, default=1000)
     ap.add_argument("--n-test", type=int, default=200, help="每个条件的测试样本数")
+    ap.add_argument("--n-dev", type=int, default=200, help="调融合权重用的开发集：每个条件的样本数（条件同测试集，说话人同验证集）")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--splits", default="test,val,train")
     ap.add_argument("--fv", type=int, default=1, help="特征版本：1 = 14 通道；2 = 再加开口增量通道；3 = 再加减背景相位差 12 通道")
     ap.add_argument("--out", default="feat", help="work/ 下的输出目录")
     ap.add_argument("--offset", type=int, default=0, help="训练集追加样本：从第 offset 个样本编号开始（文件名带 _offset）")
     a = ap.parse_args()
-    n = {"train": a.n_train, "val": a.n_val, "test": a.n_test * len(CONDS)}
+    n = {"train": a.n_train, "val": a.n_val, "test": a.n_test * len(CONDS), "dev": a.n_dev * len(CONDS)}
     for s in a.splits.split(","):
         build(s, n[s], a.workers, a.fv, a.out, a.offset if s == "train" else 0)
     info = {"array": "两耳 4 麦（每耳 2 麦，间距 1.5 cm），刚性球头部模型", "n": n, "pre_post_s": [0.5, 0.5],

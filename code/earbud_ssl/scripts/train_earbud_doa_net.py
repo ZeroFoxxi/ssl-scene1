@@ -44,10 +44,10 @@ def stats(est, az):
 
 
 def predict(model, x, bs=256):
-    model.eval(); outs = []
+    model.eval(); outs = []; dev = next(model.parameters()).device
     with torch.no_grad():
         for i in range(0, len(x), bs):
-            outs.append(model(torch.from_numpy(x[i:i + bs].astype(np.float32))).numpy())
+            outs.append(model(torch.from_numpy(x[i:i + bs].astype(np.float32)).to(dev)).cpu().numpy())
     return np.concatenate(outs)
 
 
@@ -60,20 +60,25 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--feat", default="feat", help="work/ 下的特征目录")
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--limit", type=int, default=0, help="只用前若干个训练样本（比较数据量用；同一份数据取前 N 个）")
     ap.add_argument("--tag", default="", help="模型名后缀，区分不同实验")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed); torch.set_num_threads(a.threads)
     name = f"earbud_crnn_{a.size}" + (f"_{a.tag}" if a.tag else "")
     chans = None
     tr, mtr = load("train", chans, a.feat); va, mva = load("val", chans, a.feat); te, mte = load("test", chans, a.feat)
-    print(f"训练 {tr.shape}，验证 {va.shape}，测试 {te.shape}", flush=True)
-    model = CRNN(in_ch=tr.shape[1], n_freq=tr.shape[2], **SIZES[a.size])
+    if a.limit:
+        tr = tr[:a.limit]; mtr = {k: v[:a.limit] for k, v in mtr.items()}
+    dev = torch.device(a.device)
+    print(f"设备 {dev}；训练 {tr.shape}，验证 {va.shape}，测试 {te.shape}", flush=True)
+    model = CRNN(in_ch=tr.shape[1], n_freq=tr.shape[2], **SIZES[a.size]).to(dev)
     n_params = sum(p.numel() for p in model.parameters()); macs = count_macs(model, tr.shape[1], tr.shape[3])
     print(f"{name}：参数 {n_params}，每次判决乘加 {macs / 1e6:.0f} M", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-3)
     steps = a.epochs * int(np.ceil(len(tr) / a.bs))
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=steps, pct_start=0.1)
-    ylab = torch.from_numpy(soft_label(mtr["az"]))
+    ylab = torch.from_numpy(soft_label(mtr["az"])).to(dev)
     os.makedirs(os.path.join(WORK, "models"), exist_ok=True); os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
     ck = os.path.join(WORK, "models", f"{name}.pt")
     best, log, t_all = -1.0, [], time.time()
@@ -81,17 +86,17 @@ def main():
         model.train(); t0 = time.time(); perm = np.random.permutation(len(tr)); tot = 0.0
         for i in range(0, len(perm), a.bs):
             idx = np.sort(perm[i:i + a.bs])
-            out = model(torch.from_numpy(tr[idx].astype(np.float32)))
+            out = model(torch.from_numpy(tr[idx].astype(np.float32)).to(dev))
             loss = -(ylab[idx] * F.log_softmax(out, dim=1)).sum(1).mean()
             opt.zero_grad(); loss.backward(); opt.step(); sched.step(); tot += loss.item() * len(idx)
         va_s = stats(decode(predict(model, va)), mva["az"])
         log.append({"epoch": ep + 1, "train_loss": round(tot / len(perm), 4), "val": va_s, "sec": round(time.time() - t0, 1)})
         print(log[-1], flush=True)
         if va_s["acc10"] > best:
-            best = va_s["acc10"]; torch.save(model.state_dict(), ck)
-    model.load_state_dict(torch.load(ck))
+            best = va_s["acc10"]; torch.save({k: v.cpu() for k, v in model.state_dict().items()}, ck)
+    model.load_state_dict(torch.load(ck, map_location="cpu"))
     t1 = time.time(); est = decode(predict(model, te)); ms = (time.time() - t1) / len(te) * 1000
-    res = {"model": name, "feat": a.feat, "n_train": int(len(tr)), "epochs": a.epochs, "params": n_params, "macs_per_decision": macs, "best_val_acc10": best,
+    res = {"model": name, "feat": a.feat, "n_train": int(len(tr)), "seed": a.seed, "device": str(dev), "epochs": a.epochs, "params": n_params, "macs_per_decision": macs, "best_val_acc10": best,
            "train_minutes": round((time.time() - t_all) / 60, 1), "cpu_ms_per_decision_batched": round(ms, 2), "by_cond": {}}
     for c, cname in enumerate(CONDS):
         k = mte["cond"] == c
