@@ -37,7 +37,9 @@ def features_stft(Y: np.ndarray, pairs=PAIRS, version: int = 1) -> np.ndarray:
     """Y: (4, 257, T) 复数 STFT（已截取 61 帧，前 N_PRE 帧在开口前）→ float32 特征 (C, 224, T)。
     version 1：2·len(pairs) + 2 个通道（相位差、耳间电平差、能量）；
     version 2：再加 1 个"开口增量"通道：每个时频点相对开口前背景（各频点平均功率）的对数功率比，
-               让网络直接看到哪些时频点是新开口的人带来的（相当于 GEVD-MUSIC 用背景段做归一化的简化版）。"""
+               让网络直接看到哪些时频点是新开口的人带来的（相当于 GEVD-MUSIC 用背景段做归一化的简化版）；
+    version 3：再加 2·len(pairs) 个"减背景相位差"通道：每帧互谱减去开口前背景的平均互谱后再取相位
+               （协方差相减，思路同 GEVD-MUSIC 用背景段消掉开口前就在说话的干扰）。"""
     X = Y[:, F_LO:F_HI, :]
     chans = []
     for i, j in pairs:
@@ -54,6 +56,12 @@ def features_stft(Y: np.ndarray, pairs=PAIRS, version: int = 1) -> np.ndarray:
         p0 = (np.abs(X) ** 2).mean(0)          # 4 麦平均功率
         bg = p0[:, : N_PRE - GAP].mean(1, keepdims=True) + 1e-10
         extra.append(np.clip(10 * np.log10(p0 / bg + 1e-10) / 10, -3, 3))
+    if version >= 3:
+        for i, j in pairs:
+            c = X[j] * np.conj(X[i])
+            d = c - c[:, : N_PRE - GAP].mean(1, keepdims=True)
+            d = d / (np.abs(d) + 1e-8)
+            extra += [d.real, d.imag]
     return np.stack(chans + [ild, logp] + extra, 0).astype(np.float32)
 
 

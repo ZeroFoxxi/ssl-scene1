@@ -161,7 +161,7 @@ def main():
     ap.add_argument("--n-test", type=int, default=200, help="每个条件的测试样本数")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--splits", default="test,val,train")
-    ap.add_argument("--fv", type=int, default=1, help="特征版本：1 = 14 通道；2 = 再加开口增量通道")
+    ap.add_argument("--fv", type=int, default=1, help="特征版本：1 = 14 通道；2 = 再加开口增量通道；3 = 再加减背景相位差 12 通道")
     ap.add_argument("--out", default="feat", help="work/ 下的输出目录")
     ap.add_argument("--offset", type=int, default=0, help="训练集追加样本：从第 offset 个样本编号开始（文件名带 _offset）")
     a = ap.parse_args()
