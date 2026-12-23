@@ -62,6 +62,12 @@ clones = "".join(f'<tr><td class="txt"><div class="t">{html.escape(who)}</div><b
                  for k, who in RES["clone"]["rows"])
 
 
+TEXT = {n: (TAG[a], t) for n, a, _, t in SENTENCES}
+chipclips = "".join(f'<tr><td class="txt"><div class="tag">{TEXT[n][0]}</div><div class="t">{html.escape(TEXT[n][1])}</div>'
+                    '<button onclick="playRow(this)">依次播放这一行</button></td>' + clip("float", n, "浮点版")
+                    + clip("chip_final", n, "推荐配置") + clip("chip_a8", n, "全部 8 位") + "</tr>" for n in RES["chipclips"]["rows"])
+
+
 def tbl(block, cls="cards"):
     head = "".join(f"<th>{h}</th>" for h in block["head"])
     body = "".join("<tr>" + "".join(f'<td data-label="{block["head"][i]}">{c}</td>' for i, c in enumerate(r)) + "</tr>"
@@ -141,29 +147,32 @@ function playRow(btn) {{
 <h1>M5-TTS 量化效果对比（含上板可行性）</h1>
 <p class="key">{RES["key"]}</p>
 <div class="tiles">{tiles}</div>
-{sect("versions","一、测了哪几个版本（容易混，先看这张表）")}
+{sect("versions","一、测了哪几个版本")}
 {sect("method","二、怎么做的")}
 {sect("links","三、用到的模型、测试集和工具（都可点开）")}
 {sect("size","四、结果：大小和运行时内存")}
 {sect("acc","五、结果：念得准不准")}
-{sect("chip","六、结果：按芯片的做法压，能不能用")}
-{sect("chipmod","六之二、哪一块怕 8 位")}
-<h2 class="sec">七、试听：克隆 3 个人的声音</h2>
+{sect("chip","六、结果：模拟芯片的做法")}
+{sect("chipmod","七、哪些地方不能用 8 位")}
+<h2 class="sec">八、试听：模拟芯片版</h2>
+<p>{RES["chipclips"]["note"]}</p>
+<table class="cards" id="chipclips"><thead><tr><th>句子</th><th>浮点版</th><th>推荐配置<small>中间数据 16 位，预测头 8 位</small></th><th>全部 8 位<small>不能用</small></th></tr></thead><tbody>{chipclips}</tbody></table>
+<h2 class="sec">九、试听：克隆 3 个人的声音</h2>
 <p>{RES["clone"]["note"]}</p>
 <table class="cards" id="clone"><thead><tr><th>说话人</th><th>参考录音</th><th>浮点版<small>官方 FP32</small></th><th>全部量化版<small>含编码器</small></th></tr></thead><tbody>{clones}</tbody></table>
-<h2 class="sec">八、试听：普通话、方言、英文（同一参考音、同一随机种子）</h2>
+<h2 class="sec">十、试听：普通话、方言、英文（同一参考音、同一随机种子）</h2>
 <table class="cards" id="clips"><thead><tr><th>句子</th><th>浮点版<small>官方 FP32</small></th><th>量化版<small>第三方 8 比特</small></th></tr></thead><tbody>
 {"".join(rows)}
 </tbody></table>
-<h2 class="sec">九、粤语：固定音色版稳定，克隆版容易拖长</h2>
+<h2 class="sec">十一、粤语：固定音色版稳定，克隆版容易拖长</h2>
 <p class="key">{dia["key"]}</p>
 <table class="cards"><thead><tr><th>念粤语的方式</th><th>念完后拖长的比例</th></tr></thead><tbody>{drows}</tbody></table>
 <p class="notes" style="padding-left:0">{dia["note"]}</p>
-<h2 class="sec">十、试听：M5 自带的声音念粤语（官方 PyTorch 浮点版，未量化）</h2>
+<h2 class="sec">十二、试听：M5 自带的声音念粤语（官方 PyTorch 浮点版，未量化）</h2>
 <table class="cards" id="preset"><thead><tr><th>句子</th><th>1 号声音<small>M5 自带</small></th><th>3 号声音<small>M5 自带</small></th></tr></thead><tbody>{dclips}</tbody></table>
-<h2 class="sec">十一、逐个模块看：量化后和浮点差多少</h2>
+<h2 class="sec">十三、只压权重时，每个模块和浮点差多少</h2>
 <table class="cards"><thead><tr><th>模块</th><th>文件大小</th><th>量化方式</th><th>和浮点版的差别（实测）</th></tr></thead><tbody>{mods}</tbody></table>
-<h2 class="sec">十二、说明与待确认</h2>
+<h2 class="sec">十四、说明与待确认</h2>
 <ul class="notes">{"".join(f"<li>{n}</li>" for n in RES["notes"])}</ul>
 </main></body></html>
 '''

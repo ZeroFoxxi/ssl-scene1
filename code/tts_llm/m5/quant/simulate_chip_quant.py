@@ -6,6 +6,8 @@
 用法（先跑过 prepare_models.py 和 quantize_encoder.py）：
   python simulate_chip_quant.py capture <官方仓库> <模型目录> <校准句 jsonl>     记录每个模块的真实输入
   python simulate_chip_quant.py build <模型目录> <模块名> <8|16>                 生成 <模型目录>/chip_a8 或 chip_a16
+  python simulate_chip_quant.py build <模型目录> backbone 8 20                   个别位置留 16 比特，生成 chip_a8_mixed
+      最后一个数是倍数门槛：某处的最大值超过常见值（绝对值的 99% 分位）20 倍，这一处就留 16 比特
 校准句 jsonl 每行：text、ref（参考音路径）、ref_text、accent（可空）、lang。
 """
 import json
@@ -54,11 +56,32 @@ def capture(repo, models, tasks):
         pickle.dump(v, open(Path(models) / f"calib_{k}.pkl", "wb"))
 
 
-def build(models, name, bits):
+def outliers(g, feeds, ratio):
+    """找出数值范围被极端值撑大的 MatMul 输入 / 输出（最大绝对值 > ratio × 99% 分位）。"""
+    import onnx
+    import onnxruntime as ort
+    weights = {t.name for t in g.graph.initializer}
+    names = list(dict.fromkeys(x for n in g.graph.node if n.op_type == "MatMul"
+                               for x in [*n.input, *n.output] if x not in weights))
+    m = onnx.ModelProto()
+    m.CopyFrom(g)
+    have = {o.name for o in m.graph.output}
+    m.graph.output.extend(onnx.helper.make_empty_tensor_value_info(x) for x in names if x not in have)
+    sess = ort.InferenceSession(m.SerializeToString(), providers=["CPUExecutionProvider"])
+    top, sample, rng = dict.fromkeys(names, 0.0), {x: [] for x in names}, np.random.default_rng(0)
+    for f in feeds[::2]:
+        for x, v in zip(names, sess.run(names, f)):
+            v = np.abs(v.reshape(-1))
+            top[x] = max(top[x], float(v.max()))
+            sample[x].append(v if v.size < 4000 else rng.choice(v, 4000))
+    return [x for x in names if top[x] > ratio * np.quantile(np.concatenate(sample[x]), 0.99)]
+
+
+def build(models, name, bits, ratio=None):
     import onnx
     from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
     models = Path(models)
-    dst = models / f"chip_a{bits}"
+    dst = models / (f"chip_a{bits}_mixed" if ratio else f"chip_a{bits}")
     dst.mkdir(exist_ok=True)
     g = onnx.load(models / "float" / f"{name}.onnx")
     alias = {n.output[0]: n.input[0] for n in g.graph.node if n.op_type == "Identity"}       # 去掉共享权重外面的 Identity
@@ -77,9 +100,14 @@ def build(models, name, bits):
     tmp = dst / f"_{name}_{bits}.onnx"
     onnx.save(g, tmp)
 
+    feeds = pickle.load(open(models / f"calib_{name}.pkl", "rb"))
+    keep16 = outliers(g, feeds, ratio) if ratio else []
+    if ratio:
+        print(f"留 16 比特的位置 {len(keep16)} 处：", *keep16, sep="\n  ")
+
     class Reader(CalibrationDataReader):
         def __init__(self):
-            self.it = iter(pickle.load(open(models / f"calib_{name}.pkl", "rb")))
+            self.it = iter(feeds)
 
         def get_next(self):
             return next(self.it, None)
@@ -87,7 +115,8 @@ def build(models, name, bits):
                     op_types_to_quantize=["MatMul", "Conv", "ConvTranspose"], per_channel=True,
                     activation_type=QuantType.QUInt8 if bits == 8 else QuantType.QUInt16, weight_type=QuantType.QInt8,
                     calibrate_method=CalibrationMethod.MinMax,
-                    extra_options={"UseQDQContribOps": True, "WeightSymmetric": True, "ActivationSymmetric": False})
+                    extra_options={"UseQDQContribOps": True, "WeightSymmetric": True, "ActivationSymmetric": False,
+                                   "TensorQuantOverrides": {x: [{"quant_type": QuantType.QUInt16}] for x in keep16}})
     tmp.unlink()
     for f in (models / "quant_full").iterdir():       # 其余文件（分词表、8 比特嵌入表等）沿用全部量化版（quantize_encoder.py 生成）
         if f.stem not in MODULES and not (dst / f.name).exists():
@@ -99,4 +128,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "capture":
         capture(*sys.argv[2:5])
     else:
-        build(sys.argv[2], sys.argv[3], int(sys.argv[4]))
+        build(sys.argv[2], sys.argv[3], int(sys.argv[4]), float(sys.argv[5]) if len(sys.argv) > 5 else None)
