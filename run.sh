@@ -11,10 +11,11 @@ unset PYTHONPATH PYTHONHOME || true
 THREADS=${THREADS:-4}; MODE=${1:-basic}; PY=$PWD/python/bin/python3; mkdir -p log out
 exec > >(tee "log/$MODE.log") 2>&1
 say() { echo; echo "[$(date +%H:%M:%S)] $*"; }
+trap 'echo "第 $LINENO 行出错，已停止。把上面几行发回来"' ERR
 
 say "1/4 检查服务器"
 [ "$(uname -m)" = x86_64 ] || { echo "这台机器不是 x86_64（$(uname -m)），自带的 Python 用不了"; exit 1; }
-G=$(ldd --version 2>&1 | head -1 | grep -oE '[0-9]+\.[0-9]+$')
+G=$(ldd --version 2>&1 | sed -n 1p | grep -oE '[0-9]+\.[0-9]+$')      # 不用 head：它提前关管道，ldd 偶尔会报错，整个脚本就悄悄退出
 echo "CPU：$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)，$(nproc) 核；glibc $G；剩余空间 $(df -Ph . | tail -1 | awk '{print $4}')"
 [ "$(printf '%s\n2.27\n' "$G" | sort -V | head -1)" = 2.27 ] || { echo "系统的 glibc 是 $G，低于 2.27，onnxruntime 装不上。把这一行发回来，换做法。"; exit 1; }
 NEED=2000; [ -d python ] && NEED=500; [ "$MODE" = chip ] && NEED=$((NEED + 2000))
