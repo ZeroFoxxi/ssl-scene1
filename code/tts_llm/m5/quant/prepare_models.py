@@ -2,6 +2,7 @@
 
 用法：python prepare_models.py [输出目录，默认 models]
 需要：pip install huggingface_hub numpy
+已经手动下载好时（输出目录里有 float/ 和 quant_raw/），不联网，直接补齐。
 
 输出：
   models/float/   官方 FP32 ONNX（ASLP-lab/M5-TTS-50M-ONNX）
@@ -21,7 +22,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from huggingface_hub import snapshot_download
 
 FLOAT_REPO, FLOAT_REV = "ASLP-lab/M5-TTS-50M-ONNX", "6a009494173b36257c1dc8611625956de08b27f3"
 QUANT_REPO, QUANT_REV = "watertang/M5-TTS-50M-ONNX-iOS-Lite", "0718f4d85d0ea81d87400e8c31d091ecaaa67b2e"
@@ -61,8 +61,12 @@ def build_quant(float_dir, quant_raw, out):
 
 if __name__ == "__main__":
     root = Path(sys.argv[1] if len(sys.argv) > 1 else "models")
-    fdir = Path(snapshot_download(FLOAT_REPO, revision=FLOAT_REV, local_dir=root / "float"))
-    qraw = Path(snapshot_download(QUANT_REPO, revision=QUANT_REV, local_dir=root / "quant_raw"))
+    fdir, qraw = root / "float", root / "quant_raw"
+    if not (fdir / "backbone.onnx").exists() or not (qraw / "backbone.onnx").exists():
+        from huggingface_hub import snapshot_download
+        snapshot_download(FLOAT_REPO, revision=FLOAT_REV, local_dir=fdir)
+        snapshot_download(QUANT_REPO, revision=QUANT_REV, local_dir=qraw)
+    link(fdir / "codec_decoder_cached.onnx", fdir / "codec_decoder.onnx")   # 没下载这个文件时占个位：官方脚本只检查它在不在，默认模式不用它
     build_quant(fdir, qraw, root / "quant")
     a = np.load(root / "float/text_embeddings.npy", mmap_mode="r")
     b = np.load(root / "quant/text_embeddings.npy", mmap_mode="r")
