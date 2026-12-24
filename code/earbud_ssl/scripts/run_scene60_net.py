@@ -405,18 +405,25 @@ def main():
             for name, fn, soft in (("GEVD-MUSIC", GEVD_SPEC, g_soft), (label, net_fn, net_soft)):
                 rows, sw, _ = run_one(sc, Y, ctx, a.seed * 1000 + i, a.thresh, fn, soft)
                 R[name][0].append(rows); R[name][1].extend(rows); R[name][2].append(sw); res_i[name] = rows
-            if i == a.plot_idx:
-                plot(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, os.path.join(ROOT, "out", f"{a.name}_{ktag}.png"))
+            if i == a.plot_idx:                 # 先写画图数据表和声音（本地按它们重建图和视频），画图失败不影响结果
                 write_rows_csv(sc, res_i["GEVD-MUSIC"], res_i[label], os.path.join(ROOT, "out", f"{a.name}_rows_{ktag}.csv"))
+                write_audio(Y, os.path.join(ROOT, "out", f"{a.name}_audio_{ktag}.wav"))
+                try:
+                    plot(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, os.path.join(ROOT, "out", f"{a.name}_{ktag}.png"))
+                except Exception as e:
+                    print("画图跳过：", repr(e), flush=True)
                 keep = (sc, Y, res_i)
             print(f"{kname} {i + 1}/{a.n}  {time.time() - t0:.0f} s", flush=True)
         if a.video and keep is not None:
             sc, Y, res_i = keep
-            wav = os.path.join(ROOT, "out", f"{a.name}_audio_{ktag}.wav"); write_audio(Y, wav)
+            wav = os.path.join(ROOT, "out", f"{a.name}_audio_{ktag}.wav")
             for m in a.video_modes.split():
-                v = make_video(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, m, wav,
-                               os.path.join(ROOT, "out", f"{a.name}_video_{ktag}_{MODE_TAG[m]}"), a.fps, a.note)
-                videos.append(v); print("视频：", v, f"  {time.time() - t0:.0f} s", flush=True)
+                try:
+                    v = make_video(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, m, wav,
+                                   os.path.join(ROOT, "out", f"{a.name}_video_{ktag}_{MODE_TAG[m]}"), a.fps, a.note)
+                    videos.append(v); print("视频：", v, f"  {time.time() - t0:.0f} s", flush=True)
+                except Exception as e:
+                    print("视频跳过：", repr(e), flush=True)
         keep = None
         minutes = a.n * (60.0 - P.T_START) / 60
         out[kname] = {}

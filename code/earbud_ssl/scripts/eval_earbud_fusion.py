@@ -57,7 +57,7 @@ def main():
     names = [os.path.basename(f)[:-3] for p in a.models.split() for f in sorted(glob.glob(os.path.join(WORK, "models", p + ".pt")))]
     for n in names:
         st = torch.load(os.path.join(WORK, "models", n + ".pt"), map_location="cpu")
-        size = "xs" if st["conv.0.weight"].shape[0] == 16 else "s"
+        size = n.split("_")[2] if n.startswith("earbud_crnn_") and n.split("_")[2] in SIZES else ("xs" if st["conv.0.weight"].shape[0] == 16 else "s")
         if st["conv.0.weight"].shape[1] != X["dev"].shape[1]:
             print("跳过（输入通道不同）：", n); continue
         m = CRNN(in_ch=X["dev"].shape[1], n_freq=X["dev"].shape[2], **SIZES[size]); m.load_state_dict(st); m.to(a.device)
