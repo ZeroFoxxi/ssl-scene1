@@ -20,3 +20,4 @@ tiny_e60_summary|1|ipdnet2_tiny_e60|IPDnet2-Tiny 60 轮按轨迹重新判决|pyt
 
 # —— 12-24 白天加：耳机没有唇动时 ——
 earbud_onset|4||耳机：开口时刻给不准（±0.1–0.5 s）时测向掉多少；再训一版容忍开口误差的网络（v5，训练时 ±0.3 s，xs、s × 2 个种子）|if [ -d server_kit/pending_earbud ]; then cp -r server_kit/pending_earbud/. ../earbud_ssl/; fi; cd ../earbud_ssl && bash server_kit/earbud_onset.sh
+earbud_demo|0||耳机效果演示：选定的小模型 v4-xs 放进 60 s 多人对话场景（轮流说话、两人互相说各 10 段），与 GEVD-MUSIC 同场比较，出时间–方位图（只用 CPU）|cp server_kit/pending_earbud/scripts/run_scene60_net.py ../earbud_ssl/scripts/ && cd ../earbud_ssl && python3 scripts/run_scene60_net.py --model auto --n 10 --seed 7
