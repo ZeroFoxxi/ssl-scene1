@@ -150,7 +150,7 @@ links = "".join(f'<div><h3>{g}</h3>' + "".join(
     f'<a href="{u}" target="_blank" rel="noopener"><b>{n}</b><span>{t}</span><small>{u.split("://")[1].rstrip("/")}</small></a>' for n, t, u in rows)
     + "</div>" for g, rows in RES["links"])
 chipclips = "".join(row(*TEXT[n], [clip("float", n, "浮点版"), clip("chip_final", n, "推荐配置", "预测头 8 位，其余 16 位", "good"),
-                                   clip("chip_a8", n, "全部 8 位", "不能用", "bad")]) for n in RES["chipclips"]["rows"])
+                                   clip("chip_a8", n, "全部 8 位", "不能用", "bad")], RES["chipclips"]["notes"].get(n, "")) for n in RES["chipclips"]["rows"])
 clones = "".join(row(who, "明天上午十点有一个部门会议，需要我提前十五分钟提醒你吗？",
                      [clip("clone", f"{k}_ref", "参考录音"), clip("clone", f"{k}_float", "① 浮点版"), clip("clone", f"{k}_full", "③ 全部量化版", "", "good")])
                  for k, who in RES["clone"]["rows"])
@@ -189,7 +189,7 @@ page = f'''<!DOCTYPE html>
 <section id="s6"><h2>试听</h2><h3 class="sub">模拟芯片版</h3><div id="chipclips">{chipclips}</div>
 <h3 class="sub">克隆三个人的声音</h3><div id="clone" class="blue">{clones}</div>
 <details><summary>更多：普通话、粤语、四川话、英文（7 句）</summary><div id="clips" class="blue">{more}</div></details>
-<p class="hint">每句只生成一次，没有挑选，已统一音量。生成带随机性，两版语气和快慢不同属正常，请重点听错字、杂音和像不像。</p></section>
+<p class="hint">每句只生成一次，没有挑选，已统一音量。生成带随机性，各版本语气和快慢不同属正常，请重点听错字、杂音和像不像。</p></section>
 <section id="s7"><h2>粤语：克隆时念完后容易拖长，量化前就有</h2><div class="card"><h3>念完后拖长的比例</h3>{drag}
 <p class="hint">克隆时，剪掉参考录音首尾的静音，拖长了就换随机种子重念一次，可降到约 2%（推算）；重念要等整句生成完才能判断，边生成边播放时不能直接用。</p></div>
 <details><summary>试听：M5 自带的声音念粤语（官方 PyTorch 浮点版）</summary><div id="preset">{preset}</div><p class="hint">{dia["note"]}</p></details></section>
