@@ -1,0 +1,43 @@
+# M5-TTS 浮点版 / 量化版 ONNX 对比：离线运行包
+
+在不能上网、Python 较旧的 Linux 服务器上直接跑。自带 Python 3.10 和全部依赖，只写自己的文件夹，不改服务器原有环境；只用 CPU，不占显卡。
+
+## 怎么用
+
+1. 在自己的 Windows 电脑上解压，双击 `download_models.bat`，下载官方脚本和两套模型（约 1.8 GB，中断后再双击一次会接着下）。看到 `ALL DONE` 再往下。
+2. 把整个文件夹传到服务器。
+3. 在服务器上进入这个文件夹，运行：
+
+   ```bash
+   bash run.sh
+   ```
+
+   浮点、第三方量化、全部量化三个版本各合成 13 句（普通话、粤语、四川话、英文），约 5–10 分钟。结果表在 `out/result.txt`，语音在 `out/float`、`out/quant`、`out/quant_full`。
+
+4. 可选，模拟芯片的量化方式（刻度事先用真实语音定好）：
+
+   ```bash
+   bash run.sh chip
+   ```
+
+   语音在 `out/chip_a16`（预测头 8 位，其余 16 位）和 `out/chip_a8`（全部 8 位）。
+
+## 服务器要求
+
+x86_64 Linux，glibc 2.27 以上（Ubuntu 18.04 起），内存 8 GB，剩余空间：基础对比 3 GB，加上模拟芯片 5 GB。`run.sh` 会先检查，不满足会停下来说明原因。
+
+为什么自带 Python：第三方量化模型用的 8 位算子 `MatMulNBits`，onnxruntime 1.22 起才支持，对应 Python 3.10 以上；实测 1.19 和 1.20 都会报错。
+
+## 文件
+
+| 位置 | 内容 |
+|---|---|
+| `run.sh` | 一键运行 |
+| `download_models.bat` | 下载模型和官方脚本（固定到具体版本，运行时会核对校验值） |
+| `code/` | 补量化编码器、合成对比、模拟芯片的脚本 |
+| `refs/` | 校准句和两段参考录音，录音取自 Google FLEURS（CC BY 4.0） |
+| `runtime/` | Python 3.10（python-build-standalone）和依赖的 wheel |
+
+模型：官方浮点版 `ASLP-lab/M5-TTS-50M-ONNX`，第三方量化版 `watertang/M5-TTS-50M-ONNX-iOS-Lite`，都是 Apache-2.0。
+
+错字率和音色相似度（各 100 句）没有放进这个包：需要另外下载语音识别和声纹模型。
