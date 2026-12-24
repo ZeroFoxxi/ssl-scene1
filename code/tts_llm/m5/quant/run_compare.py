@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--models", default="models")
     ap.add_argument("--versions", nargs="+", default=["float", "quant"])
     ap.add_argument("--out", default="out")
+    ap.add_argument("--only", nargs="+", help="只跑这些编号的句子，如 yue1 en1")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--prompt-wav")
@@ -57,6 +58,8 @@ def main():
         folder = Path(a.out) / version
         folder.mkdir(parents=True, exist_ok=True)
         for name, accent, lang, text in SENTENCES:
+            if a.only and name not in a.only:
+                continue
             state["accent"] = accent or ""
             pcm = model.infer(text, wav, a.prompt_text, lang=lang, seed=a.seed)
             sf.write(folder / f"{name}.wav", pcm, model.sample_rate, subtype="PCM_16")

@@ -1,7 +1,7 @@
 """生成 M5 量化效果对比单文件网页（音频为 64 kbps MP3 内嵌，断网也能双击播放）。
 
 用法：python _build/build_m5_quant_page.py <试听 wav 目录> <结果 json>
-试听目录含 float/ quant/ preset/ clone/ chip_final/ chip_a8/；结果 json 由 code/tts_llm/m5/quant/ 下的脚本汇总。
+试听目录含 float/ quant/ quant_full/ preset/ clone/ chip_final/ chip_a8/；结果 json 由 code/tts_llm/m5/quant/ 下的脚本汇总。
 输出：03_TTS大模型/选型调研/M5量化对比/M5_float_vs_quant.html
 """
 import base64
@@ -97,7 +97,7 @@ def ver(x, y, w, no, name, src, foot, col, dark=False):
 
 
 lineage = f'''<svg viewBox="0 0 1080 290" role="img" aria-label="四个版本的关系：第三方量化版和模拟芯片版都从官方浮点版压缩而来，全部量化版是在第三方版上补齐">{DEFS}
-{ver(8, 93, 220, "①", "浮点版", "官方发布，没压", "1400 MB", FLOAT)}
+{ver(8, 93, 220, "①", "浮点版", "官方原版，没改没压", "1400 MB", FLOAT)}
 {ver(424, 14, 246, "②", "第三方量化版", "缺编码器和音频表，用浮点补", "628 MB", W8)}
 {ver(826, 14, 246, "③", "全部量化版", "六块全部压缩", "460 MB", W8, True)}
 {ver(424, 172, 648, "④", "模拟芯片版", "从官方浮点重新压；中间数据的刻度用 12 句真实语音事先定好，不再变", "最接近芯片的做法，用来判断能不能上板", B16)}
@@ -154,7 +154,8 @@ chipclips = "".join(row(*TEXT[n], [clip("float", n, "浮点版"), clip("chip_fin
 clones = "".join(row(who, "明天上午十点有一个部门会议，需要我提前十五分钟提醒你吗？",
                      [clip("clone", f"{k}_ref", "参考录音"), clip("clone", f"{k}_float", "① 浮点版"), clip("clone", f"{k}_full", "③ 全部量化版", "", "good")])
                  for k, who in RES["clone"]["rows"])
-more = "".join(row(*TEXT[n], [clip("float", n, "① 浮点版"), clip("quant", n, "② 第三方量化版")], note) for n, note in RES["clips"].items())
+more = "".join(row(*TEXT[n], [clip("float", n, "① 浮点版", "官方原版"), clip("quant", n, "② 第三方量化版", "编码器用浮点补"),
+                              clip("quant_full", n, "③ 全部量化版", "六块全部压缩", "good")], note) for n, note in RES["clips"].items())
 dia = RES["dialect"]
 preset = "".join(row("粤语", t, [clip("preset", a, "1 号声音"), clip("preset", b, "3 号声音")]) for t, a, b in dia["clips"])
 CSS = (pathlib.Path(__file__).parent / "m5_quant_page.css").read_text(encoding="utf-8")
@@ -186,8 +187,8 @@ page = f'''<!DOCTYPE html>
 <figcaption>主干第 1 层的一处真实数据。主干 136 处中间数据里有 8 处是这样，最大值是常见值的 42～415 倍。</figcaption></figure></div>
 <details><summary>逐块排查的结果</summary>{table(RES["chipmod"]["head"], RES["chipmod"]["rows"])}<p class="hint">{RES["chipmod"]["lead"]}{RES["chipmod"]["note"]}</p></details></section>
 <section id="s6"><h2>试听</h2><h3 class="sub">模拟芯片版</h3><div id="chipclips">{chipclips}</div>
-<h3 class="sub">克隆三个人的声音</h3><div id="clone">{clones}</div>
-<details><summary>更多：普通话、粤语、四川话、英文（7 句）</summary><div id="clips">{more}</div></details>
+<h3 class="sub">克隆三个人的声音</h3><div id="clone" class="blue">{clones}</div>
+<details><summary>更多：普通话、粤语、四川话、英文（7 句）</summary><div id="clips" class="blue">{more}</div></details>
 <p class="hint">每句只生成一次，没有挑选，已统一音量。生成带随机性，两版语气和快慢不同属正常，请重点听错字、杂音和像不像。</p></section>
 <section id="s7"><h2>粤语：克隆时念完后容易拖长，量化前就有</h2><div class="card"><h3>念完后拖长的比例</h3>{drag}
 <p class="hint">克隆时，剪掉参考录音首尾的静音，拖长了就换随机种子重念一次，可降到约 2%（推算）；重念要等整句生成完才能判断，边生成边播放时不能直接用。</p></div>
