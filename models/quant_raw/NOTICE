@@ -1,0 +1,17 @@
+M5-TTS-50M-ONNX-iOS-Lite
+Derived from ASLP-lab/M5-TTS-50M-ONNX (https://huggingface.co/ASLP-lab/M5-TTS-50M-ONNX)
+Licensed under the Apache License, Version 2.0.
+
+Modifications in this derivative release:
+- Weight-only INT8 quantization (MatMulNBits 8-bit, block_size=32) applied to backbone.onnx,
+  depth_frame.onnx, and codec_decoder_cached.onnx Transformer MatMul weights.
+- Per-row symmetric INT8 compression applied to depth_frame.onnx Gather embedding tables and
+  text_embeddings.qint8.bin (M5Q8 format).
+- FP16 weight storage (with Cast to FP32 compute) applied to codec_decoder_cached.onnx
+  Conv/ConvTranspose weights.
+- tokenizer.json converted to compact binary tokenizer.bin (M5TK1 format).
+
+Third-Party Attribution — Qwen3-TTS 12Hz Codec:
+Copyright 2026 The Qwen team, Alibaba Group and the HuggingFace Inc. team.
+Source: qwen-tts 0.1.1, https://github.com/QwenLM/Qwen3-TTS
+License: Apache License 2.0.
