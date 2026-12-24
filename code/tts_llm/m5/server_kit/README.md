@@ -4,8 +4,10 @@
 
 ## 怎么用
 
-1. 在自己的 Windows 电脑上解压，双击 `download_models.bat`，下载官方脚本和两套模型（约 1.8 GB，中断后再双击一次会接着下）。看到 `ALL DONE` 再往下。
-2. 把整个文件夹传到服务器。
+1. 下载两个压缩包：
+   - 运行包（带模型，约 1.7 GB）：<https://github.com/ZeroFoxxi/ssl-scene1/archive/refs/heads/m5-server-all.zip>
+   - M5 官方脚本（5 MB，不用解压）：<https://github.com/ASLP-lab/M5-TTS/archive/7b82cece14214243c444ae857260b60f41c169b7.zip>
+2. 传到服务器的同一个文件夹，解压运行包：`unzip -oq ssl-scene1-m5-server-all.zip`。
 3. 在服务器上进入这个文件夹，运行：
 
    ```bash
@@ -24,7 +26,7 @@
 
 ## 服务器要求
 
-x86_64 Linux，glibc 2.27 以上（Ubuntu 18.04 起），内存 8 GB，剩余空间：基础对比 3 GB，加上模拟芯片 5 GB。`run.sh` 会先检查，不满足会停下来说明原因。
+x86_64 Linux，glibc 2.27 以上（Ubuntu 18.04 起），内存 8 GB，剩余空间：基础对比 5 GB（含压缩包），加上模拟芯片 7 GB。`run.sh` 会先检查，不满足会停下来说明原因。
 
 为什么自带 Python：第三方量化模型用的 8 位算子 `MatMulNBits`，onnxruntime 1.22 起才支持，对应 Python 3.10 以上；实测 1.19 和 1.20 都会报错。
 
@@ -33,7 +35,8 @@ x86_64 Linux，glibc 2.27 以上（Ubuntu 18.04 起），内存 8 GB，剩余空
 | 位置 | 内容 |
 |---|---|
 | `run.sh` | 一键运行 |
-| `download_models.bat` | 下载模型和官方脚本（固定到具体版本，运行时会核对校验值） |
+| `models/` | 两套模型，大于 95 MB 的文件切成了几块，运行时自动拼好并核对校验值；来源和许可证见 `models/来源与许可证.md` |
+| `download_models.bat` | 备用：不带模型的运行包（`m5-server-kit` 分支）用它从 Hugging Face 下载模型 |
 | `code/` | 补量化编码器、合成对比、模拟芯片的脚本 |
 | `refs/` | 校准句和两段参考录音，录音取自 Google FLEURS（CC BY 4.0） |
 | `runtime/` | Python 3.10（python-build-standalone）和依赖的 wheel |

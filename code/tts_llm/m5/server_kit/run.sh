@@ -19,8 +19,8 @@ echo "CPU：$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)，$(nproc) 核�
 [ "$(printf '%s\n2.27\n' "$G" | sort -V | head -1)" = 2.27 ] || { echo "系统的 glibc 是 $G，低于 2.27，onnxruntime 装不上。把这一行发回来，换做法。"; exit 1; }
 NEED=2000; [ -d python ] && NEED=500; [ "$MODE" = chip ] && NEED=$((NEED + 2000))
 [ "$(df -Pm . | tail -1 | awk '{print $4}')" -ge $NEED ] || { echo "剩余空间不够，还需要 $NEED MB"; exit 1; }
-for f in M5-TTS/infer_onnx.py M5-TTS/text_normalization.py M5-TTS/assets/aslp_default_voice.wav models/float/checksums.json models/quant_raw/checksums.json; do
-  [ -s "$f" ] || { echo "缺文件 $f：先在自己电脑上双击 download_models.bat 下载，再把整个文件夹传上来"; exit 1; }
+for f in models/float/checksums.json models/quant_raw/checksums.json; do
+  [ -s "$f" ] || { echo "缺文件 $f：运行包里没有模型，见 README.md 的下载方法"; exit 1; }
 done
 
 say "2/4 准备 Python（只在第一次）"
@@ -31,6 +31,11 @@ fi
 "$PY" -c "import sys, onnxruntime as o; print('Python', sys.version.split()[0], '| onnxruntime', o.__version__)"
 
 say "3/4 核对模型文件，准备各个版本"
+[ -s M5-TTS/infer_onnx.py ] && [ -s M5-TTS/text_normalization.py ] && [ -s M5-TTS/assets/aslp_default_voice.wav ] || "$PY" code/get_official.py
+for p in models/*/*.part_00; do                    # 大文件为了放上 GitHub 切成了几块，拼回去，拼好一个删一个的分块
+  [ -e "$p" ] || continue
+  f=${p%.part_00}; cat "$f".part_* > "$f.tmp"; mv "$f.tmp" "$f"; rm -f "$f".part_*; echo "拼好 ${f#models/}"
+done
 "$PY" code/check_files.py models
 [ -f models/quant/text_embeddings.npy ] || "$PY" code/prepare_models.py models
 [ -f models/quant_full/audio_embeddings.npy ] || "$PY" code/quantize_encoder.py models 2>&1 | { grep -v "matmul_nbits_quantizer" || true; }
