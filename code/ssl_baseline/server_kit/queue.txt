@@ -17,3 +17,6 @@ earbud_cam|2|wait_earbud|耳机：网络 + 摄像头一起训练（xs、s × 2 �
 crnn2_m_60k|2||两人版小网络中号（m），6 万数据 × 2 个种子：补齐模型大小与效果的关系|SIZE=m TAGS=_60k bash server_kit/two_speaker.sh
 small_summary|1|ipdnet2_small_60k|IPDnet2-Small 按轨迹重新判决|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_small*seed*" --name ipdnet2_small_redecide && python3 server_kit/compare_meeting.py
 tiny_e60_summary|1|ipdnet2_tiny_e60|IPDnet2-Tiny 60 轮按轨迹重新判决|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_tiny*_e60_seed*" --name ipdnet2_tiny_e60_redecide && python3 server_kit/compare_meeting.py
+
+# —— 12-24 白天加：耳机没有唇动时 ——
+earbud_onset|4||耳机：开口时刻给不准（±0.1–0.5 s）时测向掉多少；再训一版容忍开口误差的网络（v5，训练时 ±0.3 s，xs、s × 2 个种子）|if [ -d server_kit/pending_earbud ]; then cp -r server_kit/pending_earbud/. ../earbud_ssl/; fi; cd ../earbud_ssl && bash server_kit/earbud_onset.sh

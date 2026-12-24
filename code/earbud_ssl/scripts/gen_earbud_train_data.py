@@ -66,11 +66,14 @@ def pick(utts, n, rng):
             return seg
 
 
-def _init(split, fv=1):
+def _init(split, fv=1, jit=None):
     freqs = np.fft.rfftfreq(NFFT, 1 / FS)
     mics = earbud_mics()
     spks, utts = load_split(split)
     grid5 = np.arange(-180, 180, 5.0)
+    # 开口时刻误差：默认 ±0.1 s（与 v1–v4 完全相同）；给 --onset-jitter 时信号加长到 2.1 s（开口前 1.1 s），各误差水平共用同一批声音、只改开口时刻
+    pre, ntot, j = (PRE_S, N_TOT, 0.1) if jit is None else (1.1, int(2.1 * FS), float(jit))
+    _C.update(pre=pre, ntot=ntot, jit=j)
     _C.update(split=split, fv=fv, freqs=freqs, mics=mics, utts=utts, spks=spks,
               H_diff=sphere_tf(fibonacci_sphere(32, 2.0), mics, freqs), psd=ltas(np.concatenate(utts[:200]), FS),
               fmask=(freqs >= 200) & (freqs <= 7000), grid5=grid5, Hgrid5=sphere_tf(azimuth_points(grid5, 1.5), mics, freqs))
@@ -95,8 +98,9 @@ def make_one(idx):
     rng = np.random.default_rng(SEED[split] + idx)      # 训练集追加样本时 idx 接着往后编，种子不重复
     c = draw_cond(rng, split, idx)
     freqs, mics, H_diff, utts = _C["freqs"], _C["mics"], _C["H_diff"], _C["utts"]
-    n_pre = int(PRE_S * FS)
-    sig_t = np.zeros(N_TOT); sig_t[n_pre:] = pick(utts, N_TOT - n_pre, rng)
+    pre, ntot = _C["pre"], _C["ntot"]
+    n_pre = int(pre * FS)
+    sig_t = np.zeros(ntot); sig_t[n_pre:] = pick(utts, ntot - n_pre, rng)
     S_t = stft(sig_t)
     H_t = sphere_tf(azimuth_points([c["az_t"]], c["d_t"]), mics, freqs)[0]
     tgt = render_source(S_t, H_t, H_diff, rng, c["rt60"], c["drr"])
@@ -106,7 +110,7 @@ def make_one(idx):
     az_i = place(rng, c["n_int"], [c["az_t"]])
     for a, sir in zip(az_i, c["sirs"]):
         d_i = rng.uniform(*c["d_i"])
-        S_i = stft(pick(utts, N_TOT, rng))
+        S_i = stft(pick(utts, ntot, rng))
         H_i = sphere_tf(azimuth_points([a], d_i), mics, freqs)[0]
         p_i = np.mean(np.abs(H_i[:, :, None] * S_i[None]) ** 2)
         S_i = S_i * np.sqrt(p_dir / p_i * 10 ** (-sir / 10))
@@ -115,10 +119,11 @@ def make_one(idx):
     p_s = np.mean(np.abs(tgt[:, :, act]) ** 2)
     y += noise * np.sqrt(p_s / np.mean(np.abs(noise) ** 2) * 10 ** (-c["snr"] / 10))
 
-    k_on = int(round((PRE_S + rng.uniform(-0.1, 0.1)) * FS / HOP))      # 唇动给出的开口时刻（±0.1 s）
+    on_err = rng.uniform(-1.0, 1.0) * _C["jit"]                       # 给出的开口时刻相对真实开口的误差（s），默认 ±0.1 s（唇动）
+    k_on = int(round((pre + on_err) * FS / HOP))
     win = y[:, :, k_on - N_PRE: k_on + N_POST]
     feat = features_stft(win, version=_C.get("fv", 1)).astype(np.float16)
-    out = dict(az=float(c["az_t"]), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"],
+    out = dict(az=float(c["az_t"]), on_err=float(on_err), cond=c["cond"], n_int=c["n_int"], rt60=c["rt60"], snr=c["snr"],
                az_i0=az_i[0] if len(az_i) > 0 else np.nan, az_i1=az_i[1] if len(az_i) > 1 else np.nan)
     if split in ("test", "dev"):                                         # 同一样本上的 GEVD-MUSIC 基线（与网络同一窗口）
         fm, G5, Hg5 = _C["fmask"], _C["grid5"], _C["Hgrid5"]
@@ -140,12 +145,12 @@ def make_one(idx):
     return idx, feat, out
 
 
-def build(split, n, workers, fv=1, out="feat", offset=0):
+def build(split, n, workers, fv=1, out="feat", offset=0, jit=None):
     os.makedirs(os.path.join(WORK, out), exist_ok=True)
     tag = split if offset == 0 else f"{split}_{offset}"
     path = os.path.join(WORK, out, f"{tag}.npy")
     t0 = time.time()
-    with Pool(workers, initializer=_init, initargs=(split, fv)) as p:
+    with Pool(workers, initializer=_init, initargs=(split, fv, jit)) as p:
         mm, meta = None, []
         for k, (idx, feat, o) in enumerate(p.imap_unordered(make_one, range(offset, offset + n), chunksize=8)):
             if mm is None:
@@ -170,15 +175,16 @@ def main():
     ap.add_argument("--splits", default="test,val,train")
     ap.add_argument("--fv", type=int, default=1, help="特征版本：1 = 14 通道；2 = 再加开口增量通道；3 = 再加减背景相位差 12 通道")
     ap.add_argument("--out", default="feat", help="work/ 下的输出目录")
+    ap.add_argument("--onset-jitter", type=float, default=None, help="开口时刻误差范围（±s）；不给时为 ±0.1 s 且信号长度与 v1–v4 相同")
     ap.add_argument("--offset", type=int, default=0, help="训练集追加样本：从第 offset 个样本编号开始（文件名带 _offset）")
     a = ap.parse_args()
     n = {"train": a.n_train, "val": a.n_val, "test": a.n_test * len(CONDS), "dev": a.n_dev * len(CONDS)}
     for s in a.splits.split(","):
-        build(s, n[s], a.workers, a.fv, a.out, a.offset if s == "train" else 0)
+        build(s, n[s], a.workers, a.fv, a.out, a.offset if s == "train" else 0, a.onset_jitter)
     info = {"array": "两耳 4 麦（每耳 2 麦，间距 1.5 cm），刚性球头部模型", "n": n, "pre_post_s": [0.5, 0.5],
             "train_val_scene": __doc__.strip().splitlines()[3:6], "test_conditions": {k: list(v) for k, v in CONDS.items()},
             "speech": "LibriSpeech dev-clean（训练）/ test-clean 前 20 人（验证）/ 后 20 人（测试），CC BY 4.0"}
-    info["feature_version"] = a.fv
+    info["feature_version"] = a.fv; info["onset_jitter_s"] = 0.1 if a.onset_jitter is None else a.onset_jitter
     json.dump(info, open(os.path.join(WORK, a.out, f"info{'' if a.offset == 0 else '_' + str(a.offset)}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
