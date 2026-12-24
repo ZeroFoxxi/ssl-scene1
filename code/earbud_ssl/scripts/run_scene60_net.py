@@ -14,6 +14,7 @@
 
 用法：python scripts/run_scene60_net.py --model auto --n 10 --seed 7 [--video]
 输出：out/scene60_net.txt / .json、out/scene60_net_<kind>.png（一段场景的时间–方位图）；
+      out/scene60_net_rows_<kind>.csv（画图那段场景每 0.25 s 的真值与两种方法的输出，文字表，可贴回后重画时间–方位图）；
       加 --video 时另出 out/scene60_video_<kind>_<档位>.mp4（有 ffmpeg 时，带声音）或 .gif + out/scene60_audio_<kind>.wav（没有 ffmpeg 时）
 """
 import argparse, json, os, shutil, subprocess, sys, time, wave
@@ -159,6 +160,21 @@ def plot(kind, sc, rows_g, rows_n, label, path):
     fig.text(0.01, 0.005, f"浅蓝粗线：对面各人说话的时段（{kind}）；仿真：刚性球头部，两耳各 2 麦，RT60 0.5 s，SNR 10 dB，旁桌 2 人持续说话；"
              "小模型在开口后 0.5 s 起给出方向，新方向出来前两种方法都沿用上一次的方向", fontsize=8.5, color="gray")
     fig.savefig(path, dpi=150, bbox_inches="tight"); plt.close(fig)
+
+
+def write_rows_csv(sc, rows_g, rows_n, path):
+    """画图那段场景每 0.25 s 一行：时间、佩戴者是否在说话、当前说话人真值、两种方法在两档的输出、对面各人说话时的方位（不说话留空）。"""
+    part = [p for p in sc.persons if p.role == "partner"]
+    fmt = lambda v: "" if v is None or (isinstance(v, float) and np.isnan(v)) else f"{v:.0f}"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(",".join(["t", "self", "truth", "gevd_acoustic", "net_acoustic", "gevd_camera", "net_camera"] + ["ABCDEFG"[i] for i in range(len(part))]) + "\n")
+        for rg, rn in zip(rows_g, rows_n):
+            k = min(RC.time_frame(rg["t"]), sc.T - 1)
+            v = [f"{rg['t']:.2f}", str(int(rg["self"])), fmt(None if rg["self"] else rg["truth_t"]),
+                 fmt(rg["out"]["纯声学"]["talker"]), fmt(rn["out"]["纯声学"]["talker"]),
+                 fmt(rg["out"]["高帧率档常开"]["talker"]), fmt(rn["out"]["高帧率档常开"]["talker"])]
+            v += [fmt(float(sc.az_head(p)[k])) if p.speaking[k] else "" for p in part]
+            fh.write(",".join(v) + "\n")
 
 
 def istft(S):
@@ -385,6 +401,7 @@ def main():
                 R[name][0].append(rows); R[name][1].extend(rows); R[name][2].append(sw); res_i[name] = rows
             if i == a.plot_idx:
                 plot(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, os.path.join(ROOT, "out", f"scene60_net_{ktag}.png"))
+                write_rows_csv(sc, res_i["GEVD-MUSIC"], res_i[label], os.path.join(ROOT, "out", f"scene60_net_rows_{ktag}.csv"))
                 keep = (sc, Y, res_i)
             print(f"{kname} {i + 1}/{a.n}  {time.time() - t0:.0f} s", flush=True)
         if a.video and keep is not None:
