@@ -13,6 +13,7 @@
 摄像头（人脸、唇动）仍是按假设指标模拟的；纯声学档不用摄像头，开口时刻靠声音检测。
 
 用法：python scripts/run_scene60_net.py --model auto --n 10 --seed 7 [--video]
+      --model auto:<名称前缀> 在 <前缀>_seed0 / _seed1 里按验证集选；--fusion-files 指定融合权重来源；--name 改输出文件名前缀
 输出：out/scene60_net.txt / .json、out/scene60_net_<kind>.png（一段场景的时间–方位图）；
       out/scene60_net_rows_<kind>.csv（画图那段场景每 0.25 s 的真值与两种方法的输出，文字表，可贴回后重画时间–方位图）；
       加 --video 时另出 out/scene60_video_<kind>_<档位>.mp4（有 ffmpeg 时，带声音）或 .gif + out/scene60_audio_<kind>.wav（没有 ffmpeg 时）
@@ -127,7 +128,8 @@ def kind_desc(kind, sc):
     n = sum(p.role == "partner" for p in sc.persons); ns = sum(p.role == "side" for p in sc.persons)
     if kind == "turns":
         return f"对面 {n} 人轮流和佩戴者说话，佩戴者也会回话；旁桌 {ns} 人一直在聊（比对面低 6 dB）"
-    return f"目标一直和佩戴者说话，另外两人同时互相说话（和目标一样响）；旁桌 {ns} 人一直在聊"
+    look = "；佩戴者一直看着目标" if kind == "case2_look" else ""
+    return f"目标一直和佩戴者说话，另外两人同时互相说话（和目标一样响）{look}；旁桌 {ns} 人一直在聊"
 
 
 def time_axes(ax, sc, rows):
@@ -340,7 +342,9 @@ def make_video(kind, sc, rows_g, rows_n, label, mode, wav, path_noext, fps=12, n
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="auto", help="auto = 在 v4-xs 6 万数据的两次训练里按验证集准确率选一个（不看测试集）")
+    ap.add_argument("--model", default="auto", help="auto = 在 v4-xs 6 万数据的两次训练里按验证集准确率选一个（不看测试集）；auto:<前缀> 同理")
+    ap.add_argument("--fusion-files", default="earbud_v4.json earbud_fusion.json", help="out/ 下找融合权重的文件，按顺序")
+    ap.add_argument("--name", default="scene60_net", help="输出文件名前缀")
     ap.add_argument("--n", type=int, default=10, help="每类场景几段（每段 60 s）")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--thresh", type=float, default=3.5)
@@ -352,20 +356,22 @@ def main():
     ap.add_argument("--note", default="", help="视频页脚追加的说明")
     a = ap.parse_args()
     torch.set_num_threads(4)
-    if a.model == "auto":
+    if a.model.startswith("auto"):
+        base = a.model.split(":", 1)[1] if ":" in a.model else "earbud_crnn_xs_v4_60000"
         cands = []
         for s in (0, 1):
-            n = f"earbud_crnn_xs_v4_60000_seed{s}"; f = os.path.join(ROOT, "out", f"earbud_nn_test_{n}.json")
+            n = f"{base}_seed{s}"; f = os.path.join(ROOT, "out", f"earbud_nn_test_{n}.json")
             if os.path.exists(f) and os.path.exists(os.path.join(ROOT, "work", "models", n + ".pt")):
                 cands.append((json.load(open(f, encoding="utf-8"))["best_val_acc10"], n))
         if not cands:
-            sys.exit("找不到 v4-xs 6 万数据的模型（work/models/earbud_crnn_xs_v4_60000_seed*.pt）")
+            sys.exit(f"找不到模型 work/models/{base}_seed*.pt")
         a.model = max(cands)[1]
         print("按验证集选模型：" + "，".join(f"{n} 验证 {v * 100:.1f}%" for v, n in cands) + f" → {a.model}", flush=True)
     size = a.model.split("_")[2]
     net = CRNN(in_ch=27, n_freq=224, **SIZES[size])
     net.load_state_dict(torch.load(os.path.join(ROOT, "work", "models", a.model + ".pt"), map_location="cpu")); net.eval()
-    w, wsrc = fusion_weights(a.model)
+    FF = tuple(a.fusion_files.split())
+    w, wsrc = fusion_weights(a.model, FF)
     if w is None:
         w, wsrc = {"lam": 0.3, "mu": 0.5, "tau": 8}, "默认值"
     gw, _ = fusion_weights("GEVD-MUSIC", (wsrc,)) if wsrc != "默认值" else (None, None)
@@ -400,16 +406,16 @@ def main():
                 rows, sw, _ = run_one(sc, Y, ctx, a.seed * 1000 + i, a.thresh, fn, soft)
                 R[name][0].append(rows); R[name][1].extend(rows); R[name][2].append(sw); res_i[name] = rows
             if i == a.plot_idx:
-                plot(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, os.path.join(ROOT, "out", f"scene60_net_{ktag}.png"))
-                write_rows_csv(sc, res_i["GEVD-MUSIC"], res_i[label], os.path.join(ROOT, "out", f"scene60_net_rows_{ktag}.csv"))
+                plot(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, os.path.join(ROOT, "out", f"{a.name}_{ktag}.png"))
+                write_rows_csv(sc, res_i["GEVD-MUSIC"], res_i[label], os.path.join(ROOT, "out", f"{a.name}_rows_{ktag}.csv"))
                 keep = (sc, Y, res_i)
             print(f"{kname} {i + 1}/{a.n}  {time.time() - t0:.0f} s", flush=True)
         if a.video and keep is not None:
             sc, Y, res_i = keep
-            wav = os.path.join(ROOT, "out", f"scene60_audio_{ktag}.wav"); write_audio(Y, wav)
+            wav = os.path.join(ROOT, "out", f"{a.name}_audio_{ktag}.wav"); write_audio(Y, wav)
             for m in a.video_modes.split():
                 v = make_video(ktag, sc, res_i["GEVD-MUSIC"], res_i[label], label, m, wav,
-                               os.path.join(ROOT, "out", f"scene60_video_{ktag}_{MODE_TAG[m]}"), a.fps, a.note)
+                               os.path.join(ROOT, "out", f"{a.name}_video_{ktag}_{MODE_TAG[m]}"), a.fps, a.note)
                 videos.append(v); print("视频：", v, f"  {time.time() - t0:.0f} s", flush=True)
         keep = None
         minutes = a.n * (60.0 - P.T_START) / 60
@@ -428,8 +434,8 @@ def main():
     out["videos"] = [os.path.basename(v) for v in videos]
     out["elapsed_s"] = round(time.time() - t0)
     s = "\n".join(L); print("\n" + s)
-    open(os.path.join(ROOT, "out", "scene60_net.txt"), "w", encoding="utf-8").write(s + "\n")
-    json.dump(out, open(os.path.join(ROOT, "out", "scene60_net.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(ROOT, "out", a.name + ".txt"), "w", encoding="utf-8").write(s + "\n")
+    json.dump(out, open(os.path.join(ROOT, "out", a.name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

@@ -21,3 +21,16 @@ tiny_e60_summary|1|ipdnet2_tiny_e60|IPDnet2-Tiny 60 轮按轨迹重新判决|pyt
 # —— 12-24 白天加：耳机没有唇动时 ——
 earbud_onset|4||耳机：开口时刻给不准（±0.1–0.5 s）时测向掉多少；再训一版容忍开口误差的网络（v5，训练时 ±0.3 s，xs、s × 2 个种子）|if [ -d server_kit/pending_earbud ]; then cp -r server_kit/pending_earbud/. ../earbud_ssl/; fi; cd ../earbud_ssl && bash server_kit/earbud_onset.sh
 earbud_video|0||耳机效果演示视频：俯视图 + 时间–方位图 + 左右耳原始声音，轮流说话 / 两人互相说 × 不用摄像头 / 摄像头常开 共 4 段（新方向出来前沿用上一次的方向；两种方法融合权重取同一次评测的值；只用 CPU）|cp server_kit/pending_earbud/scripts/run_scene60_net.py ../earbud_ssl/scripts/ && cd ../earbud_ssl && python3 scripts/run_scene60_net.py --model auto --n 10 --seed 7 --video
+# —— 12-24 下午加：之后三天无人值守，按顺序自己接着跑；每项都只写新文件，不删除、不覆盖已有模型 ——
+ipdnet2_small_e60|2||会议：IPDnet2-Small（1.26 M）6 万数据训 60 轮（原 30 轮）× 种子 0、1：放大版还没训够吗（Tiny 30→60 轮抢话两人都对 85.8→87.3%）|SIZE=small TAGS=_60k_act BS=32 EPOCHS=60 NAME_SFX=_e60 bash server_kit/ipdnet2.sh
+ipdnet2_tiny_e60_s23|2||会议：IPDnet2-Tiny 60 轮再训种子 2、3，凑 4 个种子，让 IPDnet2 与 CRNN 的比较不再落在统计误差里|SIZE=tiny TAGS=_60k_act EPOCHS=60 NAME_SFX=_e60 SEEDS="2 3" bash server_kit/ipdnet2.sh
+wait_onset|0||等耳机开口误差任务结束（成功或失败都往下走）|while [ ! -f work/queue/earbud_onset.rc ]; do sleep 120; done
+earbud_v5_fusion|1|wait_onset|耳机：v5（训练时开口误差 ±0.3 s）加唇动后与 GEVD-MUSIC + 唇动同口径对比，并选出 v5 的融合权重|cd ../earbud_ssl && python3 scripts/eval_earbud_fusion.py --feat feat_v4 --device cuda --name earbud_v5 --models "earbud_crnn_*_on03_60000_seed?"
+earbud_video_v5|0|earbud_v5_fusion|耳机效果演示换成 v5-xs（同样场景、同样出视频），看容忍开口误差的网络在声音检测开口时是否更好（只用 CPU）|cp server_kit/pending_earbud/scripts/run_scene60_net.py ../earbud_ssl/scripts/ && cd ../earbud_ssl && python3 scripts/run_scene60_net.py --model auto:earbud_crnn_xs_on03_60000 --fusion-files earbud_v5.json --name scene60_net_v5 --n 10 --seed 7 --video
+earbud_look|0|earbud_video|耳机效果演示第三类场景：两人互相说、佩戴者一直看着目标（v4-xs，10 段，出视频；只用 CPU）|cp server_kit/pending_earbud/scripts/run_scene60_net.py ../earbud_ssl/scripts/ && cd ../earbud_ssl && python3 scripts/run_scene60_net.py --model auto --kinds case2_look --name scene60_net_look --n 10 --seed 7 --video
+earbud_120k|4|wait_onset|耳机：训练数据 6 万 → 12 万（追加 6 万个新场景，约 45 GB，硬盘不足 60 GB 自动停）；xs 12 万、s 12 万、xs 9 万 × 2 个种子，按可用内存一个个启动；与 6 万、GEVD-MUSIC 同测试集对比|cp server_kit/pending_earbud/server_kit/earbud_120k.sh ../earbud_ssl/server_kit/ && cd ../earbud_ssl && bash server_kit/earbud_120k.sh
+small_e60_summary|0|ipdnet2_small_e60|IPDnet2-Small 60 轮按轨迹重新判决 + 会议各方法对比表|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_small*_e60_seed*" --name ipdnet2_small_e60_redecide && python3 server_kit/compare_meeting.py
+tiny_e60_4seed_summary|0|ipdnet2_tiny_e60_s23|IPDnet2-Tiny 60 轮 4 个种子按轨迹重新判决 + 会议各方法对比表|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_tiny*_e60_seed*" --name ipdnet2_tiny_e60_4seed_redecide && python3 server_kit/compare_meeting.py
+ipdnet2_small_e60_s23|2||会议：IPDnet2-Small 60 轮再训种子 2、3（排在最后，前面的卡空出来才跑）|SIZE=small TAGS=_60k_act BS=32 EPOCHS=60 NAME_SFX=_e60 SEEDS="2 3" bash server_kit/ipdnet2.sh
+small_e60_4seed_summary|0|ipdnet2_small_e60_s23|IPDnet2-Small 60 轮 4 个种子按轨迹重新判决|python3 server_kit/redecide_ipdnet2.py --models "ipdnet2_small*_e60_seed*" --name ipdnet2_small_e60_4seed_redecide && python3 server_kit/compare_meeting.py
+digest_1224|0||等以上任务都结束后，把所有结果汇总到 out/summary_1224.txt（回来后只看这一个文件）|bash server_kit/digest.sh
