@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from docx import Document
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -16,9 +17,9 @@ from docx.text.run import Run  # noqa: E402
 
 SRC = Path(__file__).resolve().parents[1] / "记录" / "模型方法数据来源汇总（声源定位与TTS）.md"
 WIDTHS = {  # 表头 → 各列占比
-    ("模型", "方法", "训练数据来源", "模型代码来源"): [0.16, 0.24, 0.38, 0.22],
-    ("模型", "方法", "数据", "来源"): [0.20, 0.30, 0.30, 0.20],
-    ("名称", "用在哪里", "地址"): [0.28, 0.30, 0.42],
+    ("模型", "方法", "训练数据来源", "模型代码来源", "参考论文"): [0.13, 0.17, 0.28, 0.18, 0.24],
+    ("模型", "方法", "数据", "来源", "参考论文"): [0.18, 0.27, 0.22, 0.17, 0.16],
+    ("名称", "用在哪里", "地址"): [0.30, 0.32, 0.38],
 }
 
 
@@ -42,6 +43,14 @@ def main():
             for j, c in enumerate(row.cells):
                 c.width = w[j]
         done += 1
+        if head[-1] == "参考论文":  # 论文列：每篇一行（“；”处换行），避免英文名被从中间断开
+            for c in t.columns[-1].cells[1:]:
+                for p in c.paragraphs:
+                    for el in p._p.findall(qn("w:r")):
+                        tx = el.find(qn("w:t"))
+                        if tx is not None and tx.text and tx.text.startswith("；"):
+                            tx.text = tx.text[1:]
+                            tx.addprevious(OxmlElement("w:br"))
         fs = next((r.font.size for c in t.rows[-1].cells for p in c.paragraphs for r in p.runs if r.font.size), None)
         for row in t.rows:  # 表里的链接与正文同字号（pandoc 的链接样式会把字号放大）
             for c in row.cells:
