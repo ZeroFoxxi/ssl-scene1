@@ -1,7 +1,7 @@
-"""模型方法与数据集说明：Markdown → Word（沿用技术方案的排版规范），再按表头给各表设列宽。
+"""模型、方法、数据、来源汇总：Markdown → Word（沿用技术方案的排版规范），再按表头给各表设列宽。
 
-用法：python _build/build_model_overview_docx.py
-输入：记录/模型方法与数据集说明（会议中屏与耳机）.md
+用法：python _build/build_model_summary_docx.py
+输入：记录/模型方法数据来源汇总（声源定位与TTS）.md
 输出：同名 .docx
 """
 import sys
@@ -11,17 +11,20 @@ from docx import Document
 from docx.oxml.ns import qn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_mic_topic_docx import convert  # noqa: E402
+from build_mic_topic_docx import convert, set_run_font  # noqa: E402
+from docx.text.run import Run  # noqa: E402
 
-SRC = Path(__file__).resolve().parents[1] / "记录" / "模型方法与数据集说明（会议中屏与耳机）.md"
+SRC = Path(__file__).resolve().parents[1] / "记录" / "模型方法数据来源汇总（声源定位与TTS）.md"
 WIDTHS = {  # 表头 → 各列占比
-    ("项目", "模型", "方法", "数据", "来源"): [0.14, 0.16, 0.29, 0.22, 0.19],
+    ("方向", "模型", "一句话"): [0.27, 0.27, 0.46],
+    ("模型", "方法", "数据", "来源"): [0.20, 0.30, 0.30, 0.20],
+    ("名称", "用在哪里", "许可", "地址"): [0.24, 0.24, 0.13, 0.39],
 }
 
 
 def main():
     out = SRC.with_suffix(".docx")
-    convert(SRC, out, "声源定位小网络：模型、方法、数据、来源")
+    convert(SRC, out, "模型、方法、数据、来源汇总")
     doc = Document(str(out))
     sec = doc.sections[0]
     usable = sec.page_width - sec.left_margin - sec.right_margin
@@ -39,6 +42,13 @@ def main():
             for j, c in enumerate(row.cells):
                 c.width = w[j]
         done += 1
+        fs = next((r.font.size for c in t.rows[-1].cells for p in c.paragraphs for r in p.runs if r.font.size), None)
+        for row in t.rows:  # 表里的链接与正文同字号（pandoc 的链接样式会把字号放大）
+            for c in row.cells:
+                for p in c.paragraphs:
+                    for h in p._p.findall(qn("w:hyperlink")):
+                        for el in h.findall(qn("w:r")):
+                            set_run_font(Run(el, p), size=fs.pt if fs else None)
     doc.save(str(out))
     print(f"列宽已设 {done} / {len(doc.tables)} 个表：{out}")
 
