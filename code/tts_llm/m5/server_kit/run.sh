@@ -17,7 +17,8 @@ say "1/4 检查服务器"
 G=$(ldd --version 2>&1 | head -1 | grep -oE '[0-9]+\.[0-9]+$')
 echo "CPU：$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)，$(nproc) 核；glibc $G；剩余空间 $(df -Ph . | tail -1 | awk '{print $4}')"
 [ "$(printf '%s\n2.27\n' "$G" | sort -V | head -1)" = 2.27 ] || { echo "系统的 glibc 是 $G，低于 2.27，onnxruntime 装不上。把这一行发回来，换做法。"; exit 1; }
-[ "$(df -Pm . | tail -1 | awk '{print $4}')" -ge 3000 ] || { echo "剩余空间不到 3 GB"; exit 1; }
+NEED=2000; [ -d python ] && NEED=500; [ "$MODE" = chip ] && NEED=$((NEED + 2000))
+[ "$(df -Pm . | tail -1 | awk '{print $4}')" -ge $NEED ] || { echo "剩余空间不够，还需要 $NEED MB"; exit 1; }
 for f in M5-TTS/infer_onnx.py M5-TTS/text_normalization.py M5-TTS/assets/aslp_default_voice.wav models/float/checksums.json models/quant_raw/checksums.json; do
   [ -s "$f" ] || { echo "缺文件 $f：先在自己电脑上双击 download_models.bat 下载，再把整个文件夹传上来"; exit 1; }
 done
