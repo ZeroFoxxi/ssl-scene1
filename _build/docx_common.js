@@ -19,7 +19,8 @@ const note = s => para(s, { spacing: { before: 80, after: 60, line: 280 } }, { s
 const title = (t, sub) => [new Paragraph({ heading: HeadingLevel.TITLE, children: [run(t, { bold: true, size: 36, color: NAVY })] }),
   para(sub, { spacing: { before: 0, after: 140 } }, { color: MUTED, size: 19 })];
 const h1 = (s, pageBreakBefore = false) => new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore, children: [run(s, { bold: true, size: 28, color: NAVY })] });
-const h2 = s => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [run(s, { bold: true, size: 23, color: NAVY })] });
+const h2 = (s, pageBreakBefore = false) => new Paragraph({ heading: HeadingLevel.HEADING_2, pageBreakBefore, children: [run(s, { bold: true, size: 23, color: NAVY })] });
+const h3 = s => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [run(s, { bold: true, size: 21, color: NAVY })] });
 const bullet = s => para(s, { numbering: { reference: "b", level: 0 }, spacing: { before: 0, after: 50, line: 290 } });
 const gap = (n = 80) => new Paragraph({ spacing: { before: 0, after: n, line: 120 }, children: [] });
 const line = { style: BorderStyle.SINGLE, size: 4, color: "C5D3E0" }, none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
@@ -53,14 +54,25 @@ function side(lines, png, pw, alt) {   // 左文右图
     c(lw, lines, { left: 0, right: 160 }),
     c(rw, [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: "png", data: b, transformation: { width: pw, height: Math.round(pw * ih / iw) }, altText: { title: alt, description: alt, name: alt } })] })], { left: 80, right: 80 })] })] });
 }
+function image(png, pw, alt) {         // 居中整幅图，pw 为像素宽（版心约 657）
+  const b = fs.readFileSync(png), iw = b.readUInt32BE(16), ih = b.readUInt32BE(20);
+  return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 80 }, children: [new ImageRun({ type: "png", data: b, transformation: { width: pw, height: Math.round(pw * ih / iw) }, altText: { title: alt, description: alt, name: alt } })] });
+}
+function code(lines) {                 // 等宽代码块，注释用灰色
+  const CF = { ascii: "Consolas", hAnsi: "Consolas", eastAsia: "Microsoft YaHei", cs: "Consolas" };
+  return new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ cantSplit: true, children: [new TableCell({
+    width: { size: W, type: WidthType.DXA }, borders, shading: { type: ShadingType.CLEAR, color: "auto", fill: "F5F7F9" }, margins: { top: 90, bottom: 90, left: 160, right: 120 },
+    children: lines.map(l => { const k = l.indexOf("#"), a = k < 0 ? l : l.slice(0, k), c = k < 0 ? "" : l.slice(k);
+      return new Paragraph({ spacing: { before: 0, after: 0, line: 270 }, children: [[a, "24303C"], [c, "5B6B7B"]].filter(x => x[0]).map(([t, color]) => new TextRun({ text: t, font: CF, language: LANG, size: 18, color })) }); }) })] })] });
+}
 const hs = (size, before, after) => ({ run: { font: F, size, bold: true, color: NAVY }, paragraph: { spacing: { before, after }, keepNext: true } });
 function save(name, body, out) {
   const doc = new Document({ title: name, creator: "", lastModifiedBy: "", description: "",
-    styles: { default: { document: { run: { font: F, size: 21, language: LANG } }, title: hs(36, 0, 60), heading1: hs(28, 240, 100), heading2: hs(23, 170, 80) } },
+    styles: { default: { document: { run: { font: F, size: 21, language: LANG } }, title: hs(36, 0, 60), heading1: hs(28, 240, 100), heading2: hs(23, 170, 80), heading3: hs(21, 150, 60) } },
     numbering: { config: [{ reference: "b", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } }] }] },
     sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1020, bottom: 960, left: 1020, right: 1020 } } },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ font: F, size: 17, color: MUTED, children: [PageNumber.CURRENT, " / ", PageNumber.TOTAL_PAGES] })] })] }) },
       children: body.flat() }] });
   return Packer.toBuffer(doc).then(b => { fs.writeFileSync(out, b); console.log("写好", out, b.length); });
 }
-module.exports = { para, note, title, h1, h2, bullet, gap, table, flow, side, save };
+module.exports = { para, note, title, h1, h2, h3, bullet, gap, table, flow, side, image, code, save };
