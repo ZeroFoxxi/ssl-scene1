@@ -1,10 +1,10 @@
 // 耳机摄像头无障碍听觉辅助：整体设计方案与明显问题排查（给 mentor）。
 // 风格：像工程师自己写的技术方案——标题写本页主题（短），结论写在正文；表格按 mentor 调研 PPT 样式；页面浅灰底；正文是框图、带坐标轴的图表、带数字的表格；
 // 颜色克制（深蓝一种主色，红色只标关键风险）；细线分隔；不用彩色卡片、圆形图标、编号徽章、装饰色块。
-// 内容依据：02_耳机声源定位/整体设计方案.md（v2.1）、明显问题排查.md（v2.1）、code/earbud_ssl/out/*.json。
+// 内容依据：02_耳机声源定位/仿真与设计记录/整体设计方案.md（v2.1）、明显问题排查.md（v2.1）、code/earbud_ssl/out/*.json。
 const pptxgen = require("pptxgenjs");
 const path = require("path");
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机摄像头听觉辅助_整体设计方案.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机摄像头听觉辅助_整体设计方案.pptx");
 const F = "Microsoft YaHei";
 const C = { ink: "1F1F1F", gray: "595959", light: "8C8C8C", rule: "D9D9D9", box: "A6A6A6", navy: "134074", navyLt: "8DA9C4", navyPale: "EEF2F7", red: "B22222" };
 

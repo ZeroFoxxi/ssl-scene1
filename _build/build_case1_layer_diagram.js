@@ -2,11 +2,11 @@
 // 模块用底框，子结构用深一档底框）。回应 mentor 11-23 "每个 layer 都得清楚，具体的计算公式都要清楚"。
 // 版式：顶部一排模块标题用箭头连成主流程（总览），每个模块在标题下从上往下展开到每一层（细节）；
 // 各列行高一致、按网格对齐；模块之间只在标题行连线，模块内需要上一模块的量从左侧引线接入。
-// 内容与 02_耳机声源定位/情况1算法实现.md、code/earbud_ssl 的实现一致；每层公式见《情况1算法实现》。
+// 内容与 02_耳机声源定位/仿真与设计记录/情况1算法实现.md、code/earbud_ssl 的实现一致；每层公式见《情况1算法实现》。
 // 版面 47.6 × 17.2 in，导出 PDF 可缩放查看。
 const pptxgen = require("pptxgenjs");
 const path = require("path");
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机声源定位_情况1算法框图（大图）.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机声源定位_情况1算法框图（大图）.pptx");
 const F = "Microsoft YaHei";
 const C = { ink: "1F1F1F", gray: "595959", navy: "134074", navyLt: "8DA9C4", modFill: "EAF2F8", subFill: "D6E3F0",
   layFill: "F2F2F2", layLine: "7F7F7F", wire: "404040" };

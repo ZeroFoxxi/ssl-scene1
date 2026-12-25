@@ -4,7 +4,7 @@
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const fs = require("fs");
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机声源定位_情况1分析.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机声源定位_情况1分析.pptx");
 const DATA = path.join(__dirname, "..", "code", "earbud_ssl", "out");
 const C1 = JSON.parse(fs.readFileSync(path.join(DATA, "case1.json"), "utf-8")).results;
 const TH = JSON.parse(fs.readFileSync(path.join(DATA, "case1_thresh.json"), "utf-8")).results;

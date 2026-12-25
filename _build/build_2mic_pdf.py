@@ -4,7 +4,7 @@
 内容取自《会议中屏麦克风专题》第 5 节、附录 C 与《耳机摄像头麦克风专题》第 4 节、附录 B；会议中屏"误差 ≤ 20°"一列由已有仿真结果
 code/ssl_baseline/out/beam_steering*.json 的 A1（单人开口）统计；RealMAN 实录子集对比取自
 code/ssl_baseline/out/realman_sub_*.json，LOCATA 取自 locata_sub_*.json；耳机 1+1 取自 code/earbud_ssl/out/case1_1p1.json。
-输出：01_场景一_摄像头声源定位/2 麦单独总结（会议中屏 · 耳机）.pdf
+输出：01_场景一_摄像头声源定位/专题与完整版/2 麦单独总结（会议中屏 · 耳机）.pdf
 运行：python _build/build_2mic_pdf.py
 """
 import os
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_summary_pdf as S  # noqa: E402
 
 ROOT = S.ROOT
-OUT = os.path.join(ROOT, "01_场景一_摄像头声源定位", "2 麦单独总结（会议中屏 · 耳机）.pdf")
+OUT = os.path.join(ROOT, "01_场景一_摄像头声源定位", "专题与完整版", "2 麦单独总结（会议中屏 · 耳机）.pdf")
 FIG = os.path.join(ROOT, "figures", "fig_2mic_meeting_earbud.png")
 FIG_RM = os.path.join(ROOT, "figures", "fig_2mic_realman.png")
 FIG_11 = os.path.join(ROOT, "figures", "fig_1p1_distance.png")

@@ -1,10 +1,10 @@
 // 耳机声源定位：情况 1 算法实现（给 mentor，回应 mentor 11-23 "每个 layer 都得清楚，具体的计算公式都要清楚，详细列出每个步骤的框图"）。
-// 公式图片由 _build/make_case1_formulas.py 生成；公式与 02_耳机声源定位/情况1算法实现.md、code/earbud_ssl 的实现一致。
+// 公式图片由 _build/make_case1_formulas.py 生成；公式与 02_耳机声源定位/仿真与设计记录/情况1算法实现.md、code/earbud_ssl 的实现一致。
 // 风格同 build_case1_deck.js：浅灰底、深蓝主色、短标题 + 一句加粗要点、表格按 mentor 调研 PPT 样式。
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const fs = require("fs");
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机声源定位_情况1算法实现.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机声源定位_情况1算法实现.pptx");
 const FDIR = path.join(__dirname, "formulas");
 const FM = JSON.parse(fs.readFileSync(path.join(FDIR, "manifest.json"), "utf-8"));
 const CX = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "code", "earbud_ssl", "out", "complexity.json"), "utf-8")).results;

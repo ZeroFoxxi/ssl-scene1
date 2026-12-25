@@ -4,6 +4,19 @@
 
 > 定位：调研阶段用于验证方案逻辑、给出量化依据的原型，不是产品代码。所有结果都来自镜像源法仿真，视觉检测为模拟，需在真实数据和设备上复核。
 
+## 小网络（11-18 起，现在的主线）
+
+| 做什么 | 文件 |
+|---|---|
+| 生成训练 / 测试数据 | `scripts/gen_meeting_train_data.py`、`scripts/gen_meeting_test_data.py` |
+| 网络结构 | `ssl_baseline/nn_doa.py`（CRNN，单人版和两人版）、`ssl_baseline/ipdnet2.py`、`ssl_baseline/ipdnet2_adapter.py` |
+| 训练 | `scripts/train_doa_net.py`（单人版）、`scripts/train_doa_2spk.py`（两人版）、`scripts/train_ipdnet2.py` |
+| 和经典方法同口径对比 | `scripts/eval_test_baselines.py`、`server_kit/compare_meeting.py` |
+| 真实录音（RealMAN）测试与微调 | `scripts/build_realman_test.py`、`scripts/build_realman_finetune.py`、`scripts/finetune_doa_net.py` |
+| 流式转向 | `ssl_baseline/stream.py`、`scripts/run_stream_demo.py` |
+
+全部工作和成果的对照见仓库根目录 `00_工作总览.md`。下面是最早的基线 B0。
+
 ## 目录
 
 ```
@@ -24,7 +37,8 @@ ssl_baseline/
 │  ├─ run_wake_doa_demo.py        唤醒词定向离线 demo：电视开 / 关 × 方法对比 × KWS 边界误差
 │  ├─ run_meeting_eval.py         会议室换人测向评测：换人 / 抢话 / 远端扬声器 / 空调 × 方法 × 阵列 × 判决窗口
 │  └─ run_meeting_ipdnet2.py      同一会议室仿真中比较 IPDnet2（官方预训练模型，CPU 推理）与传统方法；需 torch 与官方仓库
-├─ tests/test_basic.py      13 个单元测试
+├─ server_kit/              GPU 服务器脚本（训练、评测、任务队列），见其中的 README.md
+├─ tests/test_basic.py      21 个单元测试
 ├─ data/                    speech_zh.wav（中文 TTS 语音）、tv_en.wav（英文 TTS，模拟电视）
 └─ out/                     运行结果（json / csv / png）
 ```

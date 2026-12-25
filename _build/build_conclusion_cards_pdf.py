@@ -14,8 +14,8 @@
   t_bl3ss_t1 / q_bl3ss  BL3SS arXiv 2612.03887 第 5 页表 1、第 7 页
   t_bear_s10 BEARING arXiv 2611.31735 第 20 页表 S10      t_fnssl_t3  FN-SSL arXiv 2305.19610 第 4 页表 3
   q_deep_a / q_deep_b  DeepEar INFOCOM 2022 第 8–9 页     q_wang_t2   Wang 等 TASLP 2019 第 9 页
-输出：01_场景一_摄像头声源定位/会议中屏麦克风专题_结论卡（9 张）.pdf
-      02_耳机声源定位/耳机摄像头麦克风专题_结论卡（3 张）.pdf
+输出：01_场景一_摄像头声源定位/专题与完整版/会议中屏麦克风专题_结论卡（9 张）.pdf
+      02_耳机声源定位/专题与完整版/耳机摄像头麦克风专题_结论卡（3 张）.pdf
 运行：python _build/build_conclusion_cards_pdf.py
 """
 import os
@@ -29,11 +29,11 @@ import build_summary_pdf as S  # noqa: E402
 ROOT = S.ROOT
 EV = os.path.join(ROOT, "_build", "web", "evidence")
 DECKS = {  # 场景 → (输出文件, 汇总页横幅)
-    "会议中屏": (os.path.join(ROOT, "01_场景一_摄像头声源定位", "会议中屏麦克风专题_结论卡（9 张）.pdf"),
+    "会议中屏": (os.path.join(ROOT, "01_场景一_摄像头声源定位", "专题与完整版", "会议中屏麦克风专题_结论卡（9 张）.pdf"),
              "6 麦横向线阵，孔径 17.5 cm、间距 3.5 cm，孔位公差 ≤ 1 mm，神经网络按最终摆法训练；装哪边按扬声器位置定："
              "扬声器在下边框时随摄像头装上边框、用人脸仰角补偿，否则装下边框；"
              "测向结果同时给摄像头和波束（5 个预设波束按测向选 + 稳健 MVDR）；2 麦只作辅助。"),
-    "耳机摄像头": (os.path.join(ROOT, "02_耳机声源定位", "耳机摄像头麦克风专题_结论卡（3 张）.pdf"),
+    "耳机摄像头": (os.path.join(ROOT, "02_耳机声源定位", "专题与完整版", "耳机摄像头麦克风专题_结论卡（3 张）.pdf"),
               "每耳 2 麦、两耳组阵（2+1），测向与波束转向都靠两耳；单只耳机的 2 麦只分前后；"
               "demo 先用 LOCATA 助听器实录离线验证。"),
 }

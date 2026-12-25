@@ -1,7 +1,7 @@
 """模型、方法、数据、来源汇总：Markdown → Word（沿用技术方案的排版规范），再按表头给各表设列宽。
 
 用法：python _build/build_model_summary_docx.py
-输入：记录/模型方法数据来源汇总（声源定位与TTS）.md
+输入：记录/阶段小结/模型方法数据来源汇总（声源定位与TTS）.md
 输出：同名 .docx
 """
 import sys
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_mic_topic_docx import convert, set_run_font  # noqa: E402
 from docx.text.run import Run  # noqa: E402
 
-SRC = Path(__file__).resolve().parents[1] / "记录" / "模型方法数据来源汇总（声源定位与TTS）.md"
+SRC = Path(__file__).resolve().parents[1] / "记录" / "阶段小结" / "模型方法数据来源汇总（声源定位与TTS）.md"
 WIDTHS = {  # 表头 → 各列占比
     ("模型", "方法", "训练数据来源", "模型代码来源", "参考论文"): [0.13, 0.17, 0.28, 0.18, 0.24],
     ("模型", "方法", "数据", "来源", "参考论文"): [0.18, 0.27, 0.22, 0.17, 0.16],

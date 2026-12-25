@@ -5,7 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const S = require("./deck_style")("耳机摄像头听觉辅助：声源定位与波束成形技术总结");
 const { p, C, T, cell, bold, ctr, table, newSlide, key, box, line, hbars } = S;
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机摄像头听觉辅助_声源定位与波束成形技术总结.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机摄像头听觉辅助_声源定位与波束成形技术总结.pptx");
 const DATA = path.join(__dirname, "..", "code", "earbud_ssl", "out");
 const C1 = JSON.parse(fs.readFileSync(path.join(DATA, "case1.json"), "utf-8")).results;
 const TH = JSON.parse(fs.readFileSync(path.join(DATA, "case1_thresh.json"), "utf-8")).results;
@@ -138,7 +138,7 @@ const SIMNOTE = "仿真：刚性球头部模型（无耳廓），混响 RT60 0.5
 }
 
 // ================= 5 算法框图（情况 1，逐层） =================
-// 图片由逐层框图 PDF 渲染：pdftoppm -r 200 -png -singlefile "02_耳机声源定位/耳机声源定位_情况1算法框图（大图）.pdf" figures/earbud_case1_layer_diagram，再裁去顶部 340 像素（原图标题与图例）
+// 图片由逐层框图 PDF 渲染：pdftoppm -r 200 -png -singlefile "02_耳机声源定位/早期PPT/耳机声源定位_情况1算法框图（大图）.pdf" figures/earbud_case1_layer_diagram，再裁去顶部 340 像素（原图标题与图例）
 {
   const s = newSlide("算法框图（情况 1，逐层）", "灰框为一层运算（名称 + 参数或公式），右侧白框为该层输出维度；计算量为估算；标【设计】的层在仿真中未实现",
     "六个模块：① 前端（逐样本 16 kHz → 每 16 ms 一帧，2.1 MFLOPS）；② 开口检测（每 32 ms，6.6 MFLOPS）；③ 帧缓存与协方差（检出开口后每 0.25 s，0.8 MFLOPS）；④ 白化与特征分解（1.0 MFLOPS）；⑤ MUSIC 空间谱（8.2 MFLOPS）；⑥ 找峰、融合与输出。合计约 19 MFLOPS、内存约 0.5 MB。摄像头一路按需打开；摄像头关时直接输出声学方位。情况 2 时方位与置信度交给两耳增强。");

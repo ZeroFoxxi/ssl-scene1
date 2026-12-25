@@ -1,5 +1,5 @@
 """把情况 1 算法实现的公式渲染成 PNG（matplotlib mathtext），供 build_case1_impl_deck.js 插入 PPT。
-公式与 02_耳机声源定位/情况1算法实现.md、code/earbud_ssl 的实现一致。
+公式与 02_耳机声源定位/仿真与设计记录/情况1算法实现.md、code/earbud_ssl 的实现一致。
 输出：_build/formulas/*.png 与 _build/formulas/manifest.json（每张图在 PPT 中的显示宽高，英寸）。
 用法：python _build/make_case1_formulas.py
 """

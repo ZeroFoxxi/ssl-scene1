@@ -6,7 +6,7 @@
             realman_eval.json / realman_eval_ft.json（小网络实录）、realman_replay_test.json（连续会议回放）、
             closed_loop_meeting_nn_conf_final_summary.json（闭环仿真）、meeting_ipdnet2_rot0_summary.json（IPDnet2 官方预训练）、
             《2 麦单独总结》MEET 表（波束提升）、记录/实习工作记录.md 11-18 / 12 月（参数量、8 比特、流式耗时）。
-  耳机      02_耳机声源定位/60s全流程仿真.md 第 4、4b、5 节；code/earbud_ssl/out/case1_1p1.json（2+1 单次判决）。
+  耳机      02_耳机声源定位/仿真与设计记录/60s全流程仿真.md 第 4、4b、5 节；code/earbud_ssl/out/case1_1p1.json（2+1 单次判决）。
 输出：记录/阶段小结/算法原型现状（两个方案）.pdf
 运行：python _build/build_prototype_status_pdf.py
 """

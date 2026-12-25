@@ -1,10 +1,10 @@
 // 耳机声源定位：60 s 多人对话仿真进展（12 月仿真第 1–2 周提前完成的部分，下次与 mentor 讨论用）。
-// 数字全部读自 code/earbud_ssl/out/ 下的评测结果（种子 7）；规则与限制见 02_耳机声源定位/60s全流程仿真.md。
+// 数字全部读自 code/earbud_ssl/out/ 下的评测结果（种子 7）；规则与限制见 02_耳机声源定位/仿真与设计记录/60s全流程仿真.md。
 const path = require("path");
 const fs = require("fs");
 const S = require("./deck_style")("耳机声源定位：60 s 多人对话仿真");
 const { p, C, T, cell, bold, ctr, table, newSlide, key, box, line } = S;
-const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位"), "耳机声源定位_60s多人对话仿真.pptx");
+const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, "..", "02_耳机声源定位", "早期PPT"), "耳机声源定位_60s多人对话仿真.pptx");
 const D = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "code", "earbud_ssl", "out", f), "utf-8"));
 const FIG = (n) => path.join(__dirname, "..", "figures", n);
 const sizeOf = (f) => { const b = fs.readFileSync(f); return b.readUInt32BE(16) / b.readUInt32BE(20); };
@@ -38,7 +38,7 @@ const SIMNOTE = "仿真：刚性球头部模型，2+1 阵列（左耳 2 麦 + �
 // ================= 2 结论 =================
 {
   const s = newSlide("结论", `评测种子 7：全流程每类 ${N1} 段，朝向线索每档 ${N2} 段，增强每档 ${NE} 段；数字为锁定正确率（对话对象方位误差 ≤ 10°）或信干比提升`,
-    SIMNOTE + "\n规则与开发过程见 02_耳机声源定位/60s全流程仿真.md。参数只在开发种子（101）上调，评测种子只跑一次。");
+    SIMNOTE + "\n规则与开发过程见 02_耳机声源定位/仿真与设计记录/60s全流程仿真.md。参数只在开发种子（101）上调，评测种子只跑一次。");
   key(s, "情况 2 要靠唇动加\"对话组\"锁定，判得准的脸朝向还能再提高；两耳组阵增强只有约 3.5–5 dB");
   table(s, [
     [cell("项目"), cell("结果"), cell("对方案的影响")],
@@ -52,7 +52,7 @@ const SIMNOTE = "仿真：刚性球头部模型，2+1 阵列（左耳 2 麦 + �
 // ================= 3 60 s 场景 =================
 {
   const s = newSlide("60 s 场景", "剧本统计各 40 段（种子 7）；示意为评测集外的一段剧本；摄像头视野按 ±70°（与 11 月仿真一致）",
-    "场景生成器：code/earbud_ssl/earbud_ssl/scene60.py；说明：02_耳机声源定位/60s场景生成器.md。电平口径：旁桌到耳机处的直达声比 1.5 m 处对面说话人低 6 dB；情况 2 的另外两人到耳机处与目标一样响。");
+    "场景生成器：code/earbud_ssl/earbud_ssl/scene60.py；说明：02_耳机声源定位/仿真与设计记录/60s场景生成器.md。电平口径：旁桌到耳机处的直达声比 1.5 m 处对面说话人低 6 dB；情况 2 的另外两人到耳机处与目标一样响。");
   key(s, "比 11 月的单次判决更接近真实对话：换人、抢话、走动、转头、佩戴者自己说话都在同一段里");
   IMG(s, "earbud_scene60_turns.png", 0.6, 1.7, 7.6);
   table(s, [
