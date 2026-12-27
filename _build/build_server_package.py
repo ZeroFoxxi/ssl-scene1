@@ -27,7 +27,7 @@ FIX = [(r"README\.md$", r"全部工作和成果的对照见仓库根目录 `00_�
        (r"quant/README\.md$", r"试听网页：`03_[^`]*`", ""),
        (r"tts_llm/m5/server_kit/README\.md$", r"：<https://github\.com/ZeroFoxxi/[^>]*>", "：m5-server-all.zip"),
        (r"tts_llm/chotu/gen_samples\.py$", r"其中女声长指令、男声问候放在 03_TTS大模型/选型调研/Chotu试听/", "")]
-BAN = re.compile(r"mentor|claude|codeagent|令狐|yuxin|ZeroFoxxi|gmail|0[123]_(场景一|耳机|语音|TTS)|00_工作总览|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d)|\b[a-z]\d{8}\b", re.I)
+BAN = re.compile(r"mentor|claude|codeagent|令狐|yuxin|ZeroFoxxi|gmail|0[123]_(场景一|耳机|语音|TTS)|00_工作总览|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d)|(?<!\\)\b[a-z]\d{8}\b", re.I)
 
 
 def git(*a, text=True):

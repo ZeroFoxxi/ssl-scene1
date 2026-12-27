@@ -25,7 +25,7 @@
 python3 selfcheck.py
 ```
 
-依次检查 Python 包、两套单元测试，并把现有模型逐个加载跑一次，约 2–5 分钟，不用显卡。缺包时按提示安装，依赖列在 `code/ssl_baseline/server_kit/requirements_train.txt`；PyTorch 要按服务器的 CUDA 版本装。
+依次检查 Python 包、两套单元测试，并把现有模型逐个加载跑一次，一般一两分钟，不用显卡。缺包时按提示安装，依赖列在 `code/ssl_baseline/server_kit/requirements_train.txt`；PyTorch 要按服务器的 CUDA 版本装。
 
 ## 从头训练
 

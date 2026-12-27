@@ -9,7 +9,7 @@ if not os.path.exists(os.path.join(NEW, "selfcheck.py")) or os.path.realpath(OLD
 if shutil.disk_usage(NEW).free < 2e9: sys.exit("剩余空间不足 2 GB，已停止，什么都没有复制")
 LIMIT, total, n_copy, n_skip = 500e6, 0, 0, 0
 # 项目，模型名开头，测试结果文件，一起带走的汇总结果
-PROJ = [("ssl_baseline", "会议中屏", ("crnn_2spk_", "ipdnet2_", "crnn_meeting_"), "nn_test_results_%s.json",
+PROJ = [("ssl_baseline", "会议中屏", ("crnn_2spk_", "ipdnet2_", "crnn_meeting_", "crnn_general_"), "nn_test_results_%s.json",
          ("two_speaker_server*.txt", "two_speaker_analysis*", "ipdnet2*redecide*", "meeting_compare.txt", "server_models_realman.txt", "summary_*.txt")),
         ("earbud_ssl", "耳机", ("earbud_crnn_",), "earbud_nn_test_%s.json",
          ("earbud_v4*.txt", "earbud_v4*.json", "earbud_v5*.txt", "earbud_v5*.json", "earbud_onset.*", "earbud_cam.*", "earbud_120k.*", "earbud_more.*", "scene60_net*.txt", "scene60_net*.json"))]
@@ -41,7 +41,7 @@ for proj, zh, heads, res, extra in PROJ:
     L.append("[%s] code/%s/work/models/" % (zh, proj)); unfinished = []
     for m in sorted(glob.glob(os.path.join(OLD, proj, "work", "models", "*.pt"))):
         n = os.path.basename(m)[:-3]; r = os.path.join(OLD, proj, "out", res % n)
-        if not n.startswith(heads) or "check" in n: continue
+        if not n.startswith(heads) or "check" in n or (n.startswith("crnn_general_") and not n.endswith("_ft")): continue
         if n.endswith("_ft"): r = m[:-3] + ".json"                     # 实录微调的模型：说明文件在模型旁边
         if not os.path.exists(r): unfinished.append(n); continue
         try:
