@@ -3,7 +3,7 @@
 用法：python3 ssl_server.zip [项目文件夹]      项目文件夹是 code/ 的上一层；不写就自动找
 做五件事：① 看排队任务 ② 把 ssl_code/ 解压到 code/ 旁边 ③ 收进训好的模型和结果 ④ 自检 ⑤ 盘点原目录
 只新建 ssl_code/ 和当前文件夹下的“服务器报告.txt”；不改、不删原有文件，不停任何进程，不用显卡。"""
-import getpass, glob, os, re, shutil, socket, subprocess, sys, tempfile, time, zipfile
+import array, getpass, glob, os, re, shutil, socket, subprocess, sys, tempfile, time, wave, zipfile
 MARK, REPORT = os.path.join("code", "ssl_baseline", "work", "queue"), "服务器报告.txt"
 HERE, ZIP = os.getcwd(), os.path.abspath(sys.argv[0])
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -68,6 +68,20 @@ def tail(f, n):
     return "\n".join(open(f, encoding="utf-8", errors="replace").read().splitlines()[-n:])
 
 
+def video_data(out):
+    """耳机演示视频用的数据表（每 0.25 s 一行）和左右声道声音大小，贴回后可以重画视频。"""
+    s = []
+    for name, kind in (("scene60_net", "turns"), ("scene60_net", "case2"), ("scene60_net_look", "case2_look")):
+        f, a, rms = os.path.join(out, "%s_rows_%s.csv" % (name, kind)), os.path.join(out, "%s_audio_%s.wav" % (name, kind)), "没有声音文件"
+        if not os.path.exists(f):
+            s.append("--- %s：还没有数据表" % kind); continue
+        if os.path.exists(a):
+            with wave.open(a) as w: x = array.array("h", w.readframes(w.getnframes()))
+            rms = ",".join("%.5f" % ((sum(v * v for v in x[c::2]) / max(len(x) // 2, 1)) ** 0.5 / 32767) for c in (0, 1))
+        s.append("--- %s 生成于 %s 声音 RMS %s\n%s\n--- 完" % (kind, time.strftime("%m-%d %H:%M", time.localtime(os.path.getmtime(f))), rms, open(f, encoding="utf-8-sig").read().strip()))
+    return "\n".join(s)
+
+
 def main():
     print("1/5 找训练文件夹 …", flush=True)
     root = find_root()
@@ -104,7 +118,7 @@ def main():
     logs = [f for f in glob.glob(os.path.join(base, "work", "logs", "queue_earbud_120k.log")) + sorted(glob.glob(os.path.join(old, "earbud_ssl", "work", "logs", "*120000*")) + glob.glob(os.path.join(old, "earbud_ssl", "work", "logs", "*120k*")), key=os.path.getmtime)[-3:]]
     add("3 耳机 12 万份数据的日志（每个最后 25 行）", "\n".join("--- %s\n%s" % (os.path.basename(f), tail(f, 25)) for f in logs) or "没有找到日志")
     add("4 代码包", ("ssl_code/ 原来就有，没有覆盖，只补了缺的模型和结果" if had else "ssl_code/ 已新建") + "\n" + collect)
-    add("5 自检", check); add("6 原目录盘点", head.strip("\n"))
+    add("5 自检", check); add("6 原目录盘点", head.strip("\n")); add("7 耳机演示视频的数据", video_data(os.path.join(old, "earbud_ssl", "out")))
     out = os.path.join(HERE, REPORT)
     open(out, "w", encoding="utf-8").write(mask("\n".join(R), root) + "\n")
     print("\n================ 结果")
