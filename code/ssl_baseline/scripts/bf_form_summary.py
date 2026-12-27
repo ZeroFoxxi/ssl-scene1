@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""形态与聚焦汇总（对应 mentor 规划第 8 页"形态与聚焦"一行：4 麦线阵 / 小环，6 麦线阵 / 环形）。自由场，稳健超指向（WNG ≥ 0 dB），指向正前方。
+"""形态与聚焦汇总（4 麦线阵 / 小环，6 麦线阵 / 环形）。自由场，稳健超指向（WNG ≥ 0 dB），指向正前方。
 每种形态：尺寸；左右 −3 dB 主瓣宽（1 / 2 kHz）；500 Hz 指向性（含麦克风误差 1 dB / 5°，读 bf_array_geometry.json）；对正上方（吊顶）的压制（1 / 2 kHz，相对正前方）。
 运行：python scripts/bf_form_summary.py → out/bf_form_summary.json
 """

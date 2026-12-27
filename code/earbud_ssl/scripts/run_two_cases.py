@@ -1,4 +1,4 @@
-"""mentor 11-23 的两种情况：面前 3 个人，1 个人在跟你说话。
+"""两种情况：面前 3 个人，1 个人在跟你说话。
   情况 1：另外 2 个人不说话；
   情况 2：另外 2 个人在互相说话（两人轮流，各说 1.5–4 s，换人间隔 0.1–0.5 s），与目标一样响或低 6 dB。
 
@@ -6,7 +6,7 @@
 3 s 片段，目标第 2.0 s 开口（目标语音的第一个有声帧对齐开口时刻），开口后 0.5 s 判决；混响 RT60 0.5 s、扩散噪声 SNR 10 dB；刚性球头部，阵列 2+1。
 视觉按假设模拟（同算法选型）：3 张脸都在视野内，检出 95%、方位误差 2°、唇动判反 10%；在说话的人唇动分数高。
 
-比较（摄像头两档的叫法见 摄像头使用策略.md）：
+比较：
   不开摄像头：声学检测开口（新声源能量 3.5 dB）→ GEVD-MUSIC；没检出时用最近 0.5 s 的 MUSIC
   只开低帧率档：同上，再与人脸位置软融合（唇动无信息）
   高帧率档：唇动给开口时刻（±0.1 s 误差）→ GEVD-MUSIC，与人脸 + 唇动软融合
@@ -155,7 +155,7 @@ def main():
                       "false_onsets_per_trial_before": float(np.mean(fa)), "false_window_s": T_ON - 1.0}
         print(cname, json.dumps({m: round(v["acc10"] * 100, 1) for m, v in summ.items()}, ensure_ascii=False),
               f"开口检出 {res[cname]['onset_detect_within_0p3s_pct']:.1f}% 误报/段 {res[cname]['false_onsets_per_trial_before']:.2f}", flush=True)
-    out = {"setup": {"what": "mentor 11-23 两种情况", "array": "2+1", "t_total_s": T_TOT, "target_onset_s": T_ON, "decide_after_s": T_DEC,
+    out = {"setup": {"what": "两种情况", "array": "2+1", "t_total_s": T_TOT, "target_onset_s": T_ON, "decide_after_s": T_DEC,
                      "rt60": RT60, "snr_db": SNR, "acoustic_threshold_db": THRESH, "trials": a.trials, "seed": a.seed},
            "results": res, "elapsed_s": time.time() - t0}
     with open(os.path.join(ROOT, "out", "two_cases.json"), "w", encoding="utf-8") as f:

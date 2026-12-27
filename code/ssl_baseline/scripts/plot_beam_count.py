@@ -22,7 +22,7 @@ def main():
               ("ring_r5", "环形 · 半径固定 5 cm", TEAL, "-", "D")]
     fig, axs = plt.subplots(1, 3, figsize=(13.5, 4.3))
     for key, lab, col, ls, mk in groups:
-        rows = [r for r in d[key] if r["N"] <= 6]; N = [r["N"] for r in rows]           # mentor：8 麦暂不看，只画到 6 麦
+        rows = [r for r in d[key] if r["N"] <= 6]; N = [r["N"] for r in rows]           # 只画到 6 麦
         K = [r["SD0|0.5–4 kHz"]["K≤1dB"] for r in rows]
         gf = [min(r["grating_free_hz"] or 0, 8000) / 1000 for r in rows]
         gain = [r["SD0|0.5–4 kHz"]["steer_gain_dB"] for r in rows]

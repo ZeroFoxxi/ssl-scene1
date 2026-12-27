@@ -1,8 +1,8 @@
 # 服务器训练包（场景一：会议室换人测向小网络）
 
-在有 GPU 的训练服务器上，从零复现"生成仿真数据 → 传统基线 → 训练小网络 → 测试集对比"，并训练放大版网络（按 mentor 的流程：先放大约 10 倍开发，效果好了再压缩、量化）。
+在有 GPU 的训练服务器上，从零复现"生成仿真数据 → 传统基线 → 训练小网络 → 测试集对比"，并训练放大版网络（先放大约 10 倍开发，效果好了再压缩、量化）。
 
-> 代码只用公开数据集（LibriSpeech，CC BY 4.0）和自己写的仿真；拷到公司服务器前，按公司规定确认。
+> 代码只用公开数据集（LibriSpeech，CC BY 4.0）和自己写的仿真。
 
 ## 最简用法（三条命令）
 
@@ -64,18 +64,12 @@ SCENE=general ARRAY=lin6_3cm SIZES="s l" bash server_kit/start.sh
 
 ## 1. 拿到代码
 
-任选一种：
-
-```bash
-git clone https://github.com/ZeroFoxxi/ssl-scene1.git     # 服务器能访问 GitHub 时（私有仓库需要登录）
-```
-
-或者在自己电脑上把 `code/ssl_baseline/` 文件夹打包，拷到服务器（`scp`、VS Code 拖拽上传等），解压。
+整个 `code/` 文件夹一起拷（`earbud_ssl` 会用到 `ssl_baseline` 的人声数据）。
 
 ## 2. 安装依赖
 
 ```bash
-cd ssl-scene1/code/ssl_baseline
+cd code/ssl_baseline
 python -m venv .venv && source .venv/bin/activate
 pip install -r server_kit/requirements_train.txt
 ```
@@ -114,7 +108,7 @@ tail -f run_all.log          # 查看进度
 
 ## 4. 每一步在做什么、大概多久
 
-| 步骤 | 内容 | 时间（参考：本仓库云端 4 核 CPU、无 GPU） |
+| 步骤 | 内容 | 时间（参考：4 核 CPU、无 GPU） |
 |---|---|---|
 | 1 | 下载 LibriSpeech 两个子集（约 0.7 GB），核对 MD5 | 视网速 |
 | 2 | 生成会议室仿真数据：训练 12,000、验证 1,000、固定测试 800 | 4 核约 8 分钟；核数越多越快 |

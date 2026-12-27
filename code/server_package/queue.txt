@@ -1,0 +1,6 @@
+# 训练排队清单：bash server_kit/queue.sh 按顺序自动跑；GPU 空出来就开始下一个。
+# 每行：名称|GPU 块数|依赖（逗号分隔，可空）|说明|命令（在 code/ssl_baseline 下执行）
+# 名称只用英文、数字、下划线；新任务加在末尾即可，排队程序每分钟重读一次。
+# 例（去掉行首的 # 即生效）：
+# crnn2_60k|2||两人版小网络，6 万数据 × 2 个种子|TAGS=_60k bash server_kit/two_speaker.sh
+# earbud_xs|2||耳机小网络 xs，6 万数据 × 2 个种子|cd ../earbud_ssl && RUNS=xs:60000 bash server_kit/earbud.sh
