@@ -3,7 +3,7 @@
 
 1. 每个场景一段示例会议：真实方位（灰）与摄像头朝向（蓝），上下两栏为传统方法与小网络，点为每次测向判决（绿：置信度 ≥ 门限，红：低于门限不转）；
 2. 汇总图：各方法的对准比例（静止 / 走动）与每分钟误转；
-3. --video SCENE：该场景示例会议的动画（按比例的俯视图：阵列、数据集标注的声源真实位置、摄像头朝向；下方时间轴），配参考麦克风的原始录音。
+3. --video SCENE：该场景示例会议的动画（按比例的俯视图：阵列、数据集标注的声源真实位置、摄像头朝向；解说字幕、转错次数、每一刻是否对准），配参考麦克风的原始录音。
    真实位置（方位 + 距离）取自 RealMAN 的 test_*_source_location.csv，第一次运行时存到 out/demo/replay_<场景>_positions.json，之后不再需要数据集。
 运行：python scripts/plot_realman_replay_demo.py                         （1、2）
       python scripts/plot_realman_replay_demo.py --video LivingRoom2     （3）
@@ -108,93 +108,144 @@ def positions(ex):
     return json.load(open(f))
 
 
-def video(ex, wav, path, fps=10, stills=()):
+# 解说字幕：时刻（s）与内容；数字由 clip_stats() 核对（各段首次对准用时、对准比例）
+CAPTIONS = {"LivingRoom2": [
+    (0.0, "圆圈是 5 个说话位置，扇形是摄像头朝向：扇形罩住绿色圆点，就是对准了"),
+    (1.0, "位置 1 有人声：两种方法都先偏了十几度"),
+    (5.5, "位置 1：重新测了一次，两种方法都对准了"),
+    (9.7, "换到位置 2：两种方法都约 0.5 秒对准"),
+    (18.0, "边走边说：小网络约 1 秒跟上，传统方法约 2 秒"),
+    (21.6, "继续边走边说：两种方法大部分时间都跟得上"),
+    (29.0, "回到位置 1：两种方法都在 1 秒内对准"),
+    (37.3, "又走了一小段：这次传统方法跟得更好"),
+    (40.0, "换到最右边的位置 3：传统方法先转到了反方向，小网络直接转过去"),
+    (48.6, "换到左边的位置 4：两种方法都约 1 秒对准"),
+    (56.3, "换到位置 5：传统方法又先转错方向，小网络直接对准")]}
+
+
+def wrong_turns(ex, m):
+    """转错的时刻：转向目标与当时声源相差 >15°；没有人声时与 1 s 内刚结束的那一段比较（与 run_realman_replay_demo.py 相同）。"""
+    out = []
+    for t, a in ex["cmds"][m]:
+        c = [tr for tr in ex["turns"] if tr["start"] <= t < tr["end"]] or [tr for tr in ex["turns"] if 0 <= t - tr["end"] <= 1.0][-1:]
+        if c:
+            tr = c[-1]; q = tr["traj"][int(np.clip((t - tr["start"]) / 0.1, 0, len(tr["traj"]) - 1))]
+            if abs(float(w180(a - q))) > 15:
+                out.append(t)
+    return out
+
+
+def _draw(a):
+    """画一段帧（多进程用）：a = (ex, 文件, 帧时刻列表, 是否单帧图)。t < 0 为片头，t > 60 为片尾。"""
     from matplotlib.animation import FFMpegWriter
-    ORANGE, TEAL, R = "#D9822B", "#2A9D8F", 3.0
-    COL = {TRAD: ORANGE, NN: NAVY}
-    pos = positions(ex); tb = (np.arange(len(ex["pans"][NN])) + 1) * 0.1
-    pans = {m: w180(ex["pans"][m]) for m in (TRAD, NN)}
+    ex, path, ts, still = a
+    setup_font()
+    ORANGE, TEAL, R, BG = "#D9822B", "#1E8C7E", 3.15, "#EAF2F8"
+    COL, NAME = {TRAD: ORANGE, NN: NAVY}, {TRAD: "传统方法", NN: "小网络"}
+    pos = positions(ex); pans = {m: w180(ex["pans"][m]) for m in (TRAD, NN)}; bad = {m: wrong_turns(ex, m) for m in (TRAD, NN)}
     xy = lambda a, d: (d * np.sin(np.deg2rad(a)), d * np.cos(np.deg2rad(a)))
-    spots, name = [], []                                                         # 静止位置：10 cm 以内算同一处
+    spots, idx = [], []                                                          # 静止位置：10 cm 以内算同一处
     for tr, ps in zip(ex["turns"], pos):
-        if tr["kind"] == "moving":
-            name.append("走动"); continue
-        k = next((i for i, q in enumerate(spots) if np.hypot(*(np.subtract(xy(*ps[0]), xy(*q)))) < 0.1), None)
-        if k is None:
-            spots.append(ps[0]); k = len(spots) - 1
-        name.append(f"位置 {k + 1}")
+        k = None
+        if tr["kind"] != "moving":
+            k = next((i for i, q in enumerate(spots) if np.hypot(*(np.subtract(xy(*ps[0]), xy(*q)))) < 0.1), None)
+            if k is None:
+                spots.append(ps[0]); k = len(spots) - 1
+        idx.append(k)
 
     def now(t):
         for n in reversed(range(len(pos))):
             tr = ex["turns"][n]
             if tr["start"] <= t < tr["end"]:
-                return n, pos[n][int(np.clip((t - tr["start"]) / 0.1, 0, len(pos[n]) - 1))]
-        return None, None
+                i = int(np.clip((t - tr["start"]) / 0.1, 0, len(pos[n]) - 1)); return n, i, pos[n][i]
+        return None, 0, None
 
-    fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
-    fig.text(0.02, 0.955, "会议中屏声源定位：真实房间录音回放", fontsize=16, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.922, "俯视图，按实际距离画。圆圈 1–5：声源的真实位置；虚线：走动路线；绿点：正在说话；扇形：摄像头朝向（±10°）", fontsize=10.5, color="#555")
-    clock = fig.text(0.60, 0.95, "", fontsize=16, fontweight="bold"); who = fig.text(0.68, 0.953, "", fontsize=12, color=TEAL, fontweight="bold")
+    err = {m: [None if now((b + 1) * 0.1)[0] is None else abs(float(w180(pans[m][b] - now((b + 1) * 0.1)[2][0]))) for b in range(600)] for m in (TRAD, NN)}
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=150)
+    fig.text(0.02, 0.943, "会议中屏声源定位：谁在说话，摄像头就转向谁", fontsize=19, fontweight="bold", color=NAVY)
+    clock = fig.text(0.98, 0.943, "", fontsize=19, fontweight="bold", ha="right")
+    bar = fig.add_axes([0.02, 0.855, 0.96, 0.065]); bar.axis("off"); bar.add_patch(plt.Rectangle((0, 0), 1, 1, color=BG)); bar.set_xlim(0, 1); bar.set_ylim(0, 1)
+    cap = bar.text(0.5, 0.46, "", fontsize=16.5, fontweight="bold", ha="center", va="center", color="#1F2A37")
     arts = {}
-    for x0, m, title in [(0.015, TRAD, "传统方法 GEVD-MUSIC"), (0.51, NN, "我们的小网络（单人版，0.28 M）")]:
-        ax = fig.add_axes([x0, 0.36, 0.475, 0.50]); ax.set_aspect("equal"); ax.axis("off")
-        ax.set_xlim(-3.45, 3.45); ax.set_ylim(-0.45, 3.4)
+    for x0, m in [(0.02, TRAD), (0.505, NN)]:
+        ax = fig.add_axes([x0, 0.255, 0.475, 0.58]); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xlim(-3.62, 3.62); ax.set_ylim(-0.62, 4.35)
+        A = arts[m] = {"ax": ax}
         th = np.linspace(-90, 90, 121)
         for d in (1, 2, 3):
-            ax.plot(*xy(th, d), color="#DDE3EA", lw=0.9, zorder=1); ax.text(d, -0.2, f"{d} m", fontsize=8, color="#888", ha="center")
-        for a in (-60, -30, 0, 30, 60):
-            ax.plot(*zip((0, 0), xy(a, R)), color="#EEF1F5", lw=0.8, zorder=1)
-            ax.text(*xy(a, R + 0.24), f"{a}°", fontsize=8, color="#888", ha="center", va="center")
-        ax.plot([-0.14, 0.14], [0, 0], color="#222", lw=5, solid_capstyle="butt", zorder=5)
-        ax.text(0, -0.2, "6 麦 + 摄像头", fontsize=8, color="#222", ha="center")
-        for tr, ps in zip(ex["turns"], pos):
-            if tr["kind"] == "moving":
-                ax.plot(*np.array([xy(*p) for p in ps]).T, color=GRAY, lw=1.2, ls=":", zorder=2)
+            ax.plot(*xy(th, d), color="#DDE3EA", lw=1.1, zorder=1); ax.text(d, -0.27, f"{d} 米", fontsize=10, color="#777", ha="center")
+        ax.plot([-0.24, 0.24], [0, 0], color="#222", lw=8, solid_capstyle="butt", zorder=5)
+        ax.text(-0.42, -0.27, "摄像头 + 6 个麦克风", fontsize=11, color="#222", ha="right")
+        ax.text(-3.5, 4.0, NAME[m] + ("（GEVD-MUSIC）" if m == TRAD else "（我们训练的）"), fontsize=16, fontweight="bold", color=COL[m], va="center")
         for k, q in enumerate(spots):
-            ax.scatter(*xy(*q), s=90, facecolor="white", edgecolor=GRAY, lw=1.4, zorder=3)
-            ax.text(xy(*q)[0] + 0.2, xy(*q)[1], str(k + 1), fontsize=9.5, color="#666", va="center", zorder=3)
-        fig.text(x0 + 0.02, 0.865, title, fontsize=12.5, fontweight="bold", color=COL[m])
-        arts[m] = {"fan": ax.fill([0, 0, 0], [0, 0, 0], color=COL[m], alpha=0.18, zorder=2, lw=0)[0], "cam": ax.plot([], [], color=COL[m], lw=2.6, zorder=4)[0],
-                   "ring": ax.scatter([], [], s=420, facecolor="none", edgecolor=TEAL, lw=1.6, zorder=6), "spk": ax.scatter([], [], s=130, color=TEAL, zorder=7),
-                   "txt": fig.text(x0 + 0.455, 0.865, "", ha="right", fontsize=12.5, fontweight="bold")}
-    axt = fig.add_axes([0.055, 0.135, 0.93, 0.19])
-    truth_lines(axt, ex["turns"])
-    for m, z in ((TRAD, 2), (NN, 3)):
-        axt.plot(tb, pans[m], color=COL[m], lw=1.6, zorder=z)
-    axt.set_xlim(0, 60); axt.set_ylim(-75, 90); axt.set_yticks([-60, -30, 0, 30, 60]); axt.tick_params(labelsize=8.5); axt.grid(color="#EEF1F5", lw=0.7)
-    axt.set_ylabel("方位（°）", fontsize=9); axt.spines[["top", "right"]].set_visible(False)
-    axt.legend([plt.Line2D([], [], color=GRAY, lw=6, alpha=0.45), plt.Line2D([], [], color=ORANGE, lw=1.8), plt.Line2D([], [], color=NAVY, lw=1.8)],
-               ["声源真实方位", "摄像头朝向：GEVD-MUSIC", "摄像头朝向：小网络"], ncol=3, fontsize=9, frameon=False, loc="upper left", bbox_to_anchor=(0, 1.2))
-    axt.text(0.5, -0.27, "时间（s）", transform=axt.transAxes, ha="center", fontsize=9)
-    cur = axt.axvline(0, color=RED, lw=1.2, zorder=5)
-    fig.text(0.02, 0.052, f"录音：公开数据集 RealMAN（{ex['scene']}），真实房间里用音箱播放人声，位置由鱼眼摄像头标注；这一段是同一位说话人的声音，在不同位置拼成 60 s。摄像头转动为模拟。", fontsize=9, color="#555")
-    fig.text(0.02, 0.02, "50 段平均：误转每分钟 2.3 次（GEVD-MUSIC 6.1 次）；换位置后 2 s 内对准 84%（GEVD-MUSIC 82%）。", fontsize=9.5, color=NAVY, fontweight="bold")
+            ax.scatter(*xy(*q), s=330, facecolor="white", edgecolor="#8A94A0", lw=1.6, zorder=3)
+            ax.text(*xy(*q), str(k + 1), fontsize=12, color="#555", ha="center", va="center_baseline", zorder=3.5)
+        A["fan"] = ax.fill([0, 0, 0], [0, 0, 0], color=COL[m], alpha=0.30, zorder=2, lw=0)[0]
+        A["trail"] = ax.plot([], [], color=TEAL, lw=2.2, ls=":", zorder=4)[0]
+        A["ring"] = ax.scatter([], [], s=1000, facecolor="none", edgecolor=TEAL, lw=2.2, zorder=6); A["spk"] = ax.scatter([], [], s=430, color=TEAL, zorder=7)
+        A["num"] = ax.text(0, 0, "", fontsize=13, fontweight="bold", color="white", ha="center", va="center_baseline", zorder=8)
+        A["stat"] = ax.text(3.5, 4.0, "", fontsize=18, fontweight="bold", ha="right", va="center")
+        A["cnt"] = ax.text(3.5, 3.52, "", fontsize=13.5, fontweight="bold", ha="right", va="center")
+    axt = fig.add_axes([0.105, 0.125, 0.865, 0.095]); axt.set_xlim(0, 60); axt.set_ylim(0, 2); axt.set_yticks([1.5, 0.5]); axt.set_yticklabels(["传统方法", "小网络"], fontsize=12.5, fontweight="bold")
+    for lb, m, y in zip(axt.get_yticklabels(), (TRAD, NN), (1.12, 0.12)):
+        lb.set_color(COL[m])
+        col = ["#E3E7EC" if e is None else GREEN if e <= 10 else RED for e in err[m]]
+        s = 0
+        for b in range(1, 601):
+            if b == 600 or col[b] != col[s]:
+                axt.broken_barh([(s * 0.1, (b - s) * 0.1)], (y, 0.76), color=col[s], lw=0); s = b
+    axt.set_xticks(range(0, 61, 10)); axt.set_xticklabels([f"{v} 秒" for v in range(0, 61, 10)], fontsize=10.5); axt.tick_params(length=0)
+    for sp in axt.spines.values(): sp.set_visible(False)
+    cur = axt.axvline(0, color="#111", lw=2.6, zorder=5)
+    fig.text(0.02, 0.058, "绿：对准（差 10° 以内）　红：没对准　灰：没有人声　　转错：转向的目标与声音差 15° 以上", fontsize=11, color="#444")
+    fig.text(0.02, 0.022, f"录音来自公开数据集 RealMAN（{ex['scene']}）：真实房间，用音箱在标注好的位置播放人声，由同一位说话人的录音拼成 60 秒。摄像头转动为模拟。小网络为单人版。", fontsize=9.5, color="#666")
+    caps = CAPTIONS.get(ex["scene"], [(0.0, "")])
 
     def upd(t):
-        b = min(len(tb) - 1, int(round(t / 0.1)) - 1); n, p = now(t)
-        clock.set_text(f"{t:.1f} s")
-        who.set_text("没有人说话" if n is None else f"正在说话：{name[n]}（方位 {p[0]:.0f}°，距离 {p[1]:.1f} m）"); who.set_color("#888" if n is None else TEAL)
+        end = t > 60; t = min(max(t, 0.0), 60.0); b = min(599, max(0, int(round(t / 0.1)) - 1)); n, i, p = now(t if not end else -1)
+        clock.set_text(f"{t:.1f} 秒")
+        cap.set_text("50 段平均，每分钟转错：传统方法 6.1 次，小网络 2.3 次" if end else [c for s, c in caps if s <= t + 1e-6][-1])
         for m in (TRAD, NN):
-            a = pans[m][b]; A = arts[m]
-            A["cam"].set_data(*zip((0, 0), xy(a, R))); A["fan"].set_xy([(0, 0)] + [xy(v, R) for v in np.linspace(a - 10, a + 10, 9)])
+            A = arts[m]; a = pans[m][b]
+            A["fan"].set_xy([(0, 0)] + [xy(v, R) for v in np.linspace(a - 10, a + 10, 11)])
             off = np.empty((0, 2)) if n is None else [xy(*p)]
             A["spk"].set_offsets(off); A["ring"].set_offsets(off)
-            e = None if n is None else abs(float(w180(a - p[0])))
-            A["txt"].set_text("" if e is None else f"差 {e:.0f}°" + ("，已对准" if e <= 10 else "，没对准")); A["txt"].set_color(GREEN if e is not None and e <= 10 else RED)
+            A["num"].set_text("" if n is None else "走" if idx[n] is None else str(idx[n] + 1)); A["num"].set_position((0, 0) if n is None else xy(*p))
+            A["trail"].set_data(*(([], []) if n is None or idx[n] is not None else np.array([xy(*q) for q in pos[n][:i + 1]]).T))
+            e = None if n is None else abs(float(w180(a - p[0]))); c = "#9AA3AD" if e is None else GREEN if e <= 10 else RED
+            A["stat"].set_text("" if e is None else "对准了" if e <= 10 else f"没对准，差 {e:.0f}°"); A["stat"].set_color(c)
+            k = sum(v <= t + 1e-6 for v in bad[m]); A["cnt"].set_text(f"已转错 {k} 次"); A["cnt"].set_color(RED if k else "#777")
+            for sp in A["ax"].spines.values(): sp.set_edgecolor(c); sp.set_linewidth(3.2)
         cur.set_xdata([t, t])
 
-    if stills:
-        for t in stills:
+    if still:
+        for t in ts:
             upd(t); fig.savefig(path.replace(".mp4", f"_{t:.1f}s.png"))
-        plt.close(fig); return
-    tmp = path.replace(".mp4", "_noaudio.mp4")
-    wr = FFMpegWriter(fps=fps, codec="libx264", extra_args=["-crf", "20", "-pix_fmt", "yuv420p"])
-    with wr.saving(fig, tmp, dpi=100):
-        for i in range(int(60 * fps)):
-            upd((i + 1) / fps); wr.grab_frame()
+    else:
+        wr = FFMpegWriter(fps=10, codec="libx264", extra_args=["-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p"])
+        with wr.saving(fig, path, dpi=150):
+            for t in ts:
+                upd(t); wr.grab_frame()
     plt.close(fig)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-shortest", path], check=True)
-    os.remove(tmp)
+
+
+def video(ex, wav, path, stills=(), intro=4, outro=4):
+    """1920 × 1080；片头停 intro 秒说明怎么看，片尾停 outro 秒给 50 段平均。"""
+    import multiprocessing as mp
+    positions(ex)
+    if stills:
+        return _draw((ex, path, list(stills), True))
+    ts = [0.0] * (intro * 10) + [(i + 1) / 10 for i in range(600)] + [61.0] * (outro * 10)
+    n = min(4, os.cpu_count() or 1); cut = np.array_split(ts, n); part = [path.replace(".mp4", f"_p{k}.mp4") for k in range(n)]
+    with mp.Pool(n) as pool:
+        pool.map(_draw, [(ex, f, [float(v) for v in c], False) for f, c in zip(part, cut)])
+    lst = path.replace(".mp4", "_list.txt")
+    with open(lst, "w") as fh:
+        fh.writelines(f"file '{os.path.abspath(f)}'\n" for f in part)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-filter_complex", f"[1:a]adelay={intro * 1000}:all=1,apad[a]", "-map", "0:v", "-map", "[a]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-t", str(60 + intro + outro), path], check=True)
+    for f in part + [lst]:
+        os.remove(f)
 
 
 def main():
