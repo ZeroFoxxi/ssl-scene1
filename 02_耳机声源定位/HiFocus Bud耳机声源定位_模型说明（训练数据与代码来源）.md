@@ -161,8 +161,8 @@ RUNS=xs:60000 bash server_kit/earbud.sh
 
 **代码来源**
 
-- 小网络 xs、融合、蒸馏：自己用 PyTorch 编写，没有使用外部代码。
-- 头部模型、混响与噪声仿真、GEVD-MUSIC：自己用 numpy / scipy 按论文实现，没有使用外部代码。
+- 小网络 xs、融合、蒸馏：用 PyTorch 编写，没有使用外部代码。
+- 头部模型、混响与噪声仿真、GEVD-MUSIC：用 numpy / scipy 按论文实现，没有使用外部代码。
 - 训练框架：PyTorch（BSD 许可）。
 
 **参考论文**
