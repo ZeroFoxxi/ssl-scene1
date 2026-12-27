@@ -28,6 +28,7 @@
 ├── 03_语音合成TTS/                    M5-TTS 模型说明与早期资料；TTS 主要内容在 tts-llm 分支的 03_TTS大模型/
 ├── code/ssl_baseline/                会议中屏代码；server_kit/ 为 GPU 服务器脚本
 ├── code/earbud_ssl/                  耳机代码；server_kit/ 为 GPU 服务器脚本
+├── code/server_package/              给同事取的服务器代码包：说明、自检、盘点和收集脚本
 ├── figures/                          仿真图、框图、竞品图
 ├── 记录/                              工作记录、mentor 沟通、周报、阶段小结、自用学习、计划与节点
 └── _build/                           生成 PPT / Word / PDF / 图的脚本
@@ -51,6 +52,7 @@ cd ../earbud_ssl && python tests/test_basic.py   # 耳机单元测试
 
 ```bash
 python _build/build_work_overview.py         # 工作总览 Word
+python _build/build_server_package.py <输出 zip>   # 服务器代码包（取已提交的版本）
 python _build/build_model_docs.py            # 三份模型说明
 python _build/build_mic_topic_docx.py        # 两份技术方案
 python _build/build_ssl_decision_deck.py     # 声源定位方案讨论 PPT
