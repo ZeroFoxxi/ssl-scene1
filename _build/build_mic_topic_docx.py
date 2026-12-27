@@ -28,7 +28,7 @@ DOCS = [
 FONT = "Microsoft YaHei"
 HEAD, ALT = "134074", "EAF2F8"
 # 按图片说明文字（alt）结尾缩小：附录 8 结构框图、附录 3 摄像头图
-SHRINK = {"框图": 0.6, "会议竞品的摄像头怎么跟人": 0.6}
+SHRINK = {"框图": 0.58, "会议竞品的摄像头怎么跟人": 0.6}
 
 
 def set_run_font(run, size=None, bold=None, color=None):
