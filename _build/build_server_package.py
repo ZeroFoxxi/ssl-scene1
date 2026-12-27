@@ -1,7 +1,8 @@
 """服务器代码包：把仓库里两个声源定位项目和 TTS 的代码、说明文档打成一个 zip。
 
 用法：python _build/build_server_package.py <输出 zip>
-内容：ssl_code/（给同事取的干净代码包）+ ssl_code_setup/（一次性的盘点、收集脚本）
+内容：ssl_code/（给同事取的干净代码包）+ ssl_code_setup/（盘点、收集脚本）+ __main__.py（安装脚本）
+服务器上直接运行 zip：python3 <zip>，会自动找到训练文件夹、装好代码包、收模型、自检并写出“服务器报告.txt”。
 取的是已提交的版本（HEAD 和 origin/tts-llm），所以先提交再打包。
 """
 import json
@@ -80,9 +81,10 @@ def main():
         assert n, f"没有匹配到：{a}"
     for n in ("check_old.py", "collect.py"):
         files[f"ssl_code_setup/{n}"] = git("show", f"HEAD:{sp}setup/{n}", text=False)
+    files["__main__.py"] = git("show", f"HEAD:{sp}setup/install.py", text=False)
     files["ssl_code_setup/known_versions.json"] = json.dumps(known_versions(), ensure_ascii=False).encode("utf-8")
 
-    bad = [f"{p}:{i}: {l.strip()[:100]}" for p, b in files.items() if p.startswith("ssl_code/") and p.endswith((".py", ".sh", ".md", ".txt", ".json", ".jsonl", ".bat"))
+    bad = [f"{p}:{i}: {l.strip()[:100]}" for p, b in files.items() if (p.startswith("ssl_code/") or p == "__main__.py") and p.endswith((".py", ".sh", ".md", ".txt", ".json", ".jsonl", ".bat"))
            for i, l in enumerate(b.decode("utf-8", "replace").splitlines(), 1) if BAN.search(l)]
     if bad:
         sys.exit("有不该出现的内容：\n" + "\n".join(bad[:30]))

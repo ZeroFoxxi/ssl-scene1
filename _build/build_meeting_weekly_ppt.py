@@ -1,7 +1,7 @@
 """会议中屏技术方案：周进展调研汇总 PPT（2 页：场景与典型架构；讨论点与可选方案）。
 
 用法：python _build/build_meeting_weekly_ppt.py
-输出：01_场景一_摄像头声源定位/会议中屏_周进展_调研汇总.pptx
+输出：01_场景一_摄像头声源定位/汇报存档/2026-12-22_会议中屏_周进展_调研汇总.pptx
 数字全部取自《会议中屏声源定位与波束_技术方案》（29 页）正文。
 """
 from pathlib import Path
@@ -15,7 +15,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "01_场景一_摄像头声源定位" / "会议中屏_周进展_调研汇总.pptx"
+OUT = ROOT / "01_场景一_摄像头声源定位" / "汇报存档" / "2026-12-22_会议中屏_周进展_调研汇总.pptx"
 FONT = "Microsoft YaHei"
 NAVY, LIGHT, BLUE, LBLUE = "134074", "EAF2F8", "2E6AB0", "8DB0DA"
 ORANGE, GRAY, TEXT, MUTED = "E08A3C", "6B7785", "1F2A37", "5A6B7D"
