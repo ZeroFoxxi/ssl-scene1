@@ -329,6 +329,17 @@ def convert(src, out, title, page_break_h1=False, small_sources=False):
         for h in p._p.findall(qn("w:hyperlink")):  # 来源里的链接也设字体与语言
             for el in h.findall(qn("w:r")):
                 set_run_font(Run(el, p), size=size)
+    for p in doc.paragraphs:  # 代码块：等宽字体（中文仍为微软雅黑）、浅底、左对齐
+        if p.style.name == "Source Code":
+            for r in p.runs:
+                set_run_font(r, size=8.5)
+                for k in ("w:ascii", "w:hAnsi", "w:cs"):
+                    r._element.rPr.find(qn("w:rFonts")).set(qn(k), "Consolas")
+            shd = OxmlElement("w:shd")
+            for k, v in (("w:val", "clear"), ("w:color", "auto"), ("w:fill", "F3F5F7")):
+                shd.set(qn(k), v)
+            p._p.get_or_add_pPr().append(shd)
+            p.alignment = 0
     # 图片按页宽缩放
     max_h = Cm(14.5)  # 高图限高，避免一张图占满一页
     for shp in doc.inline_shapes:
