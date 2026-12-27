@@ -3,8 +3,9 @@
 用法：python _build/build_ssl_decision_deck.py
 输出：01_场景一_摄像头声源定位/声源定位方案讨论（会议中屏与耳机摄像头）.pptx
 数字取自《会议中屏声源定位与波束_技术方案》《HiFocus Bud 技术方案》开头"调研汇总"
-与调研报告 05、07（典型 DOA 结构；主流架构、代码、数据集）；训练结果取自两份模型说明（12-24）。
+与调研报告 05、07（典型 DOA 结构；主流架构、代码、数据集）；第 8 页取自两份模型说明；训练结果取自两份模型说明（12-24）。
 """
+import re
 import sys
 from pathlib import Path
 
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "01_场景一_摄像头声源定位" / "声源定位方案讨论（会议中屏与耳机摄像头）.pptx"
 FIG = ROOT / "figures"
 TEAL = "2A9D8F"
-N_PAGES = 13
+N_PAGES = 14
 
 
 def header(s, title, page, line):
@@ -110,7 +111,7 @@ def page_overview(prs):
             cell_paras(tbl.cell(i, 0), [[(a, 10.5, True, col)]], fill)
             cell_paras(tbl.cell(i, 1), [[(nb(b), 10.5, hl, TEXT)]], fill)
     strip(s, 6.25, "本次要定：", "按\"阵列与硬件 → 算法\"的顺序。会议中屏 ① 阵列与硬件形态（确认 6 麦线阵；上 / 下边框、数字取景还是云台，第 2 页）② 抢话时两人的方向都要用吗 ③ 芯片是否支持 Mamba；耳机 ① 确认每耳 2 麦，两耳能否实时互传音频（第 5 页）"
-          "② 唇动检测输出什么、何时给 ③ 能否接受换头型重训。定下后按最终阵列重训（第 8 页）；波束与量化在实录验证后再做。", color=NAVY, h=0.6, name="本次要定")
+          "② 唇动检测输出什么、何时给 ③ 能否接受换头型重训。定下后按最终阵列重训（第 9 页）；波束与量化在实录验证后再做。", color=NAVY, h=0.6, name="本次要定")
     footer(s, "百分比为误差 ≤ 10° 的比例：仿真为我们的仿真（会议：6 麦线阵贴墙会议室；耳机：刚性球头部模型，偏乐观），实录为公开实录集 RealMAN。"
               "选择均为【判断】，待讨论确定。")
 
@@ -134,7 +135,7 @@ ARCH = [
 
 def page_arch(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "附录 A：学术界典型定位架构与被引次数", 9,
+    header(s, "附录 A：学术界典型定位架构与被引次数", 10,
            "被引最高的定位网络是 SELDnet（CRNN 结构，DCASE 基线沿用），我们的两个小网络都用这一结构；近两年实录效果最好的是\"学直达声相位差\"一族，IPDnet2-Tiny 属于这一族，已重训、作会议备选。")
     rows = [[[[(a, 10, True, NAVY)]], b, c, d, e, [[(f, 9.5, True, BLUE if "当前选用" in f else TEXT)]]]
             for a, b, c, d, e, f in ARCH]
@@ -160,7 +161,7 @@ CRNN_STEPS = [
 
 def page_crnn(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "附录 B：CRNN 结构与各版本对照", 10,
+    header(s, "附录 B：CRNN 结构与各版本对照", 11,
            "卷积提取每帧内麦克风间的相位差特征，双向 GRU 整合连续帧，再输出方向；SELDnet、DCASE 基线和我们的两个小网络都是这一结构，差别在输入、输出和规模。")
     n, w, gap, y = len(CRNN_STEPS), 1.88, 0.25, 1.5
     for k, (t, a, b) in enumerate(CRNN_STEPS):
@@ -365,7 +366,7 @@ STEPS = [
 
 def page_steps(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "进展与下一步", 8,
+    header(s, "进展与下一步", 9,
            "数据、训练和仿真对比已完成，两个项目各初步选定一个端侧小网络；接下来先用公开实录验证，6 个前提定下后按最终阵列重训，再做压缩和波束。")
     w, gap, y = 2.33, 0.22, 1.55
     for k, (t, when, items, out) in enumerate(STEPS):
@@ -389,18 +390,101 @@ def page_steps(prs):
     footer(s, "实录验证用公开数据，不用等前提条件。标题颜色：深蓝为已完成，橙色为下一步，灰色为之后。")
 
 
-# ───────────────────────── 9 附录：论文、代码、数据 ─────────────────────────
-PAPERS = [
-    ["SELDnet（Adavanne 等，JSTSP 2019）", "779", "CRNN 结构来源（会议、耳机两个小网络）", "原代码仅限非商用，DCASE 基线 MIT；只借结构，权重不能用（4 麦、含声音分类）", "TUT 2018（合成）；STARSS23（实录）"],
-    ["Chakrabarty、Habets（JSTSP 2019）", "384", "相位差输入的来源", "未公开；只借思路", "仿真噪声 × 仿真房间"],
-    ["He 等，SSLR（ICRA 2018）", "260", "似然谱输出；实录两人对比经典", "数据集公开；机器人 4 麦，只作参照", "SSLR 机器人 4 麦实录"],
-    ["GEVD-MUSIC（Nakamura 等 2009）", "—", "两项目基线（方案 1）", "我们已实现；换阵列只改坐标，可直接用", "不需要训练"],
-    ["SRP-DNN（Yang 等，ICASSP 2022）", "65", "两人测向的参照（算力为 IPDnet2-Tiny 的 11–38 倍）", "MIT；没有重训", "LibriSpeech + 仿真；LOCATA"],
-    ["IPDnet / IPDnet2（Wang 等 2024 / 2025）", "34", "会议备选（方案 3）", "MIT，含 Small 预训练；直接用只有 13–29%，已按我们的阵列重训", "RealMAN 实录"],
-    ["RealMAN（Yang 等，NeurIPS 2024）", "48", "会议实录微调与测试（单人版）", "CC BY 4.0；可直接用（取 6 麦线阵子阵，3 cm）", "32 麦平面阵列，语音 83.7 h、32 个场景"],
-    ["BiL（Tokala 等 2025）", "—", "耳机双耳网络的参照", "公开；2 麦、只测单人，作参照", "双耳冲激响应 + VCTK 合成"],
-    ["Ma、May、Brown（TASLP 2017）", "164", "双耳网络与前后混淆", "未公开；只借思路", "4 个真实房间双耳冲激响应"],
-    ["LOCATA（TASLP 2020）", "237", "耳机实录测试（助听器）", "公开；可直接用作耳机离线测试", "机器人头、DICIT、Eigenmike、助听器实录"],
+# ───────────────────────── 链接 ─────────────────────────
+ARX, GH = "https://arxiv.org/abs/", "https://github.com/"
+URL = {
+    "SELDnet": ARX + "1807.00129", "Chakrabarty": ARX + "1807.11722", "Chakrabarty 2017": ARX + "1705.00919", "SSLR": ARX + "1711.11565",
+    "GEVD-MUSIC": "https://doi.org/10.1109/IROS.2009.5354419", "SRP-DNN": ARX + "2202.07859", "IPDnet": ARX + "2405.07021",
+    "IPDnet2": ARX + "2509.21900", "RealMAN": ARX + "2406.19959", "BiL": ARX + "2507.20027",
+    "Ma": "https://doi.org/10.1109/TASLP.2017.2750760", "LOCATA": ARX + "1909.01008", "LOCATA 数据": "https://doi.org/10.5281/zenodo.3630471",
+    "Duda": "https://doi.org/10.1121/1.423886", "LibriSpeech": "https://www.openslr.org/12", "pyroomacoustics": GH + "LCAV/pyroomacoustics",
+    "FN-SSL": GH + "Audio-WestlakeU/FN-SSL", "SRP-DNN 代码": GH + "BingYang-20/SRP-DNN", "BiL 代码": GH + "VikasTokala/BiL",
+    "seld-net": GH + "sharathadavanne/seld-net", "PyTorch": "https://pytorch.org",
+}
+
+
+def rich(text, size, color=TEXT):
+    """**加粗** 与 [文字](URL 的键) → 文本段；带链接的段在 add_links 里加超链接。"""
+    out = []
+    for part in re.split(r"(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))", text):
+        if part.startswith("**"):
+            out.append((part[2:-2], size, True, NAVY))
+        elif part.startswith("["):
+            out.append((part, size, False, BLUE))
+        elif part:
+            out.append((part, size, False, color))
+    return [out]
+
+
+def add_links(tbl):
+    for row in tbl.rows:
+        for c in row.cells:
+            for p in c.text_frame.paragraphs:
+                for run in p.runs:
+                    m = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", run.text)
+                    if m:
+                        run.text = m[1]
+                        run.hyperlink.address = URL[m[2]]
+
+
+# ───────────────────────── 8 训练数据、代码、参考论文 ─────────────────────────
+SOURCES = [
+    ("训练集",
+     "**自己仿真 6 万个样本**：6,000 间会议室，换人 / 抢话 / 远端扬声器 / 空调 = 35 / 25 / 20 / 20%",
+     "**自己仿真 6 万个样本**：刚性球头部模型，1 个目标 + 0–2 个干扰说话人，RT60 0.2–0.9 s"),
+    ("人声",
+     "公开语音库 [LibriSpeech](LibriSpeech) 的 dev-clean，40 人",
+     "同左"),
+    ("验证与测试",
+     "验证 1,000 个（test-clean 另外 40 人）；测试 800 个，房间没见过，人声为中 / 英文合成语音",
+     "验证 1,000 个（test-clean 前 20 人）；测试 4 个场景 × 500 个（test-clean 后 20 人）"),
+    ("真实录音",
+     "公开数据集 [RealMAN](RealMAN)（真实房间，音箱播放人声）：单人版用 3 个房间微调、另 5 个房间 600 个样本测试；**两人版还没测**",
+     "**还没有**；下一步用公开数据集 [LOCATA](LOCATA 数据) 的助听器录音"),
+    ("训练设置",
+     "PyTorch；AdamW，学习率 1e-3，批量 64，30 轮；1 块 GPU 约 39 分钟",
+     "PyTorch；AdamW，学习率 1e-3，批量 64，20 轮"),
+    ("代码",
+     "**自研**：网络、数据仿真、判决规则。**开源**：[pyroomacoustics](pyroomacoustics) 算房间混响；备选的 IPDnet2 按官方代码 [FN-SSL](FN-SSL) 重写（都是 MIT 许可）",
+     "**自研**：网络、头部与混响仿真、GEVD-MUSIC、唇动融合；没有用外部模型代码"),
+    ("参考论文",
+     "网络结构：[SELDnet 2019](SELDnet)；相位差输入：[Chakrabarty 2017](Chakrabarty 2017)；备选：[IPDnet2 2025](IPDnet2)",
+     "网络结构：[SELDnet 2019](SELDnet)；头部模型：[Duda、Martens 1998](Duda)；减背景：[GEVD-MUSIC 2009](GEVD-MUSIC)"),
+]
+
+
+def page_sources(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    header(s, "两个小网络怎么训的：训练集、代码、参考论文", 8,
+           "训练数据都是自己仿真的，人声取自公开语音库 LibriSpeech；网络结构参考 SELDnet、代码自研，只有会议的房间混响用开源库计算。真实录音目前只测过会议单人版。")
+    heights = [0.4] + [0.62, 0.45, 0.62, 0.68, 0.62, 0.9, 0.68]
+    tbl = add_table(s, 0.4, 1.52, [1.25, 5.64, 5.64], heights, "训练来源表")
+    for j, (c, col) in enumerate((("", NAVY), ("会议中屏：两人版 CRNN（0.29 M）", BLUE), ("耳机：双耳小网络 xs（0.22 M）", TEAL))):
+        cell_paras(tbl.cell(0, j), [[(c, 12, True, "FFFFFF")]], col)
+    for i, (k, a, b) in enumerate(SOURCES, 1):
+        fill = LIGHT if i % 2 else "FFFFFF"
+        cell_paras(tbl.cell(i, 0), [[(k, 11, True, NAVY)]], fill)
+        cell_paras(tbl.cell(i, 1), rich(a, 11), fill)
+        cell_paras(tbl.cell(i, 2), rich(b, 11), fill)
+    add_links(tbl)
+    footer(s, "带下划线的可以点开。会议网络的逐层结构与训练流程见附录 C，IPDnet2 的重训做法见附录 D，全部论文、代码许可与数据集见附录 E。")
+
+
+# ───────────────────────── 附录 E：论文、代码、数据 ─────────────────────────
+PAPERS = [  # 前 9 行为实际用到的，后 4 行只作参照
+    ["[SELDnet](SELDnet)（Adavanne 等，JSTSP 2019）", "779", "**用到**：两个小网络的 CRNN 结构", "[原代码](seld-net)仅限非商用，DCASE 基线 MIT；只借结构，没有用代码和权重", "TUT 2018（合成）；STARSS23（实录）"],
+    ["Chakrabarty、Habets（[WASPAA 2017](Chakrabarty 2017) / [JSTSP 2019](Chakrabarty)）", "384", "**用到**：相位差输入的思路", "未公开；只借思路", "仿真噪声 × 仿真房间"],
+    ["[IPDnet](IPDnet) / [IPDnet2](IPDnet2)（Wang 等 2024 / 2025）", "34", "**用到**：会议备选（方案 3）", "[FN-SSL](FN-SSL)，MIT，含 Small 预训练；直接用只有 13–29%，已按我们的阵列重训", "RealMAN 实录"],
+    ["[GEVD-MUSIC](GEVD-MUSIC)（Nakamura 等，IROS 2009）", "113", "**用到**：两项目基线（方案 1）", "我们已实现；换阵列只改坐标，可直接用", "不需要训练"],
+    ["[头部模型](Duda)（Duda、Martens，JASA 1998）", "472", "**用到**：耳机训练数据的仿真", "按论文公式自己实现", "—"],
+    ["[pyroomacoustics](pyroomacoustics)（Scheibler 等，ICASSP 2018）", "906", "**用到**：会议训练数据的房间混响", "MIT；直接调用", "—"],
+    ["[LibriSpeech](LibriSpeech)（Panayotov 等，ICASSP 2015）", "10155", "**用到**：两项目训练、验证的人声", "CC BY 4.0；可直接用", "英文朗读；训练用 dev-clean 40 人"],
+    ["[RealMAN](RealMAN)（Yang 等，NeurIPS 2024）", "48", "**用到**：会议实录微调与测试（单人版）", "CC BY 4.0；可直接用（取 6 麦线阵子阵，3 cm）", "音箱播放人声，32 麦平面阵列，83.7 h、32 个场景"],
+    ["[LOCATA](LOCATA)（TASLP 2020）", "237", "**下一步用**：耳机实录测试（助听器）", "[数据公开](LOCATA 数据)；可直接用作耳机离线测试", "机器人头、DICIT、Eigenmike、助听器实录"],
+    ["[SSLR](SSLR)（He 等，ICRA 2018）", "260", "参照：似然谱输出；实录两人对比经典", "数据集公开；机器人 4 麦", "SSLR 机器人 4 麦实录"],
+    ["[SRP-DNN](SRP-DNN)（Yang 等，ICASSP 2022）", "65", "参照：两人测向（算力为 IPDnet2-Tiny 的 11–38 倍）", "[代码](SRP-DNN 代码) MIT；没有重训", "LibriSpeech + 仿真；LOCATA"],
+    ["[BiL](BiL)（Tokala 等 2025）", "—", "参照：耳机双耳网络", "[代码公开](BiL 代码)；2 麦、只测单人", "双耳冲激响应 + VCTK 合成"],
+    ["[Ma、May、Brown](Ma)（TASLP 2017）", "164", "参照：双耳网络与前后混淆", "未公开；只借思路", "4 个真实房间双耳冲激响应"],
 ]
 
 
@@ -429,7 +513,7 @@ TRAIN_FLOW = [
 
 def page_crnn_detail(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "附录 C：我们的两人版 CRNN——逐层结构与训练流程", 11,
+    header(s, "附录 C：我们的两人版 CRNN——逐层结构与训练流程", 12,
            "0.29 M 参数里近一半在\"每帧映射\"层，2.79 亿次乘加里 93% 在三个卷积块；1 块 GPU 约 39 分钟训完；抢话两人都对 86.5%，开发版（1.10 M、2.16 M）约 89%。")
     textbox(s, 0.4, 1.42, 6.9, 0.3, [[("逐层结构（输入 1.5 s，94 帧）", 11, True, NAVY)]], name="结构标题")
     table(s, 0.4, 1.74, [1.05, 3.05, 1.2, 0.8, 0.85], [0.32] + [0.47] * (len(LAYERS) - 1) + [0.32],
@@ -461,7 +545,7 @@ RETRAIN = [
 
 def page_ipdnet_retrain(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "附录 D：IPDnet2-Tiny 按我们的阵列重训的做法与结果", 12,
+    header(s, "附录 D：IPDnet2-Tiny 按我们的阵列重训的做法与结果", 13,
            "网络结构不改，改阵列几何、训练数据和 Mamba 层的实现；重训后新发言人 99.6%、抢话两人都对 85.8%，抢话与两人版 CRNN 相当，保留作备选。")
     image(s, FIG / "doa_arch" / "arch_7.png", 0.4, 1.5, 5.3, "IPDnet2框图")
     textbox(s, 0.4, 5.55, 5.3, 1.3, [
@@ -475,11 +559,13 @@ def page_ipdnet_retrain(prs):
 
 def page_papers(prs):
     s = prs.slides.add_slide(prs.slide_layouts[6])
-    header(s, "附录 E：代表性论文、代码与数据集", 13,
-           "公开代码和预训练模型都不能直接用在我们的阵列上，要按我们的阵列重训；能直接用的是 GEVD-MUSIC（改坐标）和两个实录数据集：RealMAN（会议）、LOCATA（耳机）。训练以自己仿真为主。")
-    table(s, 0.4, 1.48, [2.95, 0.7, 2.6, 3.75, 2.53], [0.34] + [0.47] * len(PAPERS),
-          ["论文", "被引", "在我们方案里的作用", "代码与许可 · 能否直接用", "数据"], PAPERS, "论文表")
-    footer(s, "被引次数：OpenAlex 2026-12-22 查询；\"—\"为未统计。各方法的框图、训练与测试数据见两份技术方案文档的第 8 节与附录 8。")
+    header(s, "附录 E：代表性论文、代码与数据集", 14,
+           "公开的定位模型都不能直接用在我们的阵列上，要按我们的阵列重训；直接用的是语音库 LibriSpeech、混响工具 pyroomacoustics 和实录数据集 RealMAN（会议）、LOCATA（耳机，下一步）。")
+    rows = [[rich(c, 9.5) for c in row] for row in PAPERS]
+    tbl = table(s, 0.4, 1.42, [3.2, 0.6, 2.85, 3.45, 2.43], [0.32] + [0.4] * len(PAPERS),
+                ["论文 / 工具 / 数据集", "被引", "在我们方案里的作用", "代码与许可 · 能否直接用", "数据"], rows, "论文表", first_bold=False)
+    add_links(tbl)
+    footer(s, "带下划线的可以点开。被引次数：OpenAlex 2026-12-22 至 12-27 查询；\"—\"为未统计。各方法的框图、训练与测试数据见两份技术方案文档的第 8 节与附录 8。")
 
 
 # ───────────────────────── 2 会议中屏硬件形态 ─────────────────────────
@@ -542,7 +628,7 @@ def page_earbud_hw(prs):
 def main():
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
-    for f in (page_overview, page_hardware, page_meeting, page_meeting_fig, page_earbud_hw, page_earbud, page_earbud_fig, page_steps,
+    for f in (page_overview, page_hardware, page_meeting, page_meeting_fig, page_earbud_hw, page_earbud, page_earbud_fig, page_sources, page_steps,
               page_arch, page_crnn, page_crnn_detail, page_ipdnet_retrain, page_papers):
         f(prs)
     prs.core_properties.title = "声源定位方案讨论：会议中屏与耳机摄像头"
